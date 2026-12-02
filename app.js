@@ -31,7 +31,7 @@
   // Collect every unique year represented in YEARS or CATALOG, sorted descending
   const yearSet = new Set(YEARS.map((y) => y.year));
   CATALOG.forEach((item) => {
-    if (item.year >= 1956) yearSet.add(item.year);
+    if (item.year >= 1951) yearSet.add(item.year);
   });
   const ALL_YEARS_DESC = Array.from(yearSet).sort((a, b) => b - a);
 

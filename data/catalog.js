@@ -377,9 +377,129 @@
       duration: "1:52:20",
       featured: false
     },
+    {
+      id: "vid-cnbc-buffett-munger-gates-2019",
+      title: "CNBC Full Interview: Warren Buffett, Charlie Munger & Bill Gates (2019)",
+      author: "Both",
+      type: "video",
+      year: 2019,
+      topics: ["Life & Ethics", "Capital Allocation", "Market Psychology"],
+      summary: "Rare three-way Squawk Box sit-down following the 2019 Berkshire Annual Meeting covering capitalism, Kraft Heinz, Amazon, and decades of friendship.",
+      sourceName: "CNBC (Official YouTube)",
+      sourceUrl: "https://www.youtube.com/watch?v=2hdDE7XYr30",
+      youtubeId: "2hdDE7XYr30",
+      tvChannel: "lectures",
+      duration: "1:38:45",
+      featured: true
+    },
+    {
+      id: "vid-cnbc-capitalism-2019",
+      title: "Buffett, Munger & Bill Gates on Capitalism vs. Socialism (2019)",
+      author: "Both",
+      type: "video",
+      year: 2019,
+      topics: ["Life & Ethics", "Compounding"],
+      summary: "Candid discussion on market economies, safety nets, opportunity, and how compounding prosperity lifts living standards over generations.",
+      sourceName: "CNBC (Official YouTube)",
+      sourceUrl: "https://www.youtube.com/watch?v=s9ovOwl5Cns",
+      youtubeId: "s9ovOwl5Cns",
+      tvChannel: "lectures",
+      duration: "11:10",
+      featured: false
+    },
+    {
+      id: "vid-djco-2020-cnbc",
+      title: "Charlie Munger Speaks at the 2020 Daily Journal Annual Meeting",
+      author: "Charlie Munger",
+      type: "video",
+      year: 2020,
+      topics: ["Psychology of Misjudgment", "Capital Allocation"],
+      summary: "Full CNBC Television broadcast of Munger's 2020 Los Angeles Q&A covering China, Costco, avoiding victimhood, and long-term patience.",
+      sourceName: "CNBC Television (Official YouTube)",
+      sourceUrl: "https://www.youtube.com/watch?v=HS8neXkNnhw",
+      youtubeId: "HS8neXkNnhw",
+      tvChannel: "charlie",
+      duration: "2:04:30",
+      featured: false
+    },
+    {
+      id: "vid-djco-2019-live",
+      title: "LIVE: Charlie Munger at the 2019 Daily Journal Meeting (Full Q&A)",
+      author: "Charlie Munger",
+      type: "video",
+      year: 2019,
+      topics: ["Psychology of Misjudgment", "Circle of Competence"],
+      summary: "Munger answers shareholder questions on hiring humble 130-IQ thinkers over arrogant 150-IQ thinkers, Li Lu, and avoiding leverage.",
+      sourceName: "CNBC Television (Official YouTube)",
+      sourceUrl: "https://www.youtube.com/watch?v=X1Oi3esiry8",
+      youtubeId: "X1Oi3esiry8",
+      tvChannel: "charlie",
+      duration: "1:58:15",
+      featured: false
+    },
+    {
+      id: "vid-columbia-2017-gates",
+      title: "Back to School 2017: Warren Buffett & Bill Gates at Columbia University",
+      author: "Warren Buffett",
+      type: "video",
+      year: 2017,
+      topics: ["Life & Ethics", "Circle of Competence", "Compounding"],
+      summary: "Full Columbia Business School student Q&A covering technological disruption, choosing mentors, and building a life of integrity.",
+      sourceName: "Columbia / CNBC (YouTube)",
+      sourceUrl: "https://www.youtube.com/watch?v=RCU5crgxC_4",
+      youtubeId: "RCU5crgxC_4",
+      tvChannel: "lectures",
+      duration: "56:40",
+      featured: true
+    },
+    {
+      id: "vid-cnbc-2008-crisis-2016",
+      title: "Warren Buffett Reflects on the 2008 Financial Crisis",
+      author: "Warren Buffett",
+      type: "video",
+      year: 2016,
+      topics: ["Market Psychology", "Capital Allocation"],
+      summary: "Buffett explains the anatomy of the 2008 panic, why Berkshire served as a lender of last resort, and how fear creates generational opportunities.",
+      sourceName: "CNBC (Official YouTube)",
+      sourceUrl: "https://www.youtube.com/watch?v=pWv8am4kSQQ",
+      youtubeId: "pWv8am4kSQQ",
+      tvChannel: "lectures",
+      duration: "7:10",
+      featured: false
+    },
+    {
+      id: "vid-columbia-2009-crisis",
+      title: "Warren Buffett & Bill Gates at Columbia: Economic Crisis & Ethics (2009)",
+      author: "Warren Buffett",
+      type: "video",
+      year: 2009,
+      topics: ["Life & Ethics", "Market Psychology"],
+      summary: "Buffett and Gates answer Columbia Business School students' questions on ethics, MBAs, and recovering from the 2008–2009 financial crisis.",
+      sourceName: "CNBC (Official YouTube)",
+      sourceUrl: "https://www.youtube.com/watch?v=VTFmUuJlTZY",
+      youtubeId: "VTFmUuJlTZY",
+      tvChannel: "lectures",
+      duration: "8:45",
+      featured: false
+    },
+    {
+      id: "vid-cnbc-2009-leadership",
+      title: "Warren Buffett & Bill Gates on Leadership (2009)",
+      author: "Warren Buffett",
+      type: "video",
+      year: 2009,
+      topics: ["Life & Ethics", "Capital Allocation"],
+      summary: "Concise conversation on delegating to great managers, inner scorecards, and why character matters more than intellect in leadership.",
+      sourceName: "CNBC (Official YouTube)",
+      sourceUrl: "https://www.youtube.com/watch?v=tgbZzgyHZgI",
+      youtubeId: "tgbZzgyHZgI",
+      tvChannel: "lectures",
+      duration: "6:30",
+      featured: false
+    },
 
     // ========================
-    // LANDMARK SPEECHES, ARTICLES & SPECIAL LETTERS
+    // LANDMARK SPEECHES, ARTICLES, PORTALS & SPECIAL LETTERS
     // ========================
     {
       id: "letter-thanksgiving-2026",
@@ -406,6 +526,54 @@
       featured: true
     },
     {
+      id: "portal-buffett-faq",
+      title: "Buffett FAQ — Curated Topic Index of Berkshire Annual Meeting Q&As",
+      author: "Both",
+      type: "transcript",
+      year: 2024,
+      topics: ["Compounding", "Economic Moats", "Capital Allocation", "Life & Ethics"],
+      summary: "Comprehensive, topic-organized FAQ indexing hundreds of recurring questions answered by Warren Buffett and Charlie Munger across decades of Omaha meetings.",
+      sourceName: "buffettfaq.com",
+      sourceUrl: "https://buffettfaq.com/",
+      featured: true
+    },
+    {
+      id: "portal-cnbc-az",
+      title: "CNBC Warren Buffett Archive — Buffett A–Z Topic Library",
+      author: "Both",
+      type: "transcript",
+      year: 2018,
+      topics: ["Economic Moats", "Market Psychology", "Capital Allocation"],
+      summary: "Official CNBC curated collections of Buffett & Munger speaking in their own words on airlines, banks, books, corporate governance, technology, and wit & wisdom.",
+      sourceName: "buffett.cnbc.com",
+      sourceUrl: "https://buffett.cnbc.com/warren-buffett-archive",
+      featured: true
+    },
+    {
+      id: "art-fortune-gold-2012",
+      title: "Why Stocks Beat Gold and Bonds (Fortune, February 2012)",
+      author: "Warren Buffett",
+      type: "article",
+      year: 2012,
+      topics: ["Compounding", "Capital Allocation"],
+      summary: "Buffett compares a giant cube of all the world's gold against all U.S. farmland plus 16 ExxonMobils—demonstrating why productive assets triumph over decades.",
+      sourceName: "berkshirehathaway.com (2011 Letter)",
+      sourceUrl: "https://www.berkshirehathaway.com/letters/2011ltr.pdf",
+      featured: true
+    },
+    {
+      id: "art-nyt-tax-2011",
+      title: "Stop Coddling the Super-Rich (The New York Times Op-Ed)",
+      author: "Warren Buffett",
+      type: "article",
+      year: 2011,
+      topics: ["Life & Ethics"],
+      summary: "Buffett's widely debated essay on tax fairness, capital gains rates, and why sound fiscal policy never deterred him from making a promising investment.",
+      sourceName: "The New York Times",
+      sourceUrl: "https://www.nytimes.com/2011/08/15/opinion/stop-coddling-the-super-rich.html",
+      featured: false
+    },
+    {
       id: "art-buy-american-2008",
       title: "Buy American. I Am. (The New York Times Op-Ed)",
       author: "Warren Buffett",
@@ -418,16 +586,64 @@
       featured: true
     },
     {
-      id: "speech-munger-usc-2007",
-      title: "USC Gould School of Law Commencement Address (2007)",
+      id: "speech-munger-talk10-usc-2007",
+      title: "Talk Ten: USC Gould School of Law Commencement Address (2007)",
       author: "Charlie Munger",
       type: "speech",
       year: 2007,
       topics: ["Life & Ethics", "Psychology of Misjudgment"],
-      summary: "One of Munger's most beloved addresses—sharing his timeless principles for a good life: deserving what you want, avoiding self-pity, lifelong learning, and building a 'seamless web of deserved trust'.",
-      sourceName: "Stripe Press — Poor Charlie's Almanack (Free Online)",
-      sourceUrl: "https://www.stripe.press/poor-charlies-almanack/talk-eleven",
+      summary: "One of Munger's most beloved addresses—sharing his timeless principles for a good life: deserving what you want, avoiding self-pity, and building a 'seamless web of deserved trust'.",
+      sourceName: "Stripe Press (Free Online)",
+      sourceUrl: "https://www.stripe.press/poor-charlies-almanack/talk-ten",
       featured: true
+    },
+    {
+      id: "art-fortune-squanderville-2003",
+      title: "Squanderville vs. Thriftville: Why I'm Not Buying the U.S. Dollar (Fortune, 2003)",
+      author: "Warren Buffett",
+      type: "article",
+      year: 2003,
+      topics: ["Capital Allocation", "Market Psychology"],
+      summary: "Buffett's classic fable of two islands explaining how persistent trade deficits transfer productive national assets abroad over time.",
+      sourceName: "berkshirehathaway.com (2003 Letter)",
+      sourceUrl: "https://www.berkshirehathaway.com/letters/2003ltr.pdf",
+      featured: false
+    },
+    {
+      id: "speech-munger-talk9-scandal-2003",
+      title: "Talk Nine: The Great Financial Scandal of 2003",
+      author: "Charlie Munger",
+      type: "speech",
+      year: 2003,
+      topics: ["Life & Ethics", "Psychology of Misjudgment"],
+      summary: "Munger dissects incentive-caused corruption in corporate accounting, mutual funds, and executive stock options.",
+      sourceName: "Stripe Press (Free Online)",
+      sourceUrl: "https://www.stripe.press/poor-charlies-almanack/talk-nine",
+      featured: false
+    },
+    {
+      id: "speech-munger-talk8-economics-2003",
+      title: "Talk Eight: Academic Economics — Strengths and Faults (UCSB, 2003)",
+      author: "Charlie Munger",
+      type: "speech",
+      year: 2003,
+      topics: ["Psychology of Misjudgment", "Circle of Competence"],
+      summary: "Munger critiques 'physics envy' in academic economics and lays out nine flaws caused by ignoring psychology and multidisciplinary reality.",
+      sourceName: "Stripe Press (Free Online)",
+      sourceUrl: "https://www.stripe.press/poor-charlies-almanack/talk-eight",
+      featured: false
+    },
+    {
+      id: "speech-munger-talk7-philanthropy-2000",
+      title: "Talk Seven: Philanthropy Roundtable Speech (2000)",
+      author: "Charlie Munger",
+      type: "speech",
+      year: 2000,
+      topics: ["Life & Ethics", "Capital Allocation"],
+      summary: "Munger's pragmatic reflections on effective giving, avoiding bureaucratic waste, and applying business rationality to charitable endowments.",
+      sourceName: "Stripe Press (Free Online)",
+      sourceUrl: "https://www.stripe.press/poor-charlies-almanack/talk-seven",
+      featured: false
     },
     {
       id: "art-fortune-stocks-1999",
@@ -449,9 +665,33 @@
       year: 1998,
       topics: ["Economic Moats", "Life & Ethics", "Circle of Competence"],
       summary: "Buffett's legendary 90-minute classroom Q&A covering Coca-Cola vs. RC Cola, the '20-slot punch card', Long-Term Capital Management, and working for people you admire.",
-      sourceName: "University of Florida / Archival Transcript",
+      sourceName: "University of Florida / YouTube",
       sourceUrl: "https://www.youtube.com/watch?v=7Z6x-Ov1smU",
       featured: true
+    },
+    {
+      id: "speech-munger-talk6-foundations-1998",
+      title: "Talk Six: Investment Practices of Leading Charitable Foundations (1998)",
+      author: "Charlie Munger",
+      type: "speech",
+      year: 1998,
+      topics: ["Market Psychology", "Capital Allocation"],
+      summary: "Munger exposes the high-fee, hyper-active institutional herd behavior of endowment managers and advocates concentrated, patient ownership.",
+      sourceName: "Stripe Press (Free Online)",
+      sourceUrl: "https://www.stripe.press/poor-charlies-almanack/talk-six",
+      featured: false
+    },
+    {
+      id: "speech-munger-talk5-multidisciplinary-1998",
+      title: "Talk Five: The Need for More Multidisciplinary Skill from Professionals (1998)",
+      author: "Charlie Munger",
+      type: "speech",
+      year: 1998,
+      topics: ["Psychology of Misjudgment", "Circle of Competence"],
+      summary: "Why narrow specialists fail ('to a man with a hammer, every problem looks like a nail') and how to master the big ideas from every major discipline.",
+      sourceName: "Stripe Press (Free Online)",
+      sourceUrl: "https://www.stripe.press/poor-charlies-almanack/talk-five",
+      featured: false
     },
     {
       id: "doc-owners-manual-1996",
@@ -466,27 +706,75 @@
       featured: true
     },
     {
+      id: "speech-munger-talk4-coke-1996",
+      title: "Talk Four: Practical Thought About Practical Thought? (The $2 Trillion Coca-Cola Exercise)",
+      author: "Charlie Munger",
+      type: "speech",
+      year: 1996,
+      topics: ["Economic Moats", "Psychology of Misjudgment", "Compounding"],
+      summary: "Munger's famous reverse-engineering exercise showing how combining Pavlovian association, social proof, scale economies, and branding could build Coca-Cola from scratch.",
+      sourceName: "Stripe Press (Free Online)",
+      sourceUrl: "https://www.stripe.press/poor-charlies-almanack/talk-four",
+      featured: true
+    },
+    {
+      id: "speech-munger-talk3-stanford-1996",
+      title: "Talk Three: A Lesson on Elementary, Worldly Wisdom, Revisited (Stanford Law, 1996)",
+      author: "Charlie Munger",
+      type: "speech",
+      year: 1996,
+      topics: ["Psychology of Misjudgment", "Economic Moats"],
+      summary: "Expands on Munger's mental models framework with case studies on scale advantages, technology disruption, and avoiding ruin.",
+      sourceName: "Stripe Press (Free Online)",
+      sourceUrl: "https://www.stripe.press/poor-charlies-almanack/talk-three",
+      featured: false
+    },
+    {
       id: "speech-munger-psychology-1995",
-      title: "The Psychology of Human Misjudgment (Harvard University, 1995)",
+      title: "Talk Eleven: The Psychology of Human Misjudgment (Harvard, 1995 / Revised 2005)",
       author: "Charlie Munger",
       type: "speech",
       year: 1995,
       topics: ["Psychology of Misjudgment", "Market Psychology"],
       summary: "Charlie Munger's masterwork cataloging 25 standard causes of human misjudgment—from incentive-caused bias and social proof to Lollapalooza effects.",
-      sourceName: "Stripe Press — Poor Charlie's Almanack (Free Online)",
+      sourceName: "Stripe Press (Free Online)",
       sourceUrl: "https://www.stripe.press/poor-charlies-almanack/talk-eleven",
       featured: true
     },
     {
       id: "speech-munger-worldly-wisdom-1994",
-      title: "A Lesson on Elementary, Worldly Wisdom as It Relates to Investment Management & Business",
+      title: "Talk Two: A Lesson on Elementary, Worldly Wisdom (USC, 1994)",
       author: "Charlie Munger",
       type: "speech",
       year: 1994,
       topics: ["Psychology of Misjudgment", "Circle of Competence", "Compounding"],
       summary: "Munger's celebrated USC Business School speech introducing the 'latticework of mental models' drawn from mathematics, physics, biology, psychology, and economics.",
-      sourceName: "Stripe Press — Poor Charlie's Almanack (Free Online)",
+      sourceName: "Stripe Press (Free Online)",
       sourceUrl: "https://www.stripe.press/poor-charlies-almanack/talk-two",
+      featured: true
+    },
+    {
+      id: "speech-salomon-testimony-1991",
+      title: "Salomon Brothers Congressional Testimony (September 4, 1991)",
+      author: "Warren Buffett",
+      type: "speech",
+      year: 1991,
+      topics: ["Life & Ethics"],
+      summary: "Buffett's unforgettable pledge before the U.S. House Subcommittee: 'Lose money for the firm, and I will be understanding. Lose a shred of reputation for the firm, and I will be ruthless.'",
+      sourceName: "U.S. Congressional Record / C-SPAN",
+      sourceUrl: "https://www.c-span.org/search/?searchtype=Videos&query=Warren+Buffett+Salomon",
+      featured: true
+    },
+    {
+      id: "speech-munger-talk1-harvard-1986",
+      title: "Talk One: Harvard School Commencement Speech — How to Guarantee a Life of Misery (1986)",
+      author: "Charlie Munger",
+      type: "speech",
+      year: 1986,
+      topics: ["Life & Ethics", "Psychology of Misjudgment"],
+      summary: "Applying Johnny Carson's inversion principle, Munger outlines the surefire prescriptions for misery—unreliability, envy, resentment, and refusing to learn from others' mistakes.",
+      sourceName: "Stripe Press (Free Online)",
+      sourceUrl: "https://www.stripe.press/poor-charlies-almanack/talk-one",
       featured: true
     },
     {
@@ -561,6 +849,18 @@
       sourceUrl: "https://openlibrary.org/search?q=Warren+Buffett%27s+Ground+Rules",
       featured: false
     },
+    {
+      id: "art-geico-1951",
+      title: "The Security I Like Best: GEICO (Commercial and Financial Chronicle, Dec. 1951)",
+      author: "Warren Buffett",
+      type: "article",
+      year: 1951,
+      topics: ["Economic Moats", "Compounding"],
+      summary: "Written at age 20 after an impromptu Saturday train trip to Washington, D.C. to interview Lorimer Davidson—Buffett's earliest published investment thesis.",
+      sourceName: "Open Library / Buffett Anthologies",
+      sourceUrl: "https://openlibrary.org/search?q=Tap+Dancing+to+Work+Carol+Loomis",
+      featured: true
+    },
 
     // ========================
     // ESSENTIAL BOOKS (BIBLIOGRAPHIC CARDS — ZERO COPYRIGHT RISK)
@@ -605,6 +905,20 @@
       sourceName: "Open Library",
       sourceUrl: "https://openlibrary.org/search?q=The+Intelligent+Investor+Benjamin+Graham",
       coverTheme: "navy",
+      featured: true
+    },
+    {
+      id: "book-security-analysis",
+      title: "Security Analysis (Buffett's Foundational Textbook)",
+      author: "Warren Buffett",
+      type: "book",
+      year: 1934,
+      publisher: "Benjamin Graham & David Dodd · McGraw-Hill",
+      topics: ["Capital Allocation", "Circle of Competence"],
+      summary: "The 1934 roadmap that Buffett read as a student at Columbia Business School under Graham and Dodd, establishing intrinsic value and margin of safety.",
+      sourceName: "Open Library",
+      sourceUrl: "https://openlibrary.org/search?q=Security+Analysis+Benjamin+Graham",
+      coverTheme: "slate",
       featured: true
     },
     {
@@ -676,37 +990,114 @@
       sourceUrl: "https://openlibrary.org/search?q=Common+Stocks+and+Uncommon+Profits+Philip+Fisher",
       coverTheme: "navy",
       featured: false
+    },
+    {
+      id: "book-outsiders",
+      title: "The Outsiders: Eight Unconventional CEOs (Recommended by Buffett)",
+      author: "Both",
+      type: "book",
+      year: 2012,
+      publisher: "William N. Thorndike · Harvard Business Review Press",
+      topics: ["Capital Allocation", "Compounding"],
+      summary: "#1 on Warren Buffett's 2012 recommended reading list—profiling eight master capital allocators including Tom Murphy, Henry Singleton, Katharine Graham, and Buffett himself.",
+      sourceName: "Open Library",
+      sourceUrl: "https://openlibrary.org/search?q=The+Outsiders+William+Thorndike",
+      coverTheme: "burgundy",
+      featured: false
+    },
+    {
+      id: "book-influence",
+      title: "Influence: The Psychology of Persuasion (Munger's Gift)",
+      author: "Charlie Munger",
+      type: "book",
+      year: 1984,
+      publisher: "Robert B. Cialdini · Harper Business",
+      topics: ["Psychology of Misjudgment", "Market Psychology"],
+      summary: "Charlie Munger was so grateful for Cialdini's foundational work on psychological triggers that he gifted Cialdini a share of Berkshire Hathaway Class A stock.",
+      sourceName: "Open Library",
+      sourceUrl: "https://openlibrary.org/search?q=Influence+Robert+Cialdini",
+      coverTheme: "brass",
+      featured: false
+    },
+    {
+      id: "book-business-adventures",
+      title: "Business Adventures: Twelve Classic Tales from Wall Street",
+      author: "Warren Buffett",
+      type: "book",
+      year: 1969,
+      publisher: "John Brooks · Open Road",
+      topics: ["Life & Ethics", "Market Psychology"],
+      summary: "When Bill Gates asked Warren Buffett for his favorite business book, Buffett lent him his own 1969 copy of John Brooks's timeless corporate essays.",
+      sourceName: "Open Library",
+      sourceUrl: "https://openlibrary.org/search?q=Business+Adventures+John+Brooks",
+      coverTheme: "espresso",
+      featured: false
+    },
+    {
+      id: "book-customers-yachts",
+      title: "Where Are the Customers' Yachts? (Buffett's Funniest Classic)",
+      author: "Warren Buffett",
+      type: "book",
+      year: 1940,
+      publisher: "Fred Schwed Jr. · Wiley",
+      topics: ["Market Psychology"],
+      summary: "Endorsed by Buffett in his 2006 annual letter as 'the funniest book ever written about investing,' skewering Wall Street fee extraction and short-term forecasting.",
+      sourceName: "Open Library",
+      sourceUrl: "https://openlibrary.org/search?q=Where+Are+the+Customers+Yachts+Fred+Schwed",
+      coverTheme: "navy",
+      featured: false
+    },
+    {
+      id: "book-few-lessons",
+      title: "A Few Lessons for Investors and Managers (Recommended in 2011 Letter)",
+      author: "Both",
+      type: "book",
+      year: 2012,
+      publisher: "Peter Bevelin · PCA Publications",
+      topics: ["Capital Allocation", "Economic Moats"],
+      summary: "Recommended by Buffett in his 2011 letter as a concise 81-page distillation of Berkshire Hathaway's investing and operating principles.",
+      sourceName: "Open Library",
+      sourceUrl: "https://openlibrary.org/search?q=A+Few+Lessons+for+Investors+and+Managers+Peter+Bevelin",
+      coverTheme: "forest",
+      featured: false
     }
   ];
 
-  // Generate individual Berkshire Hathaway Annual Shareholder Letters (1977–2024)
-  // linking directly to official berkshirehathaway.com URLs
+  // Generate individual Berkshire Hathaway Annual Shareholder Letters (1977–2025)
+  // linking directly to verified official berkshirehathaway.com URLs
   const berkshireLetters = [];
-  for (let year = 2024; year >= 1977; year--) {
+  for (let year = 2025; year >= 1977; year--) {
     let url;
     if (year <= 1997) {
       url = `https://www.berkshirehathaway.com/letters/${year}.html`;
+    } else if (year === 1998) {
+      url = "https://www.berkshirehathaway.com/letters/1998htm.html";
+    } else if (year === 2001 || year === 2002) {
+      url = `https://www.berkshirehathaway.com/letters/${year}pdf.pdf`;
     } else if (year >= 2003) {
       url = `https://www.berkshirehathaway.com/letters/${year}ltr.pdf`;
     } else {
-      // 1998–2002 use mixed htm/pdf naming on berkshirehathaway.com; link to official index
       url = "https://www.berkshirehathaway.com/letters/letters.html";
     }
 
     const custom = landmarkLetters[year];
     berkshireLetters.push({
       id: `brk-letter-${year}`,
-      title: `${year} Berkshire Hathaway Shareholder Letter`,
+      title: year === 2025
+        ? "2025 Berkshire Hathaway Shareholder Letter (Greg Abel — Carrying Forward Buffett & Munger)"
+        : `${year} Berkshire Hathaway Shareholder Letter`,
       author: year === 2015 ? "Both" : "Warren Buffett",
       type: "letter",
       year,
       topics: custom ? custom.topics : ["Capital Allocation", "Compounding"],
-      summary: custom
+      summary: year === 2025
+        ? "Greg Abel's inaugural Berkshire Hathaway annual letter reaffirming Buffett and Munger's decentralized culture, $370B+ fortress balance sheet, and permanent capital discipline."
+        : custom
         ? custom.summary
         : `Warren Buffett's ${year} annual letter to Berkshire Hathaway shareholders covering operating results, insurance float, intrinsic value, and long-term capital allocation.`,
       sourceName: "berkshirehathaway.com",
       sourceUrl: url,
-      featured: Boolean(custom)
+      featured: Boolean(custom) || year === 2025
     });
   }
 

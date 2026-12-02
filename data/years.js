@@ -56,5 +56,6 @@ window.ARCHIVE_YEARS = [
   { year: 1972, milestone: "Berkshire acquires See's Candies—the pivotal shift from 'cigar butts' to wonderful businesses with pricing power.", landmark: true },
   { year: 1969, milestone: "Buffett winds down Buffett Partnership Ltd. after 13 years of extraordinary compounding with zero down years.", landmark: true },
   { year: 1965, milestone: "Buffett Partnership takes controlling interest in Berkshire Hathaway.", landmark: true },
-  { year: 1956, milestone: "Warren Buffett founds Buffett Associates, Ltd. in Omaha at age 25, launching the Partnership Letters era.", landmark: true }
+  { year: 1956, milestone: "Warren Buffett founds Buffett Associates, Ltd. in Omaha at age 25, launching the Partnership Letters era.", landmark: true },
+  { year: 1951, milestone: "At age 20, Warren Buffett publishes 'The Security I Like Best' on GEICO after riding the train to Washington to meet Lorimer Davidson.", landmark: true }
 ];

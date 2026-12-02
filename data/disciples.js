@@ -368,5 +368,172 @@ window.ARCHIVE_DISCIPLES = [
         sourceUrl: "https://www.semperaugustus.com/"
       }
     ]
+  },
+  {
+    id: "terry-smith",
+    name: "Terry Smith",
+    initials: "TS",
+    firm: "Fundsmith",
+    role: "Founder & CEO",
+    connection: "Often called 'the English Warren Buffett'; distilled Buffett & Munger's quality-compounding ethos into three rules: 'Buy good companies, don't overpay, do nothing.'",
+    bio: "Founder of Fundsmith (2010), Terry Smith focuses exclusively on high-return-on-capital global businesses with durable intangible moats, publishing candid annual shareholder letters and AGM Q&As.",
+    works: [
+      {
+        id: "disc-smith-webinar-2026",
+        title: "Fundsmith Equity Fund Update Webinar (2026)",
+        type: "video",
+        year: 2026,
+        summary: "Terry Smith discusses portfolio discipline, running long-term winners, valuation discipline, and quality compounding.",
+        sourceName: "Fundsmith (Official YouTube)",
+        sourceUrl: "https://www.youtube.com/watch?v=0b2auwkUkLU",
+        youtubeId: "0b2auwkUkLU",
+        duration: "44:10"
+      },
+      {
+        id: "disc-smith-quality-2023",
+        title: "What I Look For When Screening For Quality Companies",
+        type: "video",
+        year: 2023,
+        summary: "Explains why return on capital employed, cash conversion, and Buffett's 'wonderful company at a fair price' rule drive long-term outperformance.",
+        sourceName: "YouTube Talk",
+        sourceUrl: "https://www.youtube.com/watch?v=YfkUKdNs7ug",
+        youtubeId: "YfkUKdNs7ug",
+        duration: "19:27"
+      },
+      {
+        id: "disc-smith-book-2020",
+        title: "Investing for Growth: How to Make Money by Only Buying the Best Companies in the World",
+        type: "book",
+        year: 2020,
+        summary: "Compilation of Terry Smith's sharpest essays on ROCE, share buybacks, accounting illusions, and long-term ownership.",
+        sourceName: "Open Library",
+        sourceUrl: "https://openlibrary.org/search?q=Investing+for+Growth+Terry+Smith"
+      },
+      {
+        id: "disc-smith-letters",
+        title: "Fundsmith Annual Letters to Shareholders (2011–Present)",
+        type: "letter",
+        year: 2025,
+        summary: "Official Fundsmith archive of Terry Smith's annual letters, owner's manual, and research essays.",
+        sourceName: "Fundsmith Official",
+        sourceUrl: "https://www.fundsmith.co.uk/news/"
+      }
+    ]
+  },
+  {
+    id: "prem-watsa",
+    name: "Prem Watsa",
+    initials: "PW",
+    firm: "Fairfax Financial Holdings",
+    role: "Founder & Chairman",
+    connection: "Widely known as 'the Warren Buffett of Canada'—modeled Fairfax Financial's decentralized insurance-float and value-investing architecture directly on Berkshire Hathaway.",
+    bio: "Since founding Fairfax Financial in 1985, Prem Watsa has built a global property-casualty insurance and investment conglomerate guided by Benjamin Graham's value discipline and Berkshire's decentralized culture.",
+    works: [
+      {
+        id: "disc-watsa-letter-2024",
+        title: "Fairfax Financial 2024 Annual Shareholders' Letter",
+        type: "letter",
+        year: 2025,
+        summary: "Prem Watsa's official annual shareholder letter detailing record underwriting profits, decentralized ownership culture, and long-term compounding.",
+        sourceName: "Fairfax Financial (Official PDF)",
+        sourceUrl: "https://www.fairfax.ca/wp-content/uploads/2025/03/FFH_Fairfax-Financials-Shareholders-Letter-2024-with-attachments.pdf"
+      },
+      {
+        id: "disc-watsa-archive",
+        title: "Fairfax Financial Annual Reports Archive (1985–Present)",
+        type: "letter",
+        year: 2024,
+        summary: "Complete official corporate archive of Fairfax Financial annual reports and guiding principles.",
+        sourceName: "Fairfax Financial",
+        sourceUrl: "https://www.fairfax.ca/financial-reports/"
+      }
+    ]
+  },
+  {
+    id: "lou-simpson",
+    name: "Lou Simpson",
+    initials: "LS",
+    firm: "GEICO / SQ Advisors",
+    role: "Former Chief Investment Officer, GEICO (1979–2010)",
+    connection: "Hand-picked by Warren Buffett to run GEICO's equity portfolio for 31 years, compounding at ~20% annually; Buffett called him 'a cinch to be inducted into the investment Hall of Fame.'",
+    bio: "Lou Simpson practiced ultra-concentrated, low-turnover investing in high-return businesses with shareholder-oriented managements, sharing his five enduring investing principles in interviews and Kellogg lectures.",
+    works: [
+      {
+        id: "disc-simpson-principles",
+        title: "Lou Simpson's Five Investing Principles (Berkshire 2004 Letter Tribute)",
+        type: "article",
+        year: 2004,
+        summary: "Warren Buffett's famous tribute in the 2004 Berkshire letter showcasing Simpson's 25-year GEICO track record and independent thinking.",
+        sourceName: "berkshirehathaway.com",
+        sourceUrl: "https://www.berkshirehathaway.com/letters/2004ltr.pdf"
+      },
+      {
+        id: "disc-simpson-profile",
+        title: "The Value Investors: Lessons from the World's Top Fund Managers (Lou Simpson Chapter)",
+        type: "book",
+        year: 2012,
+        summary: "In-depth study of Simpson's 'Think independently, invest in high-return businesses run for shareholders, pay only a reasonable price, invest for the long term, do not diversify excessively' philosophy.",
+        sourceName: "Open Library",
+        sourceUrl: "https://openlibrary.org/search?q=The+Value+Investors+Ronald+Chan"
+      }
+    ]
+  },
+  {
+    id: "thomas-russo",
+    name: "Thomas Russo",
+    initials: "TR",
+    firm: "Gardner Russo & Quinn",
+    role: "Managing Member",
+    connection: "Influenced by Warren Buffett's 1982 Stanford lecture; longtime Berkshire Hathaway shareholder who pioneered 'Capacity to Reinvest' and 'Capacity to Suffer' in global brand franchises.",
+    bio: "Thomas Russo has compounded capital for four decades by investing alongside family-controlled global consumer franchises capable of enduring short-term accounting pain to build multi-decade moats.",
+    works: [
+      {
+        id: "disc-russo-letters",
+        title: "Gardner Russo & Quinn — Semiannual Partner Letters & Insights",
+        type: "letter",
+        year: 2024,
+        summary: "Official firm essays on global brand compounding, agency costs, family-controlled governance, and the 'Capacity to Suffer'.",
+        sourceName: "Gardner Russo & Quinn",
+        sourceUrl: "https://www.gardnerrusso.com/"
+      },
+      {
+        id: "disc-russo-book-mention",
+        title: "Richer, Wiser, Happier (Thomas Russo, Munger & Buffett Insights)",
+        type: "book",
+        year: 2021,
+        summary: "William Green's acclaimed portrait of Buffett & Munger's greatest disciples—including Russo, Pabrai, Spier, Marks, and Sleep.",
+        sourceName: "Open Library",
+        sourceUrl: "https://openlibrary.org/search?q=Richer+Wiser+Happier+William+Green"
+      }
+    ]
+  },
+  {
+    id: "combs-weschler",
+    name: "Todd Combs & Ted Weschler",
+    initials: "CW",
+    firm: "Berkshire Hathaway",
+    role: "Investment Managers (and GEICO CEO)",
+    connection: "Hand-selected by Warren Buffett and Charlie Munger to manage billions of Berkshire's equity portfolio; Ted Weschler famously won two consecutive Buffett charity lunches.",
+    bio: "Representing the next generation of Berkshire capital allocators, Todd Combs and Ted Weschler brought deep fundamental research, Apple's initial Berkshire stake, and operational leadership to Omaha.",
+    works: [
+      {
+        id: "disc-cw-berkshire-tribute",
+        title: "Buffett's Annual Letter Notes on Todd Combs & Ted Weschler",
+        type: "letter",
+        year: 2012,
+        summary: "Warren Buffett's official shareholder letter commentary welcoming Combs and Weschler and highlighting their intellectual rigor and cultural fit.",
+        sourceName: "berkshirehathaway.com",
+        sourceUrl: "https://www.berkshirehathaway.com/letters/2012ltr.pdf"
+      },
+      {
+        id: "disc-cw-sec-13f",
+        title: "Berkshire Hathaway Official SEC Form 13F Portfolio Filings",
+        type: "article",
+        year: 2025,
+        summary: "Primary SEC EDGAR quarterly equity holdings disclosures reflecting Berkshire's combined investment portfolio.",
+        sourceName: "SEC EDGAR (Berkshire Hathaway)",
+        sourceUrl: "https://www.sec.gov/edgar/browse/?CIK=0001067983"
+      }
+    ]
   }
 ];
