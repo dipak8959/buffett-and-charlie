@@ -263,7 +263,11 @@
         <!-- Subtle Archival Quick-Jump Strip beneath Buffett TV -->
         <div class="tv-explore-strip" aria-label="Explore other archive sections">
           <div class="tv-explore-meta">
-            <span class="mono-tag">NON-COMMERCIAL ARCHIVE</span>
+            <button type="button" class="daily-trigger-pill" id="daily-briefing-btn" title="Open your 5-minute daily Omaha study briefing">
+              <span class="daily-pulse-dot" aria-hidden="true"></span>
+              <span>Today from Omaha</span>
+              <span class="daily-pill-streak" id="daily-trigger-streak">5-Min Ritual</span>
+            </button>
             <span class="tv-explore-note">Buffett TV continues playing in the floating mini-player whenever you switch tabs.</span>
           </div>
           <div class="tv-explore-links">
@@ -272,7 +276,7 @@
             <button type="button" class="topic-chip" data-section-target="dossiers">Dossiers &amp; Regimes</button>
             <button type="button" class="topic-chip" data-section-target="workshop">9 Workshop Tools</button>
             <button type="button" class="topic-chip" data-section-target="cases">24 Cases &amp; Simulator</button>
-            <button type="button" class="topic-chip" data-section-target="wisdom">Wisdom &amp; 25 Biases</button>
+            <button type="button" class="topic-chip" data-section-target="wisdom">Wisdom &amp; Latticework</button>
             <button type="button" class="topic-chip" data-section-target="books">42 Books</button>
             <button type="button" class="topic-chip" data-section-target="disciples">40 Disciples</button>
           </div>
@@ -1390,6 +1394,23 @@
       <span id="cmd-count">0 indexed items</span>
       <span class="cmd-hints"><kbd>&uarr;&darr;</kbd> Navigate &middot; <kbd>Enter</kbd> Jump &middot; <kbd>Esc</kbd> Close</span>
     </div>
+  </div>
+
+  <!-- "Today from Omaha" Daily 5-Minute Study Briefing Modal -->
+  <div class="daily-backdrop" id="daily-backdrop" hidden></div>
+  <div class="daily-modal" id="daily-modal" role="dialog" aria-modal="true" aria-label="Today from Omaha Daily Study Briefing" hidden>
+    <div class="daily-header">
+      <div>
+        <span class="mono-tag" id="daily-date-label">TODAY FROM OMAHA</span>
+        <h2 class="daily-title">Daily 5-Minute Omaha Briefing</h2>
+      </div>
+      <div class="daily-header-right">
+        <span class="daily-streak-badge" id="daily-streak-badge">0-Day Streak</span>
+        <button type="button" class="btn-outline btn-xs" id="daily-preview-btn" title="Preview another day's briefing rotation">Another Day &#8635;</button>
+        <button type="button" class="icon-btn" id="daily-close-btn" aria-label="Close Daily Briefing">&times;</button>
+      </div>
+    </div>
+    <div class="daily-body" id="daily-body" aria-live="polite"></div>
   </div>
 
   <!-- Data & Application Scripts -->

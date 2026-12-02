@@ -40,6 +40,7 @@
   const STORAGE_TV_NOTES = "bm_archive_tv_notes_v1";
   const STORAGE_SIM = "bm_archive_sim_v1";
   const STORAGE_MEMOS = "bm_archive_memos_v1";
+  const STORAGE_DAILY = "bm_archive_daily_v1";
   const TV_SPEEDS = [1, 1.25, 1.5, 1.75, 2];
 
   // Build quick lookup maps
@@ -106,6 +107,10 @@
     trackStake: 10000, // 1000 | 10000
     memos: loadMemos(),
     activeMemoId: null,
+    dailyBriefing: loadDailyBriefing(),
+    dailyOpen: false,
+    dailyOffset: 0,
+    dailyQuizChoice: null,
     empireSector: "all",
     empireScale: "linear", // "linear" | "log"
     empireMetric: "earnings", // "earnings" | "revenue"
@@ -436,7 +441,18 @@
     cmdCloseBtn: document.getElementById("cmd-close-btn"),
     cmdScopes: document.getElementById("cmd-scopes"),
     cmdResults: document.getElementById("cmd-results"),
-    cmdCount: document.getElementById("cmd-count")
+    cmdCount: document.getElementById("cmd-count"),
+
+    // "Today from Omaha" Daily Briefing Modal
+    dailyBriefingBtn: document.getElementById("daily-briefing-btn"),
+    dailyTriggerStreak: document.getElementById("daily-trigger-streak"),
+    dailyBackdrop: document.getElementById("daily-backdrop"),
+    dailyModal: document.getElementById("daily-modal"),
+    dailyDateLabel: document.getElementById("daily-date-label"),
+    dailyStreakBadge: document.getElementById("daily-streak-badge"),
+    dailyPreviewBtn: document.getElementById("daily-preview-btn"),
+    dailyCloseBtn: document.getElementById("daily-close-btn"),
+    dailyBody: document.getElementById("daily-body")
   };
 
   /* ========================================================================
@@ -603,6 +619,29 @@
   function saveMemos() {
     try {
       localStorage.setItem(STORAGE_MEMOS, JSON.stringify(state.memos || []));
+    } catch {
+      // Ignore storage quota errors
+    }
+  }
+
+  function loadDailyBriefing() {
+    try {
+      const raw = localStorage.getItem(STORAGE_DAILY);
+      const parsed = raw ? JSON.parse(raw) : null;
+      if (parsed && typeof parsed === "object") {
+        return {
+          completedDates: Array.isArray(parsed.completedDates) ? parsed.completedDates : [],
+          lastCompleted: parsed.lastCompleted || null,
+          bestStreak: Number(parsed.bestStreak) || 0
+        };
+      }
+    } catch {}
+    return { completedDates: [], lastCompleted: null, bestStreak: 0 };
+  }
+
+  function saveDailyBriefing() {
+    try {
+      localStorage.setItem(STORAGE_DAILY, JSON.stringify(state.dailyBriefing || { completedDates: [], lastCompleted: null, bestStreak: 0 }));
     } catch {
       // Ignore storage quota errors
     }
@@ -981,8 +1020,13 @@
       return;
     }
 
-    // Simple section route hash (e.g. #archive, #workshop, #dossiers, #regimes, #simulator, #wisdom, #biases)
+    // Simple section route hash (e.g. #archive, #workshop, #dossiers, #regimes, #simulator, #wisdom, #biases, #lattice, #daily)
     if (!raw.includes("=")) {
+      if (raw === "daily" || raw === "today") {
+        setActiveSection("buffett-tv", { skipHash: true, skipScroll: true, skipNavScroll: true });
+        openDailyBriefing();
+        return;
+      }
       if (SECTION_ALIASES[raw] || VALID_SECTIONS.has(raw)) {
         setActiveSection(raw, { skipHash: true });
       }
@@ -2399,6 +2443,7 @@
       const watchedVideos = Object.values(state.tvProgress || {}).filter((p) => p && p.watched).length;
       const simStats = computeSimulatorStats();
       const memoCount = (state.memos || []).length;
+      const dailyStats = computeDailyStreak(state.dailyBriefing);
       els.deskSummary.innerHTML = `
         <div class="desk-stat">
           <span class="desk-stat-num">${state.bookmarks.size}</span>
@@ -2417,12 +2462,12 @@
           <span class="desk-stat-lbl">Buffett's Chair</span>
         </div>
         <div class="desk-stat">
-          <span class="desk-stat-num">${memoCount}</span>
-          <span class="desk-stat-lbl">Company Memos</span>
+          <span class="desk-stat-num">${memoCount} / ${watchedVideos}</span>
+          <span class="desk-stat-lbl">Memos / Watched</span>
         </div>
         <div class="desk-stat">
-          <span class="desk-stat-num">${watchedVideos} / ${scoredCount}</span>
-          <span class="desk-stat-lbl">Watched / Checks</span>
+          <span class="desk-stat-num">${dailyStats.currentStreak}d (Best ${dailyStats.bestStreak}d)</span>
+          <span class="desk-stat-lbl">Daily Streak · ${scoredCount} Checks</span>
         </div>
       `;
     }
@@ -2453,6 +2498,7 @@
     const totalCards = FLASHCARD_BANK.length;
     const watchedCount = Object.values(state.tvProgress || {}).filter((p) => p && p.watched).length;
     const simStats = computeSimulatorStats();
+    const dailyStats = computeDailyStreak(state.dailyBriefing);
     const lines = [
       `# The Buffett & Munger Archive — Personal Study Notebook`,
       ``,
@@ -2462,6 +2508,7 @@
       `Buffett TV Broadcasts Watched: ${watchedCount}`,
       `Sit in Buffett's Chair Simulator: ${simStats.completed} / ${simStats.total}${simStats.completed > 0 ? ` (${simStats.overallPct}% — ${simStats.rankLabel})` : ""}`,
       `Saved Investment Memos: ${(state.memos || []).length}`,
+      `Today from Omaha Streak: ${dailyStats.currentStreak} days (Best: ${dailyStats.bestStreak} days · Total Days: ${dailyStats.totalDays})`,
       ``,
       `## Personal Study Notes`,
       ``,
@@ -2549,7 +2596,7 @@
     const dateStr = new Date().toISOString().slice(0, 10);
     const payload = {
       app: "buffett-and-munger-archive",
-      version: 5,
+      version: 6,
       exportedAt: new Date().toISOString(),
       bookmarks: Array.from(state.bookmarks),
       completedStudySteps: Array.from(state.completedStudySteps),
@@ -2559,7 +2606,8 @@
       tvProgress: state.tvProgress || {},
       tvNotes: state.tvNotes || [],
       simAnswers: state.simAnswers || {},
-      memos: state.memos || []
+      memos: state.memos || [],
+      dailyBriefing: state.dailyBriefing || { completedDates: [], lastCompleted: null, bestStreak: 0 }
     };
     triggerFileDownload(
       `buffett-munger-archive-backup-${dateStr}.json`,
@@ -2681,7 +2729,20 @@
         saveMemos();
       }
 
+      if (data.dailyBriefing && typeof data.dailyBriefing === "object") {
+        const validDates = Array.isArray(data.dailyBriefing.completedDates)
+          ? data.dailyBriefing.completedDates.filter((d) => typeof d === "string" && /^\d{4}-\d{2}-\d{2}$/.test(d))
+          : [];
+        state.dailyBriefing = {
+          completedDates: Array.from(new Set(validDates)),
+          lastCompleted: typeof data.dailyBriefing.lastCompleted === "string" ? data.dailyBriefing.lastCompleted : null,
+          bestStreak: Math.max(0, Number(data.dailyBriefing.bestStreak) || 0)
+        };
+        saveDailyBriefing();
+      }
+
       updateBookmarkUi();
+      updateDailyTriggerUi();
       renderCatalog();
       renderDossiers();
       renderRegimes();
@@ -6408,6 +6469,19 @@
       }
     });
 
+    idx.push({
+      id: "daily:briefing",
+      scope: "case",
+      badge: "DAILY RITUAL · 5 MIN",
+      title: "Today from Omaha — Daily Briefing & Mastery Streak",
+      subtitle: "1 Broadcast of the Day, 1 Case/Letter, 1 Munger Bias Watch & 1 Active-Recall Question",
+      keywords: "today from omaha daily briefing ritual streak morning study quiz",
+      featured: true,
+      action: () => {
+        openDailyBriefing();
+      }
+    });
+
     STUDY_PATHS.forEach((tr) => {
       idx.push({
         id: `track:${tr.id}`,
@@ -7467,6 +7541,353 @@
     }
   }
 
+  /* ========================================================================
+     Phase 5: "Today from Omaha" Daily Briefing & Local Mastery Streak
+     ======================================================================== */
+  function getDateKeyOffset(dayOffset = 0) {
+    const d = new Date();
+    d.setDate(d.getDate() + dayOffset);
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, "0");
+    const day = String(d.getDate()).padStart(2, "0");
+    return `${y}-${m}-${day}`;
+  }
+
+  function hashSeedString(str) {
+    let h = 2166136261;
+    for (let i = 0; i < str.length; i++) {
+      h ^= str.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return h >>> 0;
+  }
+
+  function computeDailyStreak(daily) {
+    const dates = Array.isArray(daily?.completedDates) ? daily.completedDates : [];
+    const set = new Set(dates);
+    const today = getDateKeyOffset(0);
+    const yesterday = getDateKeyOffset(-1);
+    const completedToday = set.has(today);
+
+    let currentStreak = 0;
+    let cursorOffset = completedToday ? 0 : set.has(yesterday) ? -1 : null;
+    if (cursorOffset !== null) {
+      while (set.has(getDateKeyOffset(cursorOffset))) {
+        currentStreak += 1;
+        cursorOffset -= 1;
+      }
+    }
+    const bestStreak = Math.max(Number(daily?.bestStreak) || 0, currentStreak);
+    return {
+      currentStreak,
+      bestStreak,
+      completedToday,
+      totalDays: set.size
+    };
+  }
+
+  function updateDailyTriggerUi() {
+    const stats = computeDailyStreak(state.dailyBriefing);
+    if (els.dailyTriggerStreak) {
+      if (stats.completedToday) {
+        els.dailyTriggerStreak.textContent = `✓ ${stats.currentStreak}-Day Streak`;
+      } else if (stats.currentStreak > 0) {
+        els.dailyTriggerStreak.textContent = `${stats.currentStreak}-Day Streak`;
+      } else {
+        els.dailyTriggerStreak.textContent = "5-Min Ritual";
+      }
+    }
+    if (els.dailyBriefingBtn) {
+      els.dailyBriefingBtn.classList.toggle("is-done-today", stats.completedToday);
+    }
+    if (els.dailyStreakBadge) {
+      els.dailyStreakBadge.textContent =
+        stats.currentStreak > 0
+          ? `${stats.currentStreak}-Day Streak${stats.bestStreak > stats.currentStreak ? ` · Best ${stats.bestStreak}` : ""}`
+          : "Start Your Streak";
+      els.dailyStreakBadge.classList.toggle("is-lit", stats.currentStreak > 0);
+    }
+  }
+
+  function openDailyBriefing() {
+    if (!els.dailyModal || !els.dailyBackdrop) return;
+    state.dailyOpen = true;
+    state.dailyOffset = 0;
+    state.dailyQuizChoice = null;
+    els.dailyBackdrop.hidden = false;
+    els.dailyModal.hidden = false;
+    renderDailyBriefing();
+    if (els.dailyCloseBtn) els.dailyCloseBtn.focus();
+  }
+
+  function closeDailyBriefing() {
+    if (!els.dailyModal || !els.dailyBackdrop) return;
+    state.dailyOpen = false;
+    els.dailyBackdrop.hidden = true;
+    els.dailyModal.hidden = true;
+    if (
+      (window.location.hash === "#daily" || window.location.hash === "#today") &&
+      window.history &&
+      typeof window.history.replaceState === "function"
+    ) {
+      window.history.replaceState(null, "", `#${state.activeSection || "buffett-tv"}`);
+    }
+  }
+
+  function buildDailyRecallChoices(card, seed) {
+    const samePool = FLASHCARD_BANK.filter((c) => c.id !== card.id && c.deck === card.deck);
+    const fallbackPool = FLASHCARD_BANK.filter((c) => c.id !== card.id);
+    const pool = samePool.length >= 3 ? samePool : fallbackPool;
+    const distractors = [];
+    const used = new Set([card.answerTitle]);
+    for (let step = 0; step < pool.length && distractors.length < 3; step++) {
+      const idx = (seed + step * 7 + 3) % pool.length;
+      const cand = pool[idx];
+      if (cand && !used.has(cand.answerTitle)) {
+        used.add(cand.answerTitle);
+        distractors.push(cand.answerTitle);
+      }
+    }
+    const all = [card.answerTitle, ...distractors];
+    // Deterministic permutation from seed
+    for (let i = all.length - 1; i > 0; i--) {
+      const j = (seed + i * 13) % (i + 1);
+      [all[i], all[j]] = [all[j], all[i]];
+    }
+    return all;
+  }
+
+  function renderDailyBriefing() {
+    if (!els.dailyBody) return;
+    const isToday = state.dailyOffset === 0;
+    const dateKey = getDateKeyOffset(state.dailyOffset);
+    const seed = hashSeedString(`omaha-daily-${dateKey}`);
+    const stats = computeDailyStreak(state.dailyBriefing);
+
+    updateDailyTriggerUi();
+
+    if (els.dailyDateLabel) {
+      const dateObj = new Date(`${dateKey}T12:00:00`);
+      const pretty = dateObj.toLocaleDateString("en-US", {
+        weekday: "short",
+        month: "short",
+        day: "numeric",
+        year: "numeric"
+      });
+      els.dailyDateLabel.textContent = isToday
+        ? `TODAY FROM OMAHA · ${pretty.toUpperCase()}`
+        : `ARCHIVAL ROTATION PREVIEW · ${pretty.toUpperCase()}`;
+    }
+
+    // 1. Broadcast of the Day (from 188 YouTube videos)
+    const videoPool = CATALOG.filter((item) => item.youtubeId);
+    const dailyVideo = videoPool[seed % Math.max(1, videoPool.length)];
+
+    // 2. Case Study or Letter of the Day
+    const useCase = seed % 2 === 0 && CASE_STUDIES.length > 0;
+    const letterPool = CATALOG.filter((item) => item.type === "letter" || item.type === "article");
+    const dailyCase = useCase ? CASE_STUDIES[(seed >>> 3) % CASE_STUDIES.length] : null;
+    const dailyLetter = !useCase && letterPool.length > 0 ? letterPool[(seed >>> 3) % letterPool.length] : null;
+
+    // 3. Munger Tendency to Watch For Today
+    const dailyBias = MISJUDGMENT_25.length > 0 ? MISJUDGMENT_25[(seed >>> 5) % MISJUDGMENT_25.length] : null;
+
+    // 4. 1-Question Active-Recall Check (from 135-card FLASHCARD_BANK)
+    const dailyCard = FLASHCARD_BANK.length > 0 ? FLASHCARD_BANK[(seed >>> 7) % FLASHCARD_BANK.length] : null;
+    const choices = dailyCard ? buildDailyRecallChoices(dailyCard, seed) : [];
+    const answered = state.dailyQuizChoice;
+    const isCorrect = answered && dailyCard && answered === dailyCard.answerTitle;
+
+    const doneBanner =
+      isToday && stats.completedToday
+        ? `
+      <div class="daily-complete-banner">
+        <strong>&#10003; Today's Omaha Briefing Completed</strong>
+        <span>Streak active: ${stats.currentStreak} ${stats.currentStreak === 1 ? "day" : "days"} (${stats.totalDays} total days studied). Return tomorrow for a fresh rotation!</span>
+      </div>
+    `
+        : "";
+
+    els.dailyBody.innerHTML = `
+      ${doneBanner}
+      <div class="daily-grid">
+        ${
+          dailyVideo
+            ? `
+          <article class="daily-card">
+            <span class="mono-tag">01 &middot; BROADCAST OF THE DAY &middot; ${dailyVideo.year}</span>
+            <h3 class="daily-card-title">${escapeHtml(dailyVideo.title)}</h3>
+            <p class="daily-card-meta">${escapeHtml(dailyVideo.author)} &middot; ${escapeHtml(dailyVideo.sourceName)}${dailyVideo.duration ? ` &middot; ${escapeHtml(dailyVideo.duration)}` : ""}</p>
+            <p class="daily-card-body">${escapeHtml(dailyVideo.summary || "Official archival broadcast on Buffett TV.")}</p>
+            <div class="daily-card-actions">
+              <button type="button" class="btn-primary btn-sm" id="daily-watch-btn">&#9654; Tune In on Buffett TV</button>
+            </div>
+          </article>
+        `
+            : ""
+        }
+
+        ${
+          dailyCase
+            ? `
+          <article class="daily-card">
+            <span class="mono-tag">02 &middot; CASE STUDY OF THE DAY &middot; ${dailyCase.year}</span>
+            <h3 class="daily-card-title">${escapeHtml(dailyCase.company)}</h3>
+            <p class="daily-card-meta">${escapeHtml(dailyCase.archetypeLabel || "Landmark Deal")} &middot; ${escapeHtml(dailyCase.capitalContext || "")}</p>
+            <p class="daily-card-body">${escapeHtml(dailyCase.lesson || dailyCase.economics || "")}</p>
+            <div class="daily-card-actions">
+              <button type="button" class="btn-outline btn-sm" id="daily-case-btn">Open Case Study &rarr;</button>
+              ${
+                dailyCase.sourceUrl
+                  ? `<a href="${escapeHtml(dailyCase.sourceUrl)}" target="_blank" rel="noopener noreferrer" class="btn-outline btn-sm">Primary Source &#8599;</a>`
+                  : ""
+              }
+            </div>
+          </article>
+        `
+            : dailyLetter
+              ? `
+          <article class="daily-card">
+            <span class="mono-tag">02 &middot; PRIMARY READING OF THE DAY &middot; ${dailyLetter.year}</span>
+            <h3 class="daily-card-title">${escapeHtml(dailyLetter.title)}</h3>
+            <p class="daily-card-meta">${escapeHtml(dailyLetter.author)} &middot; ${escapeHtml(dailyLetter.sourceName)}</p>
+            <p class="daily-card-body">${escapeHtml(dailyLetter.summary || "")}</p>
+            <div class="daily-card-actions">
+              <a href="${escapeHtml(dailyLetter.sourceUrl)}" target="_blank" rel="noopener noreferrer" class="btn-primary btn-sm">Read Official Primary Source &#8599;</a>
+            </div>
+          </article>
+        `
+              : ""
+        }
+
+        ${
+          dailyBias
+            ? `
+          <article class="daily-card">
+            <span class="mono-tag">03 &middot; MUNGER TENDENCY WATCH &middot; #${String(dailyBias.num).padStart(2, "0")}</span>
+            <h3 class="daily-card-title">${escapeHtml(dailyBias.name)}</h3>
+            <p class="daily-card-body"><strong>Watch Out For:</strong> ${escapeHtml(dailyBias.investingTrap)}</p>
+            <p class="daily-card-antidote"><strong>Today's Antidote:</strong> ${escapeHtml(dailyBias.antidote)}</p>
+            <div class="daily-card-actions">
+              <button type="button" class="btn-outline btn-sm" id="daily-bias-btn">Inspect in 25 Misjudgments &rarr;</button>
+            </div>
+          </article>
+        `
+            : ""
+        }
+
+        ${
+          dailyCard
+            ? `
+          <article class="daily-card daily-quiz-card">
+            <span class="mono-tag">04 &middot; 1-QUESTION ACTIVE-RECALL CHECK</span>
+            <h3 class="daily-card-title">${escapeHtml(dailyCard.promptLead || "Identify the Omaha Concept")}</h3>
+            <p class="daily-card-body">${escapeHtml(dailyCard.promptBody)}</p>
+            <div class="daily-quiz-choices">
+              ${choices
+                .map((choice) => {
+                  const chosen = answered === choice;
+                  const right = choice === dailyCard.answerTitle;
+                  const cls = answered
+                    ? right
+                      ? "is-correct"
+                      : chosen
+                        ? "is-wrong"
+                        : "is-dim"
+                    : "";
+                  return `
+                    <button
+                      type="button"
+                      class="daily-quiz-btn ${cls}"
+                      data-daily-choice="${escapeHtml(choice)}"
+                      ${answered ? "disabled" : ""}
+                    >
+                      ${escapeHtml(choice)}
+                    </button>
+                  `;
+                })
+                .join("")}
+            </div>
+            ${
+              answered
+                ? `
+              <div class="daily-quiz-feedback ${isCorrect ? "is-correct" : "is-wrong"}">
+                <strong>${isCorrect ? "✓ Sharp Omaha Recall!" : `Answer: ${escapeHtml(dailyCard.answerTitle)}`}</strong>
+                <p>${escapeHtml(dailyCard.detail || "")}</p>
+              </div>
+            `
+                : ""
+            }
+          </article>
+        `
+            : ""
+        }
+      </div>
+    `;
+
+    const watchBtn = els.dailyBody.querySelector("#daily-watch-btn");
+    if (watchBtn && dailyVideo) {
+      watchBtn.addEventListener("click", () => {
+        closeDailyBriefing();
+        selectVideoOnTv(dailyVideo, { autoPlay: true });
+        setActiveSection("buffett-tv");
+      });
+    }
+
+    const caseBtn = els.dailyBody.querySelector("#daily-case-btn");
+    if (caseBtn && dailyCase) {
+      caseBtn.addEventListener("click", () => {
+        closeDailyBriefing();
+        state.caseArchetypeFilter = "all";
+        setSelectedYear(dailyCase.year);
+        renderCaseStudies();
+        setCasesSubTab("cases");
+        setActiveSection("cases");
+      });
+    }
+
+    const biasBtn = els.dailyBody.querySelector("#daily-bias-btn");
+    if (biasBtn && dailyBias) {
+      biasBtn.addEventListener("click", () => {
+        closeDailyBriefing();
+        state.biasCategoryFilter = "all";
+        state.biasSearchQuery = dailyBias.name;
+        if (els.biasSearch) els.biasSearch.value = dailyBias.name;
+        renderMisjudgmentAtlas();
+        setConcordanceMode("biases");
+        setActiveSection("wisdom");
+      });
+    }
+
+    els.dailyBody.querySelectorAll("[data-daily-choice]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        if (state.dailyQuizChoice) return;
+        state.dailyQuizChoice = btn.dataset.dailyChoice;
+        // Mark today's daily ritual complete and update streak when answering today's briefing
+        if (isToday) {
+          const todayKey = getDateKeyOffset(0);
+          const dates = Array.isArray(state.dailyBriefing?.completedDates)
+            ? [...state.dailyBriefing.completedDates]
+            : [];
+          if (!dates.includes(todayKey)) {
+            dates.push(todayKey);
+          }
+          const tempDaily = {
+            completedDates: dates,
+            lastCompleted: todayKey,
+            bestStreak: Number(state.dailyBriefing?.bestStreak) || 0
+          };
+          const newStats = computeDailyStreak(tempDaily);
+          tempDaily.bestStreak = newStats.bestStreak;
+          state.dailyBriefing = tempDaily;
+          saveDailyBriefing();
+          renderNotebookPanel();
+        }
+        renderDailyBriefing();
+      });
+    });
+  }
+
   function registerServiceWorker() {
     if ("serviceWorker" in navigator && window.location.protocol !== "file:") {
       window.addEventListener("load", () => {
@@ -7480,6 +7901,24 @@
   function bindEvents() {
     // Theme toggle
     els.themeToggleBtn.addEventListener("click", toggleTheme);
+
+    // "Today from Omaha" Daily Briefing modal controls
+    if (els.dailyBriefingBtn) {
+      els.dailyBriefingBtn.addEventListener("click", openDailyBriefing);
+    }
+    if (els.dailyCloseBtn) {
+      els.dailyCloseBtn.addEventListener("click", closeDailyBriefing);
+    }
+    if (els.dailyBackdrop) {
+      els.dailyBackdrop.addEventListener("click", closeDailyBriefing);
+    }
+    if (els.dailyPreviewBtn) {
+      els.dailyPreviewBtn.addEventListener("click", () => {
+        state.dailyOffset = (state.dailyOffset || 0) - 1;
+        state.dailyQuizChoice = null;
+        renderDailyBriefing();
+      });
+    }
 
     // Masthead Universal Search button (Cmd/Ctrl + K)
     els.quickSearchBtn.addEventListener("click", openCommandPalette);
@@ -8333,7 +8772,11 @@
         setActiveSection("archive");
         els.globalSearch.focus();
       } else if (e.key === "Escape") {
-        closeDrawer();
+        if (state.dailyOpen) {
+          closeDailyBriefing();
+        } else {
+          closeDrawer();
+        }
       }
     });
   }
@@ -8373,6 +8816,7 @@
     renderDisciples();
     buildUniversalIndex();
     updateBookmarkUi();
+    updateDailyTriggerUi();
     setDrawerTab("saved");
     bindEvents();
     applyUrlHashState();
