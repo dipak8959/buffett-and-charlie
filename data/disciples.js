@@ -1,5 +1,5 @@
 /**
- * Notable Disciples & Superinvestors of Graham-and-Doddsville — Organized by Person (22 Investors)
+ * Notable Disciples & Superinvestors of Graham-and-Doddsville — Organized by Person (28 Investors)
  * Grouped by lineage category:
  *  - "compounders"     (Modern Value & Quality Compounders)
  *  - "superinvestors"  (1984 Original Superinvestors of Graham-and-Doddsville)
@@ -864,6 +864,220 @@ window.ARCHIVE_DISCIPLES = [
         summary: "Synthesis of two decades interviewing Buffett & Munger's greatest disciples—including Munger, Pabrai, Marks, Sleep, Spier, and Russo.",
         sourceName: "Open Library",
         sourceUrl: "https://openlibrary.org/search?q=Richer+Wiser+Happier+William+Green"
+      }
+    ]
+  },
+  {
+    id: "peter-kaufman",
+    name: "Peter D. Kaufman",
+    initials: "PK",
+    firm: "Glenair · Editor of Poor Charlie's Almanack",
+    role: "Chairman & CEO",
+    group: "educators",
+    connection: "Charlie Munger's longtime close friend, fellow Daily Journal board director, and the creator and editor of 'Poor Charlie's Almanack'.",
+    bio: "Chairman and CEO of aerospace interconnect leader Glenair, Peter Kaufman spent decades studying multidisciplinary mental models alongside Charlie Munger—translating evolutionary biology, physics, and reciprocation into business leadership.",
+    works: [
+      {
+        id: "disc-kaufman-calpoly-2016",
+        title: "The Multidisciplinary Approach to Thinking — Cal Poly Lecture",
+        type: "video",
+        year: 2016,
+        summary: "Peter Kaufman's celebrated lecture synthesizing the 'Three Buckets of Knowledge' (inorganic, organic, human history), reciprocation, and the mirrored-reciprocation principle.",
+        sourceName: "Cal Poly Archive (YouTube)",
+        sourceUrl: "https://www.youtube.com/watch?v=V8pYUCqpeM8",
+        youtubeId: "V8pYUCqpeM8",
+        duration: "59:45"
+      },
+      {
+        id: "disc-kaufman-winwin-2023",
+        title: "The Ultimate Win-Win Man & Multidisciplinary Thinking",
+        type: "video",
+        year: 2023,
+        summary: "Kaufman explains how going first with kindness, transparency, and fairness builds unstoppable compounding in business and personal relationships.",
+        sourceName: "YouTube Lecture",
+        sourceUrl: "https://www.youtube.com/watch?v=8XfsnITPJB4",
+        youtubeId: "8XfsnITPJB4",
+        duration: "48:20"
+      },
+      {
+        id: "disc-kaufman-pca",
+        title: "Poor Charlie's Almanack (Edited & Compiled by Peter D. Kaufman)",
+        type: "book",
+        year: 2005,
+        summary: "Kaufman's labor-of-love tribute preserving Charlie Munger's 11 landmark talks for generations—now hosted free online by Stripe Press.",
+        sourceName: "Stripe Press (Free Online)",
+        sourceUrl: "https://www.stripe.press/poor-charlies-almanack"
+      }
+    ]
+  },
+  {
+    id: "bill-ackman",
+    name: "Bill Ackman",
+    initials: "BA",
+    firm: "Pershing Square Capital Management",
+    role: "Founder & CEO",
+    group: "compounders",
+    connection: "Studied Warren Buffett closely from his twenties—asking a memorable question at the 1998 Berkshire AGM—and models Pershing Square's concentrated, durable-cash-flow strategy directly on Buffett.",
+    bio: "Founder of Pershing Square Capital Management and Pershing Square Holdings, Bill Ackman invests in a concentrated portfolio of simple, predictable, free-cash-flow-generative North American businesses.",
+    works: [
+      {
+        id: "disc-ackman-brk-1998",
+        title: "Bill Ackman's 1998 Question to Warren Buffett & Charlie Munger at Berkshire AGM",
+        type: "video",
+        year: 1998,
+        summary: "Archival Omaha footage of a young Bill Ackman asking Buffett and Munger about portfolio sizing, concentration, and evaluating financial businesses.",
+        sourceName: "Berkshire AGM Archive (YouTube)",
+        sourceUrl: "https://www.youtube.com/watch?v=A6FH44-BAiY",
+        youtubeId: "A6FH44-BAiY",
+        duration: "8:15"
+      },
+      {
+        id: "disc-ackman-fcf-2023",
+        title: "Free Cash Flow Is All You Should Care About in Business Valuation",
+        type: "video",
+        year: 2023,
+        summary: "Ackman breaks down Buffett's owner-earnings philosophy—why simple, predictable, dominant franchises with high barriers to entry drive long-term compounding.",
+        sourceName: "YouTube Interview",
+        sourceUrl: "https://www.youtube.com/watch?v=ZHQhXedaPl4",
+        youtubeId: "ZHQhXedaPl4",
+        duration: "24:40"
+      },
+      {
+        id: "disc-ackman-incentives-2022",
+        title: "Short Selling, Perverse Incentives & Market Bubbles",
+        type: "video",
+        year: 2022,
+        summary: "Candid reflections on asymmetric downside in short selling, reading incentives, and returning strictly to long-only quality compounding.",
+        sourceName: "YouTube Talk",
+        sourceUrl: "https://www.youtube.com/watch?v=xeEgm8g3Q0k",
+        youtubeId: "xeEgm8g3Q0k",
+        duration: "19:30"
+      },
+      {
+        id: "disc-ackman-psh-2025",
+        title: "Pershing Square Holdings, Ltd. — Official 2025 Annual Report & Shareholder Letter",
+        type: "letter",
+        year: 2025,
+        summary: "Detailed annual letter analyzing concentrated quality businesses, permanent capital structure, share repurchases, and building a Berkshire-inspired holding company.",
+        sourceName: "pershingsquareholdings.com (PDF)",
+        sourceUrl: "https://assets.pershingsquareholdings.com/wp-content/uploads/2026/02/18175039/Pershing-Square-Holdings-Ltd.-2025-Annual-Report.pdf"
+      }
+    ]
+  },
+  {
+    id: "chris-davis",
+    name: "Christopher C. Davis",
+    initials: "CD",
+    firm: "Davis Advisors · Berkshire Hathaway Board",
+    role: "Chairman & Portfolio Manager",
+    group: "berkshire",
+    connection: "Serves directly on the Board of Directors of both Berkshire Hathaway and The Coca-Cola Company; third-generation value investor deeply shaped by Buffett and Munger's stewardship ethos.",
+    bio: "Chairman of Davis Advisors and grandson of legendary insurance investor Shelby Cullom Davis, Chris Davis champions multi-decade business ownership, rigorous post-mortems ('the Wall of Mistakes'), and institutional stewardship.",
+    works: [
+      {
+        id: "disc-davis-letters",
+        title: "Davis Advisors — Official Shareholder Letters & Investment Commentary",
+        type: "letter",
+        year: 2025,
+        summary: "Decades of candid semi-annual and annual shareholder letters covering durable banks, compounders, capital allocation, and staying resilient through cycles.",
+        sourceName: "davisadvisors.com",
+        sourceUrl: "https://www.davisadvisors.com/"
+      },
+      {
+        id: "disc-davis-stewardship-2023",
+        title: "Value Investing, Culture & a Legacy of Stewardship (Long-Form Interview)",
+        type: "article",
+        year: 2023,
+        summary: "Chris Davis discusses Davis Advisors' framed 'Wall of Mistakes', long-term stewardship inspired by Tom Gayner and Buffett, and evaluating corporate culture.",
+        sourceName: "Investing the Templeton Way",
+        sourceUrl: "https://www.investingthetempletonway.com/chris-davis-value-investing-and-a-legacy-of-stewardship/"
+      },
+      {
+        id: "disc-davis-dynasty-book",
+        title: "The Davis Dynasty: Fifty Years of Successful Investing on Wall Street",
+        type: "book",
+        year: 2001,
+        summary: "John Rothchild's chronicle of three generations of the Davis family applying Graham-and-Buffett discipline to insurance and financial compounders.",
+        sourceName: "Open Library",
+        sourceUrl: "https://openlibrary.org/search?q=The+Davis+Dynasty+John+Rothchild"
+      }
+    ]
+  },
+  {
+    id: "lawrence-cunningham",
+    name: "Lawrence A. Cunningham",
+    initials: "LC",
+    firm: "Quality Shareholders Initiative · Author",
+    role: "Professor & Authorized Berkshire Editor",
+    group: "educators",
+    connection: "Hand-selected by Warren Buffett in 1997 to edit 'The Essays of Warren Buffett', turning decades of Berkshire annual letters into the definitive corporate governance syllabus.",
+    bio: "Legal scholar, corporate governance authority, and Vice Chairman of Constellation Software, Lawrence Cunningham has documented Berkshire Hathaway's decentralized trust model across five landmark books.",
+    works: [
+      {
+        id: "disc-cunningham-essays",
+        title: "The Essays of Warren Buffett: Lessons for Corporate America",
+        type: "book",
+        year: 1997,
+        summary: "The Buffett-endorsed thematic synthesis of Berkshire's shareholder letters—widely assigned in law and business schools worldwide.",
+        sourceName: "Open Library",
+        sourceUrl: "https://openlibrary.org/search?q=The+Essays+of+Warren+Buffett+Cunningham"
+      },
+      {
+        id: "disc-cunningham-beyond",
+        title: "Berkshire Beyond Buffett: The Enduring Value of Values",
+        type: "book",
+        year: 2014,
+        summary: "Deep dive into Berkshire's permanent decentralized culture and why its operating subsidiaries thrive without headquarters bureaucracy.",
+        sourceName: "Open Library",
+        sourceUrl: "https://openlibrary.org/search?q=Berkshire+Beyond+Buffett+Cunningham"
+      },
+      {
+        id: "disc-cunningham-qs",
+        title: "Quality Shareholders: How the Best Managers Attract and Keep Them",
+        type: "book",
+        year: 2020,
+        summary: "Quantifies Warren Buffett's insight that companies earn the shareholder base they deserve—and why concentrated, patient owners boost long-term returns.",
+        sourceName: "Open Library",
+        sourceUrl: "https://openlibrary.org/search?q=Quality+Shareholders+Lawrence+Cunningham"
+      }
+    ]
+  },
+  {
+    id: "gautam-baid",
+    name: "Gautam Baid",
+    initials: "GB",
+    firm: "Stellar Wealth Partners",
+    role: "Founder & Managing Partner",
+    group: "compounders",
+    connection: "Modeled Stellar Wealth Partners directly on the 1956 Buffett Partnership zero-management-fee structure and authored 'The Joys of Compounding' synthesizing Buffett and Munger's wisdom.",
+    bio: "Managing Partner of Stellar Wealth Partners India Fund, Gautam Baid combines Warren Buffett's business-quality checklist with Charlie Munger's multidisciplinary reading discipline and behavioral resilience.",
+    works: [
+      {
+        id: "disc-baid-joys-book",
+        title: "The Joys of Compounding: The Passionate Pursuit of Lifelong Learning",
+        type: "book",
+        year: 2020,
+        summary: "Holistic synthesis of Warren Buffett, Charlie Munger, and Benjamin Graham's timeless principles on compounding knowledge, capital, and character.",
+        sourceName: "Open Library",
+        sourceUrl: "https://openlibrary.org/search?q=The+Joys+of+Compounding+Gautam+Baid"
+      },
+      {
+        id: "disc-baid-making-book",
+        title: "The Making of a Value Investor: What a Bear Market Taught Me",
+        type: "book",
+        year: 2023,
+        summary: "Real-time investment diary documenting behavioral lessons, drawdowns, and process discipline through a severe bear market.",
+        sourceName: "Open Library",
+        sourceUrl: "https://openlibrary.org/search?q=The+Making+of+a+Value+Investor+Gautam+Baid"
+      },
+      {
+        id: "disc-baid-owners-manual",
+        title: "Stellar Wealth Partners — Owner's Manual (Buffett Partnership Model)",
+        type: "letter",
+        year: 2024,
+        summary: "Directly inspired by Berkshire Hathaway's 1996 Owner's Manual, outlining partner alignment, skin in the game, and long-term capital compounding.",
+        sourceName: "stellarwealthindia.com",
+        sourceUrl: "https://stellarwealthindia.com/owners-manual/"
       }
     ]
   }

@@ -25,9 +25,11 @@
       <nav class="main-nav" aria-label="Primary navigation">
         <a href="#buffett-tv" class="nav-link">Buffett TV</a>
         <a href="#archive-catalog" class="nav-link">Archive</a>
+        <a href="#study-paths" class="nav-link">Study</a>
+        <a href="#case-studies" class="nav-link">Cases</a>
+        <a href="#misjudgment-atlas" class="nav-link">25 Biases</a>
         <a href="#books-shelf" class="nav-link">Books</a>
         <a href="#notable-disciples" class="nav-link">Disciples</a>
-        <a href="#colophon" class="nav-link">Licensing</a>
       </nav>
 
       <div class="masthead-actions">
@@ -271,7 +273,77 @@
       </div>
     </section>
 
-    <!-- 4. Essential Books Shelf (CSS Clothbound Typographic Covers) -->
+    <!-- 4. Guided Study Paths (Curated Curricula with Local Progress Tracking) -->
+    <section class="section study-section" id="study-paths">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <p class="section-kicker">CURATED CURRICULA &middot; 6 STRUCTURED TRACKS &middot; LOCAL PROGRESS SAVED</p>
+            <h2 class="section-title">Guided Study Paths</h2>
+          </div>
+          <div class="study-overall-pill" id="study-overall-pill">0 / 42 sessions completed</div>
+        </div>
+
+        <div class="study-track-tabs" id="study-track-tabs" role="tablist" aria-label="Select a study path"></div>
+        <div class="study-stage" id="study-stage" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- 5. Iconic Berkshire Hathaway Case Studies (1951–2020) -->
+    <section class="section cases-section" id="case-studies">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <p class="section-kicker">16 LANDMARK INVESTMENTS &middot; CLICK ANY YEAR TO JUMP THE TIME RAIL</p>
+            <h2 class="section-title">Berkshire Investment Case Studies</h2>
+          </div>
+          <div class="type-tabs" id="case-filter-tabs" role="tablist" aria-label="Filter case studies by archetype">
+            <button type="button" class="filter-tab active" data-archetype="all" role="tab" aria-selected="true">All 16 Deals</button>
+            <button type="button" class="filter-tab" data-archetype="moat" role="tab" aria-selected="false">Economic Moats</button>
+            <button type="button" class="filter-tab" data-archetype="value" role="tab" aria-selected="false">Deep Value</button>
+            <button type="button" class="filter-tab" data-archetype="turnaround" role="tab" aria-selected="false">Turnarounds &amp; Lessons</button>
+            <button type="button" class="filter-tab" data-archetype="international" role="tab" aria-selected="false">International</button>
+          </div>
+        </div>
+        <div class="cases-grid" id="cases-grid"></div>
+      </div>
+    </section>
+
+    <!-- 6. Charlie Munger's 25 Standard Causes of Human Misjudgment Atlas -->
+    <section class="section misjudgment-section" id="misjudgment-atlas">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <p class="section-kicker">INTERACTIVE MENTAL MODEL CHECKLIST &middot; TALK ELEVEN COMPANION</p>
+            <h2 class="section-title">Munger's 25 Tendencies of Human Misjudgment</h2>
+          </div>
+          <a href="https://www.stripe.press/poor-charlies-almanack/talk-eleven" target="_blank" rel="noopener noreferrer" class="btn-outline btn-sm">
+            Read Talk Eleven Free (Stripe Press) &#8599;
+          </a>
+        </div>
+
+        <div class="bias-controls">
+          <div class="type-tabs" id="bias-category-tabs" role="tablist" aria-label="Filter tendencies by category">
+            <button type="button" class="filter-tab active" data-category="all" role="tab" aria-selected="true">All 25</button>
+            <button type="button" class="filter-tab" data-category="incentives" role="tab" aria-selected="false">Incentives &amp; Social</button>
+            <button type="button" class="filter-tab" data-category="cognitive" role="tab" aria-selected="false">Cognitive Biases</button>
+            <button type="button" class="filter-tab" data-category="emotional" role="tab" aria-selected="false">Emotional Traps</button>
+            <button type="button" class="filter-tab" data-category="systemic" role="tab" aria-selected="false">Systemic &amp; Lollapalooza</button>
+          </div>
+          <input
+            type="search"
+            id="bias-search"
+            class="bias-search-input"
+            placeholder="Filter tendencies (e.g. incentive, envy, social proof, Lollapalooza)..."
+            aria-label="Filter Charlie Munger's 25 tendencies"
+          />
+        </div>
+
+        <div class="bias-grid" id="bias-grid"></div>
+      </div>
+    </section>
+
+    <!-- 7. Essential Books Shelf (CSS Clothbound Typographic Covers) -->
     <section class="section books-section" id="books-shelf">
       <div class="container">
         <div class="section-header">
@@ -289,12 +361,12 @@
       </div>
     </section>
 
-    <!-- 5. Notable Disciples — Organized by Person -->
+    <!-- 8. Notable Disciples — Organized by Person -->
     <section class="section disciples-section" id="notable-disciples">
       <div class="container">
         <div class="section-header">
           <div>
-            <p class="section-kicker">THE OMAHA LINEAGE &middot; 23 INVESTORS ORGANIZED BY PERSON</p>
+            <p class="section-kicker">THE OMAHA LINEAGE &middot; 28 INVESTORS ORGANIZED BY PERSON</p>
             <h2 class="section-title">Notable Disciples &amp; Superinvestors</h2>
           </div>
           <p class="section-note" id="disciples-year-note">Books, annual letters, videos, and essays from investors shaped by Buffett &amp; Munger.</p>
@@ -405,9 +477,10 @@
           <h3 class="colophon-heading">Primary Official Sources</h3>
           <ul class="colophon-links">
             <li><a href="https://www.berkshirehathaway.com/letters/letters.html" target="_blank" rel="noopener noreferrer">Berkshire Hathaway Official Letters &#8599;</a></li>
+            <li><a href="https://www.berkshirehathaway.com/subs/sublinks.html" target="_blank" rel="noopener noreferrer">Berkshire Operating Subsidiaries Directory &#8599;</a></li>
             <li><a href="https://buffett.cnbc.com/annual-meetings/" target="_blank" rel="noopener noreferrer">CNBC Warren Buffett Archive &#8599;</a></li>
             <li><a href="https://www.stripe.press/poor-charlies-almanack" target="_blank" rel="noopener noreferrer">Stripe Press: Poor Charlie's Almanack &#8599;</a></li>
-            <li><a href="https://www.sec.gov/edgar/searchedgar/companysearch" target="_blank" rel="noopener noreferrer">SEC EDGAR Filings &#8599;</a></li>
+            <li><a href="https://www.sec.gov/edgar/browse/?CIK=0001067983" target="_blank" rel="noopener noreferrer">SEC EDGAR Berkshire Filings &#8599;</a></li>
           </ul>
           <p class="takedown-note">
             All copyrights belong to their respective owners. Rights holders requesting a link removal or correction may open an issue on the project repository.
@@ -456,6 +529,7 @@
   <script src="data/years.js"></script>
   <script src="data/catalog.js"></script>
   <script src="data/disciples.js"></script>
+  <script src="data/study.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

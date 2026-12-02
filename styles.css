@@ -183,16 +183,17 @@ button {
 .main-nav {
   display: flex;
   align-items: center;
-  gap: 24px;
+  gap: 18px;
 }
 
 .nav-link {
-  font-size: 0.9rem;
+  font-size: 0.87rem;
   font-weight: 500;
   color: var(--ink-secondary);
   transition: color var(--transition);
   padding: 4px 0;
   position: relative;
+  white-space: nowrap;
 }
 
 .nav-link:hover {
@@ -1277,6 +1278,7 @@ button {
   font-family: var(--font-mono);
   font-size: 0.7rem;
   color: var(--ink-muted);
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -1954,6 +1956,497 @@ button {
 }
 
 /* ==========================================================================
+   Guided Study Paths (Curated Curricula & Progress Tracker)
+   ========================================================================== */
+.study-overall-pill {
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  color: var(--accent-primary);
+  background: var(--accent-primary-soft);
+  border: 1px solid rgba(31, 78, 61, 0.22);
+  padding: 6px 12px;
+  border-radius: 99px;
+  white-space: nowrap;
+}
+
+.study-track-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.study-track-btn {
+  text-align: left;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-md);
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  transition: border-color var(--transition), background-color var(--transition), box-shadow var(--transition);
+}
+
+.study-track-btn:hover {
+  border-color: var(--border-strong);
+  background: var(--bg-surface-alt);
+}
+
+.study-track-btn.active {
+  border-color: var(--accent-primary);
+  box-shadow: 0 0 0 1px var(--accent-primary);
+  background: var(--bg-surface);
+}
+
+.study-track-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.study-track-code {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  color: var(--accent-brass);
+  font-weight: 500;
+}
+
+.study-track-ratio {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--ink-muted);
+}
+
+.study-track-btn.active .study-track-ratio {
+  color: var(--accent-primary);
+  font-weight: 500;
+}
+
+.study-track-title {
+  font-family: var(--font-serif);
+  font-size: 1.04rem;
+  font-weight: 500;
+  color: var(--ink-primary);
+  line-height: 1.3;
+}
+
+.study-track-mini-bar {
+  width: 100%;
+  height: 4px;
+  background: var(--bg-surface-alt);
+  border-radius: 99px;
+  overflow: hidden;
+  margin-top: 4px;
+}
+
+.study-track-mini-fill {
+  height: 100%;
+  background: var(--accent-primary);
+  border-radius: 99px;
+  transition: width 240ms ease;
+}
+
+.study-stage {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-lg);
+  padding: 24px 26px;
+}
+
+.study-stage-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+  padding-bottom: 18px;
+  margin-bottom: 18px;
+  border-bottom: 1px solid var(--border-hairline);
+}
+
+.study-stage-meta {
+  max-width: 680px;
+}
+
+.study-stage-title {
+  margin: 4px 0 6px;
+  font-family: var(--font-serif);
+  font-size: 1.55rem;
+  font-weight: 500;
+  line-height: 1.25;
+}
+
+.study-stage-summary {
+  margin: 0;
+  font-size: 0.92rem;
+  color: var(--ink-secondary);
+}
+
+.study-stage-progress {
+  min-width: 210px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: flex-end;
+}
+
+.study-progress-label {
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  color: var(--ink-secondary);
+}
+
+.study-progress-bar {
+  width: 210px;
+  height: 7px;
+  background: var(--bg-surface-alt);
+  border-radius: 99px;
+  overflow: hidden;
+}
+
+.study-progress-fill {
+  height: 100%;
+  background: var(--accent-primary);
+  border-radius: 99px;
+  transition: width 240ms ease;
+}
+
+.study-steps-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.study-step-row {
+  display: grid;
+  grid-template-columns: 32px 1fr auto;
+  align-items: start;
+  gap: 14px;
+  padding: 14px 16px;
+  background: var(--bg-canvas);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-md);
+  transition: border-color var(--transition), background-color var(--transition);
+}
+
+.study-step-row.completed {
+  border-color: rgba(31, 78, 61, 0.35);
+  background: var(--accent-primary-soft);
+}
+
+.study-check-btn {
+  width: 26px;
+  height: 26px;
+  margin-top: 2px;
+  border-radius: 6px;
+  border: 1.5px solid var(--border-strong);
+  background: var(--bg-surface);
+  color: transparent;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.85rem;
+  font-weight: 600;
+  transition: all var(--transition);
+}
+
+.study-check-btn:hover {
+  border-color: var(--accent-primary);
+}
+
+.study-check-btn.checked {
+  background: var(--accent-primary);
+  border-color: var(--accent-primary);
+  color: #FAF8F4;
+}
+
+.study-step-body {
+  min-width: 0;
+}
+
+.study-step-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 4px;
+}
+
+.study-step-label {
+  font-family: var(--font-serif);
+  font-size: 1.06rem;
+  font-weight: 500;
+  color: var(--ink-primary);
+  line-height: 1.3;
+}
+
+.study-step-row.completed .study-step-label {
+  text-decoration: line-through;
+  text-decoration-color: var(--accent-primary);
+  opacity: 0.85;
+}
+
+.study-step-takeaway {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--ink-secondary);
+  line-height: 1.5;
+}
+
+.study-step-action {
+  padding-top: 4px;
+  white-space: nowrap;
+}
+
+/* ==========================================================================
+   Berkshire Hathaway Investment Case Studies
+   ========================================================================== */
+.cases-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.case-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-md);
+  padding: 20px 22px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
+  transition: border-color var(--transition), transform var(--transition), box-shadow var(--transition);
+}
+
+.case-card:hover {
+  border-color: var(--border-strong);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+
+.case-card.year-match {
+  border-color: var(--accent-brass);
+  box-shadow: 0 0 0 1px var(--accent-brass);
+}
+
+.case-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+
+.case-year-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 500;
+  color: var(--accent-primary);
+  background: var(--accent-primary-soft);
+  border: 1px solid transparent;
+  padding: 3px 9px;
+  border-radius: 4px;
+  transition: all var(--transition);
+}
+
+.case-year-btn:hover {
+  border-color: var(--accent-primary);
+  background: var(--accent-primary);
+  color: #FAF8F4;
+}
+
+.case-archetype-tag {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--accent-brass);
+  background: var(--accent-brass-soft);
+  padding: 3px 8px;
+  border-radius: 4px;
+}
+
+.case-title {
+  margin: 0 0 4px;
+  font-family: var(--font-serif);
+  font-size: 1.3rem;
+  font-weight: 500;
+  color: var(--ink-primary);
+}
+
+.case-capital {
+  margin: 0 0 12px;
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  color: var(--ink-muted);
+  line-height: 1.45;
+}
+
+.case-detail-block {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.case-detail {
+  margin: 0;
+  font-size: 0.86rem;
+  color: var(--ink-secondary);
+  line-height: 1.55;
+}
+
+.case-detail strong {
+  color: var(--ink-primary);
+  font-weight: 600;
+}
+
+.case-lesson {
+  margin: 4px 0 0;
+  padding: 8px 12px;
+  background: var(--bg-canvas);
+  border-left: 3px solid var(--accent-primary);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  font-size: 0.85rem;
+  color: var(--ink-primary);
+  line-height: 1.5;
+}
+
+/* ==========================================================================
+   Charlie Munger's 25 Standard Causes of Human Misjudgment Atlas
+   ========================================================================== */
+.bias-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-md);
+  padding: 12px 14px;
+  margin-bottom: 18px;
+}
+
+.bias-search-input {
+  min-width: 240px;
+  flex: 0 1 320px;
+  height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-sm);
+  background: var(--bg-canvas);
+  color: var(--ink-primary);
+  font-size: 0.84rem;
+}
+
+.bias-search-input:focus {
+  outline: none;
+  border-color: var(--accent-primary);
+}
+
+.bias-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.bias-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-md);
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  transition: border-color var(--transition), box-shadow var(--transition);
+}
+
+.bias-card:hover {
+  border-color: var(--border-strong);
+  box-shadow: var(--shadow-sm);
+}
+
+.bias-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.bias-num {
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: var(--accent-primary);
+  background: var(--accent-primary-soft);
+  padding: 2px 8px;
+  border-radius: 4px;
+}
+
+.bias-cat {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+
+.bias-title {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 1.08rem;
+  font-weight: 500;
+  line-height: 1.3;
+  color: var(--ink-primary);
+}
+
+.bias-def {
+  margin: 0;
+  font-size: 0.84rem;
+  color: var(--ink-secondary);
+  line-height: 1.5;
+}
+
+.bias-notes {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border-hairline);
+}
+
+.bias-note {
+  margin: 0;
+  font-size: 0.79rem;
+  line-height: 1.48;
+  color: var(--ink-secondary);
+  padding-left: 9px;
+}
+
+.bias-note.trap {
+  border-left: 2px solid var(--accent-brass);
+}
+
+.bias-note.antidote {
+  border-left: 2px solid var(--accent-primary);
+  color: var(--ink-primary);
+}
+
+.bias-note strong {
+  font-weight: 600;
+  color: var(--ink-primary);
+}
+
+/* ==========================================================================
    Responsive Breakpoints
    ========================================================================== */
 @media (max-width: 1080px) {
@@ -1974,7 +2467,9 @@ button {
   .tv-queue-col {
     max-height: 290px;
   }
-  .catalog-grid {
+  .catalog-grid,
+  .study-track-tabs,
+  .bias-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .books-grid,
@@ -1995,6 +2490,29 @@ button {
   .masthead-inner {
     padding: 0 16px;
   }
+  .masthead-inner {
+    gap: 10px;
+  }
+  .wordmark {
+    min-width: 0;
+    flex: 1;
+    gap: 8px;
+  }
+  .wordmark-monogram {
+    flex-shrink: 0;
+  }
+  .wordmark-text {
+    font-size: 0.96rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .masthead-actions {
+    gap: 5px;
+    flex-shrink: 0;
+  }
+  .icon-btn {
+    padding: 0 8px;
+  }
   .main-nav,
   .kbd-hint,
   .btn-label {
@@ -2008,10 +2526,33 @@ button {
     align-items: flex-start;
   }
   .catalog-grid,
+  .study-track-tabs,
+  .cases-grid,
+  .bias-grid,
   .books-grid,
   .vaults-grid,
   .dossier-works-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .study-stage {
+    padding: 18px 16px;
+  }
+  .study-stage-progress {
+    align-items: flex-start;
+    width: 100%;
+  }
+  .study-progress-bar {
+    width: 100%;
+  }
+  .study-step-row {
+    grid-template-columns: 28px 1fr;
+  }
+  .study-step-action {
+    grid-column: 2;
+  }
+  .bias-search-input {
+    width: 100%;
+    flex: 1 1 100%;
   }
   .disciples-directory {
     grid-template-columns: repeat(2, minmax(0, 1fr));

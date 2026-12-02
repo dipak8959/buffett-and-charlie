@@ -9,9 +9,13 @@
   const CATALOG = window.ARCHIVE_CATALOG || [];
   const YEARS = window.ARCHIVE_YEARS || [];
   const DISCIPLES = window.ARCHIVE_DISCIPLES || [];
+  const STUDY_PATHS = window.ARCHIVE_STUDY_PATHS || [];
+  const CASE_STUDIES = window.ARCHIVE_CASE_STUDIES || [];
+  const MISJUDGMENT_25 = window.ARCHIVE_MISJUDGMENT_25 || [];
 
   const STORAGE_BOOKMARKS = "bm_archive_bookmarks_v1";
   const STORAGE_THEME = "bm_archive_theme_v1";
+  const STORAGE_STUDY = "bm_archive_study_v1";
 
   // Build quick lookup maps
   const yearMetaMap = new Map(YEARS.map((y) => [y.year, y]));
@@ -49,6 +53,13 @@
     activeDiscipleId: DISCIPLES[0]?.id || null,
     discipleMediaFilter: "all",
     bookmarks: loadBookmarks(),
+
+    // Study Paths, Case Studies & 25 Misjudgments
+    activeStudyTrackId: STUDY_PATHS[0]?.id || null,
+    completedStudySteps: loadStudyProgress(),
+    caseArchetypeFilter: "all",
+    biasCategoryFilter: "all",
+    biasSearchQuery: "",
 
     // Buffett TV state
     tvChannel: "all", // "all" | "agm" | "charlie" | "lectures" | "documentaries"
@@ -133,6 +144,16 @@
     catalogPagination: document.getElementById("catalog-pagination"),
     loadMoreBtn: document.getElementById("load-more-btn"),
 
+    // Study Paths, Case Studies & 25 Tendencies
+    studyOverallPill: document.getElementById("study-overall-pill"),
+    studyTrackTabs: document.getElementById("study-track-tabs"),
+    studyStage: document.getElementById("study-stage"),
+    caseFilterTabs: document.getElementById("case-filter-tabs"),
+    casesGrid: document.getElementById("cases-grid"),
+    biasCategoryTabs: document.getElementById("bias-category-tabs"),
+    biasSearch: document.getElementById("bias-search"),
+    biasGrid: document.getElementById("bias-grid"),
+
     // Books & Disciples
     bookShelfTabs: document.getElementById("book-shelf-tabs"),
     booksGrid: document.getElementById("books-grid"),
@@ -175,6 +196,23 @@
   function saveBookmarks() {
     try {
       localStorage.setItem(STORAGE_BOOKMARKS, JSON.stringify(Array.from(state.bookmarks)));
+    } catch {
+      // Ignore storage quota errors
+    }
+  }
+
+  function loadStudyProgress() {
+    try {
+      const raw = localStorage.getItem(STORAGE_STUDY);
+      return raw ? new Set(JSON.parse(raw)) : new Set();
+    } catch {
+      return new Set();
+    }
+  }
+
+  function saveStudyProgress() {
+    try {
+      localStorage.setItem(STORAGE_STUDY, JSON.stringify(Array.from(state.completedStudySteps)));
     } catch {
       // Ignore storage quota errors
     }
@@ -321,6 +359,7 @@
     renderYearBanner();
     rebuildTvQueue(true);
     renderCatalog();
+    renderCaseStudies();
     renderBooksShelf();
     renderDisciples();
   }
@@ -1063,6 +1102,269 @@
   }
 
   /* ========================================================================
+     Guided Study Paths (Curated Curricula + LocalStorage Progress)
+     ======================================================================== */
+  function studyStepKey(trackId, itemId) {
+    return `${trackId}:${itemId}`;
+  }
+
+  function renderStudyPaths() {
+    if (!els.studyTrackTabs || !els.studyStage || STUDY_PATHS.length === 0) return;
+
+    // Overall progress count across all tracks
+    let totalSteps = 0;
+    let totalCompleted = 0;
+    STUDY_PATHS.forEach((track) => {
+      totalSteps += track.steps.length;
+      track.steps.forEach((s) => {
+        if (state.completedStudySteps.has(studyStepKey(track.id, s.itemId))) {
+          totalCompleted += 1;
+        }
+      });
+    });
+
+    if (els.studyOverallPill) {
+      els.studyOverallPill.textContent = `${totalCompleted} / ${totalSteps} sessions completed`;
+    }
+
+    // Track selector grid
+    els.studyTrackTabs.innerHTML = STUDY_PATHS.map((track) => {
+      const doneCount = track.steps.filter((s) =>
+        state.completedStudySteps.has(studyStepKey(track.id, s.itemId))
+      ).length;
+      const pct = Math.round((doneCount / track.steps.length) * 100);
+      const isActive = track.id === state.activeStudyTrackId;
+      return `
+        <button type="button" class="study-track-btn ${isActive ? "active" : ""}" data-study-track="${escapeHtml(
+        track.id
+      )}" role="tab" aria-selected="${isActive}">
+          <span class="study-track-top">
+            <span class="study-track-code">${escapeHtml(track.code)} &middot; ${escapeHtml(track.level)}</span>
+            <span class="study-track-ratio">${doneCount}/${track.steps.length}</span>
+          </span>
+          <span class="study-track-title">${escapeHtml(track.title)}</span>
+          <span class="study-track-mini-bar" aria-hidden="true">
+            <span class="study-track-mini-fill" style="width:${pct}%"></span>
+          </span>
+        </button>
+      `;
+    }).join("");
+
+    els.studyTrackTabs.querySelectorAll("[data-study-track]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.activeStudyTrackId = btn.dataset.studyTrack;
+        renderStudyPaths();
+      });
+    });
+
+    // Active track stage
+    const track = STUDY_PATHS.find((t) => t.id === state.activeStudyTrackId) || STUDY_PATHS[0];
+    const doneInTrack = track.steps.filter((s) =>
+      state.completedStudySteps.has(studyStepKey(track.id, s.itemId))
+    ).length;
+    const trackPct = Math.round((doneInTrack / track.steps.length) * 100);
+
+    const stepsHtml = track.steps
+      .map((step) => {
+        const key = studyStepKey(track.id, step.itemId);
+        const isDone = state.completedStudySteps.has(key);
+        const item = allItemsById.get(step.itemId);
+        const yearBadge = item ? `<span class="mono-tag">${item.year}</span>` : "";
+        const typeBadge = item
+          ? `<span class="type-pill" data-type="${escapeHtml(item.type)}">${escapeHtml(item.type)}</span>`
+          : "";
+        let actionHtml = "";
+        if (item && item.youtubeId) {
+          actionHtml = `<button type="button" class="card-action" data-study-play="${escapeHtml(
+            item.id
+          )}">Play on Buffett TV &#9654;</button>`;
+        } else if (item && item.sourceUrl) {
+          actionHtml = `<a href="${escapeHtml(
+            item.sourceUrl
+          )}" target="_blank" rel="noopener noreferrer" class="card-action">Open Official Source &#8599;</a>`;
+        }
+
+        return `
+          <div class="study-step-row ${isDone ? "completed" : ""}">
+            <button type="button" class="study-check-btn ${isDone ? "checked" : ""}" data-toggle-step="${escapeHtml(
+          key
+        )}" aria-pressed="${isDone}" aria-label="${isDone ? "Mark incomplete" : "Mark completed"}" title="${
+          isDone ? "Completed" : "Mark session complete"
+        }">&#10003;</button>
+            <div class="study-step-body">
+              <div class="study-step-top">
+                ${yearBadge}
+                ${typeBadge}
+                <span class="study-step-label">${escapeHtml(step.label)}</span>
+              </div>
+              <p class="study-step-takeaway">${escapeHtml(step.takeaway)}</p>
+            </div>
+            <div class="study-step-action">${actionHtml}</div>
+          </div>
+        `;
+      })
+      .join("");
+
+    els.studyStage.innerHTML = `
+      <div class="study-stage-header">
+        <div class="study-stage-meta">
+          <span class="study-track-code">${escapeHtml(track.code)} &middot; ${escapeHtml(
+      track.level
+    )} &middot; ${escapeHtml(track.estimatedTime)}</span>
+          <h3 class="study-stage-title">${escapeHtml(track.title)}</h3>
+          <p class="study-stage-summary">${escapeHtml(track.summary)}</p>
+        </div>
+        <div class="study-stage-progress">
+          <span class="study-progress-label">${doneInTrack} of ${track.steps.length} complete (${trackPct}%)</span>
+          <div class="study-progress-bar" aria-hidden="true">
+            <div class="study-progress-fill" style="width:${trackPct}%"></div>
+          </div>
+          ${
+            doneInTrack > 0
+              ? `<button type="button" class="link-btn" id="reset-study-track-btn">Reset this track</button>`
+              : ""
+          }
+        </div>
+      </div>
+      <div class="study-steps-list">${stepsHtml}</div>
+    `;
+
+    els.studyStage.querySelectorAll("[data-toggle-step]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const key = btn.dataset.toggleStep;
+        if (state.completedStudySteps.has(key)) {
+          state.completedStudySteps.delete(key);
+        } else {
+          state.completedStudySteps.add(key);
+        }
+        saveStudyProgress();
+        renderStudyPaths();
+      });
+    });
+
+    els.studyStage.querySelectorAll("[data-study-play]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const item = allItemsById.get(btn.dataset.studyPlay);
+        if (item) playSpecificVideoOnTv(item);
+      });
+    });
+
+    const resetBtn = document.getElementById("reset-study-track-btn");
+    if (resetBtn) {
+      resetBtn.addEventListener("click", () => {
+        track.steps.forEach((s) => state.completedStudySteps.delete(studyStepKey(track.id, s.itemId)));
+        saveStudyProgress();
+        renderStudyPaths();
+      });
+    }
+  }
+
+  /* ========================================================================
+     Iconic Berkshire Hathaway Investment Case Studies
+     ======================================================================== */
+  function renderCaseStudies() {
+    if (!els.casesGrid || CASE_STUDIES.length === 0) return;
+
+    const visible =
+      state.caseArchetypeFilter === "all"
+        ? CASE_STUDIES
+        : CASE_STUDIES.filter((c) => c.archetype === state.caseArchetypeFilter);
+
+    els.casesGrid.innerHTML = visible
+      .map((cs) => {
+        const isYearMatch =
+          state.selectedYear !== null &&
+          (cs.year === state.selectedYear || cs.secondaryYear === state.selectedYear);
+        const yearDisplay = cs.secondaryYear ? `${cs.year} / ${cs.secondaryYear}` : String(cs.year);
+
+        return `
+          <article class="case-card ${isYearMatch ? "year-match" : ""}">
+            <div>
+              <div class="case-top">
+                <button type="button" class="case-year-btn" data-jump-year="${cs.year}" title="Jump Right-Side Year Scroller to ${cs.year}">
+                  ${yearDisplay} &middot; Jump Rail &#8599;
+                </button>
+                <span class="case-archetype-tag">${escapeHtml(cs.archetypeLabel)}</span>
+              </div>
+              <h3 class="case-title">${escapeHtml(cs.company)}</h3>
+              <p class="case-capital">${escapeHtml(cs.capitalContext)}</p>
+              <div class="case-detail-block">
+                <p class="case-detail"><strong>Economics:</strong> ${escapeHtml(cs.economics)}</p>
+                <p class="case-lesson"><strong>Timeless Lesson:</strong> ${escapeHtml(cs.lesson)}</p>
+              </div>
+            </div>
+            <div class="card-footer">
+              <span class="card-source">Primary Reference</span>
+              <a href="${escapeHtml(cs.sourceUrl)}" target="_blank" rel="noopener noreferrer" class="card-action">
+                ${escapeHtml(cs.sourceLabel)} &#8599;
+              </a>
+            </div>
+          </article>
+        `;
+      })
+      .join("");
+
+    els.casesGrid.querySelectorAll("[data-jump-year]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const yr = Number(btn.dataset.jumpYear);
+        setSelectedYear(yr);
+        if (els.yearBanner && !els.yearBanner.hidden) {
+          els.yearBanner.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+      });
+    });
+  }
+
+  /* ========================================================================
+     Charlie Munger's 25 Standard Causes of Human Misjudgment Atlas
+     ======================================================================== */
+  function renderMisjudgmentAtlas() {
+    if (!els.biasGrid || MISJUDGMENT_25.length === 0) return;
+
+    const q = state.biasSearchQuery.trim().toLowerCase();
+    const filtered = MISJUDGMENT_25.filter((b) => {
+      if (state.biasCategoryFilter !== "all" && b.category !== state.biasCategoryFilter) {
+        return false;
+      }
+      if (q) {
+        const hay = `${b.num} ${b.name} ${b.definition} ${b.investingTrap} ${b.antidote}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+
+    if (filtered.length === 0) {
+      els.biasGrid.innerHTML = `
+        <div class="empty-state" style="grid-column: 1 / -1;">
+          <h3>No tendencies match "${escapeHtml(state.biasSearchQuery)}"</h3>
+          <p>Try clearing the search term or switching back to All 25 tendencies.</p>
+        </div>
+      `;
+      return;
+    }
+
+    els.biasGrid.innerHTML = filtered
+      .map((b) => {
+        const numLabel = String(b.num).padStart(2, "0");
+        return `
+          <article class="bias-card">
+            <div class="bias-top">
+              <span class="bias-num">#${numLabel}</span>
+              <span class="bias-cat">${escapeHtml(b.categoryLabel)}</span>
+            </div>
+            <h3 class="bias-title">${escapeHtml(b.name)}</h3>
+            <p class="bias-def">${escapeHtml(b.definition)}</p>
+            <div class="bias-notes">
+              <p class="bias-note trap"><strong>Trap:</strong> ${escapeHtml(b.investingTrap)}</p>
+              <p class="bias-note antidote"><strong>Antidote:</strong> ${escapeHtml(b.antidote)}</p>
+            </div>
+          </article>
+        `;
+      })
+      .join("");
+  }
+
+  /* ========================================================================
      Hero Stats & Event Wiring
      ======================================================================== */
   function renderHeroStats() {
@@ -1071,7 +1373,7 @@
     const transcripts = CATALOG.filter((i) => i.type === "transcript").length;
     const books = CATALOG.filter((i) => i.type === "book").length;
 
-    els.heroStats.textContent = `${CATALOG.length} Primary Entries · ${letters} Letters · ${transcripts} AGM Transcripts · ${videos} Official Videos · ${books} Books · ${DISCIPLES.length} Notable Disciples`;
+    els.heroStats.textContent = `${CATALOG.length} Primary Entries · ${letters} Letters · ${transcripts} Transcripts · ${videos} Official Videos · ${books} Books · ${DISCIPLES.length} Disciples · ${STUDY_PATHS.length} Study Tracks · ${CASE_STUDIES.length} Case Studies · 25 Biases`;
   }
 
   function bindEvents() {
@@ -1224,6 +1526,43 @@
       renderCatalog();
     });
 
+    // Berkshire Case Studies filter tabs
+    if (els.caseFilterTabs) {
+      els.caseFilterTabs.querySelectorAll(".filter-tab").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.caseArchetypeFilter = btn.dataset.archetype;
+          els.caseFilterTabs.querySelectorAll(".filter-tab").forEach((b) => {
+            const active = b === btn;
+            b.classList.toggle("active", active);
+            b.setAttribute("aria-selected", String(active));
+          });
+          renderCaseStudies();
+        });
+      });
+    }
+
+    // 25 Tendencies of Human Misjudgment category & search filters
+    if (els.biasCategoryTabs) {
+      els.biasCategoryTabs.querySelectorAll(".filter-tab").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.biasCategoryFilter = btn.dataset.category;
+          els.biasCategoryTabs.querySelectorAll(".filter-tab").forEach((b) => {
+            const active = b === btn;
+            b.classList.toggle("active", active);
+            b.setAttribute("aria-selected", String(active));
+          });
+          renderMisjudgmentAtlas();
+        });
+      });
+    }
+
+    if (els.biasSearch) {
+      els.biasSearch.addEventListener("input", (e) => {
+        state.biasSearchQuery = e.target.value;
+        renderMisjudgmentAtlas();
+      });
+    }
+
     // Books Shelf filter tabs
     if (els.bookShelfTabs) {
       els.bookShelfTabs.querySelectorAll(".filter-tab").forEach((btn) => {
@@ -1289,6 +1628,9 @@
     renderYearScrollers();
     rebuildTvQueue(false);
     renderCatalog();
+    renderStudyPaths();
+    renderCaseStudies();
+    renderMisjudgmentAtlas();
     renderBooksShelf();
     renderDisciples();
     updateBookmarkUi();

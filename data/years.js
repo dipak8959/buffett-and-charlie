@@ -56,6 +56,7 @@ window.ARCHIVE_YEARS = [
   { year: 1974, milestone: "Nifty Fifty crash: Buffett tells Forbes he feels 'like an oversexed guy in a harem' amid deep bargains; Washington Post stake.", landmark: true },
   { year: 1972, milestone: "Berkshire acquires See's Candies—the pivotal shift from 'cigar butts' to wonderful businesses with pricing power.", landmark: true },
   { year: 1969, milestone: "Buffett winds down Buffett Partnership Ltd. after 13 years of extraordinary compounding with zero down years.", landmark: true },
+  { year: 1967, milestone: "Berkshire acquires National Indemnity from Jack Ringwalt for $8.6M—launching the permanent insurance float compounding engine.", landmark: true },
   { year: 1965, milestone: "Buffett Partnership takes controlling interest in Berkshire Hathaway; first Berkshire Hathaway shareholder letters begin.", landmark: true },
   { year: 1963, milestone: "American Express Salad Oil Scandal: Buffett invests 40% of partnership capital into a temporarily wounded brand moat.", landmark: true },
   { year: 1962, milestone: "Buffett codifies Partnership 'Ground Rules'; Charlie Munger co-founds Wheeler, Munger & Co. investment partnership.", landmark: true },
