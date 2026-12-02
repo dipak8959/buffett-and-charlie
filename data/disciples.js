@@ -1,8 +1,8 @@
 /**
- * Notable Disciples & Superinvestors of Graham-and-Doddsville — Organized by Person (33 Investors)
+ * Notable Disciples, Foundational Mentors & Superinvestors of Graham-and-Doddsville — Organized by Person (40 Investors)
  * Grouped by lineage category:
  *  - "compounders"     (Modern Value & Quality Compounders)
- *  - "superinvestors"  (1984 Original Superinvestors of Graham-and-Doddsville)
+ *  - "superinvestors"  (Foundational Mentors & Original Superinvestors of Graham-and-Doddsville)
  *  - "berkshire"       (Berkshire Family & Insurer Compounders)
  *  - "educators"       (Columbia Educators, Authors & Moat Researchers)
  */
@@ -1283,6 +1283,300 @@ window.ARCHIVE_DISCIPLES = [
         summary: "Official media library featuring Arnold Van Den Berg's long-form discussions on discipline, temperament, and intrinsic value.",
         sourceName: "centman.com",
         sourceUrl: "https://centman.com/forum/youtube"
+      }
+    ]
+  },
+  {
+    id: "benjamin-graham",
+    name: "Benjamin Graham",
+    initials: "BG",
+    firm: "Graham-Newman Corp. · Columbia",
+    role: "Father of Value Investing · Buffett's Mentor",
+    group: "superinvestors",
+    connection: "Warren Buffett's intellectual father, Columbia Business School professor, and first employer at Graham-Newman Corp.—author of Chapters 8 ('Mr. Market') and 20 ('Margin of Safety') of The Intelligent Investor.",
+    bio: "Founder of modern security analysis alongside David Dodd, Benjamin Graham transformed stock selection from Wall Street speculation into disciplined business valuation rooted in margin of safety and emotional independence.",
+    works: [
+      {
+        id: "disc-graham-intelligent-investor",
+        title: "The Intelligent Investor (Preface & Appendix by Warren Buffett)",
+        type: "book",
+        year: 1949,
+        summary: "Called by Buffett 'by far the best book on investing ever written'—codifying Mr. Market, investment vs. speculation, and Margin of Safety.",
+        sourceName: "Open Library",
+        sourceUrl: "https://openlibrary.org/search?q=The+Intelligent+Investor+Benjamin+Graham"
+      },
+      {
+        id: "disc-graham-security-analysis",
+        title: "Security Analysis (with David Dodd — 1934 Foundational Textbook)",
+        type: "book",
+        year: 1934,
+        summary: "The monumental Columbia textbook that established intrinsic value, balance-sheet rigor, and disciplined credit and equity analysis.",
+        sourceName: "Open Library",
+        sourceUrl: "https://openlibrary.org/search?q=Security+Analysis+Benjamin+Graham+David+Dodd"
+      },
+      {
+        id: "disc-graham-memoirs",
+        title: "Benjamin Graham: The Memoirs of the Dean of Wall Street",
+        type: "book",
+        year: 1996,
+        summary: "Graham's posthumously published autobiography chronicling his Columbia teaching, Wall Street survival in 1929, GEICO investment, and intellectual curiosity.",
+        sourceName: "Open Library",
+        sourceUrl: "https://openlibrary.org/search?q=Benjamin+Graham+Memoirs+of+the+Dean+of+Wall+Street"
+      },
+      {
+        id: "disc-graham-ivey-centre",
+        title: "Ben Graham Centre for Value Investing — Archival Research & Interviews",
+        type: "article",
+        year: 2025,
+        summary: "University research hub preserving Benjamin Graham's teaching lineage, conferences, and primary practitioner interviews.",
+        sourceName: "Ivey Business School",
+        sourceUrl: "https://www.ivey.uwo.ca/bengrahaminvesting/"
+      }
+    ]
+  },
+  {
+    id: "philip-fisher",
+    name: "Philip A. Fisher",
+    initials: "PF",
+    firm: "Fisher & Company",
+    role: "Pioneer of Qualitative Growth & Scuttlebutt",
+    group: "educators",
+    connection: "Warren Buffett famously described his philosophy as '85% Benjamin Graham and 15% Philip Fisher'—borrowing Fisher's qualitative 'scuttlebutt' research and long-term holding of great franchises.",
+    bio: "Founded Fisher & Company in 1931 and held Motorola for over four decades, proving that deep qualitative research into management integrity, R&D durability, and customer loyalty can uncover multi-decade compounders.",
+    works: [
+      {
+        id: "disc-fisher-common-stocks",
+        title: "Common Stocks and Uncommon Profits (15-Point Qualitative Framework)",
+        type: "book",
+        year: 1958,
+        summary: "The landmark treatise introducing 'scuttlebutt' field research—interviewing customers, competitors, and suppliers—and holding truly exceptional companies indefinitely.",
+        sourceName: "Open Library",
+        sourceUrl: "https://openlibrary.org/search?q=Common+Stocks+and+Uncommon+Profits+Philip+Fisher"
+      },
+      {
+        id: "disc-fisher-conservative",
+        title: "Conservative Investors Sleep Well",
+        type: "book",
+        year: 1975,
+        summary: "Codifies Fisher's four dimensions of a truly conservative investment: superior low-cost operations, exceptional people, inherent business traits, and rational valuation.",
+        sourceName: "Open Library",
+        sourceUrl: "https://openlibrary.org/search?q=Conservative+Investors+Sleep+Well+Philip+Fisher"
+      },
+      {
+        id: "disc-fisher-paths",
+        title: "Paths to Wealth Through Common Stocks",
+        type: "book",
+        year: 1960,
+        summary: "Explores how patient owners protect purchasing power through inflation and avoid institutional consensus traps.",
+        sourceName: "Open Library",
+        sourceUrl: "https://openlibrary.org/search?q=Paths+to+Wealth+Through+Common+Stocks+Philip+Fisher"
+      }
+    ]
+  },
+  {
+    id: "irving-kahn",
+    name: "Irving Kahn",
+    initials: "IK",
+    firm: "Kahn Brothers Group",
+    role: "Graham Teaching Assistant · Centenarian Value Master",
+    group: "superinvestors",
+    connection: "Benjamin Graham's earliest teaching assistant at Columbia Business School (1931) and proofreader of the original 1934 Security Analysis—practicing Graham-style deep value continuously until age 109.",
+    bio: "Beginning his Wall Street career in 1928 just before the Great Crash, Irving Kahn co-founded Kahn Brothers Group at age 73 and worked daily at his desk past age 108, prioritizing downside protection above all else.",
+    works: [
+      {
+        id: "disc-kahn-ivey-notes",
+        title: "Ben Graham Centre — Irving Kahn Interviews, Reflections & Notes",
+        type: "article",
+        year: 2015,
+        summary: "Ivey Business School archival collection preserving Irving Kahn's firsthand memories of Benjamin Graham and eight decades of margin-of-safety investing.",
+        sourceName: "Ivey Business School",
+        sourceUrl: "https://www.ivey.uwo.ca/bengrahaminvesting/resources/interviews-notes/irving-kahn/"
+      },
+      {
+        id: "disc-kahn-einstein-104",
+        title: "Longevity & Rational Living: Irving Kahn at Age 104",
+        type: "video",
+        year: 2010,
+        summary: "Albert Einstein College of Medicine profile featuring Irving Kahn at 104 discussing curiosity, calm temperament, daily reading, and active work.",
+        sourceName: "Albert Einstein College of Medicine (YouTube)",
+        sourceUrl: "https://www.youtube.com/watch?v=tQ4bcWFF520",
+        youtubeId: "tQ4bcWFF520",
+        duration: "6:14"
+      },
+      {
+        id: "disc-kahn-cnn-106",
+        title: "106-Year-Old Stockbroker Talks Shop — Irving Kahn on CNN Business",
+        type: "video",
+        year: 2011,
+        summary: "CNN Business visit to Kahn Brothers Group in Manhattan where 106-year-old Irving Kahn explains why protecting capital first lets compounding endure across generations.",
+        sourceName: "CNN Business (YouTube)",
+        sourceUrl: "https://www.youtube.com/watch?v=P4CPj6aiD7g",
+        youtubeId: "P4CPj6aiD7g",
+        duration: "3:40"
+      }
+    ]
+  },
+  {
+    id: "peter-cundill",
+    name: "Peter Cundill",
+    initials: "PC",
+    firm: "The Cundill Group",
+    role: "Global Deep-Value Pioneer (Cundill Value Fund)",
+    group: "superinvestors",
+    connection: "Converted to pure Benjamin Graham & Warren Buffett value investing in 1973, compounding the Cundill Value Fund at ~15.2% annually over 33+ years across global net-nets and distressed sovereign debt.",
+    bio: "Renowned for his meticulous handwritten investment journals and fearless global contrarianism—buying Japanese, European, and Canadian bargains below net current asset value while others panicked.",
+    works: [
+      {
+        id: "disc-cundill-ivey-video",
+        title: "Ivey Value Investing Class Guest Lecture: Peter Cundill",
+        type: "video",
+        year: 2008,
+        summary: "Full Ben Graham Centre classroom session with Peter Cundill detailing his global net-net screens, investment checklists, and patience through multi-year turnarounds.",
+        sourceName: "Ivey Business School (YouTube)",
+        sourceUrl: "https://www.youtube.com/watch?v=UWMrBJxy3us",
+        youtubeId: "UWMrBJxy3us",
+        duration: "48:20"
+      },
+      {
+        id: "disc-cundill-foundation",
+        title: "The Peter Cundill Foundation — Biography & Value Investing Legacy",
+        type: "article",
+        year: 2024,
+        summary: "Official biographical archive chronicling Peter Cundill's career, disciplined journaling, and global philanthropic legacy.",
+        sourceName: "Peter Cundill Foundation",
+        sourceUrl: "https://www.thepetercundillfoundation.com/peter-cundill.html"
+      },
+      {
+        id: "disc-cundill-book",
+        title: "There's Always Something to Do: The Peter Cundill Investment Approach",
+        type: "book",
+        year: 2011,
+        summary: "Christopher Risso-Gill's definitive study built directly from Cundill's private investment journals across four decades of global value investing.",
+        sourceName: "Open Library",
+        sourceUrl: "https://openlibrary.org/search?q=There+is+Always+Something+to+Do+Peter+Cundill"
+      }
+    ]
+  },
+  {
+    id: "charles-brandes",
+    name: "Charles Brandes",
+    initials: "CB",
+    firm: "Brandes Investment Partners",
+    role: "Founder & Chairman · Direct Graham Disciple",
+    group: "superinvestors",
+    connection: "Met Benjamin Graham in La Jolla in the early 1970s while working as a young San Diego broker—a chance encounter that led him to launch Brandes Investment Partners in 1974 as a global Graham-and-Dodd firm.",
+    bio: "One of the very few living investors mentored personally by Benjamin Graham, Charles Brandes scaled Graham's margin-of-safety discipline globally across international equities over five decades.",
+    works: [
+      {
+        id: "disc-brandes-ivey-2015",
+        title: "Ivey Value Investing Classes Guest Speaker: Charles Brandes (2015)",
+        type: "video",
+        year: 2015,
+        summary: "Charles Brandes recounts meeting Benjamin Graham personally in California and explains why behavioral discipline—not better spreadsheets—sustains global value investing.",
+        sourceName: "Ivey Business School (YouTube)",
+        sourceUrl: "https://www.youtube.com/watch?v=3B1h3el4Ibc",
+        youtubeId: "3B1h3el4Ibc",
+        duration: "56:15"
+      },
+      {
+        id: "disc-brandes-history",
+        title: "Brandes Investment Partners — Our Graham-and-Dodd History (Est. 1974)",
+        type: "article",
+        year: 2024,
+        summary: "Official firm chronicle detailing Brandes's founding conversation with Benjamin Graham and five decades of global intrinsic-value research.",
+        sourceName: "brandes.com",
+        sourceUrl: "https://www.brandes.com/firm/our-history"
+      },
+      {
+        id: "disc-brandes-book",
+        title: "Value Investing Today (3rd Edition)",
+        type: "book",
+        year: 2003,
+        summary: "Charles Brandes's practical handbook on applying Graham-and-Dodd balance-sheet value principles across global markets and behavioral cycles.",
+        sourceName: "Open Library",
+        sourceUrl: "https://openlibrary.org/search?q=Value+Investing+Today+Charles+Brandes"
+      }
+    ]
+  },
+  {
+    id: "robert-vinall",
+    name: "Robert Vinall",
+    initials: "RV",
+    firm: "RV Capital",
+    role: "Founder & Managing Director",
+    group: "compounders",
+    connection: "Modeled RV Capital directly on the 1956 Buffett Partnership fee alignment and hosts the annual Engelberg Value Gathering modeled on Omaha's collaborative shareholder ethos.",
+    bio: "Operating independently from Switzerland since 2008, Robert Vinall runs a highly concentrated, long-term portfolio focused on founder-led compounders with widening moats and exemplary capital allocation.",
+    works: [
+      {
+        id: "disc-vinall-letters",
+        title: "RV Capital Semi-Annual Co-Investor Letters Archive (2008–Present)",
+        type: "letter",
+        year: 2025,
+        summary: "Complete official repository of Robert Vinall's candid co-investor letters dissecting business quality, mistakes, and long-term compounding.",
+        sourceName: "rvcapital.ch",
+        sourceUrl: "https://www.rvcapital.ch/"
+      },
+      {
+        id: "disc-vinall-gathering-2026",
+        title: "Annual Q&A with Rob & Andreas at RV Capital's 2026 Annual Gathering",
+        type: "video",
+        year: 2026,
+        summary: "Unscripted Omaha-style Q&A session from RV Capital's 2026 Swiss gathering covering portfolio concentration, AI disruption, and management evaluation.",
+        sourceName: "Robert Vinall (Official YouTube)",
+        sourceUrl: "https://www.youtube.com/watch?v=r17Sjdc7GXY",
+        youtubeId: "r17Sjdc7GXY",
+        duration: "1:12:40"
+      },
+      {
+        id: "disc-vinall-management",
+        title: "How to Evaluate Good Management? — Conversation with Robert Vinall",
+        type: "video",
+        year: 2023,
+        summary: "Deep dive on assessing founder integrity, decentralized incentives, and Berkshire-style owner-operator alignment.",
+        sourceName: "Good Investing Talks (YouTube)",
+        sourceUrl: "https://www.youtube.com/watch?v=c30hLHAmUkM",
+        youtubeId: "c30hLHAmUkM",
+        duration: "52:10"
+      },
+      {
+        id: "disc-vinall-dataroma",
+        title: "RV Capital Public Equity Holdings Tracker (Dataroma)",
+        type: "article",
+        year: 2025,
+        summary: "Tracked U.S. equity positions held by RV Capital alongside other Graham-Buffett superinvestors.",
+        sourceName: "dataroma.com",
+        sourceUrl: "https://www.dataroma.com/m/holdings.php?m=RVC"
+      }
+    ]
+  },
+  {
+    id: "allan-mecham",
+    name: "Allan Mecham",
+    initials: "AM",
+    firm: "Arlington Value Capital",
+    role: "Founder & Portfolio Manager (1999–2020)",
+    group: "compounders",
+    connection: "Dubbed 'The 400% Man' after compounding Arlington Value Capital at ~30% gross annually over two decades from Salt Lake City using pure Buffett-Munger concentration, Berkshire Hathaway holdings, and zero Wall Street noise.",
+    bio: "A college dropout who read Berkshire letters obsessively, Allan Mecham held ultra-concentrated positions in 'cockroach-like' resilient businesses—proving solitary thinking and inactivity defeat hyperactive institutional funds.",
+    works: [
+      {
+        id: "disc-mecham-cockroach",
+        title: "Allan Mecham: Look for 'Cockroach-Like' Businesses (Arlington Value Philosophy)",
+        type: "article",
+        year: 2017,
+        summary: "Distills Allan Mecham's core Berkshire-inspired criteria: extreme durability under stress, clean accounting, high-integrity managers, and low activity.",
+        sourceName: "The Acquirer's Multiple",
+        sourceUrl: "https://acquirersmultiple.com/2017/01/allan-mecham-look-for-cockroachlike-businesses/"
+      },
+      {
+        id: "disc-mecham-moi",
+        title: "Manual of Ideas Interview with Allan Mecham on Concentration & Temperament",
+        type: "article",
+        year: 2015,
+        summary: "Rare long-form interview exploring why Mecham held Berkshire Hathaway as a core anchor, avoided macro forecasting, and treated low turnover as a competitive weapon.",
+        sourceName: "GuruFocus / MOI Archive",
+        sourceUrl: "https://www.gurufocus.com/news/316840/manual-of-ideas-interview-with-allan-mecham"
       }
     ]
   }

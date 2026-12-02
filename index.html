@@ -283,11 +283,11 @@
       <div class="container">
         <div class="section-header">
           <div>
-            <p class="section-kicker">CURATED CURRICULA &middot; 6 STRUCTURED TRACKS &middot; LOCAL PROGRESS SAVED</p>
+            <p class="section-kicker">CURATED CURRICULA &middot; 8 STRUCTURED TRACKS &middot; LOCAL PROGRESS SAVED</p>
             <h2 class="section-title">Guided Study Paths</h2>
           </div>
           <div class="study-header-actions">
-            <div class="study-overall-pill" id="study-overall-pill">0 / 42 sessions completed</div>
+            <div class="study-overall-pill" id="study-overall-pill">0 / 56 sessions completed</div>
             <button type="button" class="btn-outline btn-sm" id="print-syllabus-btn" title="Print archival study syllabus">Print Syllabus</button>
           </div>
         </div>
@@ -334,7 +334,7 @@
       <div class="container">
         <div class="section-header">
           <div>
-            <p class="section-kicker">INTERACTIVE EDUCATIONAL SANDBOX &middot; 100% LOCAL IN YOUR BROWSER</p>
+            <p class="section-kicker">INTERACTIVE EDUCATIONAL SANDBOX &middot; 8 TOOLS &middot; 100% LOCAL IN YOUR BROWSER</p>
             <h2 class="section-title">The Analytical Workshop</h2>
           </div>
           <div class="type-tabs" id="workshop-tabs" role="tablist" aria-label="Select an analytical tool">
@@ -345,6 +345,7 @@
             <button type="button" class="filter-tab" data-tool="empire" role="tab" aria-selected="false">Berkshire Empire &amp; Float</button>
             <button type="button" class="filter-tab" data-tool="flashcards" role="tab" aria-selected="false">Mastery Flashcards</button>
             <button type="button" class="filter-tab" data-tool="compare" role="tab" aria-selected="false">Compare Lens</button>
+            <button type="button" class="filter-tab" data-tool="buybacks" role="tab" aria-selected="false">Buyback &amp; Look-Through</button>
           </div>
         </div>
 
@@ -533,16 +534,16 @@
             <div class="empire-subs-grid" id="empire-subs-grid"></div>
           </div>
 
-          <!-- Panel 6: Mental Models & Omaha Mastery Trainer (101 Interactive Flashcards & Active-Recall Quiz) -->
+          <!-- Panel 6: Mental Models & Omaha Mastery Trainer (135 Interactive Flashcards & Active-Recall Quiz) -->
           <div class="workshop-panel" id="tool-flashcards" hidden>
             <div class="track-toolbar">
               <div class="workshop-presets" id="fc-deck-pills" style="margin-bottom:0;">
                 <span class="topic-label">Deck:</span>
-                <button type="button" class="topic-chip active" data-fc-deck="all">All 101 Cards</button>
+                <button type="button" class="topic-chip active" data-fc-deck="all">All 135 Cards</button>
                 <button type="button" class="topic-chip" data-fc-deck="bias">25 Misjudgments</button>
-                <button type="button" class="topic-chip" data-fc-deck="glossary">24 Glossary</button>
-                <button type="button" class="topic-chip" data-fc-deck="case">16 Case Studies</button>
-                <button type="button" class="topic-chip" data-fc-deck="maxim">36 Maxims</button>
+                <button type="button" class="topic-chip" data-fc-deck="glossary">36 Glossary</button>
+                <button type="button" class="topic-chip" data-fc-deck="case">24 Case Studies</button>
+                <button type="button" class="topic-chip" data-fc-deck="maxim">50 Maxims</button>
               </div>
               <div class="track-control-group">
                 <div class="speaker-toggle" id="fc-mode-toggle" role="group" aria-label="Study mode">
@@ -581,20 +582,77 @@
 
             <div id="compare-stage"></div>
           </div>
+
+          <!-- Panel 8: Share Repurchase & Look-Through Earnings Lab (1984 / 1991 / 2011 / 2022 Letters) -->
+          <div class="workshop-panel" id="tool-buybacks" hidden>
+            <div class="workshop-presets" id="bb-preset-bar">
+              <span class="topic-label">Scenarios:</span>
+              <button type="button" class="topic-chip active" data-bb-preset="bargain">Berkshire Below IV (Value-Accretive)</button>
+              <button type="button" class="topic-chip" data-bb-preset="ego">Corporate Ego Above IV (Value-Destructive)</button>
+              <button type="button" class="topic-chip" data-bb-preset="compounder">Apple / Coke Look-Through Engine</button>
+            </div>
+
+            <div class="workshop-split">
+              <div class="workshop-inputs">
+                <div class="input-grid">
+                  <label class="field-group">
+                    <span class="field-label">Intrinsic Value / Share ($)</span>
+                    <input type="number" id="bb-iv" value="120" min="1" step="5" />
+                  </label>
+                  <label class="field-group">
+                    <span class="field-label">Buyback Market Price ($)</span>
+                    <input type="number" id="bb-price" value="85" min="1" step="5" />
+                  </label>
+                  <label class="field-group">
+                    <span class="field-label">Starting Shares (M)</span>
+                    <input type="number" id="bb-shares" value="100" min="1" step="5" />
+                  </label>
+                  <label class="field-group">
+                    <span class="field-label">Buyback Cash Deployed ($M)</span>
+                    <input type="number" id="bb-cash" value="1700" min="0" step="100" />
+                  </label>
+                  <label class="field-group">
+                    <span class="field-label">Look-Through EPS ($)</span>
+                    <input type="number" id="bb-eps" value="10" min="0.5" step="0.5" />
+                  </label>
+                  <label class="field-group">
+                    <span class="field-label">Dividend Payout Ratio (%)</span>
+                    <input type="number" id="bb-payout" value="25" min="0" max="100" step="5" />
+                  </label>
+                  <label class="field-group">
+                    <span class="field-label">Retained Earnings ROIC (%)</span>
+                    <input type="number" id="bb-roic" value="18" min="0" max="45" step="1" />
+                  </label>
+                  <label class="field-group">
+                    <span class="field-label">Dividend Tax Friction (%)</span>
+                    <input type="number" id="bb-tax" value="20" min="0" max="50" step="2" />
+                  </label>
+                </div>
+                <p class="workshop-footnote">
+                  Built directly from Buffett's <a href="https://www.berkshirehathaway.com/letters/1984.html" target="_blank" rel="noopener noreferrer">1984 &#8599;</a>,
+                  <a href="https://www.berkshirehathaway.com/letters/1991.html" target="_blank" rel="noopener noreferrer">1991 &#8599;</a>, and
+                  <a href="https://www.berkshirehathaway.com/letters/2022ltr.pdf" target="_blank" rel="noopener noreferrer">2022 Letters &#8599;</a>:
+                  repurchases below intrinsic value transfer wealth to continuing owners; retained high-ROIC earnings compound tax-deferred. Educational illustration only&mdash;never financial advice.
+                </p>
+              </div>
+
+              <div class="workshop-results" id="bb-results"></div>
+            </div>
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- 6. Iconic Berkshire Hathaway Case Studies (1951–2020) -->
+    <!-- 6. Iconic Berkshire Hathaway Case Studies (1951–2026) -->
     <section class="section cases-section" id="case-studies">
       <div class="container">
         <div class="section-header">
           <div>
-            <p class="section-kicker">16 LANDMARK INVESTMENTS &middot; CLICK ANY YEAR TO JUMP THE TIME RAIL</p>
+            <p class="section-kicker">24 LANDMARK INVESTMENTS &middot; CLICK ANY YEAR TO JUMP THE TIME RAIL</p>
             <h2 class="section-title">Berkshire Investment Case Studies</h2>
           </div>
           <div class="type-tabs" id="case-filter-tabs" role="tablist" aria-label="Filter case studies by archetype">
-            <button type="button" class="filter-tab active" data-archetype="all" role="tab" aria-selected="true">All 16 Deals</button>
+            <button type="button" class="filter-tab active" data-archetype="all" role="tab" aria-selected="true">All 24 Deals</button>
             <button type="button" class="filter-tab" data-archetype="moat" role="tab" aria-selected="false">Economic Moats</button>
             <button type="button" class="filter-tab" data-archetype="value" role="tab" aria-selected="false">Deep Value</button>
             <button type="button" class="filter-tab" data-archetype="turnaround" role="tab" aria-selected="false">Turnarounds &amp; Lessons</button>
@@ -648,8 +706,8 @@
             <h2 class="section-title">Wisdom Concordance &amp; Berkshire Glossary</h2>
           </div>
           <div class="type-tabs" id="concordance-mode-tabs" role="tablist" aria-label="Switch between Maxims and Glossary">
-            <button type="button" class="filter-tab active" data-mode="maxims" role="tab" aria-selected="true">Timeless Maxims (36)</button>
-            <button type="button" class="filter-tab" data-mode="glossary" role="tab" aria-selected="false">Berkshire Glossary (24)</button>
+            <button type="button" class="filter-tab active" data-mode="maxims" role="tab" aria-selected="true">Timeless Maxims (50)</button>
+            <button type="button" class="filter-tab" data-mode="glossary" role="tab" aria-selected="false">Berkshire Glossary (36)</button>
           </div>
         </div>
 
@@ -659,9 +717,9 @@
 
           <div class="bias-controls">
             <div class="speaker-toggle" id="maxim-author-toggle" role="group" aria-label="Filter maxims by speaker">
-              <button type="button" class="seg-btn active" data-maxim-author="all">Both (36)</button>
-              <button type="button" class="seg-btn" data-maxim-author="Warren Buffett">Buffett</button>
-              <button type="button" class="seg-btn" data-maxim-author="Charlie Munger">Munger</button>
+              <button type="button" class="seg-btn active" data-maxim-author="all">Both (50)</button>
+              <button type="button" class="seg-btn" data-maxim-author="Warren Buffett">Buffett (25)</button>
+              <button type="button" class="seg-btn" data-maxim-author="Charlie Munger">Munger (25)</button>
             </div>
             <input
               type="search"
@@ -679,7 +737,7 @@
         <div id="concordance-glossary-panel" hidden>
           <div class="bias-controls">
             <div class="type-tabs" id="glossary-cat-tabs" role="tablist" aria-label="Filter glossary by category">
-              <button type="button" class="filter-tab active" data-gcat="all" role="tab" aria-selected="true">All 24</button>
+              <button type="button" class="filter-tab active" data-gcat="all" role="tab" aria-selected="true">All 36</button>
               <button type="button" class="filter-tab" data-gcat="Valuation" role="tab" aria-selected="false">Valuation</button>
               <button type="button" class="filter-tab" data-gcat="Business Quality" role="tab" aria-selected="false">Business Quality</button>
               <button type="button" class="filter-tab" data-gcat="Capital Allocation" role="tab" aria-selected="false">Capital Allocation</button>
@@ -706,13 +764,13 @@
       <div class="container">
         <div class="section-header">
           <div>
-            <p class="section-kicker">BIBLIOGRAPHIC SHELF &middot; ZERO PIRATED PDFS &middot; OFFICIAL LINKS</p>
+            <p class="section-kicker">42 BIBLIOGRAPHIC VOLUMES &middot; ZERO PIRATED PDFS &middot; OFFICIAL LINKS</p>
             <h2 class="section-title">Essential Books &amp; Recommended Reading</h2>
           </div>
           <div class="type-tabs" id="book-shelf-tabs" role="tablist" aria-label="Filter book shelf">
-            <button type="button" class="filter-tab active" data-shelf="all" role="tab" aria-selected="true">All Books</button>
-            <button type="button" class="filter-tab" data-shelf="primary" role="tab" aria-selected="false">By &amp; About Buffett &amp; Munger</button>
-            <button type="button" class="filter-tab" data-shelf="recommended" role="tab" aria-selected="false">Buffett &amp; Munger's Reading List</button>
+            <button type="button" class="filter-tab active" data-shelf="all" role="tab" aria-selected="true">All 42 Books</button>
+            <button type="button" class="filter-tab" data-shelf="primary" role="tab" aria-selected="false">By &amp; About Buffett &amp; Munger (19)</button>
+            <button type="button" class="filter-tab" data-shelf="recommended" role="tab" aria-selected="false">Buffett &amp; Munger's Reading List (23)</button>
           </div>
         </div>
         <div class="books-grid" id="books-grid"></div>
@@ -724,18 +782,18 @@
       <div class="container">
         <div class="section-header">
           <div>
-            <p class="section-kicker">THE OMAHA LINEAGE &middot; 33 INVESTORS ORGANIZED BY PERSON</p>
+            <p class="section-kicker">THE OMAHA LINEAGE &middot; 40 MENTORS &amp; INVESTORS ORGANIZED BY PERSON</p>
             <h2 class="section-title">Notable Disciples &amp; Superinvestors</h2>
           </div>
-          <p class="section-note" id="disciples-year-note">Books, annual letters, videos, and essays from investors shaped by Buffett &amp; Munger.</p>
+          <p class="section-note" id="disciples-year-note">Foundational mentors (Graham &amp; Fisher) plus books, annual letters, videos, and essays from investors shaped by Buffett &amp; Munger.</p>
         </div>
 
         <!-- Lineage Group Filter -->
         <div class="disciple-group-bar" id="disciple-group-tabs" role="tablist" aria-label="Filter disciples by lineage">
-          <button type="button" class="filter-tab active" data-group="all" role="tab" aria-selected="true">All Lineage</button>
+          <button type="button" class="filter-tab active" data-group="all" role="tab" aria-selected="true">All 40 Lineage</button>
           <button type="button" class="filter-tab" data-group="compounders" role="tab" aria-selected="false">Modern Compounders</button>
           <button type="button" class="filter-tab" data-group="berkshire" role="tab" aria-selected="false">Berkshire &amp; Insurers</button>
-          <button type="button" class="filter-tab" data-group="superinvestors" role="tab" aria-selected="false">1984 Superinvestors</button>
+          <button type="button" class="filter-tab" data-group="superinvestors" role="tab" aria-selected="false">Mentors &amp; Superinvestors</button>
           <button type="button" class="filter-tab" data-group="educators" role="tab" aria-selected="false">Educators &amp; Authors</button>
         </div>
 
@@ -747,15 +805,15 @@
       </div>
     </section>
 
-    <!-- 6. Official Open Vaults & Primary Research Portals -->
+    <!-- 11. Official Open Vaults & Primary Research Portals -->
     <section class="section vaults-section" id="official-vaults">
       <div class="container">
         <div class="section-header">
           <div>
-            <p class="section-kicker">PRIMARY OPEN ARCHIVES &middot; DIRECT OFFICIAL HUBS</p>
+            <p class="section-kicker">12 PRIMARY OPEN ARCHIVES &middot; DIRECT OFFICIAL HUBS</p>
             <h2 class="section-title">Official Research Vaults</h2>
           </div>
-          <p class="section-note">Bookmark these primary, free public vaults for raw SEC filings, synchronized transcripts, and complete annual report archives.</p>
+          <p class="section-note">Bookmark these primary, free public vaults for raw SEC filings, synchronized transcripts, government inquiries, and complete annual report archives.</p>
         </div>
         <div class="vaults-grid">
           <a href="https://www.berkshirehathaway.com/letters/letters.html" target="_blank" rel="noopener noreferrer" class="vault-card">
@@ -805,6 +863,30 @@
             <h3>Dataroma Superinvestors</h3>
             <p>Tracks public SEC 13F equity holdings of Berkshire, Li Lu, Pabrai, Klarman, Akre, Gayner &amp; more.</p>
             <span class="card-action">dataroma.com &#8599;</span>
+          </a>
+          <a href="https://www.ivey.uwo.ca/bengrahaminvesting/" target="_blank" rel="noopener noreferrer" class="vault-card">
+            <span class="mono-tag">UNIVERSITY ARCHIVE</span>
+            <h3>Ben Graham Centre (Ivey)</h3>
+            <p>Public academic vault of value investing interviews, lectures, and notes on Kahn, Cundill &amp; Brandes.</p>
+            <span class="card-action">ivey.uwo.ca &#8599;</span>
+          </a>
+          <a href="https://fcic-static.law.stanford.edu/cdn_media/fcic-reports/fcic_final_report_full.pdf" target="_blank" rel="noopener noreferrer" class="vault-card">
+            <span class="mono-tag">PUBLIC RECORD PDF</span>
+            <h3>U.S. FCIC Crisis Report</h3>
+            <p>Official 2010 U.S. Financial Crisis Inquiry Report including Buffett's sworn testimony on the 2008 panic.</p>
+            <span class="card-action">stanford.edu &#8599;</span>
+          </a>
+          <a href="https://www.sec.gov/edgar/browse/?CIK=0000783412" target="_blank" rel="noopener noreferrer" class="vault-card">
+            <span class="mono-tag">MUNGER FILINGS</span>
+            <h3>Daily Journal SEC Vault</h3>
+            <p>Official SEC EDGAR repository of 10-K filings and equity disclosures during Charlie Munger's chairmanship.</p>
+            <span class="card-action">sec.gov &#8599;</span>
+          </a>
+          <a href="https://www.berkshirehathaway.com/subs/sublinks.html" target="_blank" rel="noopener noreferrer" class="vault-card">
+            <span class="mono-tag">60+ COMPANIES</span>
+            <h3>Berkshire Subsidiaries Hub</h3>
+            <p>Direct corporate directory linking to Berkshire's wholly-owned operating companies worldwide.</p>
+            <span class="card-action">berkshirehathaway.com &#8599;</span>
           </a>
         </div>
       </div>

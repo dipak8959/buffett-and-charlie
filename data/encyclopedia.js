@@ -207,7 +207,7 @@ window.ARCHIVE_MAXIMS = [
     theme: "Psychology",
     context: "Munger repeatedly warned that envy—not greed—drives investors to abandon sound process and chase speculative bubbles.",
     sourceName: "2019 Daily Journal AGM",
-    sourceUrl: "https://www.youtube.com/watch?v=WO8aB4fEXs8"
+    sourceUrl: "https://www.youtube.com/watch?v=X1Oi3esiry8"
   },
   {
     id: "max-21",
@@ -368,6 +368,146 @@ window.ARCHIVE_MAXIMS = [
     context: "From Buffett's final November 16, 2026 Thanksgiving message—his closing reflection on what endures long after balance sheets fade.",
     sourceName: "Final Thanksgiving PDF (2026)",
     sourceUrl: "https://www.berkshirehathaway.com/news/nov1626.pdf"
+  },
+  {
+    id: "max-37",
+    quote: "Growth and value investing are joined at the hip: growth is always a component in the calculation of value.",
+    author: "Warren Buffett",
+    year: 1992,
+    theme: "Capital Allocation",
+    context: "Citing John Burr Williams's 1938 DCF framework, Buffett dismantles Wall Street's artificial wall between 'value' and 'growth' labels.",
+    sourceName: "1992 Berkshire Letter",
+    sourceUrl: "https://www.berkshirehathaway.com/letters/1992.html"
+  },
+  {
+    id: "max-38",
+    quote: "When companies with outstanding businesses and comfortable financial positions find their shares selling far below intrinsic value, no alternative action can benefit shareholders as surely as repurchases.",
+    author: "Warren Buffett",
+    year: 1984,
+    theme: "Capital Allocation",
+    context: "The foundational buyback rule: repurchases below intrinsic value enrich continuing owners, whereas buybacks above intrinsic value destroy value.",
+    sourceName: "1984 Berkshire Letter",
+    sourceUrl: "https://www.berkshirehathaway.com/letters/1984.html"
+  },
+  {
+    id: "max-39",
+    quote: "Forecasts may tell you a great deal about the forecaster; they tell you nothing about the future.",
+    author: "Warren Buffett",
+    year: 1992,
+    theme: "Temperament",
+    context: "Why Berkshire ignores macro-economic predictions and stock-market timing—focusing strictly on business earning power and purchase price.",
+    sourceName: "1992 Berkshire Letter",
+    sourceUrl: "https://www.berkshirehathaway.com/letters/1992.html"
+  },
+  {
+    id: "max-40",
+    quote: "Chains of habit are too light to be felt until they are too heavy to be broken.",
+    author: "Warren Buffett",
+    year: 1998,
+    theme: "Character & Ethics",
+    context: "Buffett's favorite advice to university students: build character, honesty, and reading habits early while they are easy to shape.",
+    sourceName: "1998 UF MBA Lecture",
+    sourceUrl: "https://www.youtube.com/watch?v=7Z6x-Ov1smU"
+  },
+  {
+    id: "max-41",
+    quote: "Whether we're talking about socks or stocks, I like buying quality merchandise when it is marked down.",
+    author: "Warren Buffett",
+    year: 2008,
+    theme: "Margin of Safety",
+    context: "Written in the depth of the 2008 panic—reminding long-term investors to welcome lower prices on wonderful businesses.",
+    sourceName: "2008 Berkshire Letter",
+    sourceUrl: "https://www.berkshirehathaway.com/letters/2008ltr.pdf"
+  },
+  {
+    id: "max-42",
+    quote: "In my whole life, I have known no wise people who didn't read all the time — none, zero.",
+    author: "Charlie Munger",
+    year: 2005,
+    theme: "Mental Models",
+    context: "Charlie's children joked he was 'a book with a couple of legs sticking out'—reading across disciplines builds a compounding edge.",
+    sourceName: "Poor Charlie's Almanack",
+    sourceUrl: "https://www.stripe.press/poor-charlies-almanack"
+  },
+  {
+    id: "max-43",
+    quote: "Acknowledging what you don't know is the dawning of wisdom.",
+    author: "Charlie Munger",
+    year: 2007,
+    theme: "Mental Models",
+    context: "Intellectual humility keeps investors safely inside their circle of competence and out of crowded, overconfident mistakes.",
+    sourceName: "Talk Ten (Stripe Press)",
+    sourceUrl: "https://www.stripe.press/poor-charlies-almanack/talk-ten"
+  },
+  {
+    id: "max-44",
+    quote: "Mimicking the herd invites regression to the mean.",
+    author: "Charlie Munger",
+    year: 1998,
+    theme: "Temperament",
+    context: "Addressed to endowment managers—extraordinary long-term returns require the temperament to hold a different, concentrated portfolio.",
+    sourceName: "Talk Six (Stripe Press)",
+    sourceUrl: "https://www.stripe.press/poor-charlies-almanack/talk-six"
+  },
+  {
+    id: "max-45",
+    quote: "We have three baskets for investing: yes, no, and too tough to understand.",
+    author: "Charlie Munger",
+    year: 1996,
+    theme: "Margin of Safety",
+    context: "Throwing complex, opaque, or unpredictable businesses straight into the 'Too Hard' pile prevents catastrophic errors.",
+    sourceName: "1996 Berkshire AGM (CNBC)",
+    sourceUrl: "https://buffett.cnbc.com/1996-berkshire-hathaway-annual-meeting/"
+  },
+  {
+    id: "max-46",
+    quote: "Microeconomics is what we do, and macroeconomics is what we put up with.",
+    author: "Charlie Munger",
+    year: 2019,
+    theme: "Economic Moats",
+    context: "Rather than guessing GDP or Fed policy, Berkshire studies unit economics, competitive moats, and pricing power from the bottom up.",
+    sourceName: "2019 Daily Journal AGM",
+    sourceUrl: "https://www.youtube.com/watch?v=X1Oi3esiry8"
+  },
+  {
+    id: "max-47",
+    quote: "Take a simple idea and take it seriously.",
+    author: "Charlie Munger",
+    year: 1994,
+    theme: "Compounding",
+    context: "The secret behind Berkshire, Costco, and See's Candies alike: relentless execution of elementary arithmetic and customer fairness.",
+    sourceName: "Talk Two (Stripe Press)",
+    sourceUrl: "https://www.stripe.press/poor-charlies-almanack/talk-two"
+  },
+  {
+    id: "max-48",
+    quote: "Every time you hear EBITDA, just substitute 'bullshit earnings'.",
+    author: "Charlie Munger",
+    year: 2003,
+    theme: "Capital Allocation",
+    context: "Munger's famously blunt warning against promoters who ignore real depreciation, maintenance capex, and interest costs.",
+    sourceName: "2003 Berkshire AGM (CNBC)",
+    sourceUrl: "https://buffett.cnbc.com/2003-berkshire-hathaway-annual-meeting/"
+  },
+  {
+    id: "max-49",
+    quote: "You must force yourself to consider opposing arguments — especially when they challenge your best-loved ideas.",
+    author: "Charlie Munger",
+    year: 1995,
+    theme: "Psychology",
+    context: "Modeled after Charles Darwin's Golden Rule for defeating confirmation bias and inconsistency-avoidance tendency.",
+    sourceName: "Talk Eleven (Stripe Press)",
+    sourceUrl: "https://www.stripe.press/poor-charlies-almanack/talk-eleven"
+  },
+  {
+    id: "max-50",
+    quote: "The highest form that civilization can reach is a seamless web of deserved trust.",
+    author: "Charlie Munger",
+    year: 2007,
+    theme: "Character & Ethics",
+    context: "When partners keep their word without armies of lawyers and bureaucracy, friction collapses and institutions endure for generations.",
+    sourceName: "Talk Ten (Stripe Press)",
+    sourceUrl: "https://www.stripe.press/poor-charlies-almanack/talk-ten"
   }
 ];
 
@@ -623,7 +763,7 @@ window.ARCHIVE_GLOSSARY = [
     definition: "A self-reinforcing flywheel where a business deliberately hands back its growing scale cost advantages to customers via lower prices—driving higher volume, lower unit costs, and an almost impenetrable moat.",
     example: "Charlie Munger's favorite retail model (Costco), GEICO, Nebraska Furniture Mart, and Amazon.",
     sourceLabel: "2019 Daily Journal AGM",
-    sourceUrl: "https://www.youtube.com/watch?v=WO8aB4fEXs8"
+    sourceUrl: "https://www.youtube.com/watch?v=X1Oi3esiry8"
   },
   {
     id: "gl-buffett-indicator",
@@ -635,6 +775,138 @@ window.ARCHIVE_GLOSSARY = [
     example: "Introduced in Fortune following the 1999–2000 dot-com peak.",
     sourceLabel: "Fortune Essay (2001)",
     sourceUrl: "https://archive.fortune.com/magazines/fortune/fortune_archive/2001/12/10/314691/index.htm"
+  },
+  {
+    id: "gl-no-called-strikes",
+    term: "No-Called-Strikes Rule",
+    coinedBy: "Ted Williams & Warren Buffett",
+    year: 1997,
+    category: "Valuation",
+    definition: "Unlike baseball batters who strike out after three pitches, long-term investors face zero penalty for letting thousands of confusing or overpriced stocks pass by while waiting exclusively for a 'fat pitch' inside their sweet spot.",
+    example: "Buffett cited Ted Williams's 'The Science of Hitting' throughout the 1997 Berkshire letter and 1998 UF MBA lecture.",
+    sourceLabel: "1997 Berkshire Letter",
+    sourceUrl: "https://www.berkshirehathaway.com/letters/1997.html"
+  },
+  {
+    id: "gl-book-vs-intrinsic",
+    term: "Book Value vs. Intrinsic Value",
+    coinedBy: "Warren Buffett",
+    year: 2018,
+    category: "Valuation",
+    definition: "Book value records historical accounting capital put into a company; intrinsic value measures discounted future cash taken out. As Berkshire shifted from marketable stocks to wholly-owned operating businesses, book value vastly understated intrinsic value.",
+    example: "Explained in the 1996 Owner's Manual and formally retired as Berkshire's headline yardstick in the 2018 Letter.",
+    sourceLabel: "2018 Berkshire Letter",
+    sourceUrl: "https://www.berkshirehathaway.com/letters/2018ltr.pdf"
+  },
+  {
+    id: "gl-franchise-vs-commodity",
+    term: "Economic Franchise vs. Commodity",
+    coinedBy: "Warren Buffett",
+    year: 1991,
+    category: "Business Quality",
+    definition: "An economic franchise sells a product customers need or desire, believe has no close substitute, and is not price-regulated—tolerating even mediocre management. A commodity business offers undifferentiated products where only the lowest-cost producer survives.",
+    example: "Defined in Buffett's 1991 shareholder letter contrasting See's Candies and Coca-Cola against airlines and textiles.",
+    sourceLabel: "1991 Berkshire Letter",
+    sourceUrl: "https://www.berkshirehathaway.com/letters/1991.html"
+  },
+  {
+    id: "gl-great-good-gruesome",
+    term: "Great, Good & Gruesome Businesses",
+    coinedBy: "Warren Buffett",
+    year: 2007,
+    category: "Business Quality",
+    definition: "Buffett's three-tier capital taxonomy: 'Great' businesses earn soaring returns with minimal incremental capital (See's); 'Good' businesses require steady capital at fair returns (FlightSafety); 'Gruesome' businesses grow fast while devouring cash at dismal returns (airlines).",
+    example: "Classic centerpiece of Buffett's 2007 shareholder letter comparing capital efficiency over 35 years.",
+    sourceLabel: "2007 Berkshire Letter",
+    sourceUrl: "https://www.berkshirehathaway.com/letters/2007ltr.pdf"
+  },
+  {
+    id: "gl-permanent-capital",
+    term: "Permanent Capital",
+    coinedBy: "Warren Buffett & Charlie Munger",
+    year: 2014,
+    category: "Capital Allocation",
+    definition: "Long-term corporate capital—equity plus disciplined insurance float—that cannot be redeemed by panicking fund investors during market crashes, empowering Berkshire to buy aggressively when Wall Street is forced to sell.",
+    example: "Highlighted in Berkshire's 50th Anniversary Special Letters as a decisive structural edge over open-end funds.",
+    sourceLabel: "2014 50th Anniversary Essay",
+    sourceUrl: "https://www.berkshirehathaway.com/SpecialLetters/WEB%20past%20present%20future%202014.pdf"
+  },
+  {
+    id: "gl-intelligent-buybacks",
+    term: "Intelligent Share Repurchases",
+    coinedBy: "Warren Buffett",
+    year: 2022,
+    category: "Capital Allocation",
+    definition: "Buying back a company's own shares strictly at a meaningful discount to conservative intrinsic value—automatically increasing every continuing owner's fractional stake in the business. Repurchases above intrinsic value destroy continuing shareholder wealth.",
+    example: "Detailed in Buffett's 1984, 2011, and 2022 letters ('math isn't complicated: when the share count goes down, your interest in our many businesses goes up').",
+    sourceLabel: "2022 Berkshire Letter",
+    sourceUrl: "https://www.berkshirehathaway.com/letters/2022ltr.pdf"
+  },
+  {
+    id: "gl-combined-ratio",
+    term: "Float Cost & Combined Ratio",
+    coinedBy: "Warren Buffett & Ajit Jain",
+    year: 2001,
+    category: "Accounting & Finance",
+    definition: "An insurer's combined ratio equals (Claims + Expenses) ÷ Premiums. Below 100% produces an underwriting profit—meaning Berkshire gets paid to hold its $176B float at a negative cost of funds.",
+    example: "Codified in Buffett's 2001 post-9/11 letter outlining Berkshire's three iron rules of underwriting discipline.",
+    sourceLabel: "2001 Berkshire Letter",
+    sourceUrl: "https://www.berkshirehathaway.com/letters/2001pdf.pdf"
+  },
+  {
+    id: "gl-sbc-reality",
+    term: "Stock-Based Compensation Reality",
+    coinedBy: "Warren Buffett & Charlie Munger",
+    year: 2002,
+    category: "Accounting & Finance",
+    definition: "Buffett's three-question refutation of excluding stock options from 'adjusted' earnings: 'If options aren't a form of compensation, what are they? If compensation isn't an expense, what is it? And if expenses shouldn't go into earnings, where in the world should they go?'",
+    example: "Argued forcefully in Buffett's 1992 letter and July 2002 New York Times essay 'Who Really Cooks the Books?'.",
+    sourceLabel: "NYT Op-Ed (2002)",
+    sourceUrl: "https://www.nytimes.com/2002/07/24/opinion/who-really-cooks-the-books.html"
+  },
+  {
+    id: "gl-parimutuel",
+    term: "Parimutuel Betting System",
+    coinedBy: "Charlie Munger",
+    year: 1994,
+    category: "Psychology & Models",
+    definition: "Just like racetrack odds set by the betting crowd, the stock market prices both quality and expectations simultaneously—so a great horse at terrible odds can be a poor bet, whereas a mispriced favorite with miscalculated odds creates an edge.",
+    example: "Featured in Charlie Munger's 1994 USC speech 'Elementary, Worldly Wisdom' as the core mental model of market efficiency.",
+    sourceLabel: "Talk Two (Stripe Press)",
+    sourceUrl: "https://www.stripe.press/poor-charlies-almanack/talk-two"
+  },
+  {
+    id: "gl-thumb-sucking",
+    term: "Errors of Omission (\"Thumb-Sucking\")",
+    coinedBy: "Warren Buffett & Charlie Munger",
+    year: 1989,
+    category: "Psychology & Models",
+    definition: "Unlike errors of commission that show up as red ink on financial statements, the costliest Berkshire mistakes were hesitating ('sucking our thumbs') on understood bargains like Walmart, Fannie Mae, or early Costco shares.",
+    example: "Confessed candidly across the 1989, 1995, and 2004 shareholder letters and Omaha Q&As.",
+    sourceLabel: "1989 Berkshire Letter",
+    sourceUrl: "https://www.berkshirehathaway.com/letters/1989.html"
+  },
+  {
+    id: "gl-deserved-trust",
+    term: "Seamless Web of Deserved Trust",
+    coinedBy: "Charlie Munger",
+    year: 2007,
+    category: "Character & Ethics",
+    definition: "Munger's ideal institutional culture where every party keeps commitments without bureaucratic oversight or defensive legal contracts—dramatically lowering transaction friction and attracting ethical founder-sellers.",
+    example: "Berkshire's handshake acquisitions of Nebraska Furniture Mart (Mrs. B) and ISCAR, praised in Munger's 2007 USC Law address.",
+    sourceLabel: "Talk Ten (Stripe Press)",
+    sourceUrl: "https://www.stripe.press/poor-charlies-almanack/talk-ten"
+  },
+  {
+    id: "gl-tap-dancing",
+    term: "Tap-Dancing to Work",
+    coinedBy: "Warren Buffett",
+    year: 1998,
+    category: "Character & Ethics",
+    definition: "Buffett's career compass: align your daily work with people you genuinely admire and love—never 'save up sex for your old age' by enduring miserable jobs solely to polish a résumé.",
+    example: "Shared with University of Florida MBA students in 1998 and honored in Carol Loomis's anthology 'Tap Dancing to Work'.",
+    sourceLabel: "1998 UF MBA Lecture",
+    sourceUrl: "https://www.youtube.com/watch?v=7Z6x-Ov1smU"
   }
 ];
 

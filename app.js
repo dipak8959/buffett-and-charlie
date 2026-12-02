@@ -227,6 +227,7 @@
     toolEmpire: document.getElementById("tool-empire"),
     toolFlashcards: document.getElementById("tool-flashcards"),
     toolCompare: document.getElementById("tool-compare"),
+    toolBuybacks: document.getElementById("tool-buybacks"),
     trEraPills: document.getElementById("tr-era-pills"),
     trScaleToggle: document.getElementById("tr-scale-toggle"),
     trStakeToggle: document.getElementById("tr-stake-toggle"),
@@ -249,6 +250,15 @@
     cmpSelectB: document.getElementById("cmp-select-b"),
     cmpSwapBtn: document.getElementById("cmp-swap-btn"),
     compareStage: document.getElementById("compare-stage"),
+    bbIv: document.getElementById("bb-iv"),
+    bbPrice: document.getElementById("bb-price"),
+    bbShares: document.getElementById("bb-shares"),
+    bbCash: document.getElementById("bb-cash"),
+    bbEps: document.getElementById("bb-eps"),
+    bbPayout: document.getElementById("bb-payout"),
+    bbRoic: document.getElementById("bb-roic"),
+    bbTax: document.getElementById("bb-tax"),
+    bbResults: document.getElementById("bb-results"),
     oeNetIncome: document.getElementById("oe-net-income"),
     oeDa: document.getElementById("oe-da"),
     oeCapex: document.getElementById("oe-capex"),
@@ -582,7 +592,7 @@
     }
 
     const toolParam = params.get("tool");
-    if (toolParam && ["owner-earnings", "compounding", "checklist", "track-record", "empire", "flashcards", "compare"].includes(toolParam)) {
+    if (toolParam && ["owner-earnings", "compounding", "checklist", "track-record", "empire", "flashcards", "compare", "buybacks"].includes(toolParam)) {
       setWorkshopTool(toolParam);
       const ws = document.getElementById("workshop");
       if (ws) ws.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -2369,6 +2379,7 @@
     if (els.toolEmpire) els.toolEmpire.hidden = toolName !== "empire";
     if (els.toolFlashcards) els.toolFlashcards.hidden = toolName !== "flashcards";
     if (els.toolCompare) els.toolCompare.hidden = toolName !== "compare";
+    if (els.toolBuybacks) els.toolBuybacks.hidden = toolName !== "buybacks";
     if (els.workshopTabs) {
       els.workshopTabs.querySelectorAll(".filter-tab").forEach((btn) => {
         const active = btn.dataset.tool === toolName;
@@ -3624,9 +3635,11 @@
     cases: [
       { label: "See's Candies vs. Textiles", a: "case-sees-candies", b: "case-textiles" },
       { label: "Coca-Cola vs. Apple", a: "case-coca-cola", b: "case-apple" },
-      { label: "GEICO vs. Japan Five", a: "case-geico", b: "case-japan-five" }
+      { label: "GEICO vs. Japan Five", a: "case-geico", b: "case-japan-five" },
+      { label: "Dexter Shoe vs. BNSF", a: "case-dexter", b: "case-bnsf" }
     ],
     disciples: [
+      { label: "Ben Graham vs. Phil Fisher", a: "benjamin-graham", b: "philip-fisher" },
       { label: "Li Lu vs. Seth Klarman", a: "li-lu", b: "seth-klarman" },
       { label: "Abel & Jain vs. Combs & Weschler", a: "greg-abel-ajit-jain", b: "combs-weschler" },
       { label: "Nick Sleep vs. Terry Smith", a: "nick-sleep", b: "terry-smith" }
@@ -3867,6 +3880,173 @@
   }
 
   /* ========================================================================
+     Workshop Tab 8: Share Repurchase & Look-Through Earnings Lab
+     (1984 / 1991 / 2011 / 2022 Berkshire Letters)
+     ======================================================================== */
+  function applyBuybackPreset(key) {
+    const presets = {
+      bargain: { iv: 120, price: 85, shares: 100, cash: 1700, eps: 10, payout: 25, roic: 18, tax: 20 },
+      ego: { iv: 75, price: 115, shares: 100, cash: 2300, eps: 6, payout: 40, roic: 10, tax: 20 },
+      compounder: { iv: 200, price: 170, shares: 150, cash: 5100, eps: 12, payout: 15, roic: 24, tax: 20 }
+    };
+    const p = presets[key];
+    if (!p || !els.bbIv) return;
+    els.bbIv.value = p.iv;
+    els.bbPrice.value = p.price;
+    els.bbShares.value = p.shares;
+    els.bbCash.value = p.cash;
+    els.bbEps.value = p.eps;
+    els.bbPayout.value = p.payout;
+    els.bbRoic.value = p.roic;
+    els.bbTax.value = p.tax;
+
+    document.querySelectorAll("[data-bb-preset]").forEach((btn) => {
+      btn.classList.toggle("active", btn.dataset.bbPreset === key);
+    });
+    renderBuybackLab();
+  }
+
+  function renderBuybackLab() {
+    if (!els.bbResults || !els.bbIv) return;
+
+    const iv = Math.max(1, parseFloat(els.bbIv.value) || 120);
+    const price = Math.max(1, parseFloat(els.bbPrice.value) || 85);
+    const shares = Math.max(1, parseFloat(els.bbShares.value) || 100);
+    const cashInput = Math.max(0, parseFloat(els.bbCash.value) || 0);
+    const eps = Math.max(0.1, parseFloat(els.bbEps.value) || 10);
+    const payoutPct = Math.min(100, Math.max(0, parseFloat(els.bbPayout.value) || 0));
+    const roicPct = Math.min(60, Math.max(0, parseFloat(els.bbRoic.value) || 0));
+    const taxPct = Math.min(60, Math.max(0, parseFloat(els.bbTax.value) || 0));
+
+    // Cap retired shares at 80% of starting count so remaining share math stays realistic
+    const maxRetirableShares = shares * 0.8;
+    const rawRetired = cashInput / price;
+    const sharesRetired = Math.min(maxRetirableShares, rawRetired);
+    const actualCashSpent = sharesRetired * price;
+    const remainingShares = Math.max(0.1, shares - sharesRetired);
+
+    const totalIvBefore = iv * shares;
+    const totalIvAfter = Math.max(0, totalIvBefore - actualCashSpent);
+    const postBuybackIv = totalIvAfter / remainingShares;
+    const ivDelta = postBuybackIv - iv;
+    const ivDeltaPct = (ivDelta / iv) * 100;
+    const ownershipBoostPct = (shares / remainingShares - 1) * 100;
+    const priceToIv = price / iv;
+
+    let verdictClass = "is-neutral";
+    let verdictLabel = "VALUE-NEUTRAL BUYBACK";
+    let verdictDesc = `Buying back stock at ${priceToIv.toFixed(2)}× intrinsic value neither enriches nor dilutes continuing owners.`;
+    if (priceToIv < 0.98) {
+      verdictClass = "is-accretive";
+      verdictLabel = "ACCRETIVE BARGAIN";
+      verdictDesc = `Paying $${priceToIv.toFixed(2)} for every $1.00 of intrinsic value transfers ${fmtMillions(
+        sharesRetired * (iv - price)
+      )} directly to continuing shareholders.`;
+    } else if (priceToIv > 1.02) {
+      verdictClass = "is-destructive";
+      verdictLabel = "VALUE-DESTRUCTIVE OVERPAY";
+      verdictDesc = `Paying $${priceToIv.toFixed(2)} for $1.00 of value destroys ${fmtMillions(
+        sharesRetired * (price - iv)
+      )} for continuing owners—better paid as a dividend.`;
+    }
+
+    // Look-Through Earnings & Tax-Deferred Compounding
+    const divPerShare = eps * (payoutPct / 100);
+    const retainedPerShare = eps - divPerShare;
+    const afterTaxDiv = divPerShare * (1 - taxPct / 100);
+    const nextYrEpsLift = retainedPerShare * (roicPct / 100);
+    const organicGrowthPct = (nextYrEpsLift / eps) * 100;
+
+    // 10-year comparison of $100 equity base compounding: Retained tax-deferred vs. 100% paid-out taxed & reinvested
+    const retainedRate = (roicPct / 100) * (1 - payoutPct / 100) + (roicPct / 100) * (payoutPct / 100) * (1 - taxPct / 100);
+    const fullTaxRate = (roicPct / 100) * (1 - taxPct / 100);
+    const tenYrRetained = 100 * Math.pow(1 + retainedRate, 10);
+    const tenYrTaxed = 100 * Math.pow(1 + fullTaxRate, 10);
+    const taxDeferralEdge = tenYrRetained - tenYrTaxed;
+
+    // Inline SVG bar chart comparing Pre-IV, Buyback Price, and Post-Buyback IV
+    const maxVal = Math.max(iv, price, postBuybackIv, 1);
+    const barW = (val) => Math.max(12, Math.round((val / maxVal) * 180));
+    const postFill =
+      verdictClass === "is-accretive"
+        ? "var(--accent-primary)"
+        : verdictClass === "is-destructive"
+        ? "#A33A3A"
+        : "var(--accent-brass)";
+
+    const svgChart = `
+      <svg class="bb-svg" viewBox="0 0 470 156" role="img" aria-label="Buyback per-share intrinsic value comparison chart">
+        <text x="6" y="20" class="bb-svg-title">Per-Share Value Arithmetic ($/share)</text>
+
+        <text x="6" y="54" class="bb-svg-lbl">Pre-Buyback IV</text>
+        <rect x="118" y="40" width="${barW(iv)}" height="20" rx="4" fill="var(--ink-muted)" opacity="0.55"></rect>
+        <text x="${126 + barW(iv)}" y="55" class="bb-svg-val">$${iv.toFixed(2)}</text>
+
+        <text x="6" y="92" class="bb-svg-lbl">Buyback Price</text>
+        <rect x="118" y="78" width="${barW(price)}" height="20" rx="4" fill="var(--accent-brass)"></rect>
+        <text x="${126 + barW(price)}" y="93" class="bb-svg-val">$${price.toFixed(2)} (${Math.round(priceToIv * 100)}% IV)</text>
+
+        <text x="6" y="130" class="bb-svg-lbl">Post-Buyback IV</text>
+        <rect x="118" y="116" width="${barW(postBuybackIv)}" height="20" rx="4" fill="${postFill}"></rect>
+        <text x="${126 + barW(postBuybackIv)}" y="131" class="bb-svg-val is-bold">$${postBuybackIv.toFixed(2)} (${ivDeltaPct >= 0 ? "+" : ""}${ivDeltaPct.toFixed(1)}%)</text>
+      </svg>
+    `;
+
+    const retainedPctBar = Math.round(100 - payoutPct);
+    const divPctBar = Math.round(payoutPct);
+    const ivKpiTone =
+      verdictClass === "is-accretive" ? "highlight" : verdictClass === "is-destructive" ? "warn" : "";
+
+    els.bbResults.innerHTML = `
+      <div class="bb-verdict-banner ${verdictClass}">
+        <span class="bb-verdict-pill">${verdictLabel}</span>
+        <p class="bb-verdict-copy">${escapeHtml(verdictDesc)}</p>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi-box ${ivKpiTone}">
+          <span class="kpi-label">Post-Buyback IV / Share</span>
+          <span class="kpi-value">$${postBuybackIv.toFixed(2)}</span>
+          <span class="kpi-sub">${ivDelta >= 0 ? "+" : "-"}$${Math.abs(ivDelta).toFixed(2)} (${ivDeltaPct >= 0 ? "+" : ""}${ivDeltaPct.toFixed(2)}% per share)</span>
+        </div>
+        <div class="kpi-box">
+          <span class="kpi-label">Shares Retired</span>
+          <span class="kpi-value">${sharesRetired.toFixed(2)}M</span>
+          <span class="kpi-sub">Continuing ownership stake +${ownershipBoostPct.toFixed(1)}%</span>
+        </div>
+        <div class="kpi-box highlight">
+          <span class="kpi-label">Look-Through Retained EPS</span>
+          <span class="kpi-value">$${retainedPerShare.toFixed(2)} / sh</span>
+          <span class="kpi-sub">Powers +${organicGrowthPct.toFixed(1)}%/yr organic EPS at ${roicPct.toFixed(0)}% ROIC</span>
+        </div>
+        <div class="kpi-box">
+          <span class="kpi-label">After-Tax Dividend</span>
+          <span class="kpi-value">$${afterTaxDiv.toFixed(2)} / sh</span>
+          <span class="kpi-sub">10-yr tax-deferral edge: +$${taxDeferralEdge.toFixed(1)} / $100</span>
+        </div>
+      </div>
+
+      <div class="bb-chart-card">
+        ${svgChart}
+      </div>
+
+      <div class="bb-lt-strip">
+        <div class="bb-lt-head">
+          <span class="field-label">Look-Through EPS Allocation ($${eps.toFixed(2)} / share)</span>
+          <span class="mono-tag">${retainedPctBar}% Retained &middot; ${divPctBar}% Paid Out</span>
+        </div>
+        <div class="bb-split-bar" role="img" aria-label="${retainedPctBar}% retained earnings and ${divPctBar}% paid dividends">
+          <div class="bb-split-retained" style="width:${retainedPctBar}%"></div>
+          <div class="bb-split-div" style="width:${divPctBar}%"></div>
+        </div>
+        <p class="bb-lt-caption">
+          GAAP income statements only show the $${divPerShare.toFixed(2)} dividend (net $${afterTaxDiv.toFixed(2)} after ${taxPct}% tax), hiding the $${retainedPerShare.toFixed(2)} silently compounding inside the business at ${roicPct}% ROIC.
+        </p>
+      </div>
+    `;
+  }
+
+  /* ========================================================================
      Global Universal Command Palette (Cmd/Ctrl + K)
      ======================================================================== */
   let UNIVERSAL_INDEX = [];
@@ -3948,7 +4128,7 @@
       });
     });
 
-    // 3. Notable Disciples (33 people) & their 91 works
+    // 3. Notable Disciples & Mentors (40 people) & their works
     DISCIPLES.forEach((d) => {
       idx.push({
         id: `disciple:${d.id}`,
@@ -3957,7 +4137,7 @@
         title: d.name,
         subtitle: `${d.firm} · ${d.role}`,
         keywords: `${d.bio || ""} ${d.connection || ""} ${d.firm} ${d.group}`,
-        featured: ["li-lu", "greg-abel", "seth-klarman", "mohnish-pabrai"].includes(d.id),
+        featured: ["li-lu", "greg-abel-ajit-jain", "seth-klarman", "benjamin-graham"].includes(d.id),
         action: () => {
           state.discipleGroup = "all";
           state.activeDiscipleId = d.id;
@@ -4021,7 +4201,7 @@
       });
     });
 
-    // 5. Timeless Maxims (36) & Berkshire Glossary (24)
+    // 5. Timeless Maxims (50) & Berkshire Glossary (36)
     MAXIMS.forEach((m) => {
       idx.push({
         id: `maxim:${m.id}`,
@@ -4067,7 +4247,7 @@
         subtitle: `${g.category} · ${g.definition}`,
         keywords: `${g.term} ${g.coinedBy} ${g.category} ${g.definition} ${g.example} ${g.year}`,
         year: g.year,
-        featured: ["gl-float", "gl-owner-earnings", "gl-mr-market"].includes(g.id),
+        featured: ["gl-insurance-float", "gl-owner-earnings", "gl-mr-market"].includes(g.id),
         action: () => {
           state.concordanceMode = "glossary";
           state.glossaryCatFilter = "all";
@@ -4125,7 +4305,7 @@
       });
     });
 
-    // 7. Case Studies (16), Guided Study Tracks (6), & Analytical Workshop Tools (5)
+    // 7. Case Studies (24), Guided Study Tracks (8), Dossiers (10), Regimes (7) & Analytical Workshop Tools (8)
     CASE_STUDIES.forEach((cs) => {
       idx.push({
         id: `case:${cs.id}`,
@@ -4161,7 +4341,7 @@
         title: tr.title,
         subtitle: `${tr.level} · ${tr.estimatedTime} · ${tr.steps.length} sessions`,
         keywords: `${tr.title} ${tr.summary} ${tr.level} syllabus curriculum study`,
-        featured: tr.id === "foundations-101",
+        featured: tr.id === "starter",
         action: () => {
           state.activeStudyTrackId = tr.id;
           renderStudyPaths();
@@ -4213,8 +4393,9 @@
       { id: "checklist", title: "4-Filter Buffett & Munger Business Checklist", sub: "12 interactive checks yielding Fat Pitch, Watchlist, or Too Hard verdict" },
       { id: "track-record", title: "Official 61-Year Berkshire vs. S&P 500 Track Record", sub: "1965–2025 annual returns (19.7% vs 10.5% CAGR) + Core Four equities" },
       { id: "empire", title: "Berkshire Empire: Insurance Float & 36 Subsidiaries", sub: "$19M → $176B float compounding, FY 2025 segments & operating atlas" },
-      { id: "flashcards", title: "Mental Models & Omaha Mastery Flashcards (101 Cards)", sub: "Interactive flashcards & 4-option active-recall quiz across biases, glossary, cases & maxims" },
-      { id: "compare", title: "Side-by-Side Comparison Lens (Cases · Disciples · Regimes)", sub: "Compare any two case studies, superinvestors, or historical market regimes head-to-head" }
+      { id: "flashcards", title: `Mental Models & Omaha Mastery Flashcards (${FLASHCARD_BANK.length} Cards)`, sub: "Interactive flashcards & 4-option active-recall quiz across biases, glossary, cases & maxims" },
+      { id: "compare", title: "Side-by-Side Comparison Lens (Cases · Disciples · Regimes)", sub: "Compare any two case studies, superinvestors, or historical market regimes head-to-head" },
+      { id: "buybacks", title: "Share Repurchase & Look-Through Earnings Lab", sub: "1984 / 1991 / 2022 Buffett buyback accretion math, IV impact & retained-earnings tax deferral" }
     ];
     workshopTools.forEach((tool) => {
       idx.push({
@@ -4223,8 +4404,8 @@
         badge: "WORKSHOP TOOL",
         title: tool.title,
         subtitle: tool.sub,
-        keywords: `${tool.title} ${tool.sub} calculator workshop tool quiz flashcards compare`,
-        featured: ["track-record", "empire", "flashcards", "compare"].includes(tool.id),
+        keywords: `${tool.title} ${tool.sub} calculator workshop tool quiz flashcards compare buybacks repurchase look-through`,
+        featured: ["track-record", "empire", "flashcards", "buybacks"].includes(tool.id),
         action: () => {
           setWorkshopTool(tool.id);
           const sec = document.getElementById("workshop");
@@ -4540,7 +4721,7 @@
     const transcripts = CATALOG.filter((i) => i.type === "transcript").length;
     const books = CATALOG.filter((i) => i.type === "book").length;
 
-    els.heroStats.textContent = `${CATALOG.length} Primary Entries · ${letters} Letters · ${transcripts} Transcripts · ${videos} Official Videos · ${books} Books · ${DISCIPLES.length} Disciples · ${STUDY_PATHS.length} Study Tracks · ${DOSSIERS.length} Dossiers · ${REGIMES.length} Macro Regimes · 7 Workshop Tools (${PERFORMANCE.length}-Yr Record, ${SUBSIDIARIES.length} Subsidiaries & ${FLASHCARD_BANK.length || 101} Flashcards) · ⌘K Search`;
+    els.heroStats.textContent = `${CATALOG.length} Primary Entries · ${letters} Letters · ${transcripts} Transcripts · ${videos} Official Videos · ${books} Books · ${DISCIPLES.length} Lineage Investors · ${STUDY_PATHS.length} Study Tracks · ${DOSSIERS.length} Dossiers · ${REGIMES.length} Macro Regimes · 8 Workshop Tools (${PERFORMANCE.length}-Yr Record, ${SUBSIDIARIES.length} Subsidiaries & ${FLASHCARD_BANK.length || 135} Flashcards) · ⌘K Search`;
   }
 
   function registerServiceWorker() {
@@ -4899,6 +5080,19 @@
       });
     }
 
+    // Buyback & Look-Through Earnings Lab Controls (Workshop Tab 8)
+    document.querySelectorAll("[data-bb-preset]").forEach((btn) => {
+      btn.addEventListener("click", () => applyBuybackPreset(btn.dataset.bbPreset));
+    });
+    [els.bbIv, els.bbPrice, els.bbShares, els.bbCash, els.bbEps, els.bbPayout, els.bbRoic, els.bbTax].forEach((inp) => {
+      if (inp) {
+        inp.addEventListener("input", () => {
+          document.querySelectorAll("[data-bb-preset]").forEach((b) => b.classList.remove("active"));
+          renderBuybackLab();
+        });
+      }
+    });
+
     // Print Study Syllabus button
     if (els.printSyllabusBtn) {
       els.printSyllabusBtn.addEventListener("click", () => window.print());
@@ -5191,6 +5385,7 @@
     renderBerkshireEmpire();
     renderFlashcards();
     renderCompareLens();
+    renderBuybackLab();
     renderCaseStudies();
     renderMisjudgmentAtlas();
     renderAlmanacSpotlight();

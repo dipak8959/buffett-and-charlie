@@ -210,8 +210,98 @@
 
   const coreItems = [
     // =========================================================================
-    // 1. VERIFIED OFFICIAL YOUTUBE BROADCASTS — BUFFETT TV (85 VIDEOS)
+    // 1. VERIFIED OFFICIAL YOUTUBE BROADCASTS — BUFFETT TV (91 VIDEOS)
     // =========================================================================
+    {
+      id: "vid-buffett-cnbc-may-2026",
+      title: "Warren Buffett Tells CNBC It's Not the Ideal Environment to Invest Berkshire's Cash Hoard (May 2026)",
+      author: "Warren Buffett",
+      type: "video",
+      year: 2026,
+      topics: ["Capital Allocation", "Market Psychology"],
+      summary: "Speaking with CNBC in May 2026, Buffett explains why patience and valuation discipline govern Berkshire's historic Treasury reserves rather than forcing capital into thin bargains.",
+      sourceName: "CNBC Television (Official YouTube)",
+      sourceUrl: "https://www.youtube.com/watch?v=ngV3yiVNwbQ",
+      youtubeId: "ngV3yiVNwbQ",
+      tvChannel: "lectures",
+      duration: "5:45",
+      featured: true
+    },
+    {
+      id: "vid-buffett-squawk-omaha-2026",
+      title: "CNBC Squawk Pod: Warren Buffett in Omaha — First Interview After Stepping Down as CEO (March 31, 2026)",
+      author: "Warren Buffett",
+      type: "video",
+      year: 2026,
+      topics: ["Life & Ethics", "Capital Allocation"],
+      summary: "Buffett's candid March 2026 Omaha conversation with Becky Quick after handing Berkshire's CEO reins to Greg Abel—covering Berkshire's culture, capital discipline, and his daily routine.",
+      sourceName: "CNBC Television (Official YouTube)",
+      sourceUrl: "https://www.youtube.com/watch?v=DtSrc1lgVpk",
+      youtubeId: "DtSrc1lgVpk",
+      tvChannel: "lectures",
+      duration: "29:14",
+      featured: true
+    },
+    {
+      id: "vid-buffett-politics-legacy-2026",
+      title: "Warren Buffett: A Life and Legacy — Why Buffett Now Keeps Politics to Himself (2026)",
+      author: "Warren Buffett",
+      type: "video",
+      year: 2026,
+      topics: ["Life & Ethics"],
+      summary: "Excerpt from CNBC's 2026 documentary special 'Warren Buffett: A Life and Legacy' explaining why stepping back from partisan commentary protects Berkshire's employees and shareholders.",
+      sourceName: "CNBC Warren Buffett Watch (Official YouTube)",
+      sourceUrl: "https://www.youtube.com/watch?v=Yga4OcBSxRA",
+      youtubeId: "Yga4OcBSxRA",
+      tvChannel: "documentaries",
+      duration: "3:42",
+      featured: false
+    },
+    {
+      id: "vid-buffett-cnbc-2019-becky",
+      title: "CNBC's Becky Quick Interviews Warren Buffett — Full Annual Letter Broadcast (Feb. 25, 2019)",
+      author: "Warren Buffett",
+      type: "video",
+      year: 2019,
+      topics: ["Capital Allocation", "Economic Moats", "Market Psychology"],
+      summary: "Full two-hour CNBC Squawk Box morning interview following the 2018 Berkshire letter—covering Kraft Heinz, Apple, American Tailwind, share buybacks, and interest rates.",
+      sourceName: "CNBC Television (Official YouTube)",
+      sourceUrl: "https://www.youtube.com/watch?v=Pqc56crs56s",
+      youtubeId: "Pqc56crs56s",
+      tvChannel: "lectures",
+      duration: "1:58:10",
+      featured: true
+    },
+    {
+      id: "vid-graham-legacy-cbs-2010",
+      title: "The Legacy of Benjamin Graham — Columbia Business School Interview with Warren Buffett (MS '51)",
+      author: "Warren Buffett",
+      type: "video",
+      year: 2010,
+      topics: ["Circle of Competence", "Market Psychology", "Life & Ethics"],
+      summary: "Columbia Business School feature in which Warren Buffett reflects on studying under Benjamin Graham at Columbia, Chapters 8 and 20 of The Intelligent Investor, and Graham's generosity.",
+      sourceName: "Columbia Business School (Official YouTube)",
+      sourceUrl: "https://www.youtube.com/watch?v=kgy-fr9J4Ek",
+      youtubeId: "kgy-fr9J4Ek",
+      tvChannel: "documentaries",
+      duration: "14:25",
+      featured: true
+    },
+    {
+      id: "vid-graham-heilbrunn-2009",
+      title: "Legacy of Benjamin Graham — Rare 1950s Classroom Footage & Buffett Reflections (Heilbrunn Center)",
+      author: "Warren Buffett",
+      type: "video",
+      year: 2009,
+      topics: ["Compounding", "Market Psychology"],
+      summary: "Produced by Columbia's Heilbrunn Center for Graham & Dodd Investing, pairing archival footage of Benjamin Graham with Warren Buffett's personal reflections on his foundational mentor.",
+      sourceName: "Heilbrunn Center / Columbia (Official YouTube)",
+      sourceUrl: "https://www.youtube.com/watch?v=m1WLoNEqkV4",
+      youtubeId: "m1WLoNEqkV4",
+      tvChannel: "documentaries",
+      duration: "11:18",
+      featured: false
+    },
     {
       id: "vid-buffett-cnbc-2026",
       title: "CNBC Full Interview with Berkshire Hathaway Chair Warren Buffett (2026)",
@@ -716,8 +806,8 @@
       topics: ["Economic Moats", "Life & Ethics", "Compounding"],
       summary: "Classic two-hour Q&A in Los Angeles covering Costco's scale moat, why envy is a foolish sin, hiring humble thinkers, and keeping investing simple.",
       sourceName: "CNBC Television (Official YouTube)",
-      sourceUrl: "https://www.youtube.com/watch?v=WO8aB4fEXs8",
-      youtubeId: "WO8aB4fEXs8",
+      sourceUrl: "https://www.youtube.com/watch?v=X1Oi3esiry8",
+      youtubeId: "X1Oi3esiry8",
       tvChannel: "charlie",
       duration: "2:01:30",
       featured: false
@@ -1576,6 +1666,54 @@
       featured: false
     },
     {
+      id: "portal-ben-graham-ivey-2025",
+      title: "Ben Graham Centre for Value Investing (Ivey Business School) — Interviews & Notes Archive",
+      author: "Both",
+      type: "article",
+      year: 2025,
+      topics: ["Circle of Competence", "Compounding", "Capital Allocation"],
+      summary: "Public university research vault housing value investing conference talks, case studies, and interviews with Irving Kahn, Peter Cundill, Charles Brandes, Arnold Van Den Berg, and Graham-Buffett practitioners.",
+      sourceName: "Ivey Business School",
+      sourceUrl: "https://www.ivey.uwo.ca/bengrahaminvesting/",
+      featured: false
+    },
+    {
+      id: "art-cfa-john-burr-williams-2012",
+      title: "John Burr Williams, Discounted Cash Flow & Buffett's Intrinsic Value Formula",
+      author: "Warren Buffett",
+      type: "article",
+      year: 2012,
+      topics: ["Capital Allocation", "Compounding"],
+      summary: "CFA Institute Enterprising Investor monograph examining how John Burr Williams's 1938 'The Theory of Investment Value' directly inspired Buffett's formal definition of intrinsic value in the 1992 Berkshire letter.",
+      sourceName: "CFA Institute",
+      sourceUrl: "https://rpc.cfainstitute.org/blogs/enterprising-investor/2012/dividend-investing-and-the-lasting-influence-of-john-burr-williams-the-theory-of-investment-value",
+      featured: false
+    },
+    {
+      id: "doc-fcic-testimony-2010",
+      title: "U.S. Financial Crisis Inquiry Commission (FCIC) Final Report & Buffett's June 2, 2010 Testimony",
+      author: "Warren Buffett",
+      type: "article",
+      year: 2010,
+      topics: ["Market Psychology", "Capital Allocation", "Life & Ethics"],
+      summary: "Public-domain U.S. government final inquiry report into the 2008 financial panic, including Warren Buffett's sworn June 2, 2010 testimony on Moody's, housing euphoria, derivatives, and systemic fragility.",
+      sourceName: "Stanford Law / U.S. FCIC Archive (Official PDF)",
+      sourceUrl: "https://fcic-static.law.stanford.edu/cdn_media/fcic-reports/fcic_final_report_full.pdf",
+      featured: true
+    },
+    {
+      id: "art-wapo-pension-memo-1975",
+      title: "The 1975 Pension Fund Memo to Katharine Graham (The Washington Post Co.)",
+      author: "Warren Buffett",
+      type: "article",
+      year: 1975,
+      topics: ["Capital Allocation", "Compounding", "Market Psychology"],
+      summary: "Buffett's classic private memo advising The Washington Post board against institutional herd behavior, excessive pension-return assumptions, and Wall Street fee friction—later reproduced in the 2013 Berkshire report.",
+      sourceName: "Fortune Archive",
+      sourceUrl: "https://fortune.com/2013/08/15/the-1975-buffett-memo-that-saved-wapos-pension/",
+      featured: true
+    },
+    {
       id: "portal-sec-brk-13f-2026",
       title: "Berkshire Hathaway Official SEC EDGAR Vault (10-K, 10-Q, Form 13F & Proxies)",
       author: "Both",
@@ -2177,7 +2315,7 @@
     },
 
     // =========================================================================
-    // 3. ESSENTIAL BOOKS & BUFFETT/MUNGER RECOMMENDED READING (36 VOLUMES)
+    // 3. ESSENTIAL BOOKS & BUFFETT/MUNGER RECOMMENDED READING (42 VOLUMES)
     // =========================================================================
     {
       id: "book-poor-charlies-almanack",
@@ -2717,6 +2855,96 @@
       summary: "Charlie Munger modeled 'Poor Charlie's Almanack' directly after Franklin's 'Poor Richard's Almanack', admiring Franklin's multidisciplinary curiosity and civic virtue.",
       sourceName: "Gutenberg (Free)",
       sourceUrl: "https://www.gutenberg.org/ebooks/20203",
+      coverTheme: "brass",
+      featured: false
+    },
+    {
+      id: "book-theory-investment-value",
+      title: "The Theory of Investment Value (Buffett's 1992 DCF Foundation)",
+      author: "Warren Buffett",
+      type: "book",
+      bookShelf: "recommended",
+      year: 1938,
+      publisher: "John Burr Williams · Harvard University Press",
+      topics: ["Capital Allocation", "Compounding"],
+      summary: "Cited directly in Warren Buffett's 1992 Berkshire letter as the definitive mathematical definition of intrinsic value: the discounted present value of all future cash inflows and outflows.",
+      sourceName: "Google Books",
+      sourceUrl: "https://books.google.com/books/about/The_Theory_of_Investment_Value.html?id=yb01AQAAIAAJ",
+      coverTheme: "navy",
+      featured: false
+    },
+    {
+      id: "book-stress-test-geithner",
+      title: "Stress Test: Reflections on Financial Crises (2014 Letter Must-Read)",
+      author: "Warren Buffett",
+      type: "book",
+      bookShelf: "recommended",
+      year: 2014,
+      publisher: "Timothy F. Geithner · Crown / Penguin Random House",
+      topics: ["Market Psychology", "Capital Allocation"],
+      summary: "Recommended by Buffett in his 2014 annual letter as 'a must-read for any manager' seeking to understand crisis leadership, liquidity panics, and systemic fragility.",
+      sourceName: "Penguin Random House",
+      sourceUrl: "https://www.penguinrandomhouse.com/books/233661/stress-test-by-timothy-f-geithner/",
+      coverTheme: "slate",
+      featured: false
+    },
+    {
+      id: "book-ben-franklin-isaacson",
+      title: "Benjamin Franklin: An American Life (Munger's Modern Franklin Pick)",
+      author: "Charlie Munger",
+      type: "book",
+      bookShelf: "recommended",
+      year: 2003,
+      publisher: "Walter Isaacson · Simon & Schuster",
+      topics: ["Life & Ethics", "Psychology of Misjudgment"],
+      summary: "Recommended by Charlie Munger alongside Franklin's Autobiography—chronicling Franklin's scientific pragmatism, civic institutions, diplomacy, and lifelong self-improvement.",
+      sourceName: "Open Library",
+      sourceUrl: "https://openlibrary.org/search?q=Benjamin+Franklin+An+American+Life+Walter+Isaacson",
+      coverTheme: "burgundy",
+      featured: false
+    },
+    {
+      id: "book-deep-simplicity-gribbin",
+      title: "Deep Simplicity: Chaos, Complexity and the Emergence of Life (Munger Pick)",
+      author: "Charlie Munger",
+      type: "book",
+      bookShelf: "recommended",
+      year: 2004,
+      publisher: "John Gribbin · Random House",
+      topics: ["Psychology of Misjudgment", "Circle of Competence"],
+      summary: "Featured in Poor Charlie's Almanack reading recommendations for explaining how simple nonlinear rules, feedback loops, and critical thresholds create complex emergent systems.",
+      sourceName: "Penguin Random House",
+      sourceUrl: "https://www.penguinrandomhouse.com/books/71851/deep-simplicity-by-john-gribbin/",
+      coverTheme: "forest",
+      featured: false
+    },
+    {
+      id: "book-clash-of-cultures-bogle",
+      title: "The Clash of the Cultures: Investment vs. Speculation (2012 Letter Pick)",
+      author: "Warren Buffett",
+      type: "book",
+      bookShelf: "recommended",
+      year: 2012,
+      publisher: "John C. Bogle · Wiley",
+      topics: ["Compounding", "Market Psychology", "Life & Ethics"],
+      summary: "Praised by Buffett in his 2012 annual letter—contrasting genuine long-term business stewardship against Wall Street's high-turnover, fee-driven speculative culture.",
+      sourceName: "Open Library",
+      sourceUrl: "https://openlibrary.org/search?q=The+Clash+of+the+Cultures+John+Bogle",
+      coverTheme: "espresso",
+      featured: false
+    },
+    {
+      id: "book-first-a-dream-clayton",
+      title: "First a Dream (Autobiography That Sparked Berkshire's Clayton Homes Deal)",
+      author: "Warren Buffett",
+      type: "book",
+      bookShelf: "recommended",
+      year: 2002,
+      publisher: "Jim Clayton · Tennessee Valley Publishing",
+      topics: ["Economic Moats", "Life & Ethics"],
+      summary: "After University of Tennessee students gifted Buffett Jim Clayton's memoir, Buffett read it, called Clayton directly, and acquired Clayton Homes for $1.7B—proof of the power of reading.",
+      sourceName: "Google Books",
+      sourceUrl: "https://books.google.com/books/about/First_a_Dream.html?id=78laAAAACAAJ",
       coverTheme: "brass",
       featured: false
     }

@@ -284,6 +284,98 @@ window.ARCHIVE_STUDY_PATHS = [
         takeaway: "Buffett's closing reminder that kindness is costless, priceless, and compounds faster than capital."
       }
     ]
+  },
+  {
+    id: "insurance-float",
+    code: "TRACK 07",
+    title: "Insurance Float, Underwriting & Fortress Finance",
+    level: "Financial Architecture",
+    estimatedTime: "7 Sessions",
+    summary:
+      "How disciplined insurance underwriting, zero-margin-call float, and fortress balance-sheet liquidity powered Berkshire Hathaway's six-decade compounding engine.",
+    steps: [
+      {
+        itemId: "art-geico-1951",
+        label: "Step 1 · 1951 Commercial & Financial Chronicle: 'The Security I Like Best' (GEICO)",
+        takeaway: "Read 20-year-old Buffett's original thesis on direct-to-consumer underwriting economics and unearned premium float."
+      },
+      {
+        itemId: "letter-national-indemnity-1967",
+        label: "Step 2 · 1967 National Indemnity Purchase (50th Anniversary Essay)",
+        takeaway: "Trace how an $8.6M specialty insurer launched Berkshire's $19M → $176B permanent float flywheel."
+      },
+      {
+        itemId: "brk-letter-1990",
+        label: "Step 3 · 1990 Letter: Wells Fargo, Credit Risk & Underwriting Realism",
+        takeaway: "Analyze how Berkshire stress-tested California banking panic and prioritized underwriting profit over top-line volume."
+      },
+      {
+        itemId: "brk-letter-2001",
+        label: "Step 4 · 2001 Letter: Post-9/11 Catastrophe Discipline & 'Swimming Naked'",
+        takeaway: "Master Buffett's three cardinal rules of insurance underwriting when tail risks arrive without warning."
+      },
+      {
+        itemId: "brk-letter-2008",
+        label: "Step 5 · 2008 Letter: Fortress Liquidity During the Global Financial Crisis",
+        takeaway: "See why holding massive liquid reserves turned systemic fear into bespoke preferred-stock deals."
+      },
+      {
+        itemId: "doc-fcic-testimony-2010",
+        label: "Step 6 · 2010 U.S. FCIC Report & Buffett's Sworn Crisis Testimony",
+        takeaway: "Examine Buffett's first-hand testimony on credit ratings, housing euphoria, derivatives, and institutional incentives."
+      },
+      {
+        itemId: "brk-letter-2024",
+        label: "Step 7 · 2024 Letter: 60 Years of Berkshire & Record Treasury Fortress",
+        takeaway: "Understand how Ajit Jain's insurance operations and $300B+ Treasury bills safeguard Berkshire for the next century."
+      }
+    ]
+  },
+  {
+    id: "lineage-legacy",
+    code: "TRACK 08",
+    title: "The Omaha Lineage, Global Value & Berkshire's Next Century",
+    level: "Stewardship & Continuity",
+    estimatedTime: "7 Sessions",
+    summary:
+      "Connect Benjamin Graham's 1951 Columbia classroom to global superinvestors, Japan's trading houses, and Greg Abel's stewardship of Berkshire Hathaway.",
+    steps: [
+      {
+        itemId: "vid-graham-legacy-cbs-2010",
+        label: "Step 1 · Watch Columbia Business School: Buffett on The Legacy of Benjamin Graham",
+        takeaway: "Hear Buffett explain how Graham's classroom, integrity, and Chapters 8 & 20 shaped an entire investing lineage."
+      },
+      {
+        itemId: "art-wapo-pension-memo-1975",
+        label: "Step 2 · Read Buffett's 1975 Pension Fund Memo to Katharine Graham",
+        takeaway: "Learn how Buffett counseled boards against institutional herd mentality and consultant-driven short-termism."
+      },
+      {
+        itemId: "disc-lilu-graham-dodd-2026",
+        label: "Step 3 · Watch Li Lu at Columbia's 36th Annual Graham & Dodd Event (2026)",
+        takeaway: "Follow Munger's closest protégé applying Graham-Buffett fundamentals to global markets and the AI era."
+      },
+      {
+        itemId: "brk-letter-2023",
+        label: "Step 4 · 2023 Letter: Japan's Five Trading Houses & Charlie Munger Tribute",
+        takeaway: "Study Berkshire's global valuation discipline in Japan alongside Buffett's tribute to his 60-year partner."
+      },
+      {
+        itemId: "brk-letter-2025",
+        label: "Step 5 · Read Greg Abel's Inaugural 2025 Berkshire Hathaway Letter",
+        takeaway: "Review Berkshire's $44.5B operating earnings, decentralized autonomy, and continuity under its new CEO."
+      },
+      {
+        itemId: "vid-buffett-squawk-omaha-2026",
+        label: "Step 6 · Watch CNBC Squawk Pod: Buffett in Omaha (March 31, 2026)",
+        takeaway: "Listen to Buffett's first Omaha conversation after stepping down as CEO on culture, trust, and daily joy."
+      },
+      {
+        itemId: "vid-buffett-cnbc-may-2026",
+        label: "Step 7 · Watch Buffett on Patience & Berkshire's Record Cash Hoard (May 2026)",
+        takeaway: "Close the curriculum with the timeless discipline that defines Omaha: never swing until the fat pitch arrives."
+      }
+    ]
   }
 ];
 
@@ -315,6 +407,20 @@ window.ARCHIVE_CASE_STUDIES = [
     lesson:
       "Read the footnotes and balance sheet line by line; when market prices trade below liquid net assets, downside risk shrinks dramatically.",
     sourceLabel: "Buffett Partnership Era",
+    sourceUrl: "https://openlibrary.org/search?q=Warren+Buffett%27s+Ground+Rules+Jeremy+Miller"
+  },
+  {
+    id: "case-dempster",
+    company: "Dempster Mill Manufacturing",
+    year: 1961,
+    archetype: "value",
+    archetypeLabel: "Graham Net-Net Workout",
+    capitalContext: "Controlling 73% stake acquired at ~$28/share vs. ~$72/share book value; sold in 1963 for ~$80/share after turnaround.",
+    economics:
+      "A struggling Beatrice, Nebraska farm-equipment and windmill maker held bloated inventory and receivables; Buffett brought in Charlie Munger's friend Harry Bottle to liquidate excess stock, restore profitability, and build a securities portfolio.",
+    lesson:
+      "Classic Graham 'net-net' control workouts can yield huge returns on small capital, yet the exhausting operational friction convinced Buffett to seek self-compounding businesses instead.",
+    sourceLabel: "Ground Rules / 1962–63 Letters",
     sourceUrl: "https://openlibrary.org/search?q=Warren+Buffett%27s+Ground+Rules+Jeremy+Miller"
   },
   {
@@ -356,6 +462,20 @@ window.ARCHIVE_CASE_STUDIES = [
       "Disciplined specialty insurance generates upfront policyholder premiums ('float') held for years before claims are paid—creating permanent, low-cost capital for investments.",
     lesson:
       "The right structural funding engine (patient float with zero margin calls) transforms great investing skill into historic compounding.",
+    sourceLabel: "2014 50th Anniversary Essay",
+    sourceUrl: "https://www.berkshirehathaway.com/SpecialLetters/WEB%20past%20present%20future%202014.pdf"
+  },
+  {
+    id: "case-blue-chip",
+    company: "Blue Chip Stamps",
+    year: 1968,
+    archetype: "value",
+    archetypeLabel: "Float-to-Franchise Bridge",
+    capitalContext: "Accumulated with Charlie Munger for ~$40M; its ~$100M+ trading-stamp float financed See's Candies, Wesco Financial, and Buffalo News.",
+    economics:
+      "Although California trading stamps eventually declined to nearly zero revenue, Buffett and Munger converted its temporary unredeemed-stamp float into permanent, high-ROIC franchises before merging Blue Chip into Berkshire in 1983.",
+    lesson:
+      "Even a shrinking cash cow can create generational wealth when disciplined capital allocators redeploy its cash flow into durable moats rather than defending a dying core.",
     sourceLabel: "2014 50th Anniversary Essay",
     sourceUrl: "https://www.berkshirehathaway.com/SpecialLetters/WEB%20past%20present%20future%202014.pdf"
   },
@@ -416,6 +536,21 @@ window.ARCHIVE_CASE_STUDIES = [
     sourceUrl: "https://www.berkshirehathaway.com/letters/1985.html"
   },
   {
+    id: "case-salomon",
+    company: "Salomon Brothers",
+    year: 1987,
+    secondaryYear: 1991,
+    archetype: "turnaround",
+    archetypeLabel: "Reputation Crisis Rescue",
+    capitalContext: "$700M 9% convertible preferred stock invested in 1987; Buffett stepped in as Interim Chairman in 1991 after a Treasury auction bidding scandal.",
+    economics:
+      "Highly leveraged Wall Street bond-trading house on the brink of insolvency after regulatory sanctions; Buffett's radical candor with Treasury officials and Congress saved the firm from bankruptcy and preserved Berkshire's capital.",
+    lesson:
+      "Never underestimate tail risk in leveraged trading firms—and in any crisis, disclose every bad fact immediately: 'Lose a shred of reputation, and I will be ruthless.'",
+    sourceLabel: "1991 Berkshire Letter & Testimony",
+    sourceUrl: "https://www.berkshirehathaway.com/letters/1991.html"
+  },
+  {
     id: "case-coca-cola",
     company: "The Coca-Cola Company",
     year: 1988,
@@ -442,6 +577,62 @@ window.ARCHIVE_CASE_STUDIES = [
       "Stress-test the worst-case downside quantitatively; when high-margin core earnings easily absorb credit storms, panic hands you bargains.",
     sourceLabel: "1990 Berkshire Letter",
     sourceUrl: "https://www.berkshirehathaway.com/letters/1990.html"
+  },
+  {
+    id: "case-dexter",
+    company: "Dexter Shoe Company",
+    year: 1993,
+    archetype: "turnaround",
+    archetypeLabel: "Stock-Currency Cautionary Tale",
+    capitalContext: "Acquired for $433M paid in 25,203 Berkshire Class A shares (~1.6% of Berkshire)—shares later worth well over $15B+ while Dexter went to zero.",
+    economics:
+      "Buffett mistook a temporary domestic manufacturing advantage for a durable moat; low-cost imported footwear erased Dexter's profits, and paying in undervalued Berkshire stock compounded the mistake exponentially.",
+    lesson:
+      "Never issue undervalued shares of a wonderful business to acquire a questionable one—the true cost of a stock-for-stock deal is what you give up forever.",
+    sourceLabel: "2007 & 2014 Berkshire Letters",
+    sourceUrl: "https://www.berkshirehathaway.com/letters/2007ltr.pdf"
+  },
+  {
+    id: "case-genre",
+    company: "General Reinsurance (Gen Re)",
+    year: 1998,
+    archetype: "turnaround",
+    archetypeLabel: "Underwriting & Derivatives Lesson",
+    capitalContext: "Acquired for $22B in Berkshire stock; suffered billions in hidden loss-reserve shortfalls, 9/11 exposure, and a messy derivatives book before returning to elite profitability.",
+    economics:
+      "Gen Re added $15B+ in float and global reinsurance reach, yet its pre-acquisition culture had drifted toward market-share volume and opaque OTC derivatives—sparking Buffett's 2002 'weapons of mass destruction' warning.",
+    lesson:
+      "Insurance float is only valuable when backed by ruthless underwriting discipline and conservative reserving—never pay for float that carries hidden tail liabilities.",
+    sourceLabel: "2001 & 2002 Berkshire Letters",
+    sourceUrl: "https://www.berkshirehathaway.com/letters/2002pdf.pdf"
+  },
+  {
+    id: "case-bhe",
+    company: "MidAmerican / Berkshire Hathaway Energy",
+    year: 2000,
+    archetype: "moat",
+    archetypeLabel: "Regulated Infrastructure Compounder",
+    capitalContext: "Initial $2B controlling investment alongside Greg Abel and Walter Scott; expanded via PacifiCorp and NV Energy into a ~$3.7B+ annual earnings giant.",
+    economics:
+      "Essential regulated electric utilities, interstate natural gas pipelines, and renewable generation that absorb tens of billions in retained capital at predictable allowed returns without paying upstream dividends.",
+    lesson:
+      "As a capital base matures, pairing an extraordinary operator (Greg Abel) with essential regulated infrastructure creates a durable, multi-decade capital sink.",
+    sourceLabel: "2000 & 2021 Berkshire Letters",
+    sourceUrl: "https://www.berkshirehathaway.com/letters/2000pdf.pdf"
+  },
+  {
+    id: "case-goldman-gfc",
+    company: "Goldman Sachs & GE Preferreds",
+    year: 2008,
+    archetype: "value",
+    archetypeLabel: "Crisis Liquidity Provider",
+    capitalContext: "$5B into Goldman Sachs and $3B into General Electric during the Sept–Oct 2008 panic—earning 10% annual dividends plus $8B in equity warrants.",
+    economics:
+      "When global credit markets froze after Lehman Brothers failed, Berkshire stood alone with tens of billions in cash and unblemished credibility, earning billions in fixed dividends and equity profit.",
+    lesson:
+      "Liquidity is an option on chaos: keep dry powder and unassailable integrity so when 'it rains gold,' you can put out the washtub.",
+    sourceLabel: "2008 & 2009 Berkshire Letters",
+    sourceUrl: "https://www.berkshirehathaway.com/letters/2008ltr.pdf"
   },
   {
     id: "case-byd",
@@ -512,6 +703,21 @@ window.ARCHIVE_CASE_STUDIES = [
       "Great value principles travel worldwide: buy understandable cash-generating partnerships at wide margins of safety with intelligent currency matching.",
     sourceLabel: "2023 Berkshire Letter",
     sourceUrl: "https://www.berkshirehathaway.com/letters/2023ltr.pdf"
+  },
+  {
+    id: "case-alleghany-oxy",
+    company: "Alleghany Corp. & OxyChem",
+    year: 2022,
+    secondaryYear: 2026,
+    archetype: "moat",
+    archetypeLabel: "Next-Century Berkshire Expansion",
+    capitalContext: "Alleghany acquired for $11.6B cash in 2022 after 60 years of study; followed by Berkshire's $9.7B OxyChem chemical acquisition closing in 2026.",
+    economics:
+      "Alleghany ('a mini-Berkshire' led by Joe Brandon) added RSUI, TransRe, and Jazwares with zero Wall Street M&A fees; OxyChem brought low-cost, essential industrial chemical assets inside Greg Abel's operating empire.",
+    lesson:
+      "Patient decades-long preparation lets Berkshire deploy tens of billions cleanly into understandable, cash-generative businesses whenever rational sellers appear.",
+    sourceLabel: "2022 & 2025 Berkshire Letters",
+    sourceUrl: "https://www.berkshirehathaway.com/letters/2025ltr.pdf"
   }
 ];
 

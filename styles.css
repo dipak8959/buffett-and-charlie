@@ -4616,6 +4616,164 @@ button {
 }
 
 /* ==========================================================================
+   Workshop Tab 8: Share Repurchase & Look-Through Earnings Lab
+   ========================================================================== */
+#workshop-tabs {
+  gap: 4px;
+}
+
+#workshop-tabs .filter-tab {
+  padding: 6px 10px;
+  font-size: 0.79rem;
+}
+
+.bb-verdict-banner {
+  border-radius: var(--radius-md);
+  padding: 14px 16px;
+  border: 1px solid var(--border-hairline);
+  margin-bottom: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.bb-verdict-banner.is-accretive {
+  background: rgba(31, 78, 61, 0.08);
+  border-color: rgba(31, 78, 61, 0.35);
+}
+
+.bb-verdict-banner.is-neutral {
+  background: rgba(156, 122, 60, 0.1);
+  border-color: rgba(156, 122, 60, 0.4);
+}
+
+.bb-verdict-banner.is-destructive {
+  background: rgba(163, 58, 58, 0.09);
+  border-color: rgba(163, 58, 58, 0.38);
+}
+
+[data-theme="dark"] .bb-verdict-banner.is-accretive {
+  background: rgba(88, 179, 139, 0.12);
+  border-color: rgba(88, 179, 139, 0.4);
+}
+
+[data-theme="dark"] .bb-verdict-banner.is-destructive {
+  background: rgba(224, 108, 108, 0.12);
+  border-color: rgba(224, 108, 108, 0.42);
+}
+
+.bb-verdict-pill {
+  align-self: flex-start;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  padding: 3px 9px;
+  border-radius: 999px;
+  color: #fff;
+  background: var(--accent-brass);
+}
+
+.bb-verdict-banner.is-accretive .bb-verdict-pill {
+  background: var(--accent-primary);
+}
+
+.bb-verdict-banner.is-destructive .bb-verdict-pill {
+  background: #9B2C2C;
+}
+
+.bb-verdict-copy {
+  margin: 0;
+  font-size: 0.87rem;
+  line-height: 1.5;
+  color: var(--ink-primary);
+}
+
+.bb-chart-card {
+  margin-top: 14px;
+  background: var(--bg-surface-alt);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-md);
+  padding: 12px 14px;
+}
+
+.bb-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.bb-svg-title {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  fill: var(--ink-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.bb-svg-lbl {
+  font-family: var(--font-sans);
+  font-size: 12px;
+  fill: var(--ink-secondary);
+}
+
+.bb-svg-val {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  fill: var(--ink-primary);
+}
+
+.bb-svg-val.is-bold {
+  font-weight: 600;
+}
+
+.bb-lt-strip {
+  margin-top: 14px;
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-hairline);
+  background: var(--bg-surface);
+}
+
+.bb-lt-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.bb-split-bar {
+  display: flex;
+  width: 100%;
+  height: 12px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: var(--bg-surface-alt);
+  border: 1px solid var(--border-hairline);
+}
+
+.bb-split-retained {
+  background: var(--accent-primary);
+  height: 100%;
+  transition: width 0.25s ease;
+}
+
+.bb-split-div {
+  background: var(--accent-brass);
+  height: 100%;
+  transition: width 0.25s ease;
+}
+
+.bb-lt-caption {
+  margin: 10px 0 0;
+  font-size: 0.82rem;
+  line-height: 1.5;
+  color: var(--ink-secondary);
+}
+
+/* ==========================================================================
    Archival Print Stylesheet (@media print)
    ========================================================================== */
 @media print {
