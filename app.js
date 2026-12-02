@@ -44,12 +44,14 @@
     topicFilter: "all",
     viewMode: "grid", // "grid" | "ledger"
     visibleLimit: 18,
+    bookShelfFilter: "all",
+    discipleGroup: "all",
     activeDiscipleId: DISCIPLES[0]?.id || null,
     discipleMediaFilter: "all",
     bookmarks: loadBookmarks(),
 
     // Buffett TV state
-    tvChannel: "all", // "all" | "agm" | "charlie" | "lectures"
+    tvChannel: "all", // "all" | "agm" | "charlie" | "lectures" | "documentaries"
     tvQueue: [],
     tvIndex: 0,
     tvShuffle: false,
@@ -132,7 +134,9 @@
     loadMoreBtn: document.getElementById("load-more-btn"),
 
     // Books & Disciples
+    bookShelfTabs: document.getElementById("book-shelf-tabs"),
     booksGrid: document.getElementById("books-grid"),
+    discipleGroupTabs: document.getElementById("disciple-group-tabs"),
     disciplesDirectory: document.getElementById("disciples-directory"),
     discipleDossier: document.getElementById("disciple-dossier"),
     disciplesYearNote: document.getElementById("disciples-year-note"),
@@ -375,7 +379,8 @@
       all: "CH 01 · ALL CLASSICS",
       agm: "CH 02 · BERKSHIRE AGMS",
       charlie: "CH 03 · CHARLIE'S WISDOM",
-      lectures: "CH 04 · INTERVIEWS & TALKS"
+      lectures: "CH 04 · INTERVIEWS & TALKS",
+      documentaries: "CH 05 · HBO & PORTRAITS"
     };
     return map[ch] || "CH 01 · BUFFETT TV";
   }
@@ -656,7 +661,7 @@
     const filtered = getFilteredCatalog();
     const visible = filtered.slice(0, state.visibleLimit);
 
-    const yearLabel = state.selectedYear ? ` in ${state.selectedYear}` : " across 1956–2026";
+    const yearLabel = state.selectedYear ? ` in ${state.selectedYear}` : " across 1951–2026";
     els.catalogResultsMeta.textContent = `Showing ${visible.length} of ${filtered.length} archived ${
       filtered.length === 1 ? "entry" : "entries"
     }${yearLabel}`;
@@ -794,7 +799,11 @@
      Essential Books Shelf (CSS Clothbound Typographic Covers)
      ======================================================================== */
   function renderBooksShelf() {
-    const books = CATALOG.filter((item) => item.type === "book");
+    const books = CATALOG.filter((item) => {
+      if (item.type !== "book") return false;
+      if (state.bookShelfFilter === "all") return true;
+      return item.bookShelf === state.bookShelfFilter;
+    });
     els.booksGrid.innerHTML = books
       .map((book) => {
         const isSaved = state.bookmarks.has(book.id);
@@ -829,6 +838,15 @@
      Notable Disciples — Organized by Person
      ======================================================================== */
   function renderDisciples() {
+    const visibleDisciples =
+      state.discipleGroup === "all"
+        ? DISCIPLES
+        : DISCIPLES.filter((d) => d.group === state.discipleGroup);
+
+    if (!visibleDisciples.some((d) => d.id === state.activeDiscipleId) && visibleDisciples.length > 0) {
+      state.activeDiscipleId = visibleDisciples[0].id;
+    }
+
     // Update subtle year note if a year is active
     if (state.selectedYear !== null) {
       const matchingDisciples = DISCIPLES.filter((d) =>
@@ -844,7 +862,7 @@
     }
 
     // Render Person Directory
-    els.disciplesDirectory.innerHTML = DISCIPLES.map((person) => {
+    els.disciplesDirectory.innerHTML = visibleDisciples.map((person) => {
       const isActive = person.id === state.activeDiscipleId;
       return `
         <button type="button" class="disciple-person-btn ${isActive ? "active" : ""}" data-disciple-id="${escapeHtml(
@@ -868,7 +886,7 @@
     });
 
     // Render Selected Person Dossier
-    const person = DISCIPLES.find((d) => d.id === state.activeDiscipleId) || DISCIPLES[0];
+    const person = visibleDisciples.find((d) => d.id === state.activeDiscipleId) || visibleDisciples[0];
     if (!person) return;
 
     const types = ["all", "book", "letter", "video", "article"];
@@ -1205,6 +1223,37 @@
       state.visibleLimit += 24;
       renderCatalog();
     });
+
+    // Books Shelf filter tabs
+    if (els.bookShelfTabs) {
+      els.bookShelfTabs.querySelectorAll(".filter-tab").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.bookShelfFilter = btn.dataset.shelf;
+          els.bookShelfTabs.querySelectorAll(".filter-tab").forEach((b) => {
+            const active = b === btn;
+            b.classList.toggle("active", active);
+            b.setAttribute("aria-selected", String(active));
+          });
+          renderBooksShelf();
+        });
+      });
+    }
+
+    // Notable Disciples lineage group tabs
+    if (els.discipleGroupTabs) {
+      els.discipleGroupTabs.querySelectorAll(".filter-tab").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.discipleGroup = btn.dataset.group;
+          state.discipleMediaFilter = "all";
+          els.discipleGroupTabs.querySelectorAll(".filter-tab").forEach((b) => {
+            const active = b === btn;
+            b.classList.toggle("active", active);
+            b.setAttribute("aria-selected", String(active));
+          });
+          renderDisciples();
+        });
+      });
+    }
 
     // Reading List Drawer
     els.readingListBtn.addEventListener("click", openDrawer);

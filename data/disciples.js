@@ -1,7 +1,10 @@
 /**
- * Notable Disciples of Warren Buffett & Charlie Munger — organized by person.
- * Strictly license-clean: outbound links to official sources, bibliographic book
- * records, and official institutional YouTube embeds only.
+ * Notable Disciples & Superinvestors of Graham-and-Doddsville — Organized by Person (22 Investors)
+ * Grouped by lineage category:
+ *  - "compounders"     (Modern Value & Quality Compounders)
+ *  - "superinvestors"  (1984 Original Superinvestors of Graham-and-Doddsville)
+ *  - "berkshire"       (Berkshire Family & Insurer Compounders)
+ *  - "educators"       (Columbia Educators, Authors & Moat Researchers)
  */
 window.ARCHIVE_DISCIPLES = [
   {
@@ -10,6 +13,7 @@ window.ARCHIVE_DISCIPLES = [
     initials: "LL",
     firm: "Himalaya Capital",
     role: "Founder & Chairman",
+    group: "compounders",
     connection: "Charlie Munger's closest investing protégé and the only outside manager to whom Munger entrusted his family's fortune.",
     bio: "Founder of Himalaya Capital (1997), Li Lu synthesized Benjamin Graham, Warren Buffett, and Charlie Munger's principles with deep fundamental research across Asia and the United States.",
     works: [
@@ -25,6 +29,17 @@ window.ARCHIVE_DISCIPLES = [
         duration: "1:04:12"
       },
       {
+        id: "disc-lilu-columbia-2006",
+        title: "Columbia Business School Guest Lecture: Deep Fundamental Scuttlebutt (2006)",
+        type: "video",
+        year: 2006,
+        summary: "Classic classroom walkthrough in Bruce Greenwald's value investing seminar analyzing owner earnings, Timberland, and Korean deep value.",
+        sourceName: "Columbia Lecture Archive (YouTube)",
+        sourceUrl: "https://www.youtube.com/watch?v=O5xkgJaDwg0",
+        youtubeId: "O5xkgJaDwg0",
+        duration: "1:12:05"
+      },
+      {
         id: "disc-lilu-book-2020",
         title: "Civilization, Modernization, Value Investing and China",
         type: "book",
@@ -34,8 +49,8 @@ window.ARCHIVE_DISCIPLES = [
         sourceUrl: "https://search.worldcat.org/search?q=Civilization+Modernization+Value+Investing+China+Li+Lu"
       },
       {
-        id: "disc-lilu-foreword-2005",
-        title: "Foreword & Essays on Charlie Munger's Mentorship",
+        id: "disc-lilu-foreword-2023",
+        title: "Essays & Tributes on Charlie Munger's Mentorship",
         type: "article",
         year: 2023,
         summary: "Himalaya Capital's published reflections and tributes to Charlie Munger's character, multidisciplinary latticework, and decades of partnership.",
@@ -50,6 +65,7 @@ window.ARCHIVE_DISCIPLES = [
     initials: "MP",
     firm: "Pabrai Investment Funds",
     role: "Managing Partner",
+    group: "compounders",
     connection: "Self-described 'shameless cloner' of the Buffett Partnership fee structure and close friend of Charlie Munger; co-won the 2008 charity lunch with Warren Buffett.",
     bio: "Inspired directly by Warren Buffett's 1956–1969 partnership letters, Mohnish Pabrai built Pabrai Investment Funds around low-risk, high-uncertainty asymmetric bets ('Heads I win, tails I don't lose much').",
     works: [
@@ -86,7 +102,7 @@ window.ARCHIVE_DISCIPLES = [
       },
       {
         id: "disc-pabrai-chai-letters",
-        title: "Chai With Pabrai — Articles & Investor Letters Archive",
+        title: "Chai With Pabrai — Articles, Lectures & Investor Letters Archive",
         type: "letter",
         year: 2024,
         summary: "Official hub for Mohnish Pabrai's essays, university Q&A transcripts, and writings on Buffett, Munger, and cloning.",
@@ -101,6 +117,7 @@ window.ARCHIVE_DISCIPLES = [
     initials: "NS",
     firm: "Nomad Investment Partnership",
     role: "Co-Founders (2001–2014)",
+    group: "compounders",
     connection: "Studied Berkshire's Costco and GEICO moats to coin 'Scale Economies Shared'—compounding Nomad at ~20.8% annually for 13 years before closing to focus on philanthropy.",
     bio: "Nick Sleep and Qais Zakaria's Nomad Investment Partnership letters are among the most widely studied modern value investing documents, demonstrating deep patient compounding in Costco, Amazon, and Berkshire Hathaway.",
     works: [
@@ -130,6 +147,7 @@ window.ARCHIVE_DISCIPLES = [
     initials: "GS",
     firm: "Aquamarine Capital",
     role: "Managing Partner",
+    group: "compounders",
     connection: "Co-won the 2008 charity lunch with Warren Buffett alongside Mohnish Pabrai; modeled Aquamarine Fund directly after Buffett's 1950s partnerships.",
     bio: "Transformed from a Wall Street banker into a patient value investor after discovering Buffett and Munger, Guy Spier emphasizes environment design, checklists, and authentic relationships.",
     works: [
@@ -170,6 +188,7 @@ window.ARCHIVE_DISCIPLES = [
     initials: "HM",
     firm: "Oaktree Capital Management",
     role: "Co-Chairman & Co-Founder",
+    group: "compounders",
     connection: "Warren Buffett famously said: 'When I see memos from Howard Marks in my mail, they're the first thing I open and read. I always learn something.'",
     bio: "Co-founder of Oaktree Capital, Howard Marks has written influential client memos since 1990 on market cycles, second-level thinking, risk control, and investor psychology.",
     works: [
@@ -203,6 +222,17 @@ window.ARCHIVE_DISCIPLES = [
         duration: "56:10"
       },
       {
+        id: "disc-marks-low-rate-2020",
+        title: "Investing in a Low Interest Rate Environment & The Seven Worst Words",
+        type: "video",
+        year: 2020,
+        summary: "Howard Marks unpacks 'too much money chasing too few deals' and why superior risk-adjusted returns require doing what others are unwilling to do.",
+        sourceName: "Oaktree Capital (YouTube)",
+        sourceUrl: "https://www.youtube.com/watch?v=MRpgOfSL4TU",
+        youtubeId: "MRpgOfSL4TU",
+        duration: "48:20"
+      },
+      {
         id: "disc-marks-cycles-book",
         title: "Mastering the Market Cycle: Getting the Odds on Your Side",
         type: "book",
@@ -219,9 +249,21 @@ window.ARCHIVE_DISCIPLES = [
     initials: "SK",
     firm: "The Baupost Group",
     role: "CEO & Portfolio Manager",
+    group: "compounders",
     connection: "Widely regarded as a pillar of the Graham-and-Doddsville tradition; edited the 6th and 7th editions of Benjamin Graham & David Dodd's Security Analysis.",
     bio: "Founder of The Baupost Group (1982), Seth Klarman champions absolute-return value investing anchored by an unwavering insistence on a wide margin of safety and downside protection.",
     works: [
+      {
+        id: "disc-klarman-capital-allocators-2023",
+        title: "Timeless Value Investing — Rare Long-Form Interview (2023)",
+        type: "video",
+        year: 2023,
+        summary: "Seth Klarman discusses margin of safety, passive index distortions, Security Analysis 7th Edition, and risk-first investing.",
+        sourceName: "Capital Allocators (YouTube)",
+        sourceUrl: "https://www.youtube.com/watch?v=wHsEt6MchhE",
+        youtubeId: "wHsEt6MchhE",
+        duration: "1:08:15"
+      },
       {
         id: "disc-klarman-book-1991",
         title: "Margin of Safety: Risk-Averse Value Investing Strategies for the Thoughtful Investor",
@@ -239,15 +281,6 @@ window.ARCHIVE_DISCIPLES = [
         summary: "Klarman's authoritative introductions and commentary bridging Graham & Dodd's 1934 classic to modern capital markets.",
         sourceName: "Open Library",
         sourceUrl: "https://openlibrary.org/search?q=Security+Analysis+Seth+Klarman"
-      },
-      {
-        id: "disc-klarman-graham-dodd",
-        title: "The Timeless Wisdom of Graham and Dodd (Columbia Essays & Interviews)",
-        type: "article",
-        year: 2008,
-        summary: "Klarman's published perspectives on behavioral discipline, cash as an option, and navigating market dislocations.",
-        sourceName: "Columbia Business School",
-        sourceUrl: "https://business.columbia.edu/heilbrunn"
       }
     ]
   },
@@ -257,6 +290,7 @@ window.ARCHIVE_DISCIPLES = [
     initials: "CA",
     firm: "Akre Capital Management",
     role: "Founder",
+    group: "compounders",
     connection: "Longtime Berkshire Hathaway shareholder whose 'Three-Legged Stool' framework distills Buffett and Munger's quality-compounding philosophy.",
     bio: "Chuck Akre built a multi-decade compounding record by focusing relentlessly on extraordinary businesses with high returns on capital, ethical management, and long reinvestment runways.",
     works: [
@@ -283,98 +317,12 @@ window.ARCHIVE_DISCIPLES = [
     ]
   },
   {
-    id: "francois-rochon",
-    name: "François Rochon",
-    initials: "FR",
-    firm: "Giverny Capital",
-    role: "Founder & Portfolio Manager",
-    connection: "Inspired by Buffett's 1993 annual report to found Giverny Capital; publishes annual 'Podium of Errors' in the spirit of Buffett's candid self-assessments.",
-    bio: "For over three decades, François Rochon has compounded client capital by owning a concentrated portfolio of exceptional businesses—transparently documenting both successes and mistakes each year.",
-    works: [
-      {
-        id: "disc-rochon-letters",
-        title: "Giverny Capital Annual Letters (1993–Present)",
-        type: "letter",
-        year: 2024,
-        summary: "Official archive of Rochon's annual letters—renowned for their clarity, 'Rule of Three', and annual 'Podium of Errors' lessons.",
-        sourceName: "Giverny Capital",
-        sourceUrl: "https://www.givernycapital.com/en/annual-letters/"
-      },
-      {
-        id: "disc-rochon-art-article",
-        title: "The Art of Investing — Reflections on Patience & Ownership",
-        type: "article",
-        year: 2019,
-        summary: "Essays comparing master art collecting with selecting durable, high-ROE businesses to hold for decades.",
-        sourceName: "Giverny Capital",
-        sourceUrl: "https://www.givernycapital.com/en/"
-      }
-    ]
-  },
-  {
-    id: "tom-gayner",
-    name: "Tom Gayner",
-    initials: "TG",
-    firm: "Markel Group",
-    role: "CEO",
-    connection: "Architect of Markel Group's Berkshire-inspired three-engine model (specialty insurance, public equities, and Markel Ventures operating businesses).",
-    bio: "Over 35+ years at Markel Group, Tom Gayner applied Buffett's four-point equity lens—profitable businesses, honest management, reinvestment opportunities, and fair prices—at scale.",
-    works: [
-      {
-        id: "disc-gayner-letters",
-        title: "Markel Group Annual Shareholder Letters",
-        type: "letter",
-        year: 2025,
-        summary: "Official Markel Group annual letters detailing specialty underwriting, long-term equity compounding, and decentralized culture.",
-        sourceName: "Markel Group",
-        sourceUrl: "https://www.mklgroup.com/investor-relations"
-      },
-      {
-        id: "disc-gayner-four-lenses",
-        title: "Four-Point Equity Investing Framework & Culture Essays",
-        type: "article",
-        year: 2022,
-        summary: "Tom Gayner's core principles on durable compounding, integrity, and avoiding permanent capital impairment.",
-        sourceName: "Markel Group",
-        sourceUrl: "https://www.mklgroup.com/"
-      }
-    ]
-  },
-  {
-    id: "chris-bloomstran",
-    name: "Chris Bloomstran",
-    initials: "CB",
-    firm: "Semper Augustus Investments",
-    role: "President & CIO",
-    connection: "One of the foremost independent analysts of Berkshire Hathaway's intrinsic value, float, and operating subsidiaries for over 25 years.",
-    bio: "Chris Bloomstran writes encyclopedic annual client letters dissecting Berkshire Hathaway's balance sheet, insurance economics, and capital allocation alongside broader market valuation studies.",
-    works: [
-      {
-        id: "disc-bloomstran-letters",
-        title: "Semper Augustus Annual Client Letters (2000–Present)",
-        type: "letter",
-        year: 2025,
-        summary: "Official archive of Bloomstran's celebrated annual letters featuring deep, transparent sum-of-the-parts valuations of Berkshire Hathaway.",
-        sourceName: "Semper Augustus",
-        sourceUrl: "https://www.semperaugustus.com/clientletter"
-      },
-      {
-        id: "disc-bloomstran-brk-analysis",
-        title: "Intrinsic Value & The Evolution of Berkshire Hathaway",
-        type: "article",
-        year: 2024,
-        summary: "Long-form analytical studies on Berkshire's insurance float, BNSF, Berkshire Hathaway Energy, and capital allocation discipline.",
-        sourceName: "Semper Augustus",
-        sourceUrl: "https://www.semperaugustus.com/"
-      }
-    ]
-  },
-  {
     id: "terry-smith",
     name: "Terry Smith",
     initials: "TS",
     firm: "Fundsmith",
     role: "Founder & CEO",
+    group: "compounders",
     connection: "Often called 'the English Warren Buffett'; distilled Buffett & Munger's quality-compounding ethos into three rules: 'Buy good companies, don't overpay, do nothing.'",
     bio: "Founder of Fundsmith (2010), Terry Smith focuses exclusively on high-return-on-capital global businesses with durable intangible moats, publishing candid annual shareholder letters and AGM Q&As.",
     works: [
@@ -421,31 +369,167 @@ window.ARCHIVE_DISCIPLES = [
     ]
   },
   {
-    id: "prem-watsa",
-    name: "Prem Watsa",
-    initials: "PW",
-    firm: "Fairfax Financial Holdings",
-    role: "Founder & Chairman",
-    connection: "Widely known as 'the Warren Buffett of Canada'—modeled Fairfax Financial's decentralized insurance-float and value-investing architecture directly on Berkshire Hathaway.",
-    bio: "Since founding Fairfax Financial in 1985, Prem Watsa has built a global property-casualty insurance and investment conglomerate guided by Benjamin Graham's value discipline and Berkshire's decentralized culture.",
+    id: "francois-rochon",
+    name: "François Rochon",
+    initials: "FR",
+    firm: "Giverny Capital",
+    role: "Founder & Portfolio Manager",
+    group: "compounders",
+    connection: "Inspired by Buffett's 1993 annual report to found Giverny Capital; publishes annual 'Podium of Errors' in the spirit of Buffett's candid self-assessments.",
+    bio: "For over three decades, François Rochon has compounded client capital by owning a concentrated portfolio of exceptional businesses—transparently documenting both successes and mistakes each year.",
     works: [
       {
-        id: "disc-watsa-letter-2024",
-        title: "Fairfax Financial 2024 Annual Shareholders' Letter",
-        type: "letter",
-        year: 2025,
-        summary: "Prem Watsa's official annual shareholder letter detailing record underwriting profits, decentralized ownership culture, and long-term compounding.",
-        sourceName: "Fairfax Financial (Official PDF)",
-        sourceUrl: "https://www.fairfax.ca/wp-content/uploads/2025/03/FFH_Fairfax-Financials-Shareholders-Letter-2024-with-attachments.pdf"
-      },
-      {
-        id: "disc-watsa-archive",
-        title: "Fairfax Financial Annual Reports Archive (1985–Present)",
+        id: "disc-rochon-letters",
+        title: "Giverny Capital Annual Letters (1993–Present)",
         type: "letter",
         year: 2024,
-        summary: "Complete official corporate archive of Fairfax Financial annual reports and guiding principles.",
-        sourceName: "Fairfax Financial",
-        sourceUrl: "https://www.fairfax.ca/financial-reports/"
+        summary: "Official archive of Rochon's annual letters—renowned for their clarity, 'Rule of Three', and annual 'Podium of Errors' lessons.",
+        sourceName: "Giverny Capital",
+        sourceUrl: "https://www.givernycapital.com/en/annual-letters/"
+      },
+      {
+        id: "disc-rochon-art-article",
+        title: "The Art of Investing — Reflections on Patience & Ownership",
+        type: "article",
+        year: 2019,
+        summary: "Essays comparing master art collecting with selecting durable, high-ROE businesses to hold for decades.",
+        sourceName: "Giverny Capital",
+        sourceUrl: "https://www.givernycapital.com/en/"
+      }
+    ]
+  },
+  {
+    id: "thomas-russo",
+    name: "Thomas Russo",
+    initials: "TR",
+    firm: "Gardner Russo & Quinn",
+    role: "Managing Member",
+    group: "compounders",
+    connection: "Influenced by Warren Buffett's 1982 Stanford lecture; longtime Berkshire Hathaway shareholder who pioneered 'Capacity to Reinvest' and 'Capacity to Suffer' in global brand franchises.",
+    bio: "Thomas Russo has compounded capital for four decades by investing alongside family-controlled global consumer franchises capable of enduring short-term accounting pain to build multi-decade moats.",
+    works: [
+      {
+        id: "disc-russo-google-2018",
+        title: "Global Value Investing — Capacity to Reinvest & Capacity to Suffer",
+        type: "video",
+        year: 2018,
+        summary: "Thomas Russo at Talks at Google detailing family-controlled global consumer franchises, agency cost avoidance, and multi-decade brand compounding.",
+        sourceName: "Talks at Google (YouTube)",
+        sourceUrl: "https://www.youtube.com/watch?v=IzEvI1HOwN8",
+        youtubeId: "IzEvI1HOwN8",
+        duration: "57:10"
+      },
+      {
+        id: "disc-russo-letters",
+        title: "Gardner Russo & Quinn — Semiannual Partner Letters & Insights",
+        type: "letter",
+        year: 2024,
+        summary: "Official firm essays on global brand compounding, agency costs, family-controlled governance, and the 'Capacity to Suffer'.",
+        sourceName: "Gardner Russo & Quinn",
+        sourceUrl: "https://www.gardnerrusso.com/"
+      }
+    ]
+  },
+  {
+    id: "chris-bloomstran",
+    name: "Chris Bloomstran",
+    initials: "CB",
+    firm: "Semper Augustus Investments",
+    role: "President & CIO",
+    group: "compounders",
+    connection: "One of the foremost independent analysts of Berkshire Hathaway's intrinsic value, float, and operating subsidiaries for over 25 years.",
+    bio: "Chris Bloomstran writes encyclopedic annual client letters dissecting Berkshire Hathaway's balance sheet, insurance economics, and capital allocation alongside broader market valuation studies.",
+    works: [
+      {
+        id: "disc-bloomstran-letters",
+        title: "Semper Augustus Annual Client Letters (2000–Present)",
+        type: "letter",
+        year: 2025,
+        summary: "Official archive of Bloomstran's celebrated annual letters featuring deep, transparent sum-of-the-parts valuations of Berkshire Hathaway.",
+        sourceName: "Semper Augustus",
+        sourceUrl: "https://www.semperaugustus.com/clientletter"
+      },
+      {
+        id: "disc-bloomstran-brk-analysis",
+        title: "Intrinsic Value & The Evolution of Berkshire Hathaway",
+        type: "article",
+        year: 2024,
+        summary: "Long-form analytical studies on Berkshire's insurance float, BNSF, Berkshire Hathaway Energy, and capital allocation discipline.",
+        sourceName: "Semper Augustus",
+        sourceUrl: "https://www.semperaugustus.com/"
+      }
+    ]
+  },
+
+  // --- BERKSHIRE FAMILY & INSURER COMPOUNDERS ---
+  {
+    id: "greg-abel-ajit-jain",
+    name: "Greg Abel & Ajit Jain",
+    initials: "GA",
+    firm: "Berkshire Hathaway",
+    role: "CEO (Greg Abel) & Vice Chairman, Insurance (Ajit Jain)",
+    group: "berkshire",
+    connection: "Chosen by Warren Buffett and Charlie Munger to steward Berkshire Hathaway's operating businesses, insurance empire, and permanent decentralized culture.",
+    bio: "Greg Abel scaled Berkshire Hathaway Energy into an industrial titan before becoming CEO of Berkshire Hathaway; Ajit Jain built Berkshire's super-catastrophe reinsurance powerhouse from scratch—creating tens of billions in float.",
+    works: [
+      {
+        id: "disc-abel-2025-letter",
+        title: "2025 Berkshire Hathaway Annual Letter to Shareholders (Greg Abel)",
+        type: "letter",
+        year: 2025,
+        summary: "Greg Abel's inaugural shareholder letter detailing Berkshire's $44.5B operating earnings, $370B+ Treasury liquidity fortress, and permanent capital discipline.",
+        sourceName: "berkshirehathaway.com (Official PDF)",
+        sourceUrl: "https://www.berkshirehathaway.com/letters/2025ltr.pdf"
+      },
+      {
+        id: "disc-abel-2026-agm",
+        title: "2026 Berkshire Hathaway Annual Meeting — Greg Abel's Homage to Buffett",
+        type: "video",
+        year: 2026,
+        summary: "Opening remarks from Berkshire Hathaway's 2026 Omaha annual meeting affirming continuity of the Buffett-Munger culture.",
+        sourceName: "CNBC (Official YouTube)",
+        sourceUrl: "https://www.youtube.com/watch?v=peptdhCXzKs",
+        youtubeId: "peptdhCXzKs",
+        duration: "14:42"
+      },
+      {
+        id: "disc-jain-tributes",
+        title: "CNBC Archive: Buffett & Munger on Ajit Jain's Insurance Genius",
+        type: "article",
+        year: 2024,
+        summary: "Decades of Buffett's annual letter praise explaining how Ajit Jain's underwriting discipline turned National Indemnity into an unmatched profit engine.",
+        sourceName: "buffett.cnbc.com",
+        sourceUrl: "https://buffett.cnbc.com/annual-meetings/"
+      }
+    ]
+  },
+  {
+    id: "combs-weschler",
+    name: "Todd Combs & Ted Weschler",
+    initials: "CW",
+    firm: "Berkshire Hathaway",
+    role: "Investment Managers (and GEICO CEO)",
+    group: "berkshire",
+    connection: "Hand-selected by Warren Buffett and Charlie Munger to manage billions of Berkshire's equity portfolio; Ted Weschler famously won two consecutive Buffett charity lunches.",
+    bio: "Representing the next generation of Berkshire capital allocators, Todd Combs and Ted Weschler brought deep fundamental research, Apple's initial Berkshire stake, and operational leadership to Omaha.",
+    works: [
+      {
+        id: "disc-cw-berkshire-tribute",
+        title: "Buffett's Annual Letter Notes on Todd Combs & Ted Weschler",
+        type: "letter",
+        year: 2012,
+        summary: "Warren Buffett's official shareholder letter commentary welcoming Combs and Weschler and highlighting their intellectual rigor and cultural fit.",
+        sourceName: "berkshirehathaway.com",
+        sourceUrl: "https://www.berkshirehathaway.com/letters/2012ltr.pdf"
+      },
+      {
+        id: "disc-cw-sec-13f",
+        title: "Berkshire Hathaway Official SEC Form 13F Portfolio Filings",
+        type: "article",
+        year: 2025,
+        summary: "Primary SEC EDGAR quarterly equity holdings disclosures reflecting Berkshire's combined investment portfolio.",
+        sourceName: "SEC EDGAR (Berkshire Hathaway)",
+        sourceUrl: "https://www.sec.gov/edgar/browse/?CIK=0001067983"
       }
     ]
   },
@@ -455,6 +539,7 @@ window.ARCHIVE_DISCIPLES = [
     initials: "LS",
     firm: "GEICO / SQ Advisors",
     role: "Former Chief Investment Officer, GEICO (1979–2010)",
+    group: "berkshire",
     connection: "Hand-picked by Warren Buffett to run GEICO's equity portfolio for 31 years, compounding at ~20% annually; Buffett called him 'a cinch to be inducted into the investment Hall of Fame.'",
     bio: "Lou Simpson practiced ultra-concentrated, low-turnover investing in high-return businesses with shareholder-oriented managements, sharing his five enduring investing principles in interviews and Kellogg lectures.",
     works: [
@@ -479,60 +564,306 @@ window.ARCHIVE_DISCIPLES = [
     ]
   },
   {
-    id: "thomas-russo",
-    name: "Thomas Russo",
-    initials: "TR",
-    firm: "Gardner Russo & Quinn",
-    role: "Managing Member",
-    connection: "Influenced by Warren Buffett's 1982 Stanford lecture; longtime Berkshire Hathaway shareholder who pioneered 'Capacity to Reinvest' and 'Capacity to Suffer' in global brand franchises.",
-    bio: "Thomas Russo has compounded capital for four decades by investing alongside family-controlled global consumer franchises capable of enduring short-term accounting pain to build multi-decade moats.",
+    id: "tom-gayner",
+    name: "Tom Gayner",
+    initials: "TG",
+    firm: "Markel Group",
+    role: "CEO",
+    group: "berkshire",
+    connection: "Architect of Markel Group's Berkshire-inspired three-engine model (specialty insurance, public equities, and Markel Ventures operating businesses).",
+    bio: "Over 35+ years at Markel Group, Tom Gayner applied Buffett's four-point equity lens—profitable businesses, honest management, reinvestment opportunities, and fair prices—at scale.",
     works: [
       {
-        id: "disc-russo-letters",
-        title: "Gardner Russo & Quinn — Semiannual Partner Letters & Insights",
+        id: "disc-gayner-letters",
+        title: "Markel Group Annual Shareholder Letters",
         type: "letter",
-        year: 2024,
-        summary: "Official firm essays on global brand compounding, agency costs, family-controlled governance, and the 'Capacity to Suffer'.",
-        sourceName: "Gardner Russo & Quinn",
-        sourceUrl: "https://www.gardnerrusso.com/"
+        year: 2025,
+        summary: "Official Markel Group annual letters detailing specialty underwriting, long-term equity compounding, and decentralized culture.",
+        sourceName: "Markel Group",
+        sourceUrl: "https://www.mklgroup.com/investor-relations"
       },
       {
-        id: "disc-russo-book-mention",
-        title: "Richer, Wiser, Happier (Thomas Russo, Munger & Buffett Insights)",
-        type: "book",
-        year: 2021,
-        summary: "William Green's acclaimed portrait of Buffett & Munger's greatest disciples—including Russo, Pabrai, Spier, Marks, and Sleep.",
-        sourceName: "Open Library",
-        sourceUrl: "https://openlibrary.org/search?q=Richer+Wiser+Happier+William+Green"
+        id: "disc-gayner-four-lenses",
+        title: "Four-Point Equity Investing Framework & Culture Essays",
+        type: "article",
+        year: 2022,
+        summary: "Tom Gayner's core principles on durable compounding, integrity, and avoiding permanent capital impairment.",
+        sourceName: "Markel Group",
+        sourceUrl: "https://www.mklgroup.com/"
       }
     ]
   },
   {
-    id: "combs-weschler",
-    name: "Todd Combs & Ted Weschler",
-    initials: "CW",
-    firm: "Berkshire Hathaway",
-    role: "Investment Managers (and GEICO CEO)",
-    connection: "Hand-selected by Warren Buffett and Charlie Munger to manage billions of Berkshire's equity portfolio; Ted Weschler famously won two consecutive Buffett charity lunches.",
-    bio: "Representing the next generation of Berkshire capital allocators, Todd Combs and Ted Weschler brought deep fundamental research, Apple's initial Berkshire stake, and operational leadership to Omaha.",
+    id: "prem-watsa",
+    name: "Prem Watsa",
+    initials: "PW",
+    firm: "Fairfax Financial Holdings",
+    role: "Founder & Chairman",
+    group: "berkshire",
+    connection: "Widely known as 'the Warren Buffett of Canada'—modeled Fairfax Financial's decentralized insurance-float and value-investing architecture directly on Berkshire Hathaway.",
+    bio: "Since founding Fairfax Financial in 1985, Prem Watsa has built a global property-casualty insurance and investment conglomerate guided by Benjamin Graham's value discipline and Berkshire's decentralized culture.",
     works: [
       {
-        id: "disc-cw-berkshire-tribute",
-        title: "Buffett's Annual Letter Notes on Todd Combs & Ted Weschler",
+        id: "disc-watsa-letter-2024",
+        title: "Fairfax Financial 2024 Annual Shareholders' Letter",
         type: "letter",
-        year: 2012,
-        summary: "Warren Buffett's official shareholder letter commentary welcoming Combs and Weschler and highlighting their intellectual rigor and cultural fit.",
-        sourceName: "berkshirehathaway.com",
-        sourceUrl: "https://www.berkshirehathaway.com/letters/2012ltr.pdf"
+        year: 2025,
+        summary: "Prem Watsa's official annual shareholder letter detailing record underwriting profits, decentralized ownership culture, and long-term compounding.",
+        sourceName: "Fairfax Financial (Official PDF)",
+        sourceUrl: "https://www.fairfax.ca/wp-content/uploads/2025/03/FFH_Fairfax-Financials-Shareholders-Letter-2024-with-attachments.pdf"
       },
       {
-        id: "disc-cw-sec-13f",
-        title: "Berkshire Hathaway Official SEC Form 13F Portfolio Filings",
+        id: "disc-watsa-archive",
+        title: "Fairfax Financial Annual Reports Archive (1985–Present)",
+        type: "letter",
+        year: 2024,
+        summary: "Complete official corporate archive of Fairfax Financial annual reports and guiding principles.",
+        sourceName: "Fairfax Financial",
+        sourceUrl: "https://www.fairfax.ca/financial-reports/"
+      }
+    ]
+  },
+
+  // --- 1984 ORIGINAL SUPERINVESTORS OF GRAHAM-AND-DODDSVILLE ---
+  {
+    id: "walter-schloss",
+    name: "Walter Schloss",
+    initials: "WS",
+    firm: "Walter & Edwin Schloss Associates",
+    role: "1984 Superinvestor (1955–2002)",
+    group: "superinvestors",
+    connection: "Worked alongside Warren Buffett at Graham-Newman Corp.; Buffett profiled him first in 'The Superinvestors of Graham-and-Doddsville' after 45+ years of ~20% gross annual compounding.",
+    bio: "Operating from a tiny closet inside Tweedy, Browne with zero computers and only Value Line and annual reports, Walter Schloss proved that deep-value discipline, frugality, and patience defeat Wall Street complexity.",
+    works: [
+      {
+        id: "disc-schloss-fordham",
+        title: "Walter J. Schloss: A Superinvestor Profile & 16 Factors (Fordham Gabelli Center)",
         type: "article",
-        year: 2025,
-        summary: "Primary SEC EDGAR quarterly equity holdings disclosures reflecting Berkshire's combined investment portfolio.",
-        sourceName: "SEC EDGAR (Berkshire Hathaway)",
-        sourceUrl: "https://www.sec.gov/edgar/browse/?CIK=0001067983"
+        year: 2021,
+        summary: "Museum of American Finance / Fordham Gabelli Center monograph chronicling Schloss's 47-year track record and his famous '16 Factors Needed to Make Money in the Stock Market'.",
+        sourceName: "Fordham Gabelli Center (PDF)",
+        sourceUrl: "http://www.fordhamgabellicenter.org/wp-content/uploads/2021/12/Walter-Schloss.pdf"
+      },
+      {
+        id: "disc-schloss-superinvestors",
+        title: "Buffett's Original Record of Walter Schloss (1984 Superinvestors Essay)",
+        type: "article",
+        year: 1984,
+        summary: "Warren Buffett's Columbia Business School analysis showing Schloss's 28-year record beating the S&P 500 with diversified net-net and low-price-to-book bargains.",
+        sourceName: "Columbia Business School",
+        sourceUrl: "https://www8.gsb.columbia.edu/articles/columbia-business/superinvestors"
+      }
+    ]
+  },
+  {
+    id: "tweedy-browne",
+    name: "Tom Knapp & Tweedy, Browne",
+    initials: "TB",
+    firm: "Tweedy, Browne Company",
+    role: "1984 Superinvestors (Est. 1920)",
+    group: "superinvestors",
+    connection: "Executed Warren Buffett's early Berkshire Hathaway share purchases in the 1960s and featured by Buffett in 'The Superinvestors of Graham-and-Doddsville'.",
+    bio: "Founded in 1920 as Ben Graham's preferred broker for thinly traded value stocks, Tweedy, Browne published empirical studies confirming why low-valuation, high-insider-buying stocks outperform globally.",
+    works: [
+      {
+        id: "disc-tweedy-dividend-paper",
+        title: "The High Dividend Yield Return Advantage (Official Research Paper)",
+        type: "article",
+        year: 2021,
+        summary: "Tweedy, Browne's empirical global study demonstrating how sustainable dividend yields and low valuation multiples drive long-term compounding.",
+        sourceName: "Tweedy, Browne (Official PDF)",
+        sourceUrl: "https://www.tweedy.com/managed/wp-content/uploads/sites/15/2021/03/HighDividendYieldReturnAdvantageMNGD.pdf"
+      },
+      {
+        id: "disc-tweedy-book",
+        title: "The Little Book of Value Investing (Christopher H. Browne)",
+        type: "book",
+        year: 2006,
+        summary: "Accessible masterclass by longtime Tweedy, Browne Managing Director Christopher Browne on buying stocks 'like steaks on sale'.",
+        sourceName: "Open Library",
+        sourceUrl: "https://openlibrary.org/search?q=The+Little+Book+of+Value+Investing+Christopher+Browne"
+      }
+    ]
+  },
+  {
+    id: "bill-ruane",
+    name: "Bill Ruane (Sequoia Fund)",
+    initials: "BR",
+    firm: "Ruane, Cunniff & Goldfarb",
+    role: "1984 Superinvestor · Sequoia Fund Founder",
+    group: "superinvestors",
+    connection: "When Warren Buffett wound down Buffett Partnership Ltd. in 1969, Bill Ruane was the single money manager he recommended to his departing partners—prompting Ruane to launch the Sequoia Fund.",
+    bio: "A fellow student in Benjamin Graham's 1951 Columbia class alongside Buffett, Bill Ruane built one of the greatest mutual fund track records in American history through deep, concentrated research.",
+    works: [
+      {
+        id: "disc-ruane-sequoia-letters",
+        title: "Sequoia Fund Annual Shareholder Letters & Investor Day Transcripts",
+        type: "letter",
+        year: 2024,
+        summary: "Official Sequoia Fund archive continuing the concentrated Graham-Buffett research tradition established by Bill Ruane in 1970.",
+        sourceName: "Sequoia Fund Official",
+        sourceUrl: "https://www.sequoiafund.com/"
+      },
+      {
+        id: "disc-ruane-superinvestors",
+        title: "Buffett's Profile of Sequoia Fund (1984 Superinvestors Essay)",
+        type: "article",
+        year: 1984,
+        summary: "Warren Buffett recounts referring his 1969 partnership clients to Bill Ruane and tracking Sequoia's dramatic outperformance over the S&P 500.",
+        sourceName: "Columbia Business School",
+        sourceUrl: "https://www8.gsb.columbia.edu/articles/columbia-business/superinvestors"
+      }
+    ]
+  },
+
+  // --- EDUCATORS, AUTHORS & MOAT RESEARCHERS ---
+  {
+    id: "joel-greenblatt",
+    name: "Joel Greenblatt",
+    initials: "JG",
+    firm: "Gotham Asset Management · Columbia",
+    role: "Managing Principal & Adjunct Professor",
+    group: "educators",
+    connection: "Blended Benjamin Graham's cheap-price discipline with Warren Buffett's high-return-on-capital quality filter into his famed Columbia MBA course and 'Magic Formula'.",
+    bio: "After compounding Gotham Capital at ~40% annually through special situations, Joel Greenblatt has taught thousands of Columbia Business School students how to value businesses cleanly.",
+    works: [
+      {
+        id: "disc-greenblatt-google-2017",
+        title: "The Little Book That Beats the Market — Talks at Google",
+        type: "video",
+        year: 2017,
+        summary: "Joel Greenblatt unpacks combining high return on capital with high earnings yield and why behavioral patience is the rarest edge.",
+        sourceName: "Talks at Google (YouTube)",
+        sourceUrl: "https://www.youtube.com/watch?v=bZfPJCAVQg0",
+        youtubeId: "bZfPJCAVQg0",
+        duration: "54:20"
+      },
+      {
+        id: "disc-greenblatt-patience-2024",
+        title: "Patience, Franchises & High Return on Capital (2024 Interview)",
+        type: "video",
+        year: 2024,
+        summary: "Greenblatt discusses modern network-effect franchises, the law of large numbers, and keeping valuation simple.",
+        sourceName: "YouTube Interview",
+        sourceUrl: "https://www.youtube.com/watch?v=2QpmFm8h7Sg",
+        youtubeId: "2QpmFm8h7Sg",
+        duration: "49:10"
+      },
+      {
+        id: "disc-greenblatt-book-special",
+        title: "You Can Be a Stock Market Genius (Special Situations Classic)",
+        type: "book",
+        year: 1997,
+        summary: "Modern handbook on spinoffs, restructurings, and 'workouts' echoing Buffett's 1956–1969 partnership playbook.",
+        sourceName: "Open Library",
+        sourceUrl: "https://openlibrary.org/search?q=You+Can+Be+a+Stock+Market+Genius+Greenblatt"
+      }
+    ]
+  },
+  {
+    id: "bruce-greenwald",
+    name: "Bruce Greenwald",
+    initials: "BG",
+    firm: "Columbia Business School",
+    role: "Professor Emeritus · Heilbrunn Center",
+    group: "educators",
+    connection: "Longtime guardian of Benjamin Graham and Warren Buffett's value investing curriculum at Columbia Business School—mentor to Li Lu and generations of value investors.",
+    bio: "Known as 'a guru to Wall Street's gurus', Bruce Greenwald formalized the modern bridge between Graham's asset reproduction value and Buffett's earnings power & franchise value.",
+    works: [
+      {
+        id: "disc-greenwald-lecture1",
+        title: "Columbia Value Investing Seminar: Asset Value vs. Earnings Power Value",
+        type: "video",
+        year: 2010,
+        summary: "Full classroom lecture teaching how to calculate reproduction asset value, earnings power value (EPV), and genuine competitive franchise value.",
+        sourceName: "Columbia Lecture (YouTube)",
+        sourceUrl: "https://www.youtube.com/watch?v=NG_BdWV-S4w",
+        youtubeId: "NG_BdWV-S4w",
+        duration: "1:14:30"
+      },
+      {
+        id: "disc-greenwald-book",
+        title: "Value Investing: From Graham to Buffett and Beyond",
+        type: "book",
+        year: 2001,
+        summary: "Definitive textbook laying out the analytical mechanics of Graham-Dodd-Buffett valuation alongside profiles of top superinvestors.",
+        sourceName: "Open Library",
+        sourceUrl: "https://openlibrary.org/search?q=Value+Investing+From+Graham+to+Buffett+and+Beyond+Greenwald"
+      }
+    ]
+  },
+  {
+    id: "pat-dorsey",
+    name: "Pat Dorsey",
+    initials: "PD",
+    firm: "Dorsey Asset Management",
+    role: "Founder & CIO",
+    group: "educators",
+    connection: "Systematized Warren Buffett's 'Economic Moat' concept into four structural sources—intangible assets, switching costs, network effects, and cost advantages.",
+    bio: "Former Director of Equity Research at Morningstar and founder of Dorsey Asset Management, Pat Dorsey wrote the definitive field manuals on identifying durable competitive advantages.",
+    works: [
+      {
+        id: "disc-dorsey-moats-2026",
+        title: "How to Never Misjudge an Economic Moat — Structural Advantages",
+        type: "video",
+        year: 2026,
+        summary: "Pat Dorsey breaks down Buffett's economic moat framework, separating true structural advantages from temporary fads.",
+        sourceName: "YouTube Talk",
+        sourceUrl: "https://www.youtube.com/watch?v=sHhIiKEJynE",
+        youtubeId: "sHhIiKEJynE",
+        duration: "31:40"
+      },
+      {
+        id: "disc-dorsey-sizing-2022",
+        title: "Concentrated Position Sizing & Capital Commitment",
+        type: "video",
+        year: 2022,
+        summary: "Dorsey explains disciplined research, avoiding arbitrary scaling into positions, and concentrating in wide-moat compounders.",
+        sourceName: "YouTube Interview",
+        sourceUrl: "https://www.youtube.com/watch?v=T5yk3TgyqRE",
+        youtubeId: "T5yk3TgyqRE",
+        duration: "18:25"
+      },
+      {
+        id: "disc-dorsey-book-moat",
+        title: "The Little Book That Builds Wealth: The Knockout Formula for Finding Great Investments",
+        type: "book",
+        year: 2008,
+        summary: "Practical field guide to Buffett's economic moat taxonomy—intangible brands, high switching costs, network economics, and scale cost advantages.",
+        sourceName: "Open Library",
+        sourceUrl: "https://openlibrary.org/search?q=The+Little+Book+That+Builds+Wealth+Pat+Dorsey"
+      }
+    ]
+  },
+  {
+    id: "william-green",
+    name: "William Green",
+    initials: "WG",
+    firm: "Author & Chronicler of Superinvestors",
+    role: "Author of Richer, Wiser, Happier",
+    group: "educators",
+    connection: "Conducted hundreds of hours of intimate interviews with Charlie Munger, Mohnish Pabrai, Guy Spier, Howard Marks, Nick Sleep, and Thomas Russo to distill their shared operating system.",
+    bio: "Financial journalist and author of 'Richer, Wiser, Happier', William Green reveals how the philosophical habits of Buffett and Munger's top disciples build both financial independence and a wiser life.",
+    works: [
+      {
+        id: "disc-green-google-2016",
+        title: "The Great Minds of Investing — Talks at Google",
+        type: "video",
+        year: 2016,
+        summary: "William Green shares universal traits observed across Buffett's disciples: emotional resilience, inner scorecards, simplicity, and avoiding stupidity.",
+        sourceName: "Talks at Google (YouTube)",
+        sourceUrl: "https://www.youtube.com/watch?v=vQadYnrJeh0",
+        youtubeId: "vQadYnrJeh0",
+        duration: "55:15"
+      },
+      {
+        id: "disc-green-book-2021",
+        title: "Richer, Wiser, Happier: How the World's Greatest Investors Win in Markets and Life",
+        type: "book",
+        year: 2021,
+        summary: "Synthesis of two decades interviewing Buffett & Munger's greatest disciples—including Munger, Pabrai, Marks, Sleep, Spier, and Russo.",
+        sourceName: "Open Library",
+        sourceUrl: "https://openlibrary.org/search?q=Richer+Wiser+Happier+William+Green"
       }
     ]
   }

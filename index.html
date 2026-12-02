@@ -135,6 +135,9 @@
             <button type="button" class="channel-btn" role="tab" aria-selected="false" data-channel="lectures">
               <span class="ch-num">CH 04</span> Interviews &amp; Talks
             </button>
+            <button type="button" class="channel-btn" role="tab" aria-selected="false" data-channel="documentaries">
+              <span class="ch-num">CH 05</span> HBO &amp; Portraits
+            </button>
           </div>
         </div>
 
@@ -274,9 +277,13 @@
         <div class="section-header">
           <div>
             <p class="section-kicker">BIBLIOGRAPHIC SHELF &middot; ZERO PIRATED PDFS &middot; OFFICIAL LINKS</p>
-            <h2 class="section-title">Essential Books</h2>
+            <h2 class="section-title">Essential Books &amp; Recommended Reading</h2>
           </div>
-          <p class="section-note">Foundational volumes authored by, compiled from, or endorsed by Buffett &amp; Munger.</p>
+          <div class="type-tabs" id="book-shelf-tabs" role="tablist" aria-label="Filter book shelf">
+            <button type="button" class="filter-tab active" data-shelf="all" role="tab" aria-selected="true">All Books</button>
+            <button type="button" class="filter-tab" data-shelf="primary" role="tab" aria-selected="false">By &amp; About Buffett &amp; Munger</button>
+            <button type="button" class="filter-tab" data-shelf="recommended" role="tab" aria-selected="false">Buffett &amp; Munger's Reading List</button>
+          </div>
         </div>
         <div class="books-grid" id="books-grid"></div>
       </div>
@@ -287,10 +294,19 @@
       <div class="container">
         <div class="section-header">
           <div>
-            <p class="section-kicker">THE OMAHA LINEAGE &middot; ORGANIZED BY PERSON</p>
-            <h2 class="section-title">Notable Disciples</h2>
+            <p class="section-kicker">THE OMAHA LINEAGE &middot; 23 INVESTORS ORGANIZED BY PERSON</p>
+            <h2 class="section-title">Notable Disciples &amp; Superinvestors</h2>
           </div>
           <p class="section-note" id="disciples-year-note">Books, annual letters, videos, and essays from investors shaped by Buffett &amp; Munger.</p>
+        </div>
+
+        <!-- Lineage Group Filter -->
+        <div class="disciple-group-bar" id="disciple-group-tabs" role="tablist" aria-label="Filter disciples by lineage">
+          <button type="button" class="filter-tab active" data-group="all" role="tab" aria-selected="true">All Lineage</button>
+          <button type="button" class="filter-tab" data-group="compounders" role="tab" aria-selected="false">Modern Compounders</button>
+          <button type="button" class="filter-tab" data-group="berkshire" role="tab" aria-selected="false">Berkshire &amp; Insurers</button>
+          <button type="button" class="filter-tab" data-group="superinvestors" role="tab" aria-selected="false">1984 Superinvestors</button>
+          <button type="button" class="filter-tab" data-group="educators" role="tab" aria-selected="false">Educators &amp; Authors</button>
         </div>
 
         <!-- Person Directory Strip -->
@@ -298,6 +314,69 @@
 
         <!-- Active Disciple Dossier -->
         <div class="disciple-dossier" id="disciple-dossier" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- 6. Official Open Vaults & Primary Research Portals -->
+    <section class="section vaults-section" id="official-vaults">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <p class="section-kicker">PRIMARY OPEN ARCHIVES &middot; DIRECT OFFICIAL HUBS</p>
+            <h2 class="section-title">Official Research Vaults</h2>
+          </div>
+          <p class="section-note">Bookmark these primary, free public vaults for raw SEC filings, synchronized transcripts, and complete annual report archives.</p>
+        </div>
+        <div class="vaults-grid">
+          <a href="https://www.berkshirehathaway.com/letters/letters.html" target="_blank" rel="noopener noreferrer" class="vault-card">
+            <span class="mono-tag">1977&ndash;2025</span>
+            <h3>Berkshire Shareholder Letters</h3>
+            <p>Every modern annual letter hosted directly by Berkshire Hathaway Inc.</p>
+            <span class="card-action">berkshirehathaway.com &#8599;</span>
+          </a>
+          <a href="https://buffett.cnbc.com/annual-meetings/" target="_blank" rel="noopener noreferrer" class="vault-card">
+            <span class="mono-tag">1994&ndash;2026</span>
+            <h3>CNBC Warren Buffett Archive</h3>
+            <p>33 full annual shareholder meetings with synchronized searchable transcripts &amp; Buffett A&ndash;Z.</p>
+            <span class="card-action">buffett.cnbc.com &#8599;</span>
+          </a>
+          <a href="https://www.stripe.press/poor-charlies-almanack" target="_blank" rel="noopener noreferrer" class="vault-card">
+            <span class="mono-tag">FREE WEB BOOK</span>
+            <h3>Poor Charlie's Almanack</h3>
+            <p>Authorized free online edition of Charlie Munger's 11 landmark talks by Stripe Press.</p>
+            <span class="card-action">stripe.press &#8599;</span>
+          </a>
+          <a href="https://www.berkshirehathaway.com/reports.html" target="_blank" rel="noopener noreferrer" class="vault-card">
+            <span class="mono-tag">10-K &amp; 10-Q</span>
+            <h3>Berkshire Annual Reports</h3>
+            <p>Complete audited annual and interim financial reports plus Special 50th Anniversary Letters.</p>
+            <span class="card-action">berkshirehathaway.com &#8599;</span>
+          </a>
+          <a href="https://www.sec.gov/edgar/browse/?CIK=0001067983" target="_blank" rel="noopener noreferrer" class="vault-card">
+            <span class="mono-tag">SEC EDGAR</span>
+            <h3>Berkshire 13F &amp; SEC Vault</h3>
+            <p>Official U.S. SEC filings, quarterly equity portfolio disclosures, and proxy statements.</p>
+            <span class="card-action">sec.gov &#8599;</span>
+          </a>
+          <a href="https://buffettfaq.com/" target="_blank" rel="noopener noreferrer" class="vault-card">
+            <span class="mono-tag">TOPIC INDEX</span>
+            <h3>Buffett FAQ</h3>
+            <p>Hundreds of recurring Omaha Q&amp;A topics neatly organized by subject and industry.</p>
+            <span class="card-action">buffettfaq.com &#8599;</span>
+          </a>
+          <a href="https://www.givingpledge.org/pledger/warren-buffett/" target="_blank" rel="noopener noreferrer" class="vault-card">
+            <span class="mono-tag">PHILANTHROPY</span>
+            <h3>The Giving Pledge</h3>
+            <p>Buffett's iconic 'Ovarian Lottery' philanthropic letter committing 99% of his wealth.</p>
+            <span class="card-action">givingpledge.org &#8599;</span>
+          </a>
+          <a href="https://www.dataroma.com/m/home.php" target="_blank" rel="noopener noreferrer" class="vault-card">
+            <span class="mono-tag">13F TRACKER</span>
+            <h3>Dataroma Superinvestors</h3>
+            <p>Tracks public SEC 13F equity holdings of Berkshire, Li Lu, Pabrai, Klarman, Akre, Gayner &amp; more.</p>
+            <span class="card-action">dataroma.com &#8599;</span>
+          </a>
+        </div>
       </div>
     </section>
   </main>
