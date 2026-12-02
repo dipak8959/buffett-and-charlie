@@ -956,6 +956,70 @@ button {
   letter-spacing: 0.02em;
 }
 
+.tv-queue-search-wrap {
+  position: relative;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--border-hairline);
+  background: var(--bg-surface);
+}
+
+.tv-queue-search-input {
+  width: 100%;
+  padding: 7px 28px 7px 10px;
+  font-size: 0.78rem;
+  font-family: var(--font-sans);
+  color: var(--ink-primary);
+  background: var(--bg-canvas);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-sm);
+  outline: none;
+  transition: border-color var(--transition), box-shadow var(--transition);
+}
+
+.tv-queue-search-input::placeholder {
+  color: var(--ink-muted);
+}
+
+.tv-queue-search-input:focus {
+  border-color: var(--accent-primary);
+  box-shadow: 0 0 0 2px rgba(27, 67, 50, 0.14);
+}
+
+.tv-queue-clear-btn {
+  position: absolute;
+  right: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 20px;
+  height: 20px;
+  border: none;
+  border-radius: 50%;
+  background: var(--bg-surface-alt);
+  color: var(--ink-secondary);
+  font-size: 0.9rem;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.tv-queue-clear-btn:hover {
+  background: var(--border-hairline);
+  color: var(--ink-primary);
+}
+
+.tv-queue-clear-btn[hidden] {
+  display: none;
+}
+
+.tv-queue-empty {
+  padding: 20px 14px;
+  text-align: center;
+  font-size: 0.8rem;
+  color: var(--ink-muted);
+}
+
 .tv-queue-list {
   flex: 1;
   overflow-y: auto;
@@ -4644,6 +4708,21 @@ button {
   }
   .disciples-directory {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .tv-channels {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    max-width: 100%;
+    padding-bottom: 2px;
+  }
+  .tv-channels::-webkit-scrollbar {
+    display: none;
+  }
+  .channel-btn {
+    flex: 0 0 auto;
+    white-space: nowrap;
   }
   .tv-facade {
     padding: 14px;

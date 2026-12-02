@@ -110,11 +110,14 @@
             <button type="button" class="channel-btn" role="tab" aria-selected="false" data-channel="charlie">
               <span class="ch-num">CH 03</span> Charlie's Wisdom
             </button>
+            <button type="button" class="channel-btn" role="tab" aria-selected="false" data-channel="interviews">
+              <span class="ch-num">CH 04</span> TV Interviews
+            </button>
             <button type="button" class="channel-btn" role="tab" aria-selected="false" data-channel="lectures">
-              <span class="ch-num">CH 04</span> Interviews &amp; Talks
+              <span class="ch-num">CH 05</span> Lectures &amp; Hearings
             </button>
             <button type="button" class="channel-btn" role="tab" aria-selected="false" data-channel="documentaries">
-              <span class="ch-num">CH 05</span> HBO &amp; Portraits
+              <span class="ch-num">CH 06</span> Docs &amp; Portraits
             </button>
           </div>
         </div>
@@ -131,7 +134,7 @@
                   <span class="tv-status-pill" id="tv-facade-channel">CH 01 &middot; INFINITE BROADCAST</span>
                   <h2 class="tv-facade-title" id="tv-facade-title">Ready to Tune In</h2>
                   <p class="tv-facade-desc" id="tv-facade-desc">
-                    Press Tune In to begin an uninterrupted, infinitely looping broadcast of official Warren Buffett &amp; Charlie Munger YouTube talks, annual meetings, and interviews. Playback keeps running in the mini-player while you explore other sections.
+                    Press Tune In to begin an uninterrupted, infinitely looping broadcast of 188 official Warren Buffett &amp; Charlie Munger YouTube interviews, annual meetings, lectures, and portraits. Playback keeps running in the mini-player while you explore other sections.
                   </p>
                   <button type="button" class="btn-primary btn-lg" id="tv-tune-in-btn">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg>
@@ -144,8 +147,8 @@
             <div class="tv-now-playing-bar">
               <div class="tv-now-meta">
                 <div class="tv-now-eyebrow">
-                  <span class="mono-tag" id="tv-now-year">2023</span>
-                  <span class="tv-now-author" id="tv-now-author">Both</span>
+                  <span class="mono-tag" id="tv-now-year">2026</span>
+                  <span class="tv-now-author" id="tv-now-author">Warren Buffett</span>
                   <span class="tv-sync-note" id="tv-sync-note" hidden></span>
                 </div>
                 <h3 class="tv-now-title" id="tv-now-title">&mdash;</h3>
@@ -166,6 +169,17 @@
               <span class="tv-queue-title">Broadcast Queue</span>
               <span class="mono-tag" id="tv-queue-count">0 videos &middot; &infin; loop</span>
             </div>
+            <div class="tv-queue-search-wrap">
+              <input
+                type="search"
+                id="tv-queue-search"
+                class="tv-queue-search-input"
+                placeholder="Filter queue: CNBC, Charlie Rose, Tokyo, 2008, Apple..."
+                aria-label="Filter Buffett TV broadcast queue"
+                autocomplete="off"
+              />
+              <button type="button" class="tv-queue-clear-btn" id="tv-queue-clear" aria-label="Clear queue filter" hidden>&times;</button>
+            </div>
             <div class="tv-queue-list" id="tv-queue-list" role="list"></div>
           </div>
         </div>
@@ -177,7 +191,7 @@
             <span class="tv-explore-note">Buffett TV continues playing in the floating mini-player whenever you switch tabs.</span>
           </div>
           <div class="tv-explore-links">
-            <button type="button" class="topic-chip" data-section-target="archive">Archive (276 Works)</button>
+            <button type="button" class="topic-chip" id="tv-explore-archive-chip" data-section-target="archive">Archive (373 Works)</button>
             <button type="button" class="topic-chip" data-section-target="study">8 Study Tracks</button>
             <button type="button" class="topic-chip" data-section-target="dossiers">Dossiers &amp; Regimes</button>
             <button type="button" class="topic-chip" data-section-target="workshop">8 Workshop Tools</button>

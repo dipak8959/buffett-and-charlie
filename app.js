@@ -122,8 +122,9 @@
     cmdMatches: [],
 
     // Buffett TV state
-    tvChannel: "all", // "all" | "agm" | "charlie" | "lectures" | "documentaries"
+    tvChannel: "all", // "all" | "agm" | "charlie" | "interviews" | "lectures" | "documentaries"
     tvQueue: [],
+    tvQueueQuery: "",
     tvIndex: 0,
     tvShuffle: false,
     tvTheater: false,
@@ -181,7 +182,10 @@
     tvShuffleBtn: document.getElementById("tv-shuffle-btn"),
     tvTheaterBtn: document.getElementById("tv-theater-btn"),
     tvQueueCount: document.getElementById("tv-queue-count"),
+    tvQueueSearch: document.getElementById("tv-queue-search"),
+    tvQueueClear: document.getElementById("tv-queue-clear"),
     tvQueueList: document.getElementById("tv-queue-list"),
+    tvExploreArchiveChip: document.getElementById("tv-explore-archive-chip"),
 
     // Mini Player
     tvMiniBar: document.getElementById("tv-mini-bar"),
@@ -934,8 +938,9 @@
       all: "CH 01 · ALL CLASSICS",
       agm: "CH 02 · BERKSHIRE AGMS",
       charlie: "CH 03 · CHARLIE'S WISDOM",
-      lectures: "CH 04 · INTERVIEWS & TALKS",
-      documentaries: "CH 05 · HBO & PORTRAITS"
+      interviews: "CH 04 · TV INTERVIEWS",
+      lectures: "CH 05 · LECTURES & HEARINGS",
+      documentaries: "CH 06 · DOCS & PORTRAITS"
     };
     return map[ch] || "CH 01 · BUFFETT TV";
   }
@@ -948,6 +953,9 @@
         : allVideos.filter((v) => v.tvChannel === state.tvChannel);
 
     if (pool.length === 0) pool = [...allVideos];
+
+    // Default reverse-chronological broadcast order (2026 down to 1985), preserving featured order within a year
+    pool.sort((a, b) => b.year - a.year || (b.featured ? 1 : 0) - (a.featured ? 1 : 0));
 
     state.tvSyncNote = "";
 
@@ -990,10 +998,31 @@
 
   function renderTvQueue() {
     const active = getActiveTvItem();
-    els.tvQueueCount.textContent = `${state.tvQueue.length} videos · ∞ loop`;
+    const q = (state.tvQueueQuery || "").trim().toLowerCase();
 
-    els.tvQueueList.innerHTML = state.tvQueue
-      .map((item, idx) => {
+    const entries = state.tvQueue
+      .map((item, idx) => ({ item, idx }))
+      .filter(({ item }) => {
+        if (!q) return true;
+        const hay = `${item.year} ${item.title} ${item.author} ${item.sourceName} ${(item.topics || []).join(" ")} ${item.summary || ""}`.toLowerCase();
+        return hay.includes(q);
+      });
+
+    els.tvQueueCount.textContent = q
+      ? `${entries.length} / ${state.tvQueue.length} videos`
+      : `${state.tvQueue.length} videos · ∞ loop`;
+
+    if (entries.length === 0) {
+      els.tvQueueList.innerHTML = `
+        <div class="tv-queue-empty">
+          No broadcasts match &ldquo;${escapeHtml(state.tvQueueQuery.trim())}&rdquo; in this channel.
+        </div>
+      `;
+      return;
+    }
+
+    els.tvQueueList.innerHTML = entries
+      .map(({ item, idx }) => {
         const isCurrent = active && active.id === item.id;
         return `
           <button type="button" class="tv-queue-item ${isCurrent ? "active" : ""}" data-tv-index="${idx}" role="listitem">
@@ -4900,6 +4929,10 @@
     const books = CATALOG.filter((i) => i.type === "book").length;
 
     els.heroStats.textContent = `${CATALOG.length} Primary Entries · ${letters} Letters · ${transcripts} Transcripts · ${videos} Official Videos · ${books} Books · ${DISCIPLES.length} Lineage Investors · ${STUDY_PATHS.length} Study Tracks · ${DOSSIERS.length} Dossiers · ${REGIMES.length} Macro Regimes · 8 Workshop Tools (${PERFORMANCE.length}-Yr Record, ${SUBSIDIARIES.length} Subsidiaries & ${FLASHCARD_BANK.length || 135} Flashcards) · ⌘K Search`;
+
+    if (els.tvExploreArchiveChip) {
+      els.tvExploreArchiveChip.textContent = `Archive (${CATALOG.length} Works)`;
+    }
   }
 
   function registerServiceWorker() {
@@ -4967,6 +5000,28 @@
         rebuildTvQueue(false);
       });
     });
+
+    if (els.tvQueueSearch) {
+      els.tvQueueSearch.addEventListener("input", (e) => {
+        state.tvQueueQuery = e.target.value;
+        if (els.tvQueueClear) {
+          els.tvQueueClear.hidden = state.tvQueueQuery.length === 0;
+        }
+        renderTvQueue();
+      });
+    }
+
+    if (els.tvQueueClear) {
+      els.tvQueueClear.addEventListener("click", () => {
+        state.tvQueueQuery = "";
+        if (els.tvQueueSearch) {
+          els.tvQueueSearch.value = "";
+          els.tvQueueSearch.focus();
+        }
+        els.tvQueueClear.hidden = true;
+        renderTvQueue();
+      });
+    }
 
     els.tvTuneInBtn.addEventListener("click", tuneInAndPlay);
     els.tvPrevBtn.addEventListener("click", () => advanceTv(-1));
