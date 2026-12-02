@@ -4148,6 +4148,293 @@ button {
 }
 
 /* ==========================================================================
+   Macro Regime & AGM Era Explorer (7 Market Regimes · 1965–2026)
+   ========================================================================== */
+.regimes-strip {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+.regime-tab-btn {
+  text-align: left;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-md);
+  padding: 11px 11px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  transition: border-color var(--transition), background var(--transition), transform var(--transition);
+}
+
+.regime-tab-btn:hover {
+  border-color: var(--border-strong);
+  transform: translateY(-1px);
+}
+
+.regime-tab-btn.year-match {
+  border-color: var(--accent-brass);
+  box-shadow: inset 0 2px 0 var(--accent-brass);
+}
+
+.regime-tab-btn.active {
+  background: var(--accent-primary);
+  border-color: var(--accent-primary);
+  color: #ffffff;
+}
+
+.regime-tab-btn.active .study-track-code,
+.regime-tab-btn.active .mono-tag,
+.regime-tab-btn.active .dossier-tab-title,
+.regime-tab-btn.active .regime-tab-cagr {
+  color: #ffffff;
+}
+
+.regime-tab-btn.active .mono-tag {
+  background: rgba(255, 255, 255, 0.16);
+  border-color: rgba(255, 255, 255, 0.28);
+}
+
+.regime-tab-cagr {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  color: var(--accent-primary);
+  margin-top: auto;
+}
+
+.regime-stage {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-lg);
+  padding: 24px 26px;
+  box-shadow: var(--shadow-soft);
+}
+
+.regime-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+
+.regime-narrative-card {
+  background: var(--bg-canvas);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-md);
+  padding: 16px 18px;
+}
+
+.regime-dual-notes {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.regime-note-box {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-sm);
+  padding: 11px 13px;
+}
+
+.regime-note-box.is-playbook {
+  border-left: 3px solid var(--accent-primary);
+}
+
+.regime-note-lbl {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 0.69rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--accent-brass);
+  margin-bottom: 4px;
+  font-weight: 600;
+}
+
+.regime-note-box p {
+  margin: 0;
+  font-size: 0.84rem;
+  color: var(--ink-secondary);
+  line-height: 1.52;
+}
+
+.regime-agm-box {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border-hairline);
+}
+
+.regime-media-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.regime-media-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 9px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  font-size: 0.74rem;
+  color: var(--ink-primary);
+  text-decoration: none;
+  max-width: 100%;
+  transition: border-color var(--transition), background var(--transition);
+}
+
+.regime-media-pill:hover,
+.regime-media-pill.year-match {
+  border-color: var(--accent-brass);
+  background: var(--accent-brass-soft);
+}
+
+.regime-media-pill.is-video {
+  border-color: var(--accent-primary);
+}
+
+/* ==========================================================================
+   Workshop Tab 7: Side-by-Side Comparison Lens
+   ========================================================================== */
+.cmp-selector-bar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: 12px;
+  align-items: end;
+  margin-bottom: 18px;
+}
+
+.cmp-select-group {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.cmp-select {
+  width: 100%;
+  height: 38px;
+  padding: 0 12px;
+  font-family: var(--font-sans);
+  font-size: 0.86rem;
+  color: var(--ink-primary);
+  background: var(--bg-canvas);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  outline: none;
+}
+
+.cmp-select:focus {
+  border-color: var(--accent-primary);
+  box-shadow: 0 0 0 3px var(--accent-primary-soft);
+}
+
+.cmp-swap-btn {
+  height: 38px;
+  white-space: nowrap;
+}
+
+.cmp-lens-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.cmp-card {
+  background: var(--bg-canvas);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-md);
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.cmp-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.cmp-card-title {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 1.24rem;
+  font-weight: 500;
+  color: var(--ink-primary);
+}
+
+.cmp-subhead {
+  margin: -6px 0 0;
+  font-size: 0.82rem;
+  color: var(--ink-muted);
+}
+
+.cmp-field {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+}
+
+.cmp-field.is-highlight {
+  border-left: 3px solid var(--accent-brass);
+}
+
+.cmp-field-lbl {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--ink-muted);
+  margin-bottom: 4px;
+}
+
+.cmp-field p {
+  margin: 0;
+  font-size: 0.83rem;
+  color: var(--ink-secondary);
+  line-height: 1.5;
+}
+
+.cmp-works-list {
+  margin: 4px 0 0;
+  padding-left: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.8rem;
+  color: var(--ink-secondary);
+}
+
+.cmp-mini-kpis {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.cmp-mini-kpi {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-sm);
+  padding: 8px 10px;
+}
+
+.cmp-mini-kpi strong {
+  font-family: var(--font-mono);
+  font-size: 1rem;
+}
+
+/* ==========================================================================
    Responsive Breakpoints
    ========================================================================== */
 @media (max-width: 1220px) {
@@ -4164,6 +4451,9 @@ button {
   }
   .nav-link {
     font-size: 0.8rem;
+  }
+  .regimes-strip {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
 
@@ -4182,7 +4472,8 @@ button {
   .tv-deck,
   .workshop-split,
   .tr-split,
-  .dossier-stage-head {
+  .dossier-stage-head,
+  .regime-split {
     grid-template-columns: minmax(0, 1fr);
   }
   .tr-kpi-grid {
@@ -4194,6 +4485,7 @@ button {
   .catalog-grid,
   .study-track-tabs,
   .dossiers-selector,
+  .regimes-strip,
   .bias-grid,
   .empire-subs-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -4254,6 +4546,7 @@ button {
   .catalog-grid,
   .study-track-tabs,
   .dossiers-selector,
+  .regimes-strip,
   .cases-grid,
   .bias-grid,
   .maxims-grid,
@@ -4264,6 +4557,8 @@ button {
   .tr-kpi-grid,
   .empire-subs-grid,
   .fc-quiz-grid,
+  .cmp-selector-bar,
+  .cmp-lens-grid,
   .books-grid,
   .vaults-grid,
   .dossier-works-grid {
@@ -4271,6 +4566,7 @@ button {
   }
   .study-stage,
   .dossier-stage,
+  .regime-stage,
   .workshop-shell,
   .fc-card {
     padding: 18px 16px;
@@ -4359,9 +4655,11 @@ button {
   .catalog-pagination,
   .study-track-tabs,
   .dossiers-selector,
+  .regimes-strip,
   .workshop-presets,
   .track-toolbar,
   .empire-subs-toolbar,
+  .cmp-selector-bar,
   .bias-controls,
   .disciple-group-bar,
   .disciples-directory,
@@ -4390,8 +4688,10 @@ button {
 
   .study-stage,
   .dossier-stage,
+  .regime-stage,
   .dossier-reading-row,
   .workshop-shell,
+  .cmp-card,
   .catalog-card,
   .study-step-row,
   .case-card,
@@ -4411,5 +4711,6 @@ button {
     overflow: visible !important;
   }
 }
+
 
 

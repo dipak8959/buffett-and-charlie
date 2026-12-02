@@ -23,6 +23,7 @@
   const SEGMENTS_2025 = window.ARCHIVE_SEGMENTS_2025 || [];
   const SUBSIDIARIES = window.ARCHIVE_SUBSIDIARIES || [];
   const DOSSIERS = window.ARCHIVE_DOSSIERS || [];
+  const REGIMES = window.ARCHIVE_REGIMES || [];
 
   const STORAGE_BOOKMARKS = "bm_archive_bookmarks_v1";
   const STORAGE_THEME = "bm_archive_theme_v1";
@@ -70,10 +71,11 @@
     drawerTab: "saved", // "saved" | "notebook"
     studyNotes: loadStudyNotes(),
 
-    // Study Paths, Thematic Dossiers, Case Studies & 25 Misjudgments
+    // Study Paths, Thematic Dossiers, Macro Regimes, Case Studies & 25 Misjudgments
     activeStudyTrackId: STUDY_PATHS[0]?.id || null,
     completedStudySteps: loadStudyProgress(),
     activeDossierId: DOSSIERS[0]?.id || null,
+    activeRegimeId: REGIMES[2]?.id || REGIMES[0]?.id || null,
     caseArchetypeFilter: "all",
     biasCategoryFilter: "all",
     biasSearchQuery: "",
@@ -98,6 +100,9 @@
     fcQuizChoices: [],
     fcQuizScore: { correct: 0, total: 0, streak: 0 },
     masteredCards: loadMasteryProgress(),
+    compareMode: "cases", // "cases" | "disciples" | "regimes"
+    compareIdA: CASE_STUDIES[2]?.id || CASE_STUDIES[0]?.id || "",
+    compareIdB: CASE_STUDIES[1]?.id || CASE_STUDIES[1]?.id || "",
     concordanceMode: "maxims",
     spotlightMaximIdx: 0,
     maximAuthorFilter: "all",
@@ -204,6 +209,9 @@
     dossiersYearNote: document.getElementById("dossiers-year-note"),
     dossiersSelector: document.getElementById("dossiers-selector"),
     dossierStage: document.getElementById("dossier-stage"),
+    regimesYearNote: document.getElementById("regimes-year-note"),
+    regimesStrip: document.getElementById("regimes-strip"),
+    regimeStage: document.getElementById("regime-stage"),
     caseFilterTabs: document.getElementById("case-filter-tabs"),
     casesGrid: document.getElementById("cases-grid"),
     biasCategoryTabs: document.getElementById("bias-category-tabs"),
@@ -218,6 +226,7 @@
     toolTrackRecord: document.getElementById("tool-track-record"),
     toolEmpire: document.getElementById("tool-empire"),
     toolFlashcards: document.getElementById("tool-flashcards"),
+    toolCompare: document.getElementById("tool-compare"),
     trEraPills: document.getElementById("tr-era-pills"),
     trScaleToggle: document.getElementById("tr-scale-toggle"),
     trStakeToggle: document.getElementById("tr-stake-toggle"),
@@ -234,6 +243,12 @@
     fcUnmasteredBtn: document.getElementById("fc-unmastered-btn"),
     fcShuffleBtn: document.getElementById("fc-shuffle-btn"),
     flashcardsStage: document.getElementById("flashcards-stage"),
+    cmpLensMode: document.getElementById("cmp-lens-mode"),
+    cmpLensPresets: document.getElementById("cmp-lens-presets"),
+    cmpSelectA: document.getElementById("cmp-select-a"),
+    cmpSelectB: document.getElementById("cmp-select-b"),
+    cmpSwapBtn: document.getElementById("cmp-swap-btn"),
+    compareStage: document.getElementById("compare-stage"),
     oeNetIncome: document.getElementById("oe-net-income"),
     oeDa: document.getElementById("oe-da"),
     oeCapex: document.getElementById("oe-capex"),
@@ -567,7 +582,7 @@
     }
 
     const toolParam = params.get("tool");
-    if (toolParam && ["owner-earnings", "compounding", "checklist", "track-record", "empire", "flashcards"].includes(toolParam)) {
+    if (toolParam && ["owner-earnings", "compounding", "checklist", "track-record", "empire", "flashcards", "compare"].includes(toolParam)) {
       setWorkshopTool(toolParam);
       const ws = document.getElementById("workshop");
       if (ws) ws.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -579,6 +594,14 @@
       renderDossiers();
       const td = document.getElementById("topic-dossiers");
       if (td) td.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    const regimeParam = params.get("regime");
+    if (regimeParam && REGIMES.some((r) => r.id === regimeParam)) {
+      state.activeRegimeId = regimeParam;
+      renderRegimes();
+      const re = document.getElementById("regime-explorer");
+      if (re) re.scrollIntoView({ behavior: "smooth", block: "start" });
     }
 
     const discipleParam = params.get("disciple");
@@ -633,6 +656,7 @@
     rebuildTvQueue(true);
     renderCatalog();
     renderDossiers();
+    renderRegimes();
     renderTrackRecord();
     renderBerkshireEmpire();
     renderCaseStudies();
@@ -1308,6 +1332,7 @@
     updateBookmarkUi();
     renderCatalog();
     renderDossiers();
+    renderRegimes();
     renderBooksShelf();
     renderDisciples();
   }
@@ -1505,6 +1530,7 @@
       updateBookmarkUi();
       renderCatalog();
       renderDossiers();
+      renderRegimes();
       renderBooksShelf();
       renderDisciples();
       renderStudyPaths();
@@ -1904,6 +1930,310 @@
   }
 
   /* ========================================================================
+     Macro Regime & AGM Era Explorer (7 Market Regimes · 1965–2026)
+     ======================================================================== */
+  function computeRegimeStats(regime) {
+    const rows = PERFORMANCE.filter((r) => r.year >= regime.startYear && r.year <= regime.endYear);
+    let brkMult = 1;
+    let spMult = 1;
+    let wins = 0;
+    let best = null;
+    let worst = null;
+
+    rows.forEach((r) => {
+      brkMult *= 1 + r.brk / 100;
+      spMult *= 1 + r.sp500 / 100;
+      const spread = r.brk - r.sp500;
+      if (r.brk > r.sp500) wins += 1;
+      if (!best || spread > best.spread) best = { year: r.year, brk: r.brk, sp500: r.sp500, spread };
+      if (!worst || spread < worst.spread) worst = { year: r.year, brk: r.brk, sp500: r.sp500, spread };
+    });
+
+    const n = rows.length;
+    const brkCagr = n > 0 ? (Math.pow(brkMult, 1 / n) - 1) * 100 : 0;
+    const spCagr = n > 0 ? (Math.pow(spMult, 1 / n) - 1) * 100 : 0;
+    const alpha = brkCagr - spCagr;
+    const brk10k = 10000 * brkMult;
+    const sp10k = 10000 * spMult;
+
+    return {
+      rows,
+      auditedYears: n,
+      brkCagr,
+      spCagr,
+      alpha,
+      brk10k,
+      sp10k,
+      wins,
+      winPct: n > 0 ? Math.round((wins / n) * 100) : 0,
+      best,
+      worst
+    };
+  }
+
+  function renderRegimes() {
+    if (!els.regimesStrip || !els.regimeStage || REGIMES.length === 0) return;
+
+    const matchedRegime =
+      state.selectedYear !== null
+        ? REGIMES.find((r) => state.selectedYear >= r.startYear && state.selectedYear <= r.endYear)
+        : null;
+
+    if (els.regimesYearNote) {
+      els.regimesYearNote.textContent = matchedRegime
+        ? `Year ${state.selectedYear} falls inside ${matchedRegime.code} (${matchedRegime.label}): ${matchedRegime.title}.`
+        : "How Buffett & Munger navigated stagflation, crashes, bubbles, crises, zero rates, and generational succession.";
+    }
+
+    els.regimesStrip.innerHTML = REGIMES.map((r) => {
+      const stats = computeRegimeStats(r);
+      const isActive = r.id === state.activeRegimeId;
+      const isYearMatch = matchedRegime && matchedRegime.id === r.id;
+      return `
+        <button
+          type="button"
+          class="regime-tab-btn ${isActive ? "active" : ""} ${isYearMatch ? "year-match" : ""}"
+          data-regime-id="${escapeHtml(r.id)}"
+          role="tab"
+          aria-selected="${isActive}"
+        >
+          <span class="dossier-tab-top">
+            <span class="study-track-code">${escapeHtml(r.code)}</span>
+            <span class="mono-tag">${escapeHtml(r.label)}</span>
+          </span>
+          <span class="dossier-tab-title">${escapeHtml(r.title)}</span>
+          <span class="regime-tab-cagr">
+            BRK ${stats.brkCagr.toFixed(1)}% vs S&amp;P ${stats.spCagr.toFixed(1)}% CAGR
+          </span>
+        </button>
+      `;
+    }).join("");
+
+    els.regimesStrip.querySelectorAll("[data-regime-id]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.activeRegimeId = btn.dataset.regimeId;
+        renderRegimes();
+      });
+    });
+
+    const active = REGIMES.find((r) => r.id === state.activeRegimeId) || REGIMES[0];
+    if (!active) return;
+
+    const stats = computeRegimeStats(active);
+
+    // Build inline SVG Annual Alpha Spread Bar Chart (BRK% - S&P500% per audited year)
+    const W = 560;
+    const H = 165;
+    const padL = 42;
+    const padR = 14;
+    const padT = 18;
+    const padB = 26;
+    const plotW = W - padL - padR;
+    const plotH = H - padT - padB;
+    const spreads = stats.rows.map((r) => ({ year: r.year, brk: r.brk, sp500: r.sp500, spread: r.brk - r.sp500 }));
+    const maxAbs = Math.max(15, ...spreads.map((s) => Math.abs(s.spread)));
+    const zeroY = padT + plotH / 2;
+    const barSlot = plotW / Math.max(1, spreads.length);
+    const barW = Math.max(10, Math.min(32, barSlot * 0.64));
+
+    const barsSvg = spreads
+      .map((s, idx) => {
+        const x = padL + idx * barSlot + (barSlot - barW) / 2;
+        const barH = Math.max(2, (Math.abs(s.spread) / maxAbs) * (plotH / 2 - 4));
+        const y = s.spread >= 0 ? zeroY - barH : zeroY;
+        const fill = s.spread >= 0 ? "var(--accent-primary)" : "#9B3A34";
+        const isYearMatch = state.selectedYear === s.year;
+        const labelEvery = spreads.length > 10 ? 2 : 1;
+        const yrText =
+          idx % labelEvery === 0 || idx === spreads.length - 1
+            ? `<text x="${(x + barW / 2).toFixed(1)}" y="${H - 7}" text-anchor="middle" font-size="9" fill="${
+                isYearMatch ? "var(--accent-brass)" : "var(--ink-muted)"
+              }" font-weight="${isYearMatch ? "600" : "400"}" font-family="IBM Plex Mono, monospace">${String(s.year).slice(-2)}</text>`
+            : "";
+        return `
+          <rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${barW.toFixed(1)}" height="${barH.toFixed(1)}" rx="2.5" fill="${fill}" opacity="${
+            isYearMatch ? "1" : "0.88"
+          }" stroke="${isYearMatch ? "var(--accent-brass)" : "none"}" stroke-width="${isYearMatch ? "1.6" : "0"}">
+            <title>${s.year}: BRK ${fmtPctSigned(s.brk)} vs S&P 500 ${fmtPctSigned(s.sp500)} (Alpha ${fmtPctSigned(s.spread)})</title>
+          </rect>
+          ${yrText}
+        `;
+      })
+      .join("");
+
+    // Dynamically pull official AGM videos & transcripts from CATALOG for this era
+    const eraMedia = CATALOG.filter(
+      (i) =>
+        i.year >= active.startYear &&
+        i.year <= active.endYear &&
+        (i.type === "video" || i.type === "transcript")
+    ).sort((a, b) => a.year - b.year || (a.type === "video" ? -1 : 1));
+
+    const eraVideos = eraMedia.filter((i) => i.type === "video");
+    const eraTranscripts = eraMedia.filter((i) => i.type === "transcript");
+
+    const agmChipsHtml =
+      eraMedia.length > 0
+        ? eraMedia
+            .slice(0, 14)
+            .map((m) => {
+              const isMatch = state.selectedYear === m.year;
+              if (m.youtubeId) {
+                return `
+                  <button type="button" class="regime-media-pill is-video ${isMatch ? "year-match" : ""}" data-regime-play="${escapeHtml(m.id)}" title="${escapeHtml(m.title)}">
+                    <span class="mono-tag">${m.year}</span>
+                    <span>&#9654; ${escapeHtml(m.title.length > 44 ? m.title.slice(0, 42) + "…" : m.title)}</span>
+                  </button>
+                `;
+              }
+              return `
+                <a href="${escapeHtml(m.sourceUrl)}" target="_blank" rel="noopener noreferrer" class="regime-media-pill ${isMatch ? "year-match" : ""}" title="${escapeHtml(m.title)}">
+                  <span class="mono-tag">${m.year}</span>
+                  <span>${escapeHtml(m.title.length > 44 ? m.title.slice(0, 42) + "…" : m.title)} &#8599;</span>
+                </a>
+              `;
+            })
+            .join("")
+        : `<p class="tr-card-sub" style="margin:0;">Pre-1994 era precedes the CNBC digitized AGM video archive—explore the primary shareholder letters and Forbes/Fortune essays below.</p>`;
+
+    // Key defining readings for this regime
+    const readingsHtml = active.keyReadingIds
+      .map((id, idx) => {
+        const item = allItemsById.get(id);
+        if (!item) return "";
+        const isSaved = state.bookmarks.has(item.id);
+        const isYearMatch = state.selectedYear !== null && item.year === state.selectedYear;
+        const actionHtml = item.youtubeId
+          ? `<button type="button" class="card-action" data-regime-play="${escapeHtml(item.id)}">Play on Buffett TV &#9654;</button>`
+          : `<a href="${escapeHtml(item.sourceUrl)}" target="_blank" rel="noopener noreferrer" class="card-action">Open Official Source &#8599;</a>`;
+
+        return `
+          <article class="dossier-reading-row ${isYearMatch ? "year-match" : ""}">
+            <span class="dossier-reading-num">0${idx + 1}</span>
+            <div class="dossier-reading-body">
+              <div class="dossier-reading-badges">
+                <button type="button" class="case-year-btn" data-regime-year="${item.year}" title="Jump Rail to ${item.year}">
+                  ${item.year}
+                </button>
+                <span class="type-pill" data-type="${escapeHtml(item.type)}">${escapeHtml(item.type)}</span>
+                <span class="dossier-reading-author">${escapeHtml(item.author)}</span>
+              </div>
+              <h4 class="dossier-reading-title">${escapeHtml(item.title)}</h4>
+              <p class="dossier-reading-angle">${escapeHtml(item.summary || "")}</p>
+            </div>
+            <div class="dossier-reading-actions">
+              <button type="button" class="bookmark-btn ${isSaved ? "saved" : ""}" data-regime-bookmark="${escapeHtml(item.id)}" aria-label="Save work to Reading List">
+                ${bookmarkSvg(isSaved)}
+              </button>
+              ${actionHtml}
+            </div>
+          </article>
+        `;
+      })
+      .join("");
+
+    els.regimeStage.innerHTML = `
+      <div class="tr-kpi-grid">
+        <div class="kpi-box highlight">
+          <span class="kpi-label">Berkshire CAGR (${stats.rows[0]?.year || active.startYear}&ndash;${stats.rows[stats.rows.length - 1]?.year || active.endYear})</span>
+          <span class="kpi-value">${stats.brkCagr.toFixed(1)}% / yr</span>
+          <span class="kpi-sub">$10,000 grew to ${fmtCompactDollar(stats.brk10k)}</span>
+        </div>
+        <div class="kpi-box">
+          <span class="kpi-label">S&amp;P 500 w/ Dividends</span>
+          <span class="kpi-value">${stats.spCagr.toFixed(1)}% / yr</span>
+          <span class="kpi-sub">$10,000 grew to ${fmtCompactDollar(stats.sp10k)}</span>
+        </div>
+        <div class="kpi-box highlight">
+          <span class="kpi-label">Annualized Alpha Spread</span>
+          <span class="kpi-value">${fmtPctSigned(stats.alpha)} / yr</span>
+          <span class="kpi-sub">Best spread: ${stats.best ? `${stats.best.year} (${fmtPctSigned(stats.best.spread)})` : "—"}</span>
+        </div>
+        <div class="kpi-box">
+          <span class="kpi-label">Years Outperformed</span>
+          <span class="kpi-value">${stats.wins} / ${stats.auditedYears} (${stats.winPct}%)</span>
+          <span class="kpi-sub">${eraVideos.length} official videos &middot; ${eraTranscripts.length} transcripts indexed</span>
+        </div>
+      </div>
+
+      <div class="regime-split">
+        <div class="regime-narrative-card">
+          <span class="study-track-code">${escapeHtml(active.code)} &middot; ${escapeHtml(active.label)}</span>
+          <h3 class="study-stage-title" style="margin-top:4px;">${escapeHtml(active.title)}</h3>
+          <div class="regime-dual-notes">
+            <div class="regime-note-box">
+              <span class="regime-note-lbl">Macro &amp; Market Backdrop</span>
+              <p>${escapeHtml(active.macroBackdrop)}</p>
+            </div>
+            <div class="regime-note-box is-playbook">
+              <span class="regime-note-lbl">The Omaha Playbook</span>
+              <p>${escapeHtml(active.omahaPlaybook)}</p>
+            </div>
+          </div>
+          <p class="dossier-rule" style="margin-top:12px;"><strong>Signature Era Lesson:</strong> ${escapeHtml(active.signatureLesson)}</p>
+        </div>
+
+        <div class="tr-chart-card">
+          <div class="tr-card-head">
+            <h3 class="tr-card-title">Annual Alpha Spread (BRK &minus; S&amp;P 500)</h3>
+            <span class="tr-card-sub">Green = Outperformed &middot; Red = Lagged</span>
+          </div>
+          <svg class="tr-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Annual Berkshire minus S&P 500 return spread from ${active.startYear} to ${active.endYear}">
+            <line x1="${padL}" y1="${padT}" x2="${W - padR}" y2="${padT}" stroke="var(--border-hairline)" stroke-dasharray="3 3" stroke-width="1" />
+            <line x1="${padL}" y1="${zeroY.toFixed(1)}" x2="${W - padR}" y2="${zeroY.toFixed(1)}" stroke="var(--border-strong)" stroke-width="1.2" />
+            <line x1="${padL}" y1="${(padT + plotH).toFixed(1)}" x2="${W - padR}" y2="${(padT + plotH).toFixed(1)}" stroke="var(--border-hairline)" stroke-dasharray="3 3" stroke-width="1" />
+            <text x="${padL - 6}" y="${padT + 3}" text-anchor="end" font-size="9" fill="var(--ink-muted)" font-family="IBM Plex Mono, monospace">+${Math.round(maxAbs)}%</text>
+            <text x="${padL - 6}" y="${(zeroY + 3).toFixed(1)}" text-anchor="end" font-size="9" fill="var(--ink-muted)" font-family="IBM Plex Mono, monospace">0%</text>
+            <text x="${padL - 6}" y="${(padT + plotH + 3).toFixed(1)}" text-anchor="end" font-size="9" fill="var(--ink-muted)" font-family="IBM Plex Mono, monospace">-${Math.round(maxAbs)}%</text>
+            ${barsSvg}
+          </svg>
+          <div class="regime-agm-box">
+            <div class="tr-card-head" style="margin-bottom:8px;">
+              <span class="dossier-years-lbl">Official AGMs, Broadcasts &amp; Transcripts (${eraMedia.length})</span>
+            </div>
+            <div class="regime-media-grid">${agmChipsHtml}</div>
+          </div>
+        </div>
+      </div>
+
+      <div style="margin-top:18px;">
+        <div class="tr-card-head" style="margin-bottom:10px;">
+          <h3 class="tr-card-title">5 Defining Primary Works From ${escapeHtml(active.label)}</h3>
+          <button type="button" class="link-btn" id="regime-compare-shortcut">Compare Regimes Side-by-Side &#8599;</button>
+        </div>
+        <div class="dossier-readings-list">${readingsHtml}</div>
+      </div>
+    `;
+
+    els.regimeStage.querySelectorAll("[data-regime-year]").forEach((btn) => {
+      btn.addEventListener("click", () => jumpToYearFromCard(Number(btn.dataset.regimeYear)));
+    });
+    els.regimeStage.querySelectorAll("[data-regime-play]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const item = allItemsById.get(btn.dataset.regimePlay);
+        if (item) playSpecificVideoOnTv(item);
+      });
+    });
+    els.regimeStage.querySelectorAll("[data-regime-bookmark]").forEach((btn) => {
+      btn.addEventListener("click", () => toggleBookmark(btn.dataset.regimeBookmark));
+    });
+
+    const cmpBtn = document.getElementById("regime-compare-shortcut");
+    if (cmpBtn) {
+      cmpBtn.addEventListener("click", () => {
+        state.compareMode = "regimes";
+        state.compareIdA = active.id;
+        state.compareIdB = active.id === "regime-gfc" ? "regime-dotcom" : "regime-gfc";
+        setWorkshopTool("compare");
+        syncCompareModeTabs();
+        renderCompareLens();
+        const ws = document.getElementById("workshop");
+        if (ws) ws.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+    }
+  }
+
+  /* ========================================================================
      Iconic Berkshire Hathaway Investment Case Studies
      ======================================================================== */
   function renderCaseStudies() {
@@ -2038,6 +2368,7 @@
     if (els.toolTrackRecord) els.toolTrackRecord.hidden = toolName !== "track-record";
     if (els.toolEmpire) els.toolEmpire.hidden = toolName !== "empire";
     if (els.toolFlashcards) els.toolFlashcards.hidden = toolName !== "flashcards";
+    if (els.toolCompare) els.toolCompare.hidden = toolName !== "compare";
     if (els.workshopTabs) {
       els.workshopTabs.querySelectorAll(".filter-tab").forEach((btn) => {
         const active = btn.dataset.tool === toolName;
@@ -3287,6 +3618,255 @@
   }
 
   /* ========================================================================
+     Workshop Tab 7: Side-by-Side Comparison Lens (Cases · Disciples · Regimes)
+     ======================================================================== */
+  const COMPARE_PRESETS = {
+    cases: [
+      { label: "See's Candies vs. Textiles", a: "case-sees-candies", b: "case-textiles" },
+      { label: "Coca-Cola vs. Apple", a: "case-coca-cola", b: "case-apple" },
+      { label: "GEICO vs. Japan Five", a: "case-geico", b: "case-japan-five" }
+    ],
+    disciples: [
+      { label: "Li Lu vs. Seth Klarman", a: "li-lu", b: "seth-klarman" },
+      { label: "Abel & Jain vs. Combs & Weschler", a: "greg-abel-ajit-jain", b: "combs-weschler" },
+      { label: "Nick Sleep vs. Terry Smith", a: "nick-sleep", b: "terry-smith" }
+    ],
+    regimes: [
+      { label: "Dot-Com Bust vs. 2008 GFC", a: "regime-dotcom", b: "regime-gfc" },
+      { label: "1970s Stagflation vs. 2020–23", a: "regime-stagflation", b: "regime-pandemic-inflation" },
+      { label: "Volcker Era vs. Zero-Rate QE", a: "regime-disinflation", b: "regime-qe-apple" }
+    ]
+  };
+
+  function syncCompareModeTabs() {
+    if (!els.cmpLensMode) return;
+    els.cmpLensMode.querySelectorAll("[data-cmp-mode]").forEach((b) => {
+      b.classList.toggle("active", b.dataset.cmpMode === state.compareMode);
+    });
+  }
+
+  function getComparePool(mode) {
+    if (mode === "disciples") {
+      return DISCIPLES.map((d) => ({ id: d.id, label: `${d.name} (${d.firm})`, raw: d }));
+    }
+    if (mode === "regimes") {
+      return REGIMES.map((r) => ({ id: r.id, label: `${r.label} — ${r.title}`, raw: r }));
+    }
+    return CASE_STUDIES.map((c) => ({ id: c.id, label: `${c.company} (${c.year})`, raw: c }));
+  }
+
+  function renderCompareLens() {
+    if (!els.compareStage || !els.cmpSelectA || !els.cmpSelectB) return;
+
+    const mode = state.compareMode;
+    const pool = getComparePool(mode);
+    if (pool.length < 2) return;
+
+    const presets = COMPARE_PRESETS[mode] || [];
+    if (!pool.some((p) => p.id === state.compareIdA)) {
+      state.compareIdA = (presets[0] && pool.some((p) => p.id === presets[0].a)) ? presets[0].a : pool[0].id;
+    }
+    if (!pool.some((p) => p.id === state.compareIdB)) {
+      state.compareIdB = (presets[0] && pool.some((p) => p.id === presets[0].b)) ? presets[0].b : pool[1].id;
+    }
+
+    // Populate dropdowns
+    const optionsHtml = pool
+      .map((p) => `<option value="${escapeHtml(p.id)}">${escapeHtml(p.label)}</option>`)
+      .join("");
+    els.cmpSelectA.innerHTML = optionsHtml;
+    els.cmpSelectB.innerHTML = optionsHtml;
+    els.cmpSelectA.value = state.compareIdA;
+    els.cmpSelectB.value = state.compareIdB;
+
+    // Populate quick matchup presets
+    if (els.cmpLensPresets) {
+      els.cmpLensPresets.innerHTML =
+        `<span class="topic-label">Matchups:</span>` +
+        presets
+          .map((pr, idx) => {
+            const active = state.compareIdA === pr.a && state.compareIdB === pr.b;
+            return `<button type="button" class="topic-chip ${active ? "active" : ""}" data-cmp-preset="${idx}">${escapeHtml(pr.label)}</button>`;
+          })
+          .join("");
+
+      els.cmpLensPresets.querySelectorAll("[data-cmp-preset]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const pr = presets[Number(btn.dataset.cmpPreset)];
+          if (!pr) return;
+          state.compareIdA = pr.a;
+          state.compareIdB = pr.b;
+          renderCompareLens();
+        });
+      });
+    }
+
+    const itemA = pool.find((p) => p.id === state.compareIdA)?.raw;
+    const itemB = pool.find((p) => p.id === state.compareIdB)?.raw;
+    if (!itemA || !itemB) return;
+
+    if (mode === "cases") {
+      const renderCaseCol = (cs, sideLabel) => `
+        <article class="cmp-card">
+          <div class="cmp-card-head">
+            <span class="study-track-code">${sideLabel} &middot; ${escapeHtml(cs.archetypeLabel)}</span>
+            <button type="button" class="case-year-btn" data-cmp-year="${cs.year}">${cs.year} &middot; Jump Rail &#8599;</button>
+          </div>
+          <h3 class="cmp-card-title">${escapeHtml(cs.company)}</h3>
+          <div class="cmp-field">
+            <span class="cmp-field-lbl">Capital Context</span>
+            <p>${escapeHtml(cs.capitalContext)}</p>
+          </div>
+          <div class="cmp-field">
+            <span class="cmp-field-lbl">Business Economics</span>
+            <p>${escapeHtml(cs.economics)}</p>
+          </div>
+          <div class="cmp-field is-highlight">
+            <span class="cmp-field-lbl">Timeless Omaha Lesson</span>
+            <p>${escapeHtml(cs.lesson)}</p>
+          </div>
+          <div class="card-footer">
+            <span class="card-source">Primary Reference</span>
+            <a href="${escapeHtml(cs.sourceUrl)}" target="_blank" rel="noopener noreferrer" class="card-action">${escapeHtml(cs.sourceLabel)} &#8599;</a>
+          </div>
+        </article>
+      `;
+
+      els.compareStage.innerHTML = `
+        <div class="cmp-lens-grid">
+          ${renderCaseCol(itemA, "SIDE A")}
+          ${renderCaseCol(itemB, "SIDE B")}
+        </div>
+      `;
+
+      els.compareStage.querySelectorAll("[data-cmp-year]").forEach((btn) => {
+        btn.addEventListener("click", () => jumpToYearFromCard(Number(btn.dataset.cmpYear)));
+      });
+    } else if (mode === "disciples") {
+      const renderDiscipleCol = (d, sideLabel) => {
+        const videoCount = d.works.filter((w) => w.youtubeId).length;
+        const worksList = d.works
+          .slice(0, 4)
+          .map((w) => `<li><span class="mono-tag">${w.year}</span> ${escapeHtml(w.title)}</li>`)
+          .join("");
+        return `
+          <article class="cmp-card">
+            <div class="cmp-card-head">
+              <span class="study-track-code">${sideLabel} &middot; ${escapeHtml(d.groupLabel || d.group)}</span>
+              <span class="mono-tag">${d.works.length} works &middot; ${videoCount} videos</span>
+            </div>
+            <h3 class="cmp-card-title">${escapeHtml(d.name)}</h3>
+            <p class="cmp-subhead">${escapeHtml(d.firm)} &middot; ${escapeHtml(d.role)}</p>
+            <div class="cmp-field">
+              <span class="cmp-field-lbl">Profile &amp; Investment Style</span>
+              <p>${escapeHtml(d.bio)}</p>
+            </div>
+            <div class="cmp-field is-highlight">
+              <span class="cmp-field-lbl">Buffett &amp; Munger Lineage Connection</span>
+              <p>${escapeHtml(d.connection)}</p>
+            </div>
+            <div class="cmp-field">
+              <span class="cmp-field-lbl">Key Curated Works</span>
+              <ul class="cmp-works-list">${worksList}</ul>
+            </div>
+            <div class="card-footer">
+              <span class="card-source">Omaha Lineage Dossier</span>
+              <button type="button" class="card-action" data-cmp-disciple="${escapeHtml(d.id)}">Open Full Dossier &#8599;</button>
+            </div>
+          </article>
+        `;
+      };
+
+      els.compareStage.innerHTML = `
+        <div class="cmp-lens-grid">
+          ${renderDiscipleCol(itemA, "SIDE A")}
+          ${renderDiscipleCol(itemB, "SIDE B")}
+        </div>
+      `;
+
+      els.compareStage.querySelectorAll("[data-cmp-disciple]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.discipleGroup = "all";
+          state.activeDiscipleId = btn.dataset.cmpDisciple;
+          state.discipleMediaFilter = "all";
+          if (els.discipleGroupTabs) {
+            els.discipleGroupTabs.querySelectorAll(".filter-tab").forEach((b) => {
+              const active = b.dataset.group === "all";
+              b.classList.toggle("active", active);
+              b.setAttribute("aria-selected", String(active));
+            });
+          }
+          renderDisciples();
+          const sec = document.getElementById("notable-disciples");
+          if (sec) sec.scrollIntoView({ behavior: "smooth", block: "start" });
+        });
+      });
+    } else {
+      const statsA = computeRegimeStats(itemA);
+      const statsB = computeRegimeStats(itemB);
+      const renderRegimeCol = (r, st, sideLabel) => `
+        <article class="cmp-card">
+          <div class="cmp-card-head">
+            <span class="study-track-code">${sideLabel} &middot; ${escapeHtml(r.code)}</span>
+            <span class="mono-tag">${escapeHtml(r.label)}</span>
+          </div>
+          <h3 class="cmp-card-title">${escapeHtml(r.title)}</h3>
+          <div class="cmp-mini-kpis">
+            <div class="cmp-mini-kpi">
+              <span class="cmp-field-lbl">BRK CAGR</span>
+              <strong class="tr-pos">${st.brkCagr.toFixed(1)}%</strong>
+            </div>
+            <div class="cmp-mini-kpi">
+              <span class="cmp-field-lbl">S&amp;P 500 CAGR</span>
+              <strong>${st.spCagr.toFixed(1)}%</strong>
+            </div>
+            <div class="cmp-mini-kpi">
+              <span class="cmp-field-lbl">Annual Alpha</span>
+              <strong class="${st.alpha >= 0 ? "tr-pos" : "tr-neg"}">${fmtPctSigned(st.alpha)}</strong>
+            </div>
+            <div class="cmp-mini-kpi">
+              <span class="cmp-field-lbl">$10K Grew To</span>
+              <strong>${fmtCompactDollar(st.brk10k)}</strong>
+            </div>
+          </div>
+          <div class="cmp-field">
+            <span class="cmp-field-lbl">Macro Backdrop</span>
+            <p>${escapeHtml(r.macroBackdrop)}</p>
+          </div>
+          <div class="cmp-field">
+            <span class="cmp-field-lbl">Omaha Playbook</span>
+            <p>${escapeHtml(r.omahaPlaybook)}</p>
+          </div>
+          <div class="cmp-field is-highlight">
+            <span class="cmp-field-lbl">Signature Era Lesson</span>
+            <p>${escapeHtml(r.signatureLesson)}</p>
+          </div>
+          <div class="card-footer">
+            <span class="card-source">Win Rate: ${st.wins}/${st.auditedYears} yrs (${st.winPct}%)</span>
+            <button type="button" class="card-action" data-cmp-regime="${escapeHtml(r.id)}">Open Era War Room &#8599;</button>
+          </div>
+        </article>
+      `;
+
+      els.compareStage.innerHTML = `
+        <div class="cmp-lens-grid">
+          ${renderRegimeCol(itemA, statsA, "SIDE A")}
+          ${renderRegimeCol(itemB, statsB, "SIDE B")}
+        </div>
+      `;
+
+      els.compareStage.querySelectorAll("[data-cmp-regime]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.activeRegimeId = btn.dataset.cmpRegime;
+          renderRegimes();
+          const sec = document.getElementById("regime-explorer");
+          if (sec) sec.scrollIntoView({ behavior: "smooth", block: "start" });
+        });
+      });
+    }
+  }
+
+  /* ========================================================================
      Global Universal Command Palette (Cmd/Ctrl + K)
      ======================================================================== */
   let UNIVERSAL_INDEX = [];
@@ -3609,13 +4189,32 @@
       });
     });
 
+    REGIMES.forEach((r) => {
+      idx.push({
+        id: `regime:${r.id}`,
+        scope: "case",
+        badge: `${r.code} · ${r.label}`,
+        title: r.title,
+        subtitle: r.macroBackdrop,
+        keywords: `${r.title} ${r.label} ${r.macroBackdrop} ${r.omahaPlaybook} ${r.signatureLesson} regime macro era agm`,
+        featured: ["regime-dotcom", "regime-gfc"].includes(r.id),
+        action: () => {
+          state.activeRegimeId = r.id;
+          renderRegimes();
+          const sec = document.getElementById("regime-explorer");
+          if (sec) sec.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+      });
+    });
+
     const workshopTools = [
       { id: "owner-earnings", title: "Owner Earnings & Intrinsic Value Estimator", sub: "1986 Appendix equation + See's, Coke & Textiles archetypes" },
       { id: "compounding", title: "Compounding & Gotrocks Fee Drag Visualizer", sub: "Dual-curve SVG comparing 0.05% ownership vs Wall Street fee drag" },
       { id: "checklist", title: "4-Filter Buffett & Munger Business Checklist", sub: "12 interactive checks yielding Fat Pitch, Watchlist, or Too Hard verdict" },
       { id: "track-record", title: "Official 61-Year Berkshire vs. S&P 500 Track Record", sub: "1965–2025 annual returns (19.7% vs 10.5% CAGR) + Core Four equities" },
       { id: "empire", title: "Berkshire Empire: Insurance Float & 36 Subsidiaries", sub: "$19M → $176B float compounding, FY 2025 segments & operating atlas" },
-      { id: "flashcards", title: "Mental Models & Omaha Mastery Flashcards (101 Cards)", sub: "Interactive flashcards & 4-option active-recall quiz across biases, glossary, cases & maxims" }
+      { id: "flashcards", title: "Mental Models & Omaha Mastery Flashcards (101 Cards)", sub: "Interactive flashcards & 4-option active-recall quiz across biases, glossary, cases & maxims" },
+      { id: "compare", title: "Side-by-Side Comparison Lens (Cases · Disciples · Regimes)", sub: "Compare any two case studies, superinvestors, or historical market regimes head-to-head" }
     ];
     workshopTools.forEach((tool) => {
       idx.push({
@@ -3624,8 +4223,8 @@
         badge: "WORKSHOP TOOL",
         title: tool.title,
         subtitle: tool.sub,
-        keywords: `${tool.title} ${tool.sub} calculator workshop tool quiz flashcards`,
-        featured: ["track-record", "empire", "flashcards"].includes(tool.id),
+        keywords: `${tool.title} ${tool.sub} calculator workshop tool quiz flashcards compare`,
+        featured: ["track-record", "empire", "flashcards", "compare"].includes(tool.id),
         action: () => {
           setWorkshopTool(tool.id);
           const sec = document.getElementById("workshop");
@@ -3941,7 +4540,7 @@
     const transcripts = CATALOG.filter((i) => i.type === "transcript").length;
     const books = CATALOG.filter((i) => i.type === "book").length;
 
-    els.heroStats.textContent = `${CATALOG.length} Primary Entries · ${letters} Letters · ${transcripts} Transcripts · ${videos} Official Videos · ${books} Books · ${DISCIPLES.length} Disciples · ${STUDY_PATHS.length} Study Tracks · ${DOSSIERS.length} Thematic Dossiers · 6 Workshop Tools (${PERFORMANCE.length}-Yr Record, ${SUBSIDIARIES.length} Subsidiaries & ${FLASHCARD_BANK.length || 101} Flashcards) · ⌘K Search`;
+    els.heroStats.textContent = `${CATALOG.length} Primary Entries · ${letters} Letters · ${transcripts} Transcripts · ${videos} Official Videos · ${books} Books · ${DISCIPLES.length} Disciples · ${STUDY_PATHS.length} Study Tracks · ${DOSSIERS.length} Dossiers · ${REGIMES.length} Macro Regimes · 7 Workshop Tools (${PERFORMANCE.length}-Yr Record, ${SUBSIDIARIES.length} Subsidiaries & ${FLASHCARD_BANK.length || 101} Flashcards) · ⌘K Search`;
   }
 
   function registerServiceWorker() {
@@ -4263,6 +4862,43 @@
       });
     }
 
+    // Side-by-Side Comparison Lens Controls (Workshop Tab 7)
+    if (els.cmpLensMode) {
+      els.cmpLensMode.querySelectorAll("[data-cmp-mode]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.compareMode = btn.dataset.cmpMode;
+          const presets = COMPARE_PRESETS[state.compareMode] || [];
+          state.compareIdA = presets[0]?.a || "";
+          state.compareIdB = presets[0]?.b || "";
+          syncCompareModeTabs();
+          renderCompareLens();
+        });
+      });
+    }
+
+    if (els.cmpSelectA) {
+      els.cmpSelectA.addEventListener("change", (e) => {
+        state.compareIdA = e.target.value;
+        renderCompareLens();
+      });
+    }
+
+    if (els.cmpSelectB) {
+      els.cmpSelectB.addEventListener("change", (e) => {
+        state.compareIdB = e.target.value;
+        renderCompareLens();
+      });
+    }
+
+    if (els.cmpSwapBtn) {
+      els.cmpSwapBtn.addEventListener("click", () => {
+        const tmp = state.compareIdA;
+        state.compareIdA = state.compareIdB;
+        state.compareIdB = tmp;
+        renderCompareLens();
+      });
+    }
+
     // Print Study Syllabus button
     if (els.printSyllabusBtn) {
       els.printSyllabusBtn.addEventListener("click", () => window.print());
@@ -4454,6 +5090,7 @@
       updateBookmarkUi();
       renderCatalog();
       renderDossiers();
+      renderRegimes();
       renderBooksShelf();
       renderDisciples();
     });
@@ -4488,7 +5125,7 @@
       });
     }
 
-    // React to hash navigation changes (e.g. #year=1988 or #tool=flashcards or #dossier=dossier-moats)
+    // React to hash navigation changes (e.g. #year=1988 or #tool=compare or #regime=regime-gfc)
     window.addEventListener("hashchange", applyUrlHashState);
 
     // Global Keyboard Shortcuts
@@ -4546,12 +5183,14 @@
     renderCatalog();
     renderStudyPaths();
     renderDossiers();
+    renderRegimes();
     renderOwnerEarnings();
     renderCompoundingChart();
     renderChecklist();
     renderTrackRecord();
     renderBerkshireEmpire();
     renderFlashcards();
+    renderCompareLens();
     renderCaseStudies();
     renderMisjudgmentAtlas();
     renderAlmanacSpotlight();

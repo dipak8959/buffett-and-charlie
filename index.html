@@ -313,6 +313,22 @@
       </div>
     </section>
 
+    <!-- 4C. Macro Regime & AGM Era Explorer (7 Market Regimes · 1965–2026) -->
+    <section class="section regimes-section" id="regime-explorer">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <p class="section-kicker">HISTORICAL MARKET WAR ROOM &middot; 7 MACRO REGIMES &middot; 1965 &ndash; 2026</p>
+            <h2 class="section-title">Macro Regime &amp; AGM Era Explorer</h2>
+          </div>
+          <p class="section-note" id="regimes-year-note">How Buffett &amp; Munger navigated stagflation, crashes, bubbles, crises, zero rates, and generational succession.</p>
+        </div>
+
+        <div class="regimes-strip" id="regimes-strip" role="tablist" aria-label="Select a historical market regime"></div>
+        <div class="regime-stage" id="regime-stage" aria-live="polite"></div>
+      </div>
+    </section>
+
     <!-- 5. The Buffett & Munger Analytical Workshop (Pure Client-Side Calculators & Checklist) -->
     <section class="section workshop-section" id="workshop">
       <div class="container">
@@ -328,6 +344,7 @@
             <button type="button" class="filter-tab" data-tool="track-record" role="tab" aria-selected="false">61-Yr Berkshire Record</button>
             <button type="button" class="filter-tab" data-tool="empire" role="tab" aria-selected="false">Berkshire Empire &amp; Float</button>
             <button type="button" class="filter-tab" data-tool="flashcards" role="tab" aria-selected="false">Mastery Flashcards</button>
+            <button type="button" class="filter-tab" data-tool="compare" role="tab" aria-selected="false">Compare Lens</button>
           </div>
         </div>
 
@@ -537,6 +554,32 @@
               </div>
             </div>
             <div id="flashcards-stage"></div>
+          </div>
+
+          <!-- Panel 7: Side-by-Side Comparison Lens (Case Studies · Notable Disciples · Macro Regimes) -->
+          <div class="workshop-panel" id="tool-compare" hidden>
+            <div class="track-toolbar">
+              <div class="speaker-toggle" id="cmp-lens-mode" role="group" aria-label="Comparison category">
+                <button type="button" class="seg-btn active" data-cmp-mode="cases">Case Studies</button>
+                <button type="button" class="seg-btn" data-cmp-mode="disciples">Notable Disciples</button>
+                <button type="button" class="seg-btn" data-cmp-mode="regimes">Macro Regimes</button>
+              </div>
+              <div class="workshop-presets" id="cmp-lens-presets" style="margin-bottom:0;"></div>
+            </div>
+
+            <div class="cmp-selector-bar">
+              <label class="cmp-select-group">
+                <span class="field-label">Side A</span>
+                <select id="cmp-select-a" class="cmp-select" aria-label="Select item A for comparison"></select>
+              </label>
+              <button type="button" class="btn-outline btn-sm cmp-swap-btn" id="cmp-swap-btn" title="Swap A and B">&harr; Swap</button>
+              <label class="cmp-select-group">
+                <span class="field-label">Side B</span>
+                <select id="cmp-select-b" class="cmp-select" aria-label="Select item B for comparison"></select>
+              </label>
+            </div>
+
+            <div id="compare-stage"></div>
           </div>
         </div>
       </div>
@@ -927,6 +970,7 @@
   <script src="data/performance.js"></script>
   <script src="data/empire.js"></script>
   <script src="data/dossiers.js"></script>
+  <script src="data/regimes.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
