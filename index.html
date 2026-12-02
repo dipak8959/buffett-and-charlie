@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Buffett &amp; Munger Archive — Letters, Buffett TV, Transcripts, Books &amp; Disciples</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231F4E3D'/%3E%3Ctext x='16' y='21' text-anchor='middle' fill='%23FAF8F4' font-family='Georgia,serif' font-size='12' font-weight='600'%3EB%26M%3C/text%3E%3C/svg%3E" />
+  <meta name="description" content="A non-commercial, license-clean digital library and continuous YouTube broadcast (Buffett TV) dedicated to the letters, videos, transcripts, speeches, articles, books, and notable disciples of Warren Buffett and Charlie Munger." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+
+  <!-- Sticky Minimal Masthead -->
+  <header class="masthead" id="site-header">
+    <div class="masthead-inner">
+      <a href="#top" class="wordmark" id="brand-home">
+        <span class="wordmark-monogram" aria-hidden="true">B&amp;M</span>
+        <span class="wordmark-text">The Buffett &amp; Munger Archive</span>
+      </a>
+
+      <nav class="main-nav" aria-label="Primary navigation">
+        <a href="#buffett-tv" class="nav-link">Buffett TV</a>
+        <a href="#archive-catalog" class="nav-link">Archive</a>
+        <a href="#books-shelf" class="nav-link">Books</a>
+        <a href="#notable-disciples" class="nav-link">Disciples</a>
+        <a href="#colophon" class="nav-link">Licensing</a>
+      </nav>
+
+      <div class="masthead-actions">
+        <button type="button" class="icon-btn" id="quick-search-btn" title="Focus search (/)">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <span class="kbd-hint">/</span>
+        </button>
+
+        <button type="button" class="icon-btn" id="reading-list-btn" aria-label="Open Reading List" aria-expanded="false">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>
+          <span class="btn-label">Saved</span>
+          <span class="badge-count" id="bookmark-count">0</span>
+        </button>
+
+        <button type="button" class="icon-btn" id="theme-toggle-btn" aria-label="Toggle evening reading theme" title="Toggle Light / Evening theme">
+          <svg class="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+          <svg class="icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Mobile Horizontal Year Scroller (shown on screens <= 1080px) -->
+  <div class="mobile-year-bar" id="mobile-year-bar" aria-label="Filter archive by year">
+    <div class="mobile-year-label">YEAR</div>
+    <div class="mobile-year-track" id="mobile-year-track"></div>
+  </div>
+
+  <!-- Fixed Right-Side Year Scroller (Desktop Global Time Rail) -->
+  <aside class="year-rail" id="year-rail" aria-label="Chronological year scroller">
+    <button type="button" class="year-rail-all active" id="year-rail-all" data-year="all">ALL</button>
+    <div class="year-rail-scroll" id="year-rail-list" role="listbox" aria-label="Select year from 2026 to 1956"></div>
+    <div class="year-rail-tooltip" id="year-rail-tooltip" role="tooltip" hidden></div>
+  </aside>
+
+  <main id="main-content" class="page-shell">
+    <!-- 1. Editorial Hero & Unified Search -->
+    <section class="hero" id="top">
+      <div class="container">
+        <p class="hero-kicker">NON-COMMERCIAL ARCHIVAL INDEX &middot; 1956 &ndash; 2026</p>
+        <h1 class="hero-title">The Complete Works of Warren Buffett &amp; Charlie Munger</h1>
+        <p class="hero-subtitle">
+          A curated, license-clean library indexing seven decades of shareholder letters, official annual meeting transcripts, speeches, articles, books, notable disciples, and continuous YouTube broadcasts.
+        </p>
+
+        <div class="hero-search-wrap">
+          <div class="search-field">
+            <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <input
+              type="search"
+              id="global-search"
+              class="search-input"
+              placeholder="Search letters, talks, transcripts, books, mental models, or disciples (e.g. 1984, moats, Li Lu)..."
+              autocomplete="off"
+              aria-label="Search the entire archive"
+            />
+            <button type="button" class="search-clear" id="search-clear-btn" aria-label="Clear search" hidden>&times;</button>
+          </div>
+          <div class="hero-stats" id="hero-stats" aria-live="polite">
+            Loading archive...
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Active Year Snapshot Banner (appears when a specific year is selected on the Right-Side Year Scroller) -->
+    <section class="year-banner" id="year-banner" hidden aria-live="polite">
+      <div class="container">
+        <div class="year-banner-card">
+          <div class="year-banner-meta">
+            <span class="year-banner-tag">ACTIVE YEAR CONTEXT</span>
+            <h2 class="year-banner-numeral" id="year-banner-numeral">1995</h2>
+          </div>
+          <div class="year-banner-body">
+            <p class="year-banner-milestone" id="year-banner-milestone"></p>
+            <p class="year-banner-counts" id="year-banner-counts"></p>
+          </div>
+          <div class="year-banner-controls">
+            <button type="button" class="btn-outline btn-sm" id="year-prev-btn" title="Older year">&larr; Older</button>
+            <button type="button" class="btn-outline btn-sm" id="year-next-btn" title="Newer year">Newer &rarr;</button>
+            <button type="button" class="btn-primary btn-sm" id="year-reset-btn">All Years</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Buffett TV — Continuous Infinite YouTube Broadcast -->
+    <section class="section buffett-tv-section" id="buffett-tv">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <p class="section-kicker">OFFICIAL YOUTUBE CHANNELS ONLY &middot; CONTINUOUS STREAM</p>
+            <h2 class="section-title">Buffett TV</h2>
+          </div>
+          <div class="tv-channels" role="tablist" aria-label="Buffett TV Channels" id="tv-channels">
+            <button type="button" class="channel-btn active" role="tab" aria-selected="true" data-channel="all">
+              <span class="ch-num">CH 01</span> All Classics
+            </button>
+            <button type="button" class="channel-btn" role="tab" aria-selected="false" data-channel="agm">
+              <span class="ch-num">CH 02</span> Berkshire AGMs
+            </button>
+            <button type="button" class="channel-btn" role="tab" aria-selected="false" data-channel="charlie">
+              <span class="ch-num">CH 03</span> Charlie's Wisdom
+            </button>
+            <button type="button" class="channel-btn" role="tab" aria-selected="false" data-channel="lectures">
+              <span class="ch-num">CH 04</span> Interviews &amp; Talks
+            </button>
+          </div>
+        </div>
+
+        <div class="tv-deck" id="tv-deck">
+          <!-- Left: Broadcast Monitor -->
+          <div class="tv-monitor-col">
+            <div class="tv-stage" id="tv-stage">
+              <div id="yt-player-mount" class="yt-player-mount"></div>
+
+              <!-- Click-to-Tune-In Facade (fast load & autoplay compliant) -->
+              <div class="tv-facade" id="tv-facade">
+                <div class="tv-facade-content">
+                  <span class="tv-status-pill" id="tv-facade-channel">CH 01 &middot; INFINITE BROADCAST</span>
+                  <h3 class="tv-facade-title" id="tv-facade-title">Ready to Tune In</h3>
+                  <p class="tv-facade-desc" id="tv-facade-desc">
+                    Press Tune In to begin an uninterrupted, infinitely looping broadcast of official Warren Buffett &amp; Charlie Munger YouTube talks, annual meetings, and interviews.
+                  </p>
+                  <button type="button" class="btn-primary btn-lg" id="tv-tune-in-btn">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg>
+                    Tune In to Buffett TV
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="tv-now-playing-bar">
+              <div class="tv-now-meta">
+                <div class="tv-now-eyebrow">
+                  <span class="mono-tag" id="tv-now-year">2023</span>
+                  <span class="tv-now-author" id="tv-now-author">Both</span>
+                  <span class="tv-sync-note" id="tv-sync-note" hidden></span>
+                </div>
+                <h3 class="tv-now-title" id="tv-now-title">&mdash;</h3>
+                <p class="tv-now-source" id="tv-now-source"></p>
+              </div>
+              <div class="tv-controls">
+                <button type="button" class="btn-outline btn-sm" id="tv-prev-btn" title="Previous video">&laquo; Prev</button>
+                <button type="button" class="btn-outline btn-sm" id="tv-next-btn" title="Next video">Next &raquo;</button>
+                <button type="button" class="btn-outline btn-sm" id="tv-shuffle-btn" aria-pressed="false" title="Toggle shuffle">Shuffle: Off</button>
+                <button type="button" class="btn-outline btn-sm" id="tv-theater-btn" aria-pressed="false" title="Toggle theater width">Theater</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Up Next Broadcast Queue -->
+          <div class="tv-queue-col">
+            <div class="tv-queue-header">
+              <span class="tv-queue-title">Broadcast Queue</span>
+              <span class="mono-tag" id="tv-queue-count">0 videos &middot; &infin; loop</span>
+            </div>
+            <div class="tv-queue-list" id="tv-queue-list" role="list"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Sticky Discovery & Filter Bar + The Complete Archive Catalog -->
+    <section class="section archive-section" id="archive-catalog">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <p class="section-kicker">DIRECT OFFICIAL SOURCES &middot; LETTERS, TRANSCRIPTS, ARTICLES &amp; SPEECHES</p>
+            <h2 class="section-title">The Complete Archive</h2>
+          </div>
+          <div class="view-switcher" role="group" aria-label="Catalog view mode">
+            <button type="button" class="view-btn active" id="view-grid-btn" data-view="grid" aria-pressed="true">Editorial Grid</button>
+            <button type="button" class="view-btn" id="view-ledger-btn" data-view="ledger" aria-pressed="false">Archival Ledger</button>
+          </div>
+        </div>
+
+        <div class="filter-bar" id="filter-bar">
+          <div class="filter-row">
+            <div class="type-tabs" id="type-tabs" role="tablist" aria-label="Filter by media type">
+              <button type="button" class="filter-tab active" data-type="all" role="tab" aria-selected="true">All</button>
+              <button type="button" class="filter-tab" data-type="letter" role="tab" aria-selected="false">Letters</button>
+              <button type="button" class="filter-tab" data-type="video" role="tab" aria-selected="false">Videos</button>
+              <button type="button" class="filter-tab" data-type="transcript" role="tab" aria-selected="false">Transcripts</button>
+              <button type="button" class="filter-tab" data-type="article" role="tab" aria-selected="false">Articles</button>
+              <button type="button" class="filter-tab" data-type="speech" role="tab" aria-selected="false">Speeches</button>
+              <button type="button" class="filter-tab" data-type="book" role="tab" aria-selected="false">Books</button>
+            </div>
+
+            <div class="speaker-toggle" id="speaker-toggle" role="group" aria-label="Filter by author or speaker">
+              <button type="button" class="seg-btn active" data-author="all">Both</button>
+              <button type="button" class="seg-btn" data-author="Warren Buffett">Buffett</button>
+              <button type="button" class="seg-btn" data-author="Charlie Munger">Munger</button>
+            </div>
+          </div>
+
+          <div class="topic-row" id="topic-chips" aria-label="Filter by mental model or topic">
+            <span class="topic-label">Themes:</span>
+            <button type="button" class="topic-chip active" data-topic="all">All Topics</button>
+            <button type="button" class="topic-chip" data-topic="Compounding">Compounding</button>
+            <button type="button" class="topic-chip" data-topic="Economic Moats">Economic Moats</button>
+            <button type="button" class="topic-chip" data-topic="Capital Allocation">Capital Allocation</button>
+            <button type="button" class="topic-chip" data-topic="Psychology of Misjudgment">Psychology of Misjudgment</button>
+            <button type="button" class="topic-chip" data-topic="Market Psychology">Market Psychology</button>
+            <button type="button" class="topic-chip" data-topic="Circle of Competence">Circle of Competence</button>
+            <button type="button" class="topic-chip" data-topic="Life & Ethics">Life &amp; Ethics</button>
+          </div>
+        </div>
+
+        <div class="catalog-status-row">
+          <p class="catalog-results-meta" id="catalog-results-meta"></p>
+          <button type="button" class="link-btn" id="reset-filters-btn" hidden>Reset all filters</button>
+        </div>
+
+        <!-- Editorial Grid Container -->
+        <div class="catalog-grid" id="catalog-grid"></div>
+
+        <!-- Archival Ledger Table Container -->
+        <div class="catalog-ledger-wrap" id="catalog-ledger-wrap" hidden>
+          <table class="catalog-ledger">
+            <thead>
+              <tr>
+                <th>Year</th>
+                <th>Type</th>
+                <th>Title &amp; Editorial Note</th>
+                <th>Author</th>
+                <th>Source</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="catalog-ledger-body"></tbody>
+          </table>
+        </div>
+
+        <div class="catalog-footer-actions" id="catalog-pagination" hidden>
+          <button type="button" class="btn-outline" id="load-more-btn">Show More Entries</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Essential Books Shelf (CSS Clothbound Typographic Covers) -->
+    <section class="section books-section" id="books-shelf">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <p class="section-kicker">BIBLIOGRAPHIC SHELF &middot; ZERO PIRATED PDFS &middot; OFFICIAL LINKS</p>
+            <h2 class="section-title">Essential Books</h2>
+          </div>
+          <p class="section-note">Foundational volumes authored by, compiled from, or endorsed by Buffett &amp; Munger.</p>
+        </div>
+        <div class="books-grid" id="books-grid"></div>
+      </div>
+    </section>
+
+    <!-- 5. Notable Disciples — Organized by Person -->
+    <section class="section disciples-section" id="notable-disciples">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <p class="section-kicker">THE OMAHA LINEAGE &middot; ORGANIZED BY PERSON</p>
+            <h2 class="section-title">Notable Disciples</h2>
+          </div>
+          <p class="section-note" id="disciples-year-note">Books, annual letters, videos, and essays from investors shaped by Buffett &amp; Munger.</p>
+        </div>
+
+        <!-- Person Directory Strip -->
+        <div class="disciples-directory" id="disciples-directory" role="tablist" aria-label="Select a notable disciple"></div>
+
+        <!-- Active Disciple Dossier -->
+        <div class="disciple-dossier" id="disciple-dossier" aria-live="polite"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 6. Colophon, Licensing & Legal Footer -->
+  <footer class="colophon" id="colophon">
+    <div class="container">
+      <div class="colophon-grid">
+        <div class="colophon-brand">
+          <h2 class="colophon-title">The Buffett &amp; Munger Archive</h2>
+          <p class="colophon-text">
+            A strictly non-commercial, ad-free educational index celebrating the enduring wisdom of Warren Buffett, Charlie Munger, and the value investing lineage.
+          </p>
+        </div>
+
+        <div class="colophon-legal">
+          <h3 class="colophon-heading">Licensing &amp; Copyright Integrity</h3>
+          <ul class="colophon-list">
+            <li><strong>No Unauthorized Re-hosting:</strong> All shareholder letters, transcripts, and articles link directly to their official publishers (<code>berkshirehathaway.com</code>, <code>buffett.cnbc.com</code>, SEC EDGAR, Stripe Press, Columbia Business School).</li>
+            <li><strong>Official YouTube Embeds Only:</strong> Buffett TV uses the privacy-enhanced <code>youtube-nocookie.com</code> IFrame Player API exclusively with official/authorized channels and respects uploader embed permissions.</li>
+            <li><strong>Zero Monetization:</strong> No ads, no affiliate links, no tracking cookies, and no pirated books or cover scans.</li>
+          </ul>
+        </div>
+
+        <div class="colophon-sources">
+          <h3 class="colophon-heading">Primary Official Sources</h3>
+          <ul class="colophon-links">
+            <li><a href="https://www.berkshirehathaway.com/letters/letters.html" target="_blank" rel="noopener noreferrer">Berkshire Hathaway Official Letters &#8599;</a></li>
+            <li><a href="https://buffett.cnbc.com/annual-meetings/" target="_blank" rel="noopener noreferrer">CNBC Warren Buffett Archive &#8599;</a></li>
+            <li><a href="https://www.stripe.press/poor-charlies-almanack" target="_blank" rel="noopener noreferrer">Stripe Press: Poor Charlie's Almanack &#8599;</a></li>
+            <li><a href="https://www.sec.gov/edgar/searchedgar/companysearch" target="_blank" rel="noopener noreferrer">SEC EDGAR Filings &#8599;</a></li>
+          </ul>
+          <p class="takedown-note">
+            All copyrights belong to their respective owners. Rights holders requesting a link removal or correction may open an issue on the project repository.
+          </p>
+        </div>
+      </div>
+
+      <div class="colophon-bottom">
+        <span>Built for lifelong learners &middot; Non-commercial archival index</span>
+        <span>Press <kbd>/</kbd> to search &middot; Use the right-side rail to travel by year</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Persistent Floating Mini-Player Bar (visible when Buffett TV is playing and scrolled out of view) -->
+  <div class="tv-mini-bar" id="tv-mini-bar" hidden aria-live="polite">
+    <div class="tv-mini-info">
+      <span class="tv-mini-badge">BUFFETT TV</span>
+      <span class="tv-mini-title" id="tv-mini-title">Now Playing</span>
+    </div>
+    <div class="tv-mini-actions">
+      <button type="button" class="mini-btn" id="mini-toggle-btn" title="Play / Pause">Pause</button>
+      <button type="button" class="mini-btn" id="mini-next-btn" title="Next video">Next &raquo;</button>
+      <button type="button" class="mini-btn" id="mini-return-btn" title="Scroll back to Buffett TV">View TV</button>
+      <button type="button" class="mini-btn mini-close" id="mini-close-btn" aria-label="Stop Buffett TV">&times;</button>
+    </div>
+  </div>
+
+  <!-- Personal Reading List Slide-Over Drawer (localStorage) -->
+  <div class="drawer-backdrop" id="drawer-backdrop" hidden></div>
+  <aside class="reading-drawer" id="reading-drawer" aria-label="Saved Reading List" aria-hidden="true">
+    <div class="drawer-header">
+      <div>
+        <h2 class="drawer-title">Reading &amp; Watch List</h2>
+        <p class="drawer-subtitle">Saved locally in your browser &middot; No account required</p>
+      </div>
+      <button type="button" class="icon-btn" id="close-drawer-btn" aria-label="Close Reading List">&times;</button>
+    </div>
+    <div class="drawer-body" id="drawer-body"></div>
+    <div class="drawer-footer">
+      <button type="button" class="btn-outline btn-sm" id="clear-bookmarks-btn">Clear Saved List</button>
+    </div>
+  </aside>
+
+  <!-- Data & Application Scripts -->
+  <script src="data/years.js"></script>
+  <script src="data/catalog.js"></script>
+  <script src="data/disciples.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
