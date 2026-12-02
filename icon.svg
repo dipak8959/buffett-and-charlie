@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="88" fill="#1F4E3D" />
+  <rect x="34" y="34" width="444" height="444" rx="64" fill="none" stroke="#9C7A3C" stroke-width="8" stroke-opacity="0.85" />
+  <line x1="96" y1="154" x2="416" y2="154" stroke="#9C7A3C" stroke-width="3" stroke-opacity="0.65" />
+  <line x1="96" y1="358" x2="416" y2="358" stroke="#9C7A3C" stroke-width="3" stroke-opacity="0.65" />
+  <text x="256" y="290" text-anchor="middle" fill="#FAF8F4" font-family="Georgia, 'Times New Roman', serif" font-size="148" font-weight="600" letter-spacing="-4">B&amp;M</text>
+  <text x="256" y="408" text-anchor="middle" fill="#D5BA7E" font-family="'Courier New', monospace" font-size="30" font-weight="600" letter-spacing="8">ARCHIVE</text>
+</svg>

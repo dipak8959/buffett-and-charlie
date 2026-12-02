@@ -4,7 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>The Buffett &amp; Munger Archive — Letters, Buffett TV, Transcripts, Books &amp; Disciples</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231F4E3D'/%3E%3Ctext x='16' y='21' text-anchor='middle' fill='%23FAF8F4' font-family='Georgia,serif' font-size='12' font-weight='600'%3EB%26M%3C/text%3E%3C/svg%3E" />
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <meta name="theme-color" content="#1F4E3D" />
   <meta name="description" content="A non-commercial, license-clean digital library and continuous YouTube broadcast (Buffett TV) dedicated to the letters, videos, transcripts, speeches, articles, books, and notable disciples of Warren Buffett and Charlie Munger." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -111,6 +113,7 @@
           <div class="year-banner-controls">
             <button type="button" class="btn-outline btn-sm" id="year-prev-btn" title="Older year">&larr; Older</button>
             <button type="button" class="btn-outline btn-sm" id="year-next-btn" title="Newer year">Newer &rarr;</button>
+            <button type="button" class="btn-outline btn-sm" id="year-copy-btn" title="Copy direct link to this year">Copy Link</button>
             <button type="button" class="btn-primary btn-sm" id="year-reset-btn">All Years</button>
           </div>
         </div>
@@ -301,7 +304,8 @@
           <div class="type-tabs" id="workshop-tabs" role="tablist" aria-label="Select an analytical tool">
             <button type="button" class="filter-tab active" data-tool="owner-earnings" role="tab" aria-selected="true">Owner Earnings &amp; IV</button>
             <button type="button" class="filter-tab" data-tool="compounding" role="tab" aria-selected="false">Compounding &amp; Fee Drag</button>
-            <button type="button" class="filter-tab" data-tool="checklist" role="tab" aria-selected="false">4-Filter Business Checklist</button>
+            <button type="button" class="filter-tab" data-tool="checklist" role="tab" aria-selected="false">4-Filter Checklist</button>
+            <button type="button" class="filter-tab" data-tool="track-record" role="tab" aria-selected="false">61-Yr Berkshire Record</button>
           </div>
         </div>
 
@@ -423,6 +427,31 @@
               <div class="checklist-verdict-bar" id="checklist-verdict"></div>
             </div>
             <div class="checklist-grid" id="checklist-grid"></div>
+          </div>
+
+          <!-- Panel 4: Official 61-Year Berkshire Hathaway vs. S&P 500 Track Record (1965–2025) -->
+          <div class="workshop-panel" id="tool-track-record" hidden>
+            <div class="track-toolbar">
+              <div class="workshop-presets" id="tr-era-pills" style="margin-bottom:0;">
+                <span class="topic-label">Era:</span>
+                <button type="button" class="topic-chip active" data-tr-era="all">All 61 Yrs (1965&ndash;2025)</button>
+                <button type="button" class="topic-chip" data-tr-era="1965-1979">1965&ndash;1979</button>
+                <button type="button" class="topic-chip" data-tr-era="1980-1994">1980&ndash;1994</button>
+                <button type="button" class="topic-chip" data-tr-era="1995-2009">1995&ndash;2009</button>
+                <button type="button" class="topic-chip" data-tr-era="2010-2025">2010&ndash;2025</button>
+              </div>
+              <div class="track-control-group">
+                <div class="speaker-toggle" id="tr-scale-toggle" role="group" aria-label="Chart scale">
+                  <button type="button" class="seg-btn active" data-tr-scale="log">Log Scale</button>
+                  <button type="button" class="seg-btn" data-tr-scale="linear">Linear</button>
+                </div>
+                <div class="speaker-toggle" id="tr-stake-toggle" role="group" aria-label="Starting investment">
+                  <button type="button" class="seg-btn" data-tr-stake="1000">$1,000</button>
+                  <button type="button" class="seg-btn active" data-tr-stake="10000">$10,000</button>
+                </div>
+              </div>
+            </div>
+            <div id="track-record-stage"></div>
           </div>
         </div>
       </div>
@@ -710,17 +739,59 @@
     </div>
   </div>
 
-  <!-- Personal Reading List Slide-Over Drawer (localStorage) -->
+  <!-- Personal Research Desk Slide-Over Drawer (localStorage) -->
   <div class="drawer-backdrop" id="drawer-backdrop" hidden></div>
-  <aside class="reading-drawer" id="reading-drawer" aria-label="Saved Reading List" aria-hidden="true">
+  <aside class="reading-drawer" id="reading-drawer" aria-label="Personal Research Desk" aria-hidden="true">
     <div class="drawer-header">
       <div>
-        <h2 class="drawer-title">Reading &amp; Watch List</h2>
-        <p class="drawer-subtitle">Saved locally in your browser &middot; No account required</p>
+        <h2 class="drawer-title">Personal Research Desk</h2>
+        <p class="drawer-subtitle">Saved locally in your browser &middot; Offline-ready &middot; Zero tracking</p>
       </div>
-      <button type="button" class="icon-btn" id="close-drawer-btn" aria-label="Close Reading List">&times;</button>
+      <button type="button" class="icon-btn" id="close-drawer-btn" aria-label="Close Research Desk">&times;</button>
     </div>
+
+    <div class="drawer-tabs" id="drawer-tabs" role="tablist" aria-label="Research desk panels">
+      <button type="button" class="drawer-tab active" data-drawer-tab="saved" role="tab" aria-selected="true">
+        Saved List (<span id="drawer-saved-count">0</span>)
+      </button>
+      <button type="button" class="drawer-tab" data-drawer-tab="notebook" role="tab" aria-selected="false">
+        Study Notes &amp; Backup
+      </button>
+    </div>
+
+    <!-- Tab 1: Saved Reading & Watch List -->
     <div class="drawer-body" id="drawer-body"></div>
+
+    <!-- Tab 2: Personal Study Notebook + Export / Import Backup -->
+    <div class="drawer-body drawer-notebook" id="drawer-notebook" hidden>
+      <div class="desk-summary" id="desk-summary"></div>
+
+      <label class="desk-notes-label" for="study-notes-input">
+        <span>Personal Study Notebook</span>
+        <span class="mono-tag" id="study-notes-status">0 words &middot; Auto-saved</span>
+      </label>
+      <textarea
+        id="study-notes-input"
+        class="desk-notes-area"
+        rows="9"
+        placeholder="Jot down takeaways from Berkshire letters, mental models, valuation notes, or questions to revisit..."
+      ></textarea>
+
+      <div class="desk-backup-box">
+        <h3 class="desk-backup-title">Export &amp; Portable Backup</h3>
+        <p class="desk-backup-desc">
+          Export a formatted Markdown study pack of your notes, completed curricula, and bookmarks—or back up &amp; restore your full local state across devices.
+        </p>
+        <div class="desk-backup-actions">
+          <button type="button" class="btn-primary btn-sm" id="export-md-btn">Export Markdown (.md)</button>
+          <button type="button" class="btn-outline btn-sm" id="export-json-btn">Backup JSON (.json)</button>
+          <button type="button" class="btn-outline btn-sm" id="import-json-btn">Restore JSON</button>
+          <input type="file" id="import-json-input" accept="application/json,.json" hidden />
+        </div>
+        <p class="desk-status-msg" id="desk-status-msg" hidden aria-live="polite"></p>
+      </div>
+    </div>
+
     <div class="drawer-footer">
       <button type="button" class="btn-outline btn-sm" id="clear-bookmarks-btn">Clear Saved List</button>
     </div>
@@ -732,6 +803,7 @@
   <script src="data/disciples.js"></script>
   <script src="data/study.js"></script>
   <script src="data/encyclopedia.js"></script>
+  <script src="data/performance.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

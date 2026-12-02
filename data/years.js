@@ -3,7 +3,7 @@
  * and the Year Snapshot Banner.
  */
 window.ARCHIVE_YEARS = [
-  { year: 2026, milestone: "Greg Abel's inaugural AGM as CEO; Buffett's final CNBC interview and final Thanksgiving message on kindness compounding.", landmark: true },
+  { year: 2026, milestone: "Greg Abel's inaugural AGM as CEO; Buffett becomes Chairman Emeritus (Sept. 18), writes his final Thanksgiving letter (Nov. 16), and passes away at age 96 (Dec. 1, 2026).", landmark: true },
   { year: 2025, milestone: "Buffett announces CEO transition to Greg Abel at the 60th Berkshire AGM; Abel's inaugural 2025 letter & Buffett's Thanksgiving message.", landmark: true },
   { year: 2024, milestone: "First Berkshire Annual Meeting without Charlie Munger; Buffett's tribute to the 'Architect of Berkshire Hathaway'.", landmark: true },
   { year: 2023, milestone: "Charlie Munger's final Berkshire & Daily Journal AGMs, Acquired podcast debut, and final CNBC interview before his passing at 99.", landmark: true },

@@ -15,10 +15,15 @@
   const MAXIMS = window.ARCHIVE_MAXIMS || [];
   const GLOSSARY = window.ARCHIVE_GLOSSARY || [];
   const CHECKLIST_ITEMS = window.ARCHIVE_CHECKLIST_ITEMS || [];
+  const PERFORMANCE = window.ARCHIVE_PERFORMANCE || [];
+  const PERF_META = window.ARCHIVE_PERFORMANCE_META || {};
+  const CORE_HOLDINGS_2025 = window.ARCHIVE_CORE_HOLDINGS_2025 || [];
 
   const STORAGE_BOOKMARKS = "bm_archive_bookmarks_v1";
   const STORAGE_THEME = "bm_archive_theme_v1";
   const STORAGE_STUDY = "bm_archive_study_v1";
+  const STORAGE_NOTES = "bm_archive_notes_v1";
+  const STORAGE_CHECKLIST = "bm_archive_checklist_v1";
 
   // Build quick lookup maps
   const yearMetaMap = new Map(YEARS.map((y) => [y.year, y]));
@@ -56,6 +61,8 @@
     activeDiscipleId: DISCIPLES[0]?.id || null,
     discipleMediaFilter: "all",
     bookmarks: loadBookmarks(),
+    drawerTab: "saved", // "saved" | "notebook"
+    studyNotes: loadStudyNotes(),
 
     // Study Paths, Case Studies & 25 Misjudgments
     activeStudyTrackId: STUDY_PATHS[0]?.id || null,
@@ -66,7 +73,10 @@
 
     // Analytical Workshop & Wisdom Concordance
     activeWorkshopTool: "owner-earnings",
-    checklistAnswers: {}, // { [chkId]: "pass" | "unsure" | "fail" }
+    checklistAnswers: loadChecklistAnswers(), // { [chkId]: "pass" | "unsure" | "fail" }
+    trackEra: "all", // "all" | "1965-1979" | "1980-1994" | "1995-2009" | "2010-2025"
+    trackScale: "log", // "log" | "linear"
+    trackStake: 10000, // 1000 | 10000
     concordanceMode: "maxims",
     spotlightMaximIdx: 0,
     maximAuthorFilter: "all",
@@ -113,6 +123,7 @@
     yearBannerCounts: document.getElementById("year-banner-counts"),
     yearPrevBtn: document.getElementById("year-prev-btn"),
     yearNextBtn: document.getElementById("year-next-btn"),
+    yearCopyBtn: document.getElementById("year-copy-btn"),
     yearResetBtn: document.getElementById("year-reset-btn"),
 
     // Buffett TV
@@ -172,6 +183,11 @@
     toolOwnerEarnings: document.getElementById("tool-owner-earnings"),
     toolCompounding: document.getElementById("tool-compounding"),
     toolChecklist: document.getElementById("tool-checklist"),
+    toolTrackRecord: document.getElementById("tool-track-record"),
+    trEraPills: document.getElementById("tr-era-pills"),
+    trScaleToggle: document.getElementById("tr-scale-toggle"),
+    trStakeToggle: document.getElementById("tr-stake-toggle"),
+    trackRecordStage: document.getElementById("track-record-stage"),
     oeNetIncome: document.getElementById("oe-net-income"),
     oeDa: document.getElementById("oe-da"),
     oeCapex: document.getElementById("oe-capex"),
@@ -215,13 +231,24 @@
     discipleDossier: document.getElementById("disciple-dossier"),
     disciplesYearNote: document.getElementById("disciples-year-note"),
 
-    // Reading List Drawer
+    // Personal Research Desk Drawer
     readingListBtn: document.getElementById("reading-list-btn"),
     bookmarkCount: document.getElementById("bookmark-count"),
     drawerBackdrop: document.getElementById("drawer-backdrop"),
     readingDrawer: document.getElementById("reading-drawer"),
     closeDrawerBtn: document.getElementById("close-drawer-btn"),
+    drawerTabs: document.getElementById("drawer-tabs"),
+    drawerSavedCount: document.getElementById("drawer-saved-count"),
     drawerBody: document.getElementById("drawer-body"),
+    drawerNotebook: document.getElementById("drawer-notebook"),
+    deskSummary: document.getElementById("desk-summary"),
+    studyNotesInput: document.getElementById("study-notes-input"),
+    studyNotesStatus: document.getElementById("study-notes-status"),
+    exportMdBtn: document.getElementById("export-md-btn"),
+    exportJsonBtn: document.getElementById("export-json-btn"),
+    importJsonBtn: document.getElementById("import-json-btn"),
+    importJsonInput: document.getElementById("import-json-input"),
+    deskStatusMsg: document.getElementById("desk-status-msg"),
     clearBookmarksBtn: document.getElementById("clear-bookmarks-btn")
   };
 
@@ -266,6 +293,40 @@
   function saveStudyProgress() {
     try {
       localStorage.setItem(STORAGE_STUDY, JSON.stringify(Array.from(state.completedStudySteps)));
+    } catch {
+      // Ignore storage quota errors
+    }
+  }
+
+  function loadStudyNotes() {
+    try {
+      return localStorage.getItem(STORAGE_NOTES) || "";
+    } catch {
+      return "";
+    }
+  }
+
+  function saveStudyNotes() {
+    try {
+      localStorage.setItem(STORAGE_NOTES, state.studyNotes || "");
+    } catch {
+      // Ignore storage quota errors
+    }
+  }
+
+  function loadChecklistAnswers() {
+    try {
+      const raw = localStorage.getItem(STORAGE_CHECKLIST);
+      const parsed = raw ? JSON.parse(raw) : {};
+      return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : {};
+    } catch {
+      return {};
+    }
+  }
+
+  function saveChecklistAnswers() {
+    try {
+      localStorage.setItem(STORAGE_CHECKLIST, JSON.stringify(state.checklistAnswers || {}));
     } catch {
       // Ignore storage quota errors
     }
@@ -382,7 +443,81 @@
     els.yearRailTooltip.hidden = true;
   }
 
-  function setSelectedYear(year) {
+  function syncUrlYearHash(year) {
+    try {
+      const currentHash = window.location.hash || "";
+      if (year !== null) {
+        const nextHash = `#year=${year}`;
+        if (currentHash !== nextHash) {
+          window.history.replaceState(null, "", nextHash);
+        }
+      } else if (currentHash.startsWith("#year=")) {
+        window.history.replaceState(null, "", window.location.pathname + window.location.search);
+      }
+    } catch {
+      // Ignore history API restrictions in sandboxed/file contexts
+    }
+  }
+
+  function copyYearShareLink() {
+    if (state.selectedYear === null || !els.yearCopyBtn) return;
+    const shareUrl = `${window.location.origin}${window.location.pathname}#year=${state.selectedYear}`;
+    const flashCopied = () => {
+      els.yearCopyBtn.textContent = "Copied ✓";
+      setTimeout(() => {
+        if (els.yearCopyBtn) els.yearCopyBtn.textContent = "Copy Link";
+      }, 1800);
+    };
+
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+      navigator.clipboard.writeText(shareUrl).then(flashCopied).catch(() => {
+        syncUrlYearHash(state.selectedYear);
+        flashCopied();
+      });
+    } else {
+      syncUrlYearHash(state.selectedYear);
+      flashCopied();
+    }
+  }
+
+  function applyUrlHashState() {
+    const raw = (window.location.hash || "").replace(/^#/, "");
+    if (!raw || !raw.includes("=")) return;
+
+    const params = new URLSearchParams(raw);
+    const yrParam = params.get("year");
+    if (yrParam) {
+      const yr = parseInt(yrParam, 10);
+      if (ALL_YEARS_DESC.includes(yr)) {
+        setSelectedYear(yr, { skipHash: true });
+      }
+    }
+
+    const toolParam = params.get("tool");
+    if (toolParam && ["owner-earnings", "compounding", "checklist", "track-record"].includes(toolParam)) {
+      setWorkshopTool(toolParam);
+      const ws = document.getElementById("workshop");
+      if (ws) ws.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    const discipleParam = params.get("disciple");
+    if (discipleParam && DISCIPLES.some((d) => d.id === discipleParam)) {
+      state.activeDiscipleId = discipleParam;
+      renderDisciples();
+      const ds = document.getElementById("notable-disciples");
+      if (ds) ds.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    const trackParam = params.get("track");
+    if (trackParam && STUDY_PATHS.some((t) => t.id === trackParam)) {
+      state.activeStudyTrackId = trackParam;
+      renderStudyPaths();
+      const sp = document.getElementById("study-paths");
+      if (sp) sp.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }
+
+  function setSelectedYear(year, opts = {}) {
     state.selectedYear = year;
     state.visibleLimit = 18;
     state.tvCustomVideo = null;
@@ -409,9 +544,14 @@
       }
     });
 
+    if (!opts.skipHash) {
+      syncUrlYearHash(year);
+    }
+
     renderYearBanner();
     rebuildTvQueue(true);
     renderCatalog();
+    renderTrackRecord();
     renderCaseStudies();
     renderMaxims();
     renderGlossary();
@@ -1073,7 +1213,7 @@
   }
 
   /* ========================================================================
-     Personal Reading List Drawer (localStorage)
+     Personal Research Desk Drawer (Bookmarks, Study Notes & Portable Backup)
      ======================================================================== */
   function toggleBookmark(id) {
     if (state.bookmarks.has(id)) {
@@ -1088,8 +1228,202 @@
     renderDisciples();
   }
 
+  function setDrawerTab(tabName) {
+    state.drawerTab = tabName === "notebook" ? "notebook" : "saved";
+    if (els.drawerBody) els.drawerBody.hidden = state.drawerTab !== "saved";
+    if (els.drawerNotebook) els.drawerNotebook.hidden = state.drawerTab !== "notebook";
+    if (els.drawerTabs) {
+      els.drawerTabs.querySelectorAll(".drawer-tab").forEach((btn) => {
+        const active = btn.dataset.drawerTab === state.drawerTab;
+        btn.classList.toggle("active", active);
+        btn.setAttribute("aria-selected", String(active));
+      });
+    }
+    if (state.drawerTab === "notebook") {
+      renderNotebookPanel();
+    }
+  }
+
+  function countWords(text) {
+    const cleaned = String(text || "").trim();
+    return cleaned ? cleaned.split(/\s+/).length : 0;
+  }
+
+  function renderNotebookPanel() {
+    if (els.studyNotesInput && els.studyNotesInput.value !== state.studyNotes) {
+      els.studyNotesInput.value = state.studyNotes;
+    }
+    if (els.studyNotesStatus) {
+      const words = countWords(state.studyNotes);
+      els.studyNotesStatus.textContent = `${words} ${words === 1 ? "word" : "words"} · Auto-saved`;
+    }
+    if (els.deskSummary) {
+      const scoredCount = Object.values(state.checklistAnswers || {}).filter(Boolean).length;
+      const totalSessions = STUDY_PATHS.reduce((sum, t) => sum + t.steps.length, 0);
+      els.deskSummary.innerHTML = `
+        <div class="desk-stat">
+          <span class="desk-stat-num">${state.bookmarks.size}</span>
+          <span class="desk-stat-lbl">Saved Works</span>
+        </div>
+        <div class="desk-stat">
+          <span class="desk-stat-num">${state.completedStudySteps.size}/${totalSessions}</span>
+          <span class="desk-stat-lbl">Study Sessions</span>
+        </div>
+        <div class="desk-stat">
+          <span class="desk-stat-num">${scoredCount}/${CHECKLIST_ITEMS.length}</span>
+          <span class="desk-stat-lbl">Checklist Scored</span>
+        </div>
+      `;
+    }
+  }
+
+  function showDeskStatus(msg, isError = false) {
+    if (!els.deskStatusMsg) return;
+    els.deskStatusMsg.textContent = msg;
+    els.deskStatusMsg.classList.toggle("is-error", Boolean(isError));
+    els.deskStatusMsg.hidden = false;
+  }
+
+  function triggerFileDownload(filename, content, mimeType) {
+    const blob = new Blob([content], { type: mimeType });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  function exportMarkdownStudyPack() {
+    const dateStr = new Date().toISOString().slice(0, 10);
+    const lines = [
+      `# The Buffett & Munger Archive — Personal Study Notebook`,
+      ``,
+      `Exported: ${dateStr}`,
+      `Archive URL: https://dipak8959.github.io/buffett-and-charlie/`,
+      ``,
+      `## Personal Study Notes`,
+      ``,
+      state.studyNotes.trim() ? state.studyNotes.trim() : "_No personal study notes written yet._",
+      ``,
+      `## Saved Reading & Watch List (${state.bookmarks.size})`,
+      ``
+    ];
+
+    const savedItems = Array.from(state.bookmarks)
+      .map((id) => allItemsById.get(id))
+      .filter(Boolean);
+
+    if (savedItems.length === 0) {
+      lines.push(`_No saved bookmarks yet._`);
+    } else {
+      savedItems.forEach((item) => {
+        lines.push(`- **${item.year} · [${item.type}] ${item.title}** (${item.author}) — ${item.sourceUrl}`);
+      });
+    }
+
+    lines.push(``, `## Completed Guided Study Sessions (${state.completedStudySteps.size})`, ``);
+    const completedLines = [];
+    STUDY_PATHS.forEach((track) => {
+      track.steps.forEach((step) => {
+        if (state.completedStudySteps.has(studyStepKey(track.id, step.itemId))) {
+          const item = allItemsById.get(step.itemId);
+          completedLines.push(
+            `- [x] **${track.code}: ${track.title}** — ${step.label}${item ? ` (${item.year}: ${item.sourceUrl})` : ""}`
+          );
+        }
+      });
+    });
+    if (completedLines.length === 0) {
+      lines.push(`_No guided study sessions checked off yet._`);
+    } else {
+      lines.push(...completedLines);
+    }
+
+    triggerFileDownload(
+      `buffett-munger-study-notebook-${dateStr}.md`,
+      lines.join("\n") + "\n",
+      "text/markdown;charset=utf-8"
+    );
+    showDeskStatus("Exported Markdown study notebook (.md).");
+  }
+
+  function exportJsonBackup() {
+    const dateStr = new Date().toISOString().slice(0, 10);
+    const payload = {
+      app: "buffett-and-munger-archive",
+      version: 1,
+      exportedAt: new Date().toISOString(),
+      bookmarks: Array.from(state.bookmarks),
+      completedStudySteps: Array.from(state.completedStudySteps),
+      checklistAnswers: state.checklistAnswers || {},
+      studyNotes: state.studyNotes || ""
+    };
+    triggerFileDownload(
+      `buffett-munger-archive-backup-${dateStr}.json`,
+      JSON.stringify(payload, null, 2),
+      "application/json;charset=utf-8"
+    );
+    showDeskStatus("Downloaded full local JSON backup.");
+  }
+
+  function importJsonBackupText(rawText) {
+    try {
+      const data = JSON.parse(rawText);
+      if (!data || typeof data !== "object") {
+        throw new Error("Invalid backup object");
+      }
+
+      if (Array.isArray(data.bookmarks)) {
+        const validBookmarks = data.bookmarks.filter((id) => typeof id === "string" && allItemsById.has(id));
+        state.bookmarks = new Set(validBookmarks);
+        saveBookmarks();
+      }
+
+      if (Array.isArray(data.completedStudySteps)) {
+        const validSteps = data.completedStudySteps.filter((k) => typeof k === "string" && k.includes(":"));
+        state.completedStudySteps = new Set(validSteps);
+        saveStudyProgress();
+      }
+
+      if (data.checklistAnswers && typeof data.checklistAnswers === "object" && !Array.isArray(data.checklistAnswers)) {
+        const cleaned = {};
+        const allowedVals = new Set(["pass", "unsure", "fail", ""]);
+        Object.entries(data.checklistAnswers).forEach(([k, v]) => {
+          if (allowedVals.has(v)) cleaned[k] = v;
+        });
+        state.checklistAnswers = cleaned;
+        saveChecklistAnswers();
+      }
+
+      if (typeof data.studyNotes === "string") {
+        state.studyNotes = data.studyNotes;
+        saveStudyNotes();
+      }
+
+      updateBookmarkUi();
+      renderCatalog();
+      renderBooksShelf();
+      renderDisciples();
+      renderStudyPaths();
+      renderChecklist();
+      renderNotebookPanel();
+      showDeskStatus(
+        `Restored ${state.bookmarks.size} bookmarks, ${state.completedStudySteps.size} study sessions & notes.`
+      );
+    } catch {
+      showDeskStatus("Could not restore JSON backup—please select a valid archive backup file.", true);
+    }
+  }
+
   function updateBookmarkUi() {
     els.bookmarkCount.textContent = String(state.bookmarks.size);
+    if (els.drawerSavedCount) {
+      els.drawerSavedCount.textContent = String(state.bookmarks.size);
+    }
+    renderNotebookPanel();
 
     if (state.bookmarks.size === 0) {
       els.drawerBody.innerHTML = `
@@ -1143,6 +1477,7 @@
   }
 
   function openDrawer() {
+    renderNotebookPanel();
     els.drawerBackdrop.hidden = false;
     els.readingDrawer.classList.add("open");
     els.readingDrawer.setAttribute("aria-hidden", "false");
@@ -1294,6 +1629,7 @@
         }
         saveStudyProgress();
         renderStudyPaths();
+        renderNotebookPanel();
       });
     });
 
@@ -1310,6 +1646,7 @@
         track.steps.forEach((s) => state.completedStudySteps.delete(studyStepKey(track.id, s.itemId)));
         saveStudyProgress();
         renderStudyPaths();
+        renderNotebookPanel();
       });
     }
   }
@@ -1446,6 +1783,7 @@
     if (els.toolOwnerEarnings) els.toolOwnerEarnings.hidden = toolName !== "owner-earnings";
     if (els.toolCompounding) els.toolCompounding.hidden = toolName !== "compounding";
     if (els.toolChecklist) els.toolChecklist.hidden = toolName !== "checklist";
+    if (els.toolTrackRecord) els.toolTrackRecord.hidden = toolName !== "track-record";
     if (els.workshopTabs) {
       els.workshopTabs.querySelectorAll(".filter-tab").forEach((btn) => {
         const active = btn.dataset.tool === toolName;
@@ -1663,7 +2001,9 @@
         state.checklistAnswers[item.id] = [0, 1].includes(idx) ? "pass" : [3, 4, 5, 8, 10].includes(idx) ? "fail" : "unsure";
       });
     }
+    saveChecklistAnswers();
     renderChecklist();
+    renderNotebookPanel();
   }
 
   function renderChecklist() {
@@ -1718,7 +2058,292 @@
         const id = btn.dataset.chkId;
         const val = btn.dataset.chkVal;
         state.checklistAnswers[id] = state.checklistAnswers[id] === val ? "" : val;
+        saveChecklistAnswers();
         renderChecklist();
+        renderNotebookPanel();
+      });
+    });
+  }
+
+  function fmtCompactDollar(n) {
+    if (!Number.isFinite(n)) return "$0";
+    const abs = Math.abs(n);
+    if (abs >= 1e9) return `$${(n / 1e9).toFixed(2)}B`;
+    if (abs >= 1e6) return `$${(n / 1e6).toFixed(2)}M`;
+    if (abs >= 1e4) return `$${(n / 1e3).toFixed(1)}K`;
+    return `$${Math.round(n).toLocaleString("en-US")}`;
+  }
+
+  function fmtPctSigned(v) {
+    const sign = v > 0 ? "+" : "";
+    return `${sign}${v.toFixed(1)}%`;
+  }
+
+  function renderTrackRecord() {
+    if (!els.trackRecordStage || PERFORMANCE.length === 0) return;
+
+    const rows =
+      state.trackEra === "all"
+        ? PERFORMANCE
+        : PERFORMANCE.filter((r) => r.era === state.trackEra);
+
+    if (rows.length === 0) return;
+
+    const stake = state.trackStake || 10000;
+    const isFullSpan = state.trackEra === "all";
+    const startYear = rows[0].year;
+    const endYear = rows[rows.length - 1].year;
+
+    const brkSeries = [{ year: startYear - 1, val: stake }];
+    const spSeries = [{ year: startYear - 1, val: stake }];
+    let brkVal = stake;
+    let spVal = stake;
+    let brkWins = 0;
+
+    rows.forEach((r) => {
+      brkVal *= 1 + r.brk / 100;
+      spVal *= 1 + r.sp500 / 100;
+      if (r.brk > r.sp500) brkWins += 1;
+      brkSeries.push({ year: r.year, val: brkVal });
+      spSeries.push({ year: r.year, val: spVal });
+    });
+
+    const brkMult = brkVal / stake;
+    const spMult = spVal / stake;
+    const brkCagr = isFullSpan && PERF_META.officialBrkCagr
+      ? PERF_META.officialBrkCagr
+      : (Math.pow(brkMult, 1 / rows.length) - 1) * 100;
+    const spCagr = isFullSpan && PERF_META.officialSpCagr
+      ? PERF_META.officialSpCagr
+      : (Math.pow(spMult, 1 / rows.length) - 1) * 100;
+    const winPct = Math.round((brkWins / rows.length) * 100);
+
+    // Build SVG Cumulative Growth Chart (viewBox 540x235)
+    const W = 540;
+    const H = 235;
+    const padL = 62;
+    const padR = 16;
+    const padT = 18;
+    const padB = 28;
+    const plotW = W - padL - padR;
+    const plotH = H - padT - padB;
+
+    const allVals = [...brkSeries.map((p) => p.val), ...spSeries.map((p) => p.val)];
+    const minVal = Math.max(1, Math.min(...allVals));
+    const maxVal = Math.max(...allVals, stake * 1.1);
+    const useLog = state.trackScale === "log";
+
+    const toX = (idx) => padL + (idx / Math.max(1, brkSeries.length - 1)) * plotW;
+    const toY = (val) => {
+      if (useLog) {
+        const lo = Math.log10(minVal * 0.85);
+        const hi = Math.log10(maxVal * 1.15);
+        const frac = (Math.log10(Math.max(val, 1)) - lo) / Math.max(0.01, hi - lo);
+        return padT + plotH - frac * plotH;
+      }
+      const frac = val / (maxVal * 1.05);
+      return padT + plotH - frac * plotH;
+    };
+
+    const brkPath = brkSeries.map((p, i) => `${i === 0 ? "M" : "L"}${toX(i).toFixed(1)},${toY(p.val).toFixed(1)}`).join(" ");
+    const spPath = spSeries.map((p, i) => `${i === 0 ? "M" : "L"}${toX(i).toFixed(1)},${toY(p.val).toFixed(1)}`).join(" ");
+    const areaBetween = `${brkPath} ` + spSeries
+      .slice()
+      .reverse()
+      .map((p, revIdx) => `L${toX(spSeries.length - 1 - revIdx).toFixed(1)},${toY(p.val).toFixed(1)}`)
+      .join(" ") + " Z";
+
+    // Y-axis ticks (4 crisp ticks)
+    const yTicks = [];
+    for (let k = 0; k <= 3; k++) {
+      const frac = k / 3;
+      const tickVal = useLog
+        ? Math.pow(10, Math.log10(minVal * 0.85) + frac * (Math.log10(maxVal * 1.15) - Math.log10(minVal * 0.85)))
+        : frac * (maxVal * 1.05);
+      const yPos = padT + plotH - frac * plotH;
+      yTicks.push({ val: tickVal, y: yPos });
+    }
+
+    // Optional Active Year vertical marker when synced with Right-Side Year Scroller
+    let activeYearMarker = "";
+    if (state.selectedYear !== null) {
+      const matchIdx = brkSeries.findIndex((p) => p.year === state.selectedYear);
+      if (matchIdx > 0) {
+        const mx = toX(matchIdx).toFixed(1);
+        const mBrkY = toY(brkSeries[matchIdx].val).toFixed(1);
+        const mSpY = toY(spSeries[matchIdx].val).toFixed(1);
+        activeYearMarker = `
+          <line x1="${mx}" y1="${padT}" x2="${mx}" y2="${padT + plotH}" stroke="var(--accent-brass)" stroke-width="1.4" stroke-dasharray="3 3" />
+          <circle cx="${mx}" cy="${mBrkY}" r="4.5" fill="var(--accent-primary)" stroke="var(--bg-surface)" stroke-width="1.5" />
+          <circle cx="${mx}" cy="${mSpY}" r="4" fill="var(--accent-brass)" stroke="var(--bg-surface)" stroke-width="1.5" />
+        `;
+      }
+    }
+
+    const midIdx = Math.floor(brkSeries.length / 2);
+    const ledgerRowsHtml = rows
+      .map((r) => {
+        const spread = r.brk - r.sp500;
+        const isYearMatch = state.selectedYear !== null && r.year === state.selectedYear;
+        return `
+          <tr class="tr-row ${isYearMatch ? "year-match" : ""}" data-tr-year="${r.year}" title="Click to jump Right-Side Year Scroller to ${r.year}">
+            <td><button type="button" class="tr-year-link" data-tr-year="${r.year}">${r.year}</button></td>
+            <td class="num ${r.brk >= 0 ? "tr-pos" : "tr-neg"}">${fmtPctSigned(r.brk)}</td>
+            <td class="num ${r.sp500 >= 0 ? "" : "tr-neg"}">${fmtPctSigned(r.sp500)}</td>
+            <td class="num ${spread >= 0 ? "tr-pos" : "tr-neg"}">${fmtPctSigned(spread)}</td>
+            <td class="tr-note-cell">${escapeHtml(r.note)}</td>
+          </tr>
+        `;
+      })
+      .join("");
+
+    // Official 2025 Core Four Holdings Table
+    let totalCost = 0;
+    let totalMkt = 0;
+    let totalDiv = 0;
+    const holdingsRowsHtml = CORE_HOLDINGS_2025.map((h) => {
+      totalCost += h.costMillions;
+      totalMkt += h.marketMillions;
+      totalDiv += h.dividendsMillions;
+      const mult = h.marketMillions / h.costMillions;
+      const yieldOnCost = (h.dividendsMillions / h.costMillions) * 100;
+      return `
+        <tr class="tr-row" data-tr-year="${h.yearInitiated}" title="Jump Year Scroller to ${h.yearInitiated}">
+          <td><strong>${escapeHtml(h.company)}</strong> <span class="mono-tag">${h.yearInitiated}</span></td>
+          <td class="num">${h.ownershipPct.toFixed(1)}%</td>
+          <td class="num">$${h.costMillions.toLocaleString("en-US")}M</td>
+          <td class="num tr-pos">$${h.marketMillions.toLocaleString("en-US")}M</td>
+          <td class="num">${mult.toFixed(1)}&times;</td>
+          <td class="num">$${h.dividendsMillions.toLocaleString("en-US")}M <span class="tr-card-sub">(${yieldOnCost.toFixed(1)}% YoC)</span></td>
+        </tr>
+      `;
+    }).join("");
+
+    const totalMult = totalCost > 0 ? totalMkt / totalCost : 0;
+    const totalYoc = totalCost > 0 ? (totalDiv / totalCost) * 100 : 0;
+
+    els.trackRecordStage.innerHTML = `
+      <div class="tr-kpi-grid">
+        <div class="kpi-box highlight">
+          <span class="kpi-label">Berkshire (${startYear}&ndash;${endYear})</span>
+          <span class="kpi-value">${fmtCompactDollar(brkVal)}</span>
+          <span class="kpi-sub">${brkMult >= 100 ? Math.round(brkMult).toLocaleString("en-US") : brkMult.toFixed(1)}&times; starting ${fmtCurrency(stake)}</span>
+        </div>
+        <div class="kpi-box">
+          <span class="kpi-label">S&amp;P 500 w/ Dividends</span>
+          <span class="kpi-value">${fmtCompactDollar(spVal)}</span>
+          <span class="kpi-sub">${spMult >= 100 ? Math.round(spMult).toLocaleString("en-US") : spMult.toFixed(1)}&times; starting ${fmtCurrency(stake)}</span>
+        </div>
+        <div class="kpi-box highlight">
+          <span class="kpi-label">Compounded Annual Gain</span>
+          <span class="kpi-value">${brkCagr.toFixed(1)}% vs. ${spCagr.toFixed(1)}%</span>
+          <span class="kpi-sub">${isFullSpan ? "Official 2025 AR (+6,099,294% vs +46,061%)" : `${fmtPctSigned(brkCagr - spCagr)}/yr annualized spread`}</span>
+        </div>
+        <div class="kpi-box">
+          <span class="kpi-label">Years Outperformed</span>
+          <span class="kpi-value">${brkWins} / ${rows.length} (${winPct}%)</span>
+          <span class="kpi-sub">Asymmetric upside &amp; down-market defense</span>
+        </div>
+      </div>
+
+      <div class="tr-split">
+        <div class="tr-chart-card">
+          <div class="tr-card-head">
+            <h3 class="tr-card-title">Growth of ${fmtCurrency(stake)} (${startYear}&ndash;${endYear})</h3>
+            <span class="tr-card-sub">${useLog ? "Logarithmic scale" : "Linear scale"} &middot; Click any year row to sync rail</span>
+          </div>
+          <div class="cmp-chart-legend">
+            <span><span class="legend-swatch" style="background:var(--accent-primary);"></span>Berkshire Hathaway (Per-Share Market Value)</span>
+            <span><span class="legend-swatch" style="background:var(--accent-brass);"></span>S&amp;P 500 (Dividends Included)</span>
+          </div>
+          <svg class="tr-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Berkshire Hathaway vs S&amp;P 500 cumulative growth chart from ${startYear} to ${endYear}">
+            ${yTicks
+              .map(
+                (t) => `
+              <line x1="${padL}" y1="${t.y.toFixed(1)}" x2="${W - padR}" y2="${t.y.toFixed(1)}" stroke="var(--border-hairline)" stroke-dasharray="3 3" stroke-width="1" />
+              <text x="${padL - 8}" y="${(t.y + 3.5).toFixed(1)}" text-anchor="end" font-size="9.5" fill="var(--ink-muted)" font-family="IBM Plex Mono, monospace">${escapeHtml(fmtCompactDollar(t.val))}</text>
+            `
+              )
+              .join("")}
+            <line x1="${padL}" y1="${padT + plotH}" x2="${W - padR}" y2="${padT + plotH}" stroke="var(--border-strong)" stroke-width="1" />
+            <path d="${areaBetween}" fill="var(--accent-primary-soft)" />
+            <path d="${brkPath}" fill="none" stroke="var(--accent-primary)" stroke-width="2.5" stroke-linecap="round" />
+            <path d="${spPath}" fill="none" stroke="var(--accent-brass)" stroke-width="2.1" stroke-dasharray="5 3" stroke-linecap="round" />
+            ${activeYearMarker}
+            <circle cx="${toX(brkSeries.length - 1).toFixed(1)}" cy="${toY(brkVal).toFixed(1)}" r="4" fill="var(--accent-primary)" />
+            <circle cx="${toX(spSeries.length - 1).toFixed(1)}" cy="${toY(spVal).toFixed(1)}" r="3.5" fill="var(--accent-brass)" />
+            <text x="${padL}" y="${H - 7}" font-size="10" fill="var(--ink-muted)" font-family="IBM Plex Mono, monospace">${startYear - 1}</text>
+            <text x="${toX(midIdx).toFixed(1)}" y="${H - 7}" text-anchor="middle" font-size="10" fill="var(--ink-muted)" font-family="IBM Plex Mono, monospace">${brkSeries[midIdx].year}</text>
+            <text x="${W - padR}" y="${H - 7}" text-anchor="end" font-size="10" fill="var(--ink-muted)" font-family="IBM Plex Mono, monospace">${endYear}</text>
+          </svg>
+          <p class="workshop-footnote" style="margin-top:10px;">
+            ${escapeHtml(PERF_META.footnote || "")}
+            <a href="${escapeHtml(PERF_META.sourceUrl || "#")}" target="_blank" rel="noopener noreferrer">Official 2025 Annual Report PDF &#8599;</a>
+          </p>
+        </div>
+
+        <div class="tr-ledger-card">
+          <div class="tr-card-head">
+            <h3 class="tr-card-title">Annual Percentage Change Ledger</h3>
+            <span class="tr-card-sub">${rows.length} years &middot; Click row &rarr; Jump Rail</span>
+          </div>
+          <div class="tr-ledger-scroll">
+            <table class="tr-table">
+              <thead>
+                <tr>
+                  <th>Year</th>
+                  <th class="num">BRK %</th>
+                  <th class="num">S&amp;P 500</th>
+                  <th class="num">Spread</th>
+                  <th>Milestone</th>
+                </tr>
+              </thead>
+              <tbody>${ledgerRowsHtml}</tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="tr-holdings-card">
+        <div class="tr-card-head">
+          <h3 class="tr-card-title">&ldquo;The Power of Sitting Still&rdquo; &mdash; Core U.S. Equities (Dec. 31, 2025)</h3>
+          <a href="${escapeHtml(PERF_META.letterUrl || "#")}" target="_blank" rel="noopener noreferrer" class="card-action">
+            Official 2025 Shareholder Letter &#8599;
+          </a>
+        </div>
+        <div class="tr-holdings-scroll">
+          <table class="tr-table">
+            <thead>
+              <tr>
+                <th>Company (Initiated)</th>
+                <th class="num">Ownership</th>
+                <th class="num">Cost Basis</th>
+                <th class="num">2025 Market Value</th>
+                <th class="num">Multiple</th>
+                <th class="num">2025 Dividends (Yield on Cost)</th>
+              </tr>
+            </thead>
+            <tbody>${holdingsRowsHtml}</tbody>
+            <tfoot>
+              <tr>
+                <td>Core Four Combined Total</td>
+                <td class="num">&mdash;</td>
+                <td class="num">$${totalCost.toLocaleString("en-US")}M</td>
+                <td class="num tr-pos">$${totalMkt.toLocaleString("en-US")}M</td>
+                <td class="num">${totalMult.toFixed(1)}&times;</td>
+                <td class="num">$${totalDiv.toLocaleString("en-US")}M (${totalYoc.toFixed(1)}% YoC)</td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+      </div>
+    `;
+
+    els.trackRecordStage.querySelectorAll("[data-tr-year]").forEach((el) => {
+      el.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const yr = Number(el.dataset.trYear);
+        if (yr) jumpToYearFromCard(yr);
       });
     });
   }
@@ -1881,7 +2506,17 @@
     const transcripts = CATALOG.filter((i) => i.type === "transcript").length;
     const books = CATALOG.filter((i) => i.type === "book").length;
 
-    els.heroStats.textContent = `${CATALOG.length} Primary Entries · ${letters} Letters · ${transcripts} Transcripts · ${videos} Official Videos · ${books} Books · ${DISCIPLES.length} Disciples · ${STUDY_PATHS.length} Study Tracks · ${CASE_STUDIES.length} Case Studies · 3 Workshop Tools · ${MAXIMS.length} Maxims · ${GLOSSARY.length} Glossary Terms`;
+    els.heroStats.textContent = `${CATALOG.length} Primary Entries · ${letters} Letters · ${transcripts} Transcripts · ${videos} Official Videos · ${books} Books · ${DISCIPLES.length} Disciples · ${STUDY_PATHS.length} Study Tracks · ${CASE_STUDIES.length} Case Studies · 4 Workshop Tools (incl. ${PERFORMANCE.length}-Yr Track Record) · ${MAXIMS.length} Maxims · ${GLOSSARY.length} Glossary Terms`;
+  }
+
+  function registerServiceWorker() {
+    if ("serviceWorker" in navigator && window.location.protocol !== "file:") {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {
+          // Graceful no-op if SW registration is unavailable
+        });
+      });
+    }
   }
 
   function bindEvents() {
@@ -1925,6 +2560,9 @@
     els.yearResetBtn.addEventListener("click", () => setSelectedYear(null));
     els.yearPrevBtn.addEventListener("click", () => stepSelectedYear(-1));
     els.yearNextBtn.addEventListener("click", () => stepSelectedYear(1));
+    if (els.yearCopyBtn) {
+      els.yearCopyBtn.addEventListener("click", copyYearShareLink);
+    }
 
     // Buffett TV controls
     els.tvChannels.querySelectorAll(".channel-btn").forEach((btn) => {
@@ -2066,6 +2704,43 @@
       btn.addEventListener("click", () => applyChecklistPreset(btn.dataset.chkPreset));
     });
 
+    // 61-Yr Track Record Controls
+    if (els.trEraPills) {
+      els.trEraPills.querySelectorAll("[data-tr-era]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.trackEra = btn.dataset.trEra;
+          els.trEraPills.querySelectorAll("[data-tr-era]").forEach((b) => {
+            b.classList.toggle("active", b === btn);
+          });
+          renderTrackRecord();
+        });
+      });
+    }
+
+    if (els.trScaleToggle) {
+      els.trScaleToggle.querySelectorAll("[data-tr-scale]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.trackScale = btn.dataset.trScale;
+          els.trScaleToggle.querySelectorAll("[data-tr-scale]").forEach((b) => {
+            b.classList.toggle("active", b === btn);
+          });
+          renderTrackRecord();
+        });
+      });
+    }
+
+    if (els.trStakeToggle) {
+      els.trStakeToggle.querySelectorAll("[data-tr-stake]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.trackStake = Number(btn.dataset.trStake) || 10000;
+          els.trStakeToggle.querySelectorAll("[data-tr-stake]").forEach((b) => {
+            b.classList.toggle("active", b === btn);
+          });
+          renderTrackRecord();
+        });
+      });
+    }
+
     // Berkshire Case Studies filter tabs
     if (els.caseFilterTabs) {
       els.caseFilterTabs.querySelectorAll(".filter-tab").forEach((btn) => {
@@ -2194,10 +2869,51 @@
       });
     }
 
-    // Reading List Drawer
+    // Personal Research Desk Drawer
     els.readingListBtn.addEventListener("click", openDrawer);
     els.closeDrawerBtn.addEventListener("click", closeDrawer);
     els.drawerBackdrop.addEventListener("click", closeDrawer);
+
+    if (els.drawerTabs) {
+      els.drawerTabs.querySelectorAll(".drawer-tab").forEach((btn) => {
+        btn.addEventListener("click", () => setDrawerTab(btn.dataset.drawerTab));
+      });
+    }
+
+    if (els.studyNotesInput) {
+      els.studyNotesInput.addEventListener("input", (e) => {
+        state.studyNotes = e.target.value;
+        saveStudyNotes();
+        if (els.studyNotesStatus) {
+          const words = countWords(state.studyNotes);
+          els.studyNotesStatus.textContent = `${words} ${words === 1 ? "word" : "words"} · Auto-saved`;
+        }
+      });
+    }
+
+    if (els.exportMdBtn) {
+      els.exportMdBtn.addEventListener("click", exportMarkdownStudyPack);
+    }
+
+    if (els.exportJsonBtn) {
+      els.exportJsonBtn.addEventListener("click", exportJsonBackup);
+    }
+
+    if (els.importJsonBtn && els.importJsonInput) {
+      els.importJsonBtn.addEventListener("click", () => {
+        els.importJsonInput.value = "";
+        els.importJsonInput.click();
+      });
+      els.importJsonInput.addEventListener("change", (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => importJsonBackupText(String(reader.result || ""));
+        reader.onerror = () => showDeskStatus("Unable to read selected file.", true);
+        reader.readAsText(file);
+      });
+    }
+
     els.clearBookmarksBtn.addEventListener("click", () => {
       state.bookmarks.clear();
       saveBookmarks();
@@ -2206,6 +2922,9 @@
       renderBooksShelf();
       renderDisciples();
     });
+
+    // React to hash navigation changes (e.g. #year=1988 or #tool=track-record)
+    window.addEventListener("hashchange", applyUrlHashState);
 
     // Global Keyboard Shortcuts
     document.addEventListener("keydown", (e) => {
@@ -2232,6 +2951,7 @@
     renderOwnerEarnings();
     renderCompoundingChart();
     renderChecklist();
+    renderTrackRecord();
     renderCaseStudies();
     renderMisjudgmentAtlas();
     renderAlmanacSpotlight();
@@ -2240,8 +2960,11 @@
     renderBooksShelf();
     renderDisciples();
     updateBookmarkUi();
+    setDrawerTab("saved");
     bindEvents();
+    applyUrlHashState();
     setupMiniPlayerObserver();
+    registerServiceWorker();
   }
 
   init();

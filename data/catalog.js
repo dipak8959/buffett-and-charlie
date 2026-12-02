@@ -918,18 +918,18 @@
       featured: false
     },
     {
-      id: "vid-brk-agm-1999-am",
-      title: "1999 Berkshire Hathaway Annual Meeting — Morning Session",
+      id: "vid-brk-agm-1999",
+      title: "1999 Berkshire Hathaway Annual Meeting (Full Version)",
       author: "Both",
       type: "video",
       year: 1999,
       topics: ["Circle of Competence", "Market Psychology", "Compounding"],
-      summary: "At the height of the tech bubble, Buffett and Munger explain how they would compound small sums of capital and why they stick strictly to their circle of competence.",
-      sourceName: "CNBC Archive (YouTube)",
-      sourceUrl: "https://www.youtube.com/watch?v=ghaGgPf3Akk",
-      youtubeId: "ghaGgPf3Akk",
+      summary: "Complete 5+ hour Aksarben Coliseum meeting at the height of the dot-com bubble—Buffett and Munger discuss intrinsic value, LTCM, internet retail, stock-option accounting, and compounding small sums.",
+      sourceName: "Berkshire AGM Archive (YouTube)",
+      sourceUrl: "https://www.youtube.com/watch?v=EyGwt5qVflY",
+      youtubeId: "EyGwt5qVflY",
       tvChannel: "agm",
-      duration: "2:18:45",
+      duration: "5:15:36",
       featured: false
     },
     {
@@ -963,33 +963,33 @@
       featured: true
     },
     {
-      id: "vid-brk-agm-1998-am",
-      title: "1998 Berkshire Hathaway Annual Meeting — Morning Session",
+      id: "vid-brk-agm-1998",
+      title: "1998 Berkshire Hathaway Annual Meeting (Full Version)",
       author: "Both",
       type: "video",
       year: 1998,
       topics: ["Economic Moats", "Capital Allocation"],
-      summary: "Timeless Omaha Q&A on return on equity, competitive moats, management incentives, and why having a 100 IQ with great temperament beats a 140 IQ without it.",
-      sourceName: "CNBC Archive (YouTube)",
-      sourceUrl: "https://www.youtube.com/watch?v=PpiQnavTgQo",
-      youtubeId: "PpiQnavTgQo",
+      summary: "Complete 5+ hour Omaha Q&A on return on equity, competitive moats, management incentives, and why having a 100 IQ with great temperament beats a 140 IQ without it.",
+      sourceName: "Berkshire AGM Archive (YouTube)",
+      sourceUrl: "https://www.youtube.com/watch?v=5Tcqlrz6yKo",
+      youtubeId: "5Tcqlrz6yKo",
       tvChannel: "agm",
-      duration: "2:24:10",
+      duration: "5:16:02",
       featured: false
     },
     {
-      id: "vid-brk-agm-1997-pm",
-      title: "1997 Berkshire Hathaway Annual Meeting — Afternoon Session",
+      id: "vid-brk-agm-1997",
+      title: "1997 Berkshire Hathaway Annual Meeting (Full Version)",
       author: "Both",
       type: "video",
       year: 1997,
       topics: ["Economic Moats", "Circle of Competence"],
-      summary: "Buffett and Munger explain how they evaluate durable competitive advantages, franchise value, and long-term capital allocation.",
-      sourceName: "CNBC Archive (YouTube)",
-      sourceUrl: "https://www.youtube.com/watch?v=TjW_l3UvxKY",
-      youtubeId: "TjW_l3UvxKY",
+      summary: "Complete 5+ hour meeting covering FlightSafety, Coca-Cola brand reinvestment, owner earnings, mistakes of omission, and evaluating durable franchises.",
+      sourceName: "Berkshire AGM Archive (YouTube)",
+      sourceUrl: "https://www.youtube.com/watch?v=t9pFkVHfpFo",
+      youtubeId: "t9pFkVHfpFo",
       tvChannel: "agm",
-      duration: "1:52:20",
+      duration: "5:25:21",
       featured: false
     },
     {
@@ -1491,6 +1491,18 @@
     // =========================================================================
     // 2. SPECIAL LETTERS, CHARTERS, TESTIMONIES, ARTICLES & ALL 11 MUNGER TALKS
     // =========================================================================
+    {
+      id: "letter-buffett-tribute-2026",
+      title: "Berkshire Hathaway Official Announcement & Tribute: 'Warren Buffett, The Great American' (Dec. 1, 2026)",
+      author: "Warren Buffett",
+      type: "letter",
+      year: 2026,
+      topics: ["Life & Ethics", "Compounding", "Capital Allocation"],
+      summary: "Official Berkshire Hathaway notice announcing the passing of Chairman Emeritus Warren E. Buffett at 96, accompanied by CEO Greg Abel's tribute celebrating Buffett's life as a lifelong learner and teacher.",
+      sourceName: "berkshirehathaway.com (Official PDF)",
+      sourceUrl: "https://www.berkshirehathaway.com/dec0126.pdf",
+      featured: true
+    },
     {
       id: "letter-thanksgiving-2026",
       title: "Warren Buffett's Final Thanksgiving Message to Shareholders (Nov. 16, 2026)",

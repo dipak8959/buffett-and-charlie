@@ -1,0 +1,18 @@
+{
+  "name": "The Buffett & Munger Archive",
+  "short_name": "B&M Archive",
+  "description": "A non-commercial, license-clean digital library, Buffett TV broadcast, analytical workshop, and study workbench dedicated to Warren Buffett, Charlie Munger, and the value investing lineage.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#FAF8F4",
+  "theme_color": "#1F4E3D",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

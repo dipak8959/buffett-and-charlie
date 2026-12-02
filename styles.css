@@ -1925,6 +1925,10 @@ button {
   gap: 12px;
 }
 
+.drawer-body[hidden] {
+  display: none;
+}
+
 .drawer-item {
   background: var(--bg-surface);
   border: 1px solid var(--border-hairline);
@@ -2954,6 +2958,342 @@ button {
 }
 
 /* ==========================================================================
+   61-Year Berkshire Hathaway Track Record Explorer (Workshop Tab 4)
+   ========================================================================== */
+.track-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding-bottom: 16px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid var(--border-hairline);
+}
+
+.track-control-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.tr-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.tr-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+
+.tr-chart-card,
+.tr-ledger-card,
+.tr-holdings-card {
+  background: var(--bg-canvas);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-md);
+  padding: 16px 18px;
+}
+
+.tr-card-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+
+.tr-card-title {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 1.06rem;
+  font-weight: 500;
+  color: var(--ink-primary);
+}
+
+.tr-card-sub {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--ink-muted);
+}
+
+.tr-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.tr-ledger-scroll {
+  max-height: 315px;
+  overflow-y: auto;
+  overflow-x: auto;
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-sm);
+  background: var(--bg-surface);
+}
+
+.tr-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.8rem;
+}
+
+.tr-table th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--bg-surface-alt);
+  color: var(--ink-secondary);
+  font-family: var(--font-mono);
+  font-size: 0.69rem;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  text-align: left;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--border-strong);
+  white-space: nowrap;
+}
+
+.tr-table td {
+  padding: 7px 10px;
+  border-bottom: 1px solid var(--border-hairline);
+  vertical-align: middle;
+}
+
+.tr-table th.num,
+.tr-table td.num {
+  text-align: right;
+  font-family: var(--font-mono);
+  white-space: nowrap;
+}
+
+.tr-row {
+  cursor: pointer;
+  transition: background var(--transition);
+}
+
+.tr-row:hover {
+  background: var(--bg-surface-alt);
+}
+
+.tr-row.year-match {
+  background: var(--accent-brass-soft);
+}
+
+.tr-row.year-match td:first-child {
+  box-shadow: inset 3px 0 0 var(--accent-brass);
+}
+
+.tr-year-link {
+  font-family: var(--font-mono);
+  font-weight: 600;
+  color: var(--accent-primary);
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+}
+
+.tr-note-cell {
+  font-size: 0.76rem;
+  color: var(--ink-secondary);
+  line-height: 1.38;
+  min-width: 140px;
+}
+
+.tr-pos {
+  color: var(--accent-primary);
+  font-weight: 500;
+}
+
+.tr-neg {
+  color: #9B3A34;
+  font-weight: 500;
+}
+
+[data-theme="dark"] .tr-neg {
+  color: #E08781;
+}
+
+.tr-holdings-card {
+  margin-top: 18px;
+}
+
+.tr-holdings-scroll {
+  overflow-x: auto;
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-sm);
+  background: var(--bg-surface);
+}
+
+.tr-table tfoot td {
+  background: var(--bg-surface-alt);
+  font-weight: 600;
+  border-top: 1px solid var(--border-strong);
+  border-bottom: none;
+}
+
+/* ==========================================================================
+   Personal Research Desk (Reading Drawer Tabs, Notes & Backup)
+   ========================================================================== */
+.drawer-tabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border-bottom: 1px solid var(--border-hairline);
+  background: var(--bg-surface-alt);
+  padding: 0 12px;
+  gap: 6px;
+}
+
+.drawer-tab {
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid transparent;
+  padding: 11px 8px;
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: var(--ink-secondary);
+  transition: color var(--transition), border-color var(--transition);
+}
+
+.drawer-tab:hover {
+  color: var(--ink-primary);
+}
+
+.drawer-tab.active {
+  color: var(--accent-primary);
+  border-bottom-color: var(--accent-primary);
+  font-weight: 600;
+}
+
+.drawer-notebook {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.drawer-notebook[hidden] {
+  display: none;
+}
+
+.desk-summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.desk-stat {
+  background: var(--bg-canvas);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-sm);
+  padding: 9px 10px;
+  text-align: center;
+}
+
+.desk-stat-num {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--accent-primary);
+}
+
+.desk-stat-lbl {
+  display: block;
+  font-size: 0.69rem;
+  color: var(--ink-muted);
+  margin-top: 2px;
+}
+
+.desk-notes-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--ink-primary);
+}
+
+.desk-notes-area {
+  width: 100%;
+  min-height: 185px;
+  resize: vertical;
+  padding: 12px;
+  font-family: var(--font-sans);
+  font-size: 0.86rem;
+  line-height: 1.55;
+  color: var(--ink-primary);
+  background: var(--bg-canvas);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  outline: none;
+  transition: border-color var(--transition), box-shadow var(--transition);
+}
+
+.desk-notes-area:focus {
+  border-color: var(--accent-primary);
+  box-shadow: 0 0 0 3px var(--accent-primary-soft);
+}
+
+.desk-backup-box {
+  background: var(--bg-canvas);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-md);
+  padding: 14px;
+}
+
+.desk-backup-title {
+  margin: 0 0 5px;
+  font-family: var(--font-serif);
+  font-size: 1rem;
+  font-weight: 500;
+  color: var(--ink-primary);
+}
+
+.desk-backup-desc {
+  margin: 0 0 12px;
+  font-size: 0.8rem;
+  color: var(--ink-secondary);
+  line-height: 1.48;
+}
+
+.desk-backup-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.desk-status-msg {
+  margin: 10px 0 0;
+  padding: 7px 10px;
+  border-radius: var(--radius-sm);
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  background: var(--accent-primary-soft);
+  color: var(--accent-primary);
+  border: 1px solid var(--border-strong);
+}
+
+.desk-status-msg.is-error {
+  background: rgba(155, 58, 52, 0.12);
+  color: #9B3A34;
+  border-color: rgba(155, 58, 52, 0.45);
+}
+
+[data-theme="dark"] .desk-status-msg.is-error {
+  color: #E08781;
+}
+
+/* ==========================================================================
    Responsive Breakpoints
    ========================================================================== */
 @media (max-width: 1080px) {
@@ -2969,8 +3309,12 @@ button {
     padding-right: 0;
   }
   .tv-deck,
-  .workshop-split {
+  .workshop-split,
+  .tr-split {
     grid-template-columns: minmax(0, 1fr);
+  }
+  .tr-kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .tv-queue-col {
     max-height: 290px;
@@ -3042,6 +3386,7 @@ button {
   .checklist-grid,
   .input-grid,
   .kpi-grid,
+  .tr-kpi-grid,
   .books-grid,
   .vaults-grid,
   .dossier-works-grid {
