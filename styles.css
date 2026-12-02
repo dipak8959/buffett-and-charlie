@@ -6071,6 +6071,278 @@ button {
   }
 }
 
+/* ==========================================================================
+   Phase 3: 1957–1969 Partnership Era + Unified Omaha Investment Memo Builder
+   ========================================================================== */
+.track-toolbar-left {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+}
+
+.workshop-presets[hidden] {
+  display: none !important;
+}
+
+.bpl-buckets-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 12px;
+}
+
+.bpl-bucket-card {
+  background: var(--bg-canvas);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-md);
+  padding: 15px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.bpl-bucket-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.bpl-bucket-name {
+  font-family: var(--font-serif);
+  font-size: 1.08rem;
+  margin: 0;
+  color: var(--ink-primary);
+}
+
+.bpl-bucket-role,
+.bpl-bucket-ex,
+.bpl-bucket-lesson {
+  margin: 0;
+  font-size: 0.84rem;
+  line-height: 1.5;
+  color: var(--ink-secondary);
+}
+
+.bpl-bucket-lesson {
+  color: var(--ink-muted);
+  padding-top: 6px;
+  border-top: 1px solid var(--border-hairline);
+}
+
+.memo-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 14px;
+  padding-bottom: 18px;
+  margin-bottom: 20px;
+  border-bottom: 1px solid var(--border-hairline);
+}
+
+.memo-draft-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 10px;
+  flex: 1 1 360px;
+  min-width: 0;
+}
+
+.memo-select-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 220px;
+  flex: 1 1 240px;
+}
+
+.memo-toolbar-btns,
+.memo-export-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.memo-verdict-badge {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-surface-alt);
+  color: var(--ink-primary);
+}
+
+.memo-verdict-badge.verdict-fat {
+  background: var(--accent-primary);
+  border-color: var(--accent-primary);
+  color: #ffffff;
+}
+
+.memo-verdict-badge.verdict-watch {
+  background: rgba(154, 123, 62, 0.14);
+  border-color: var(--accent-brass);
+  color: var(--accent-brass);
+}
+
+.memo-verdict-badge.verdict-pass-out {
+  background: rgba(159, 62, 50, 0.12);
+  border-color: #9f3e32;
+  color: #9f3e32;
+}
+
+.memo-sheet {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.memo-block {
+  background: var(--bg-canvas);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-md);
+  padding: 18px 20px;
+}
+
+.memo-block-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.memo-autosave-pill,
+.memo-bias-counter {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--ink-muted);
+}
+
+.memo-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.memo-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.memo-field-full {
+  margin-top: 12px;
+}
+
+.memo-block input[type="text"],
+.memo-block input[type="number"],
+.memo-block textarea {
+  width: 100%;
+  font-family: var(--font-sans);
+  font-size: 0.88rem;
+  color: var(--ink-primary);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  padding: 9px 11px;
+  line-height: 1.5;
+  resize: vertical;
+  transition: border-color var(--transition);
+}
+
+.memo-block input:focus,
+.memo-block textarea:focus {
+  outline: none;
+  border-color: var(--accent-primary);
+}
+
+.memo-hint {
+  margin: 0 0 10px;
+  font-size: 0.83rem;
+  color: var(--ink-muted);
+}
+
+.memo-bias-picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.memo-bias-btn {
+  font-family: var(--font-mono);
+  font-size: 0.71rem;
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border-hairline);
+  background: var(--bg-surface);
+  color: var(--ink-secondary);
+  cursor: pointer;
+  transition: border-color var(--transition), background-color var(--transition), color var(--transition);
+}
+
+.memo-bias-btn:hover {
+  border-color: var(--accent-primary);
+  color: var(--accent-primary);
+}
+
+.memo-bias-btn.active {
+  background: var(--accent-primary);
+  border-color: var(--accent-primary);
+  color: #ffffff;
+}
+
+@media (max-width: 860px) {
+  .bpl-buckets-grid,
+  .memo-grid-3,
+  .memo-grid-2 {
+    grid-template-columns: 1fr;
+  }
+
+  .memo-block {
+    padding: 15px 14px;
+  }
+
+  .memo-select-wrap {
+    min-width: 0;
+    width: 100%;
+  }
+
+  .memo-bias-btn,
+  .memo-block-head .mono-tag {
+    white-space: normal;
+    text-align: left;
+    max-width: 100%;
+  }
+}
+
+@media print {
+  body.printing-memo .workshop-tabs,
+  body.printing-memo #workshop-tabs,
+  body.printing-memo .memo-toolbar-btns,
+  body.printing-memo #memo-export-btn,
+  body.printing-memo #memo-print-btn,
+  body.printing-memo #memo-pull-labs-btn,
+  body.printing-memo .memo-bias-btn:not(.active),
+  body.printing-memo .colophon {
+    display: none !important;
+  }
+
+  body.printing-memo .memo-block {
+    break-inside: avoid;
+    page-break-inside: avoid;
+    border: 1px solid #cccccc;
+    padding: 10pt;
+  }
+}
+
 @media print {
   :root,
   [data-theme="dark"] {

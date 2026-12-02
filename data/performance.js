@@ -126,3 +126,63 @@ window.ARCHIVE_CORE_HOLDINGS_2025 = [
     dividendsMillions: 93
   }
 ];
+
+/**
+ * Audited Buffett Partnership Ltd. (BPL) Annual Record (1957–1969)
+ * Source: Warren Buffett's annual Buffett Partnership Letters (1957–1970)
+ * Gross = Overall Partnership gain before GP incentive; Net = Limited Partner compounded result;
+ * Dow = Dow Jones Industrial Average including dividends.
+ */
+window.ARCHIVE_PARTNERSHIP_META = {
+  periodLabel: "1957–1969 (13-Year Buffett Partnership Ltd. Era)",
+  grossCagr: 29.5,
+  netCagr: 23.8,
+  dowCagr: 7.4,
+  grossCumulativePct: 2794.9,
+  netCumulativePct: 1502.7,
+  dowCumulativePct: 152.6,
+  sourceName: "Buffett Partnership Ltd. Annual Letters (1957–1970)",
+  footnote:
+    "Over 13 years (1957–1969), Buffett Partnership Ltd. compounded at 29.5% gross (23.8% net to limited partners) vs. 7.4% for the Dow Jones Industrial Average with dividends—with zero down years and 13/13 years beating the Dow before Buffett dissolved the partnership near the Go-Go peak."
+};
+
+window.ARCHIVE_PARTNERSHIP_PERF = [
+  { year: 1957, gross: 10.4, net: 9.3, dow: -8.4, note: "First full partnership year; beats falling Dow by +18.8 pts gross." },
+  { year: 1958, gross: 40.9, net: 32.2, dow: 38.5, note: "Early 'Generals' & Sanborn Map undervalued portfolio position built." },
+  { year: 1959, gross: 25.9, net: 20.9, dow: 20.0, note: "Seven partnerships managed from Buffett's Omaha home office." },
+  { year: 1960, gross: 22.8, net: 18.6, dow: -6.2, note: "Sanborn Map control victory unlocks hidden securities; +29.0 pt spread." },
+  { year: 1961, gross: 45.9, net: 35.9, dow: 22.4, note: "Dempster Mill Manufacturing control stake; partnerships consolidate into BPL." },
+  { year: 1962, gross: 13.9, net: 11.9, dow: -7.6, note: "Kennedy Flash Crash year; BPL posts +13.9% while Dow drops -7.6%." },
+  { year: 1963, gross: 38.7, net: 30.5, dow: 20.6, note: "Salad Oil Scandal hits AmEx; BPL initiates landmark 40% conviction stake." },
+  { year: 1964, gross: 27.8, net: 22.3, dow: 18.7, note: "AmEx rebounds sharply; Berkshire Hathaway shares accumulated below working capital." },
+  { year: 1965, gross: 47.2, net: 36.9, dow: 14.2, note: "BPL takes control of Berkshire Hathaway; +47.2% gross gain." },
+  { year: 1966, gross: 20.4, net: 16.8, dow: -15.6, note: "Bear market defense: +36.0 percentage points ahead of the Dow." },
+  { year: 1967, gross: 35.9, net: 28.4, dow: 19.0, note: "National Indemnity bought via Berkshire; Buffett warns bargains are shrinking." },
+  { year: 1968, gross: 58.8, net: 45.6, dow: 7.7, note: "Peak BPL year (+58.8% gross) on ~$104M capital; +51.1 pts ahead of Dow." },
+  { year: 1969, gross: 6.8, net: 6.6, dow: -11.6, note: "Buffett winds down BPL cleanly at the Go-Go peak; 13 straight winning years." }
+];
+
+window.ARCHIVE_PARTNERSHIP_BUCKETS = [
+  {
+    name: "Generals",
+    share: "Core Equity Bucket",
+    role: "Generally undervalued securities with wide margin of safety",
+    examples: "American Express (1963), Walt Disney (1966), Commonwealth Trust",
+    lesson: "Bought cheaply with no fixed catalyst timetable; later evolved into 'Generals — Relatively Undervalued' and Berkshire's permanent franchise compounding."
+  },
+  {
+    name: "Workouts",
+    share: "Market-Neutral Ballast",
+    role: "Event-driven mergers, liquidations, spinoffs & reorganizations",
+    examples: "Texas National Petroleum, British Columbia Power, merger arbitrage",
+    lesson: "Returns depended on corporate action completion rather than stock-market direction—generating steady ~15–20% annualized gains that cushioned bear markets like 1962 and 1966."
+  },
+  {
+    name: "Controls",
+    share: "Activist Deep Value",
+    role: "Controlling stakes where Buffett influenced capital allocation directly",
+    examples: "Sanborn Map (1960), Dempster Mill Mfg. (1961), Berkshire Hathaway (1965)",
+    lesson: "Unlocked trapped asset value when management wouldn't act—and taught Buffett the enduring lesson that great businesses beat difficult turnarounds."
+  }
+];
+

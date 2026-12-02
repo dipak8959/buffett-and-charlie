@@ -270,7 +270,7 @@
             <button type="button" class="topic-chip" id="tv-explore-archive-chip" data-section-target="archive">Archive (373 Works)</button>
             <button type="button" class="topic-chip" data-section-target="study">8 Study Tracks</button>
             <button type="button" class="topic-chip" data-section-target="dossiers">Dossiers &amp; Regimes</button>
-            <button type="button" class="topic-chip" data-section-target="workshop">8 Workshop Tools</button>
+            <button type="button" class="topic-chip" data-section-target="workshop">9 Workshop Tools</button>
             <button type="button" class="topic-chip" data-section-target="cases">24 Cases &amp; Simulator</button>
             <button type="button" class="topic-chip" data-section-target="wisdom">Wisdom &amp; 25 Biases</button>
             <button type="button" class="topic-chip" data-section-target="books">42 Books</button>
@@ -453,18 +453,19 @@
       <div class="container">
         <div class="section-header">
           <div>
-            <p class="section-kicker">INTERACTIVE EDUCATIONAL SANDBOX &middot; 8 TOOLS &middot; 100% LOCAL IN YOUR BROWSER</p>
+            <p class="section-kicker">INTERACTIVE EDUCATIONAL SANDBOX &middot; 9 TOOLS &middot; 100% LOCAL IN YOUR BROWSER</p>
             <h2 class="section-title">The Analytical Workshop</h2>
           </div>
           <div class="type-tabs" id="workshop-tabs" role="tablist" aria-label="Select an analytical tool">
             <button type="button" class="filter-tab active" data-tool="owner-earnings" role="tab" aria-selected="true">Owner Earnings &amp; IV</button>
             <button type="button" class="filter-tab" data-tool="compounding" role="tab" aria-selected="false">Compounding &amp; Fee Drag</button>
             <button type="button" class="filter-tab" data-tool="checklist" role="tab" aria-selected="false">4-Filter Checklist</button>
-            <button type="button" class="filter-tab" data-tool="track-record" role="tab" aria-selected="false">61-Yr Berkshire Record</button>
+            <button type="button" class="filter-tab" data-tool="track-record" role="tab" aria-selected="false">70-Yr Track Record</button>
             <button type="button" class="filter-tab" data-tool="empire" role="tab" aria-selected="false">Berkshire Empire &amp; Float</button>
             <button type="button" class="filter-tab" data-tool="flashcards" role="tab" aria-selected="false">Mastery Flashcards</button>
             <button type="button" class="filter-tab" data-tool="compare" role="tab" aria-selected="false">Compare Lens</button>
             <button type="button" class="filter-tab" data-tool="buybacks" role="tab" aria-selected="false">Buyback &amp; Look-Through</button>
+            <button type="button" class="filter-tab" data-tool="memo" role="tab" aria-selected="false">Investment Memo Builder</button>
           </div>
         </div>
 
@@ -588,16 +589,22 @@
             <div class="checklist-grid" id="checklist-grid"></div>
           </div>
 
-          <!-- Panel 4: Official 61-Year Berkshire Hathaway vs. S&P 500 Track Record (1965–2025) -->
+          <!-- Panel 4: Official 70-Year Track Record (1957–1969 Partnership Era + 1965–2025 Berkshire Era) -->
           <div class="workshop-panel" id="tool-track-record" hidden>
             <div class="track-toolbar">
-              <div class="workshop-presets" id="tr-era-pills" style="margin-bottom:0;">
-                <span class="topic-label">Era:</span>
-                <button type="button" class="topic-chip active" data-tr-era="all">All 61 Yrs (1965&ndash;2025)</button>
-                <button type="button" class="topic-chip" data-tr-era="1965-1979">1965&ndash;1979</button>
-                <button type="button" class="topic-chip" data-tr-era="1980-1994">1980&ndash;1994</button>
-                <button type="button" class="topic-chip" data-tr-era="1995-2009">1995&ndash;2009</button>
-                <button type="button" class="topic-chip" data-tr-era="2010-2025">2010&ndash;2025</button>
+              <div class="track-toolbar-left">
+                <div class="speaker-toggle" id="tr-dataset-toggle" role="group" aria-label="Select historical track record era">
+                  <button type="button" class="seg-btn active" data-tr-dataset="berkshire">Berkshire Era (1965&ndash;2025)</button>
+                  <button type="button" class="seg-btn" data-tr-dataset="partnership">Partnership Era (1957&ndash;1969)</button>
+                </div>
+                <div class="workshop-presets" id="tr-era-pills" style="margin-bottom:0;">
+                  <span class="topic-label">Window:</span>
+                  <button type="button" class="topic-chip active" data-tr-era="all">All 61 Yrs</button>
+                  <button type="button" class="topic-chip" data-tr-era="1965-1979">1965&ndash;79</button>
+                  <button type="button" class="topic-chip" data-tr-era="1980-1994">1980&ndash;94</button>
+                  <button type="button" class="topic-chip" data-tr-era="1995-2009">1995&ndash;09</button>
+                  <button type="button" class="topic-chip" data-tr-era="2010-2025">2010&ndash;25</button>
+                </div>
               </div>
               <div class="track-control-group">
                 <div class="speaker-toggle" id="tr-scale-toggle" role="group" aria-label="Chart scale">
@@ -756,6 +763,163 @@
               </div>
 
               <div class="workshop-results" id="bb-results"></div>
+            </div>
+          </div>
+
+          <!-- Panel 9: Unified Omaha Investment Memo Builder (Multi-Company Drafts + Munger Pre-Mortem) -->
+          <div class="workshop-panel" id="tool-memo" hidden>
+            <div class="memo-toolbar">
+              <div class="memo-draft-controls">
+                <label class="memo-select-wrap">
+                  <span class="field-label">Active Company Memo</span>
+                  <select id="memo-select" class="cmp-select" aria-label="Select saved investment memo"></select>
+                </label>
+                <div class="memo-toolbar-btns">
+                  <button type="button" class="btn-outline btn-sm" id="memo-new-btn">+ New Company</button>
+                  <button type="button" class="btn-outline btn-sm" id="memo-load-sees-btn">Example: See's (1972)</button>
+                  <button type="button" class="btn-outline btn-sm" id="memo-load-apple-btn">Example: Apple (2016)</button>
+                  <button type="button" class="btn-outline btn-sm" id="memo-delete-btn" title="Delete current draft">Delete</button>
+                </div>
+              </div>
+              <div class="memo-export-actions">
+                <div class="memo-verdict-badge" id="memo-verdict-badge">DRAFTING THESIS</div>
+                <button type="button" class="btn-primary btn-sm" id="memo-export-btn">Export Memo (.md)</button>
+                <button type="button" class="btn-outline btn-sm" id="memo-print-btn">Print 1-Page Memo</button>
+              </div>
+            </div>
+
+            <div class="memo-sheet" id="memo-sheet">
+              <!-- Section 1: Circle of Competence -->
+              <section class="memo-block">
+                <div class="memo-block-head">
+                  <span class="mono-tag">SECTION 01 &middot; CIRCLE OF COMPETENCE</span>
+                  <span class="memo-autosave-pill" id="memo-autosave-status">Auto-saved locally</span>
+                </div>
+                <div class="memo-grid-3">
+                  <label class="field-group">
+                    <span class="field-label">Company Name</span>
+                    <input type="text" id="memo-company" placeholder="e.g. Costco Wholesale, See's Candies..." />
+                  </label>
+                  <label class="field-group">
+                    <span class="field-label">Ticker / Market</span>
+                    <input type="text" id="memo-ticker" placeholder="e.g. COST · NASDAQ" />
+                  </label>
+                  <label class="field-group">
+                    <span class="field-label">Circle of Competence Verdict</span>
+                    <select id="memo-circle" class="cmp-select">
+                      <option value="inside">Inside My Circle — Clear 10-Yr Economics</option>
+                      <option value="edge">Edge of Circle — Needs More Scuttlebutt</option>
+                      <option value="too-hard">Too Hard Pile — Unpredictable Future</option>
+                    </select>
+                  </label>
+                </div>
+                <label class="field-group memo-field-full">
+                  <span class="field-label">Plain-English Business Model (How does it make cash 10 years from now?)</span>
+                  <textarea id="memo-model" rows="2" placeholder="Explain the unit economics so clearly a smart teenager could explain it back..."></textarea>
+                </label>
+              </section>
+
+              <!-- Section 2: Economic Moat & Pricing Power -->
+              <section class="memo-block">
+                <div class="memo-block-head">
+                  <span class="mono-tag">SECTION 02 &middot; ECONOMIC MOAT &amp; PRICING POWER</span>
+                </div>
+                <div class="memo-grid-2">
+                  <label class="field-group">
+                    <span class="field-label">Moat Durability</span>
+                    <select id="memo-moat-rating" class="cmp-select">
+                      <option value="widening">Widening Fortress (Raises prices without losing share)</option>
+                      <option value="durable">Durable Advantage (Defensible returns on capital)</option>
+                      <option value="narrow">Narrow / Commodity (Vulnerable to price wars)</option>
+                    </select>
+                  </label>
+                  <label class="field-group">
+                    <span class="field-label">Primary Moat Source</span>
+                    <select id="memo-moat-source" class="cmp-select">
+                      <option value="Brand &amp; Pricing Power">Brand &amp; Pricing Power</option>
+                      <option value="Ecosystem &amp; Switching Costs">Ecosystem &amp; Switching Costs</option>
+                      <option value="Low-Cost Scale Advantage">Low-Cost Scale Advantage</option>
+                      <option value="Network Effect &amp; Toll Bridge">Network Effect &amp; Toll Bridge</option>
+                      <option value="Insurance Float / Regulatory License">Insurance Float / Regulatory License</option>
+                    </select>
+                  </label>
+                </div>
+                <label class="field-group memo-field-full">
+                  <span class="field-label">Why Couldn't a Well-Funded Rival Destroy This Business with $10 Billion?</span>
+                  <textarea id="memo-moat-notes" rows="3" placeholder="Detail customer captivity, pricing power, reinvestment runway, or cost edge..."></textarea>
+                </label>
+              </section>
+
+              <!-- Section 3: Owner Earnings, Intrinsic Value & Buybacks -->
+              <section class="memo-block">
+                <div class="memo-block-head">
+                  <span class="mono-tag">SECTION 03 &middot; OWNER EARNINGS, MARGIN OF SAFETY &amp; BUYBACKS</span>
+                  <button type="button" class="btn-outline btn-xs" id="memo-pull-labs-btn" title="Import latest numbers from Owner Earnings &amp; Buyback Workshop tabs">
+                    &darr; Pull From Owner Earnings &amp; Buyback Labs
+                  </button>
+                </div>
+                <div class="memo-grid-3">
+                  <label class="field-group">
+                    <span class="field-label">Current Price / Market Cap</span>
+                    <input type="text" id="memo-price" placeholder="e.g. $25M EV (6× pre-tax)" />
+                  </label>
+                  <label class="field-group">
+                    <span class="field-label">Conservative Intrinsic Value</span>
+                    <input type="text" id="memo-iv" placeholder="e.g. $45M+ conservative IV" />
+                  </label>
+                  <label class="field-group">
+                    <span class="field-label">Estimated Margin of Safety (%)</span>
+                    <input type="number" id="memo-mos" min="-50" max="90" step="5" value="30" />
+                  </label>
+                </div>
+                <label class="field-group memo-field-full">
+                  <span class="field-label">Owner Earnings &amp; Reinvestment Math (Net Income + D&amp;A &minus; Maint. CapEx &minus; WC &Delta;)</span>
+                  <textarea id="memo-val-notes" rows="3" placeholder="Record owner earnings yield, tangible ROIC, balance-sheet fortress strength, and buyback accretion..."></textarea>
+                </label>
+              </section>
+
+              <!-- Section 4: Management Integrity & Capital Allocation -->
+              <section class="memo-block">
+                <div class="memo-block-head">
+                  <span class="mono-tag">SECTION 04 &middot; MANAGEMENT INTEGRITY &amp; CAPITAL ALLOCATION</span>
+                </div>
+                <div class="memo-grid-2">
+                  <label class="field-group">
+                    <span class="field-label">Management Stewardship</span>
+                    <select id="memo-mgmt-rating" class="cmp-select">
+                      <option value="owner">Owner-Oriented &amp; Candid (High Integrity)</option>
+                      <option value="capable">Capable Operators (Mixed Allocation)</option>
+                      <option value="redflag">Promotional / Institutional Imperative Red Flags</option>
+                    </select>
+                  </label>
+                  <label class="field-group">
+                    <span class="field-label">Position Sizing &amp; Action Plan</span>
+                    <select id="memo-action" class="cmp-select">
+                      <option value="fat-pitch">Fat Pitch — Ready to Allocate Meaningfully</option>
+                      <option value="watchlist">Watchlist — Wonderful Business, Waiting for Price</option>
+                      <option value="pass">Pass / Too Hard — Preserve Discipline</option>
+                    </select>
+                  </label>
+                </div>
+                <label class="field-group memo-field-full">
+                  <span class="field-label">Capital Allocation Record &amp; Incentives Check</span>
+                  <textarea id="memo-mgmt-notes" rows="2" placeholder="Does management buy back shares below IV, admit mistakes candidly, and avoid empire-building M&amp;A?"></textarea>
+                </label>
+              </section>
+
+              <!-- Section 5: Munger Inversion & Pre-Mortem -->
+              <section class="memo-block">
+                <div class="memo-block-head">
+                  <span class="mono-tag">SECTION 05 &middot; MUNGER INVERSION &amp; 25-BIAS PRE-MORTEM</span>
+                  <span class="memo-bias-counter" id="memo-bias-counter">0 / 3 risk biases flagged</span>
+                </div>
+                <p class="memo-hint">Flag up to 3 tendencies from Charlie Munger's Talk Eleven most likely to fool you on this investment:</p>
+                <div class="memo-bias-picker" id="memo-bias-picker" role="group" aria-label="Select up to 3 Munger biases for pre-mortem"></div>
+                <label class="field-group memo-field-full" style="margin-top:12px;">
+                  <span class="field-label">Invert, Always Invert — How Could This Permanently Lose Capital Over 10 Years?</span>
+                  <textarea id="memo-premortem" rows="3" placeholder="Write the strongest possible bear case before risking a single dollar. If you can't state the opposing view better than a bear, you haven't earned the right to an opinion..."></textarea>
+                </label>
+              </section>
             </div>
           </div>
         </div>

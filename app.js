@@ -18,6 +18,9 @@
   const PERFORMANCE = window.ARCHIVE_PERFORMANCE || [];
   const PERF_META = window.ARCHIVE_PERFORMANCE_META || {};
   const CORE_HOLDINGS_2025 = window.ARCHIVE_CORE_HOLDINGS_2025 || [];
+  const PARTNERSHIP_META = window.ARCHIVE_PARTNERSHIP_META || {};
+  const PARTNERSHIP_PERF = window.ARCHIVE_PARTNERSHIP_PERF || [];
+  const PARTNERSHIP_BUCKETS = window.ARCHIVE_PARTNERSHIP_BUCKETS || [];
   const EMPIRE_META = window.ARCHIVE_EMPIRE_META || {};
   const FLOAT_HISTORY = window.ARCHIVE_FLOAT_HISTORY || [];
   const SEGMENTS_2025 = window.ARCHIVE_SEGMENTS_2025 || [];
@@ -36,6 +39,7 @@
   const STORAGE_TV_PROGRESS = "bm_archive_tv_progress_v1";
   const STORAGE_TV_NOTES = "bm_archive_tv_notes_v1";
   const STORAGE_SIM = "bm_archive_sim_v1";
+  const STORAGE_MEMOS = "bm_archive_memos_v1";
   const TV_SPEEDS = [1, 1.25, 1.5, 1.75, 2];
 
   // Build quick lookup maps
@@ -96,9 +100,12 @@
     // Analytical Workshop & Wisdom Concordance
     activeWorkshopTool: "owner-earnings",
     checklistAnswers: loadChecklistAnswers(), // { [chkId]: "pass" | "unsure" | "fail" }
+    trackDataset: "berkshire", // "berkshire" | "partnership"
     trackEra: "all", // "all" | "1965-1979" | "1980-1994" | "1995-2009" | "2010-2025"
     trackScale: "log", // "log" | "linear"
     trackStake: 10000, // 1000 | 10000
+    memos: loadMemos(),
+    activeMemoId: null,
     empireSector: "all",
     empireScale: "linear", // "linear" | "log"
     empireMetric: "earnings", // "earnings" | "revenue"
@@ -281,10 +288,39 @@
     toolFlashcards: document.getElementById("tool-flashcards"),
     toolCompare: document.getElementById("tool-compare"),
     toolBuybacks: document.getElementById("tool-buybacks"),
+    toolMemo: document.getElementById("tool-memo"),
+    trDatasetToggle: document.getElementById("tr-dataset-toggle"),
     trEraPills: document.getElementById("tr-era-pills"),
     trScaleToggle: document.getElementById("tr-scale-toggle"),
     trStakeToggle: document.getElementById("tr-stake-toggle"),
     trackRecordStage: document.getElementById("track-record-stage"),
+    memoSelect: document.getElementById("memo-select"),
+    memoNewBtn: document.getElementById("memo-new-btn"),
+    memoLoadSeesBtn: document.getElementById("memo-load-sees-btn"),
+    memoLoadAppleBtn: document.getElementById("memo-load-apple-btn"),
+    memoDeleteBtn: document.getElementById("memo-delete-btn"),
+    memoVerdictBadge: document.getElementById("memo-verdict-badge"),
+    memoExportBtn: document.getElementById("memo-export-btn"),
+    memoPrintBtn: document.getElementById("memo-print-btn"),
+    memoAutosaveStatus: document.getElementById("memo-autosave-status"),
+    memoPullLabsBtn: document.getElementById("memo-pull-labs-btn"),
+    memoCompany: document.getElementById("memo-company"),
+    memoTicker: document.getElementById("memo-ticker"),
+    memoCircle: document.getElementById("memo-circle"),
+    memoModel: document.getElementById("memo-model"),
+    memoMoatRating: document.getElementById("memo-moat-rating"),
+    memoMoatSource: document.getElementById("memo-moat-source"),
+    memoMoatNotes: document.getElementById("memo-moat-notes"),
+    memoPrice: document.getElementById("memo-price"),
+    memoIv: document.getElementById("memo-iv"),
+    memoMos: document.getElementById("memo-mos"),
+    memoValNotes: document.getElementById("memo-val-notes"),
+    memoMgmtRating: document.getElementById("memo-mgmt-rating"),
+    memoAction: document.getElementById("memo-action"),
+    memoMgmtNotes: document.getElementById("memo-mgmt-notes"),
+    memoBiasCounter: document.getElementById("memo-bias-counter"),
+    memoBiasPicker: document.getElementById("memo-bias-picker"),
+    memoPremortem: document.getElementById("memo-premortem"),
     empireSectorPills: document.getElementById("empire-sector-pills"),
     empireScaleToggle: document.getElementById("empire-scale-toggle"),
     empireMetricToggle: document.getElementById("empire-metric-toggle"),
@@ -542,6 +578,24 @@
   function saveSimAnswers() {
     try {
       localStorage.setItem(STORAGE_SIM, JSON.stringify(state.simAnswers || {}));
+    } catch {
+      // Ignore storage quota errors
+    }
+  }
+
+  function loadMemos() {
+    try {
+      const raw = localStorage.getItem(STORAGE_MEMOS);
+      const parsed = raw ? JSON.parse(raw) : [];
+      return Array.isArray(parsed) ? parsed : [];
+    } catch {
+      return [];
+    }
+  }
+
+  function saveMemos() {
+    try {
+      localStorage.setItem(STORAGE_MEMOS, JSON.stringify(state.memos || []));
     } catch {
       // Ignore storage quota errors
     }
@@ -939,7 +993,17 @@
     }
 
     const toolParam = params.get("tool");
-    if (toolParam && ["owner-earnings", "compounding", "checklist", "track-record", "empire", "flashcards", "compare", "buybacks"].includes(toolParam)) {
+    if (toolParam && ["owner-earnings", "compounding", "checklist", "track-record", "empire", "flashcards", "compare", "buybacks", "memo"].includes(toolParam)) {
+      if (params.get("era") === "partnership" && toolParam === "track-record") {
+        state.trackDataset = "partnership";
+        if (els.trDatasetToggle) {
+          els.trDatasetToggle.querySelectorAll("[data-tr-dataset]").forEach((b) => {
+            b.classList.toggle("active", b.dataset.trDataset === "partnership");
+          });
+        }
+        if (els.trEraPills) els.trEraPills.hidden = true;
+        renderTrackRecord();
+      }
       setActiveSection("workshop", { skipHash: true, preserveParamHash: true });
       setWorkshopTool(toolParam);
       activatedSection = true;
@@ -2320,6 +2384,7 @@
       const totalCards = FLASHCARD_BANK.length || (MISJUDGMENT_25.length + GLOSSARY.length + CASE_STUDIES.length + MAXIMS.length);
       const watchedVideos = Object.values(state.tvProgress || {}).filter((p) => p && p.watched).length;
       const simStats = computeSimulatorStats();
+      const memoCount = (state.memos || []).length;
       els.deskSummary.innerHTML = `
         <div class="desk-stat">
           <span class="desk-stat-num">${state.bookmarks.size}</span>
@@ -2336,6 +2401,10 @@
         <div class="desk-stat">
           <span class="desk-stat-num">${simStats.completed}/${simStats.total}${simStats.completed > 0 ? ` (${simStats.overallPct}%)` : ""}</span>
           <span class="desk-stat-lbl">Buffett's Chair</span>
+        </div>
+        <div class="desk-stat">
+          <span class="desk-stat-num">${memoCount}</span>
+          <span class="desk-stat-lbl">Company Memos</span>
         </div>
         <div class="desk-stat">
           <span class="desk-stat-num">${watchedVideos} / ${scoredCount}</span>
@@ -2378,12 +2447,26 @@
       `Mastery Flashcards Completed: ${state.masteredCards.size} / ${totalCards}`,
       `Buffett TV Broadcasts Watched: ${watchedCount}`,
       `Sit in Buffett's Chair Simulator: ${simStats.completed} / ${simStats.total}${simStats.completed > 0 ? ` (${simStats.overallPct}% — ${simStats.rankLabel})` : ""}`,
+      `Saved Investment Memos: ${(state.memos || []).length}`,
       ``,
       `## Personal Study Notes`,
       ``,
       state.studyNotes.trim() ? state.studyNotes.trim() : "_No personal study notes written yet._",
       ``
     ];
+
+    if (Array.isArray(state.memos) && state.memos.length > 0) {
+      lines.push(`## Omaha Investment Memos (${state.memos.length})`, ``);
+      state.memos.forEach((m) => {
+        const v = computeMemoVerdict(m);
+        lines.push(`### ${m.company || "Untitled"}${m.ticker ? ` (${m.ticker})` : ""} — ${v.label}`);
+        if (m.model) lines.push(`- **Model:** ${m.model}`);
+        if (m.moatNotes) lines.push(`- **Moat (${m.moatSource}):** ${m.moatNotes}`);
+        if (m.price || m.iv) lines.push(`- **Valuation:** Price ${m.price || "—"} vs IV ${m.iv || "—"} (MoS ${m.mos || 0}%)`);
+        if (m.premortem) lines.push(`- **Pre-Mortem:** ${m.premortem}`);
+        lines.push(``);
+      });
+    }
 
     if (simStats.completed > 0) {
       lines.push(`## Sit in Buffett's Chair Decisions (${simStats.completed}/${simStats.total})`, ``);
@@ -2452,7 +2535,7 @@
     const dateStr = new Date().toISOString().slice(0, 10);
     const payload = {
       app: "buffett-and-munger-archive",
-      version: 4,
+      version: 5,
       exportedAt: new Date().toISOString(),
       bookmarks: Array.from(state.bookmarks),
       completedStudySteps: Array.from(state.completedStudySteps),
@@ -2461,7 +2544,8 @@
       studyNotes: state.studyNotes || "",
       tvProgress: state.tvProgress || {},
       tvNotes: state.tvNotes || [],
-      simAnswers: state.simAnswers || {}
+      simAnswers: state.simAnswers || {},
+      memos: state.memos || []
     };
     triggerFileDownload(
       `buffett-munger-archive-backup-${dateStr}.json`,
@@ -2555,6 +2639,34 @@
         saveSimAnswers();
       }
 
+      if (Array.isArray(data.memos) && data.memos.length > 0) {
+        state.memos = data.memos
+          .filter((m) => m && typeof m === "object")
+          .map((m) => ({
+            ...createBlankMemo(String(m.company || "Untitled Company")),
+            id: typeof m.id === "string" ? m.id : `memo-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+            company: String(m.company || "Untitled Company"),
+            ticker: String(m.ticker || ""),
+            circle: ["inside", "edge", "too-hard"].includes(m.circle) ? m.circle : "inside",
+            model: String(m.model || ""),
+            moatRating: ["widening", "durable", "narrow"].includes(m.moatRating) ? m.moatRating : "durable",
+            moatSource: String(m.moatSource || "Brand & Pricing Power"),
+            moatNotes: String(m.moatNotes || ""),
+            price: String(m.price || ""),
+            iv: String(m.iv || ""),
+            mos: Number(m.mos) || 0,
+            valNotes: String(m.valNotes || ""),
+            mgmtRating: ["owner", "capable", "redflag"].includes(m.mgmtRating) ? m.mgmtRating : "owner",
+            action: ["fat-pitch", "watchlist", "pass"].includes(m.action) ? m.action : "watchlist",
+            mgmtNotes: String(m.mgmtNotes || ""),
+            biasNums: Array.isArray(m.biasNums) ? m.biasNums.map(Number).filter((n) => n >= 1 && n <= 25).slice(0, 3) : [],
+            premortem: String(m.premortem || ""),
+            updatedAt: Number(m.updatedAt) || Date.now()
+          }));
+        state.activeMemoId = state.memos[0]?.id || null;
+        saveMemos();
+      }
+
       updateBookmarkUi();
       renderCatalog();
       renderDossiers();
@@ -2566,10 +2678,12 @@
       renderFlashcards();
       renderMarathons();
       renderSimulator();
+      renderMemoBuilder();
+      buildUniversalIndex();
       updateTvNowPlayingUi();
       renderNotebookPanel();
       showDeskStatus(
-        `Restored ${state.bookmarks.size} bookmarks, ${state.completedStudySteps.size} study sessions, ${state.masteredCards.size} mastered cards, ${Object.keys(state.simAnswers).length} simulator calls & ${state.tvNotes.length} video notes.`
+        `Restored ${state.bookmarks.size} bookmarks, ${state.completedStudySteps.size} study sessions, ${state.masteredCards.size} mastered cards, ${Object.keys(state.simAnswers).length} simulator calls, ${state.memos.length} memos & ${state.tvNotes.length} video notes.`
       );
     } catch {
       showDeskStatus("Could not restore JSON backup—please select a valid archive backup file.", true);
@@ -3764,6 +3878,7 @@
     if (els.toolFlashcards) els.toolFlashcards.hidden = toolName !== "flashcards";
     if (els.toolCompare) els.toolCompare.hidden = toolName !== "compare";
     if (els.toolBuybacks) els.toolBuybacks.hidden = toolName !== "buybacks";
+    if (els.toolMemo) els.toolMemo.hidden = toolName !== "memo";
     if (els.workshopTabs) {
       els.workshopTabs.querySelectorAll(".filter-tab").forEach((btn) => {
         const active = btn.dataset.tool === toolName;
@@ -4059,8 +4174,221 @@
     return `${sign}${v.toFixed(1)}%`;
   }
 
+  function renderPartnershipTrackRecord() {
+    if (!els.trackRecordStage || PARTNERSHIP_PERF.length === 0) return;
+
+    const stake = state.trackStake || 10000;
+    const rows = PARTNERSHIP_PERF;
+    const startYear = rows[0].year;
+    const endYear = rows[rows.length - 1].year;
+
+    const grossSeries = [{ year: startYear - 1, val: stake }];
+    const netSeries = [{ year: startYear - 1, val: stake }];
+    const dowSeries = [{ year: startYear - 1, val: stake }];
+    let grossVal = stake;
+    let netVal = stake;
+    let dowVal = stake;
+    let wins = 0;
+
+    rows.forEach((r) => {
+      grossVal *= 1 + r.gross / 100;
+      netVal *= 1 + r.net / 100;
+      dowVal *= 1 + r.dow / 100;
+      if (r.gross > r.dow) wins += 1;
+      grossSeries.push({ year: r.year, val: grossVal });
+      netSeries.push({ year: r.year, val: netVal });
+      dowSeries.push({ year: r.year, val: dowVal });
+    });
+
+    const grossMult = grossVal / stake;
+    const netMult = netVal / stake;
+    const dowMult = dowVal / stake;
+
+    const W = 540;
+    const H = 235;
+    const padL = 62;
+    const padR = 16;
+    const padT = 18;
+    const padB = 28;
+    const plotW = W - padL - padR;
+    const plotH = H - padT - padB;
+
+    const allVals = [...grossSeries.map((p) => p.val), ...dowSeries.map((p) => p.val)];
+    const minVal = Math.max(1, Math.min(...allVals));
+    const maxVal = Math.max(...allVals, stake * 1.1);
+    const useLog = state.trackScale === "log";
+
+    const toX = (idx) => padL + (idx / Math.max(1, grossSeries.length - 1)) * plotW;
+    const toY = (val) => {
+      if (useLog) {
+        const lo = Math.log10(minVal * 0.85);
+        const hi = Math.log10(maxVal * 1.15);
+        const frac = (Math.log10(Math.max(val, 1)) - lo) / Math.max(0.01, hi - lo);
+        return padT + plotH - frac * plotH;
+      }
+      const frac = val / (maxVal * 1.05);
+      return padT + plotH - frac * plotH;
+    };
+
+    const grossPath = grossSeries.map((p, i) => `${i === 0 ? "M" : "L"}${toX(i).toFixed(1)},${toY(p.val).toFixed(1)}`).join(" ");
+    const netPath = netSeries.map((p, i) => `${i === 0 ? "M" : "L"}${toX(i).toFixed(1)},${toY(p.val).toFixed(1)}`).join(" ");
+    const dowPath = dowSeries.map((p, i) => `${i === 0 ? "M" : "L"}${toX(i).toFixed(1)},${toY(p.val).toFixed(1)}`).join(" ");
+    const areaBetween = `${grossPath} ` + dowSeries
+      .slice()
+      .reverse()
+      .map((p, revIdx) => `L${toX(dowSeries.length - 1 - revIdx).toFixed(1)},${toY(p.val).toFixed(1)}`)
+      .join(" ") + " Z";
+
+    const yTicks = [];
+    for (let k = 0; k <= 3; k++) {
+      const frac = k / 3;
+      const tickVal = useLog
+        ? Math.pow(10, Math.log10(minVal * 0.85) + frac * (Math.log10(maxVal * 1.15) - Math.log10(minVal * 0.85)))
+        : frac * (maxVal * 1.05);
+      yTicks.push({ val: tickVal, y: padT + plotH - frac * plotH });
+    }
+
+    const midIdx = Math.floor(grossSeries.length / 2);
+    const ledgerRowsHtml = rows
+      .map((r) => {
+        const spread = r.gross - r.dow;
+        const isYearMatch = state.selectedYear !== null && r.year === state.selectedYear;
+        return `
+          <tr class="tr-row ${isYearMatch ? "year-match" : ""}" data-tr-year="${r.year}" title="Click to jump Right-Side Year Scroller to ${r.year}">
+            <td><button type="button" class="tr-year-link" data-tr-year="${r.year}">${r.year}</button></td>
+            <td class="num tr-pos">${fmtPctSigned(r.gross)}</td>
+            <td class="num tr-pos">${fmtPctSigned(r.net)}</td>
+            <td class="num ${r.dow >= 0 ? "" : "tr-neg"}">${fmtPctSigned(r.dow)}</td>
+            <td class="num ${spread >= 0 ? "tr-pos" : "tr-neg"}">${fmtPctSigned(spread)}</td>
+            <td class="tr-note-cell">${escapeHtml(r.note)}</td>
+          </tr>
+        `;
+      })
+      .join("");
+
+    const bucketsHtml = PARTNERSHIP_BUCKETS.map(
+      (b) => `
+        <div class="bpl-bucket-card">
+          <div class="bpl-bucket-top">
+            <h4 class="bpl-bucket-name">${escapeHtml(b.name)}</h4>
+            <span class="mono-tag">${escapeHtml(b.share)}</span>
+          </div>
+          <p class="bpl-bucket-role"><strong>Strategy:</strong> ${escapeHtml(b.role)}</p>
+          <p class="bpl-bucket-ex"><strong>Iconic Moves:</strong> ${escapeHtml(b.examples)}</p>
+          <p class="bpl-bucket-lesson">${escapeHtml(b.lesson)}</p>
+        </div>
+      `
+    ).join("");
+
+    els.trackRecordStage.innerHTML = `
+      <div class="tr-kpi-grid">
+        <div class="kpi-box highlight">
+          <span class="kpi-label">BPL Gross (1957&ndash;1969)</span>
+          <span class="kpi-value">${fmtCompactDollar(grossVal)}</span>
+          <span class="kpi-sub">${grossMult.toFixed(1)}&times; starting ${fmtCurrency(stake)} (${PARTNERSHIP_META.grossCagr || 29.5}% CAGR)</span>
+        </div>
+        <div class="kpi-box highlight">
+          <span class="kpi-label">Limited Partners Net</span>
+          <span class="kpi-value">${fmtCompactDollar(netVal)}</span>
+          <span class="kpi-sub">${netMult.toFixed(1)}&times; after fees (${PARTNERSHIP_META.netCagr || 23.8}% net CAGR)</span>
+        </div>
+        <div class="kpi-box">
+          <span class="kpi-label">Dow Jones w/ Dividends</span>
+          <span class="kpi-value">${fmtCompactDollar(dowVal)}</span>
+          <span class="kpi-sub">${dowMult.toFixed(2)}&times; starting ${fmtCurrency(stake)} (${PARTNERSHIP_META.dowCagr || 7.4}% CAGR)</span>
+        </div>
+        <div class="kpi-box">
+          <span class="kpi-label">Record vs. Dow</span>
+          <span class="kpi-value">${wins} / ${rows.length} (100%)</span>
+          <span class="kpi-sub">Zero losing years in 13 years</span>
+        </div>
+      </div>
+
+      <div class="tr-split">
+        <div class="tr-chart-card">
+          <div class="tr-card-head">
+            <h3 class="tr-card-title">Buffett Partnership Ltd. &mdash; Growth of ${fmtCurrency(stake)} (1957&ndash;1969)</h3>
+            <span class="tr-card-sub">${useLog ? "Logarithmic scale" : "Linear scale"} &middot; 13 undefeated years</span>
+          </div>
+          <div class="cmp-chart-legend">
+            <span><span class="legend-swatch" style="background:var(--accent-primary);"></span>BPL Gross (29.5%)</span>
+            <span><span class="legend-swatch" style="background:#3a7d63;"></span>LP Net (23.8%)</span>
+            <span><span class="legend-swatch" style="background:var(--accent-brass);"></span>Dow w/ Div (7.4%)</span>
+          </div>
+          <svg class="tr-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Buffett Partnership Ltd gross and net returns vs Dow Jones Industrial Average 1957 to 1969">
+            ${yTicks
+              .map(
+                (t) => `
+              <line x1="${padL}" y1="${t.y.toFixed(1)}" x2="${W - padR}" y2="${t.y.toFixed(1)}" stroke="var(--border-hairline)" stroke-dasharray="3 3" stroke-width="1" />
+              <text x="${padL - 8}" y="${(t.y + 3.5).toFixed(1)}" text-anchor="end" font-size="9.5" fill="var(--ink-muted)" font-family="IBM Plex Mono, monospace">${escapeHtml(fmtCompactDollar(t.val))}</text>
+            `
+              )
+              .join("")}
+            <line x1="${padL}" y1="${padT + plotH}" x2="${W - padR}" y2="${padT + plotH}" stroke="var(--border-strong)" stroke-width="1" />
+            <path d="${areaBetween}" fill="var(--accent-primary-soft)" />
+            <path d="${grossPath}" fill="none" stroke="var(--accent-primary)" stroke-width="2.5" stroke-linecap="round" />
+            <path d="${netPath}" fill="none" stroke="#3a7d63" stroke-width="2" stroke-dasharray="3 2" stroke-linecap="round" />
+            <path d="${dowPath}" fill="none" stroke="var(--accent-brass)" stroke-width="2" stroke-dasharray="5 3" stroke-linecap="round" />
+            <circle cx="${toX(grossSeries.length - 1).toFixed(1)}" cy="${toY(grossVal).toFixed(1)}" r="4" fill="var(--accent-primary)" />
+            <circle cx="${toX(netSeries.length - 1).toFixed(1)}" cy="${toY(netVal).toFixed(1)}" r="3.5" fill="#3a7d63" />
+            <circle cx="${toX(dowSeries.length - 1).toFixed(1)}" cy="${toY(dowVal).toFixed(1)}" r="3.5" fill="var(--accent-brass)" />
+            <text x="${padL}" y="${H - 7}" font-size="10" fill="var(--ink-muted)" font-family="IBM Plex Mono, monospace">${startYear - 1}</text>
+            <text x="${toX(midIdx).toFixed(1)}" y="${H - 7}" text-anchor="middle" font-size="10" fill="var(--ink-muted)" font-family="IBM Plex Mono, monospace">${grossSeries[midIdx].year}</text>
+            <text x="${W - padR}" y="${H - 7}" text-anchor="end" font-size="10" fill="var(--ink-muted)" font-family="IBM Plex Mono, monospace">${endYear}</text>
+          </svg>
+          <p class="workshop-footnote" style="margin-top:10px;">
+            ${escapeHtml(PARTNERSHIP_META.footnote || "")}
+          </p>
+        </div>
+
+        <div class="tr-ledger-card">
+          <div class="tr-card-head">
+            <h3 class="tr-card-title">BPL Annual Performance Ledger (1957&ndash;1969)</h3>
+            <span class="tr-card-sub">13 years &middot; Click row &rarr; Jump Rail</span>
+          </div>
+          <div class="tr-ledger-scroll">
+            <table class="tr-table">
+              <thead>
+                <tr>
+                  <th>Year</th>
+                  <th class="num">Gross</th>
+                  <th class="num">LP Net</th>
+                  <th class="num">Dow</th>
+                  <th class="num">Spread</th>
+                  <th>Milestone</th>
+                </tr>
+              </thead>
+              <tbody>${ledgerRowsHtml}</tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="tr-holdings-card">
+        <div class="tr-card-head">
+          <h3 class="tr-card-title">The Three Classic Buffett Partnership Playbooks (1957&ndash;1969)</h3>
+          <span class="tr-card-sub">How young Buffett compounded 29.5%/yr before Berkshire Hathaway</span>
+        </div>
+        <div class="bpl-buckets-grid">${bucketsHtml}</div>
+      </div>
+    `;
+
+    els.trackRecordStage.querySelectorAll("[data-tr-year]").forEach((el) => {
+      el.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const yr = Number(el.dataset.trYear);
+        if (yr) jumpToYearFromCard(yr);
+      });
+    });
+  }
+
   function renderTrackRecord() {
     if (!els.trackRecordStage || PERFORMANCE.length === 0) return;
+
+    if (state.trackDataset === "partnership" && PARTNERSHIP_PERF.length > 0) {
+      renderPartnershipTrackRecord();
+      return;
+    }
 
     const rows =
       state.trackEra === "all"
@@ -5430,6 +5758,330 @@
   }
 
   /* ========================================================================
+     Workshop Tab 9: Unified Omaha Investment Memo Builder
+     ======================================================================== */
+  function createBlankMemo(companyName = "My Company Thesis") {
+    return {
+      id: `memo-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      company: companyName,
+      ticker: "",
+      circle: "inside",
+      model: "",
+      moatRating: "durable",
+      moatSource: "Brand & Pricing Power",
+      moatNotes: "",
+      price: "",
+      iv: "",
+      mos: 30,
+      valNotes: "",
+      mgmtRating: "owner",
+      action: "watchlist",
+      mgmtNotes: "",
+      biasNums: [],
+      premortem: "",
+      updatedAt: Date.now()
+    };
+  }
+
+  const EXAMPLE_MEMOS = {
+    sees: {
+      company: "See's Candies (1972 Archival Model)",
+      ticker: "Private · Blue Chip Stamps / Berkshire",
+      circle: "inside",
+      model: "Manufactures and retails premium boxed chocolates across California via company-owned shops. Seasonal gift buyers prioritize emotional brand trust over saving 50¢ a pound.",
+      moatRating: "widening",
+      moatSource: "Brand & Pricing Power",
+      moatNotes: "Untapped pricing power: See's can raise retail prices every Dec. 26 without losing loyal volume. Competitors cannot buy California heritage or holiday gift-box share even with $100M+ in advertising.",
+      price: "$25M net purchase price (~6× pre-tax, ~12× after-tax)",
+      iv: "$40M+ conservative economic goodwill value",
+      mos: 35,
+      valNotes: "Earns ~$4.2M pre-tax (~$2.1M after-tax) on just $8M net tangible assets (~52% pre-tax ROIC). Requires virtually zero incremental capital to grow dollar earnings, throwing off 100% distributable owner earnings.",
+      mgmtRating: "owner",
+      action: "fat-pitch",
+      mgmtNotes: "Chuck Huggins promoted from within; deeply quality-obsessed on ingredients and store service. Cash flows swept directly to Omaha for redeployment across Berkshire.",
+      biasNums: [5, 16, 24],
+      premortem: "Paying 3× tangible book breaks strict Ben Graham net-net rules. Risk: attempting rapid capital-heavy national expansion outside California where the brand lacks local heritage, or cutting cocoa/butter quality to chase short-term margin."
+    },
+    apple: {
+      company: "Apple Inc. (2016 Archival Model)",
+      ticker: "AAPL · NASDAQ",
+      circle: "inside",
+      model: "Global consumer technology ecosystem anchored by the iPhone, iOS lock-in, App Store & high-margin Services. Customers replace devices cyclically and virtually never churn.",
+      moatRating: "widening",
+      moatSource: "Ecosystem & Switching Costs",
+      moatNotes: "People would give up a second car before giving up their iPhone. Deep hardware + software + family/cloud integration creates extraordinary consumer utility at pennies per hour of daily use.",
+      price: "~$105–$115/sh (~10–12× ex-cash Owner Earnings)",
+      iv: "$160+ conservative IV (rising annually via buybacks)",
+      mos: 30,
+      valNotes: "Net tangible assets are minimal relative to $50B+ annual free cash flow. Huge net cash balance plus disciplined share repurchases at ~11× earnings continuously grow Berkshire's look-through ownership without spending another dime.",
+      mgmtRating: "owner",
+      action: "fat-pitch",
+      mgmtNotes: "Tim Cook demonstrates elite operational discipline and rational capital return—deploying surplus cash into value-accretive share buybacks rather than diworsifying mega-acquisitions.",
+      biasNums: [15, 18, 22],
+      premortem: "Hardware disruption risk (a successor computing platform displacing smartphones), geopolitical supply-chain concentration in China, or regulatory antitrust pressure on App Store take rates."
+    }
+  };
+
+  function getActiveMemo() {
+    if (!Array.isArray(state.memos) || state.memos.length === 0) {
+      state.memos = [createBlankMemo("See's Candies Practice Memo")];
+      Object.assign(state.memos[0], EXAMPLE_MEMOS.sees);
+      saveMemos();
+    }
+    let found = state.memos.find((m) => m.id === state.activeMemoId);
+    if (!found) {
+      found = state.memos[0];
+      state.activeMemoId = found.id;
+    }
+    return found;
+  }
+
+  function computeMemoVerdict(memo) {
+    if (!memo) return { label: "DRAFTING THESIS", cls: "verdict-watch" };
+    if (memo.circle === "too-hard" || memo.mgmtRating === "redflag" || memo.action === "pass") {
+      return { label: "TOO HARD PILE — PASS", cls: "verdict-pass-out" };
+    }
+    const mos = Number(memo.mos) || 0;
+    const hasPremortem = (memo.premortem || "").trim().length >= 25 && (memo.biasNums || []).length >= 1;
+    if (
+      memo.circle === "inside" &&
+      (memo.moatRating === "widening" || memo.moatRating === "durable") &&
+      memo.mgmtRating === "owner" &&
+      mos >= 25 &&
+      hasPremortem &&
+      memo.action === "fat-pitch"
+    ) {
+      return { label: "FAT PITCH — HIGH CONVICTION", cls: "verdict-fat" };
+    }
+    if (memo.circle === "inside" && (memo.moatRating === "widening" || memo.moatRating === "durable")) {
+      return { label: hasPremortem ? "WATCHLIST — WAIT FOR MARGIN OF SAFETY" : "WATCHLIST — COMPLETE PRE-MORTEM", cls: "verdict-watch" };
+    }
+    return { label: "MORE SCUTTLEBUTT NEEDED", cls: "verdict-watch" };
+  }
+
+  function loadExampleMemo(key) {
+    const template = EXAMPLE_MEMOS[key];
+    if (!template) return;
+    const fresh = { ...createBlankMemo(template.company), ...template, biasNums: [...template.biasNums], updatedAt: Date.now() };
+    state.memos.unshift(fresh);
+    state.activeMemoId = fresh.id;
+    saveMemos();
+    renderMemoBuilder();
+    buildUniversalIndex();
+    renderNotebookPanel();
+  }
+
+  function pullWorkshopLabsIntoMemo() {
+    const memo = getActiveMemo();
+    const ni = parseFloat(els.oeNetIncome?.value) || 0;
+    const da = parseFloat(els.oeDa?.value) || 0;
+    const capex = parseFloat(els.oeCapex?.value) || 0;
+    const wc = parseFloat(els.oeWc?.value) || 0;
+    const oe = ni + da - capex - wc;
+    const growth = (parseFloat(els.oeGrowth?.value) || 0) / 100;
+    const disc = Math.max(0.01, (parseFloat(els.oeDiscount?.value) || 10) / 100);
+    const termMult = parseFloat(els.oeTerminal?.value) || 14;
+    const mosPct = parseFloat(els.oeMos?.value) || 30;
+
+    let pvSum = 0;
+    let cur = oe;
+    for (let y = 1; y <= 10; y++) {
+      cur *= 1 + growth;
+      pvSum += cur / Math.pow(1 + disc, y);
+    }
+    const pvTerm = (cur * termMult) / Math.pow(1 + disc, 10);
+    const ivTotal = pvSum + pvTerm;
+    const buyPrice = ivTotal * (1 - mosPct / 100);
+
+    const bbIv = parseFloat(els.bbIv?.value) || 120;
+    const bbPrice = parseFloat(els.bbPrice?.value) || 85;
+    const bbAccretive = bbPrice < bbIv ? "value-accretive (below IV)" : "value-dilutive (above IV)";
+
+    memo.iv = `${fmtMillions(ivTotal)} est. IV (Owner Earnings ${fmtMillions(oe)}/yr)`;
+    memo.price = `${fmtMillions(buyPrice)} target buy cap (${mosPct}% MoS)`;
+    memo.mos = mosPct;
+    const summaryLine = `Imported from Workshop Labs: Owner Earnings = ${fmtMillions(oe)}/yr (NI $${ni}M + D&A $${da}M - CapEx $${capex}M - WC $${wc}M); 10-yr DCF IV = ${fmtMillions(ivTotal)} at ${(disc * 100).toFixed(1)}% hurdle; Target Buy Price (${mosPct}% MoS) = ${fmtMillions(buyPrice)}. Buyback check: $${bbPrice} vs $${bbIv} IV (${bbAccretive}).`;
+    memo.valNotes = memo.valNotes ? `${summaryLine}\n\n${memo.valNotes}` : summaryLine;
+    memo.updatedAt = Date.now();
+    saveMemos();
+    renderMemoBuilder();
+    if (els.memoAutosaveStatus) {
+      els.memoAutosaveStatus.textContent = "Imported Workshop Lab numbers · Saved";
+    }
+  }
+
+  function syncMemoFromInputs() {
+    const memo = getActiveMemo();
+    memo.company = els.memoCompany ? els.memoCompany.value : memo.company;
+    memo.ticker = els.memoTicker ? els.memoTicker.value : memo.ticker;
+    memo.circle = els.memoCircle ? els.memoCircle.value : memo.circle;
+    memo.model = els.memoModel ? els.memoModel.value : memo.model;
+    memo.moatRating = els.memoMoatRating ? els.memoMoatRating.value : memo.moatRating;
+    memo.moatSource = els.memoMoatSource ? els.memoMoatSource.value : memo.moatSource;
+    memo.moatNotes = els.memoMoatNotes ? els.memoMoatNotes.value : memo.moatNotes;
+    memo.price = els.memoPrice ? els.memoPrice.value : memo.price;
+    memo.iv = els.memoIv ? els.memoIv.value : memo.iv;
+    memo.mos = els.memoMos ? Number(els.memoMos.value) || 0 : memo.mos;
+    memo.valNotes = els.memoValNotes ? els.memoValNotes.value : memo.valNotes;
+    memo.mgmtRating = els.memoMgmtRating ? els.memoMgmtRating.value : memo.mgmtRating;
+    memo.action = els.memoAction ? els.memoAction.value : memo.action;
+    memo.mgmtNotes = els.memoMgmtNotes ? els.memoMgmtNotes.value : memo.mgmtNotes;
+    memo.premortem = els.memoPremortem ? els.memoPremortem.value : memo.premortem;
+    memo.updatedAt = Date.now();
+    saveMemos();
+
+    // Update dropdown label & verdict badge live without re-rendering focused input
+    if (els.memoSelect) {
+      const activeOpt = els.memoSelect.querySelector(`option[value="${CSS.escape(memo.id)}"]`);
+      if (activeOpt) {
+        activeOpt.textContent = `${(memo.company || "Untitled Company").trim()}${memo.ticker ? ` (${memo.ticker})` : ""}`;
+      }
+    }
+    const verdict = computeMemoVerdict(memo);
+    if (els.memoVerdictBadge) {
+      els.memoVerdictBadge.textContent = verdict.label;
+      els.memoVerdictBadge.className = `memo-verdict-badge ${verdict.cls}`;
+    }
+    if (els.memoAutosaveStatus) {
+      els.memoAutosaveStatus.textContent = "Auto-saved locally";
+    }
+    renderNotebookPanel();
+  }
+
+  function renderMemoBuilder() {
+    if (!els.memoSelect || !els.memoCompany) return;
+    const memo = getActiveMemo();
+
+    // Populate draft selector
+    els.memoSelect.innerHTML = state.memos
+      .map((m) => {
+        const label = `${(m.company || "Untitled Company").trim()}${m.ticker ? ` (${m.ticker})` : ""}`;
+        return `<option value="${escapeHtml(m.id)}" ${m.id === memo.id ? "selected" : ""}>${escapeHtml(label)}</option>`;
+      })
+      .join("");
+
+    // Hydrate fields
+    els.memoCompany.value = memo.company || "";
+    if (els.memoTicker) els.memoTicker.value = memo.ticker || "";
+    if (els.memoCircle) els.memoCircle.value = memo.circle || "inside";
+    if (els.memoModel) els.memoModel.value = memo.model || "";
+    if (els.memoMoatRating) els.memoMoatRating.value = memo.moatRating || "durable";
+    if (els.memoMoatSource) els.memoMoatSource.value = memo.moatSource || "Brand & Pricing Power";
+    if (els.memoMoatNotes) els.memoMoatNotes.value = memo.moatNotes || "";
+    if (els.memoPrice) els.memoPrice.value = memo.price || "";
+    if (els.memoIv) els.memoIv.value = memo.iv || "";
+    if (els.memoMos) els.memoMos.value = String(memo.mos ?? 30);
+    if (els.memoValNotes) els.memoValNotes.value = memo.valNotes || "";
+    if (els.memoMgmtRating) els.memoMgmtRating.value = memo.mgmtRating || "owner";
+    if (els.memoAction) els.memoAction.value = memo.action || "watchlist";
+    if (els.memoMgmtNotes) els.memoMgmtNotes.value = memo.mgmtNotes || "";
+    if (els.memoPremortem) els.memoPremortem.value = memo.premortem || "";
+
+    // Verdict badge
+    const verdict = computeMemoVerdict(memo);
+    if (els.memoVerdictBadge) {
+      els.memoVerdictBadge.textContent = verdict.label;
+      els.memoVerdictBadge.className = `memo-verdict-badge ${verdict.cls}`;
+    }
+
+    // Munger 25-Bias Pre-Mortem Picker (up to 3 flagged)
+    const selectedNums = new Set(Array.isArray(memo.biasNums) ? memo.biasNums : []);
+    if (els.memoBiasCounter) {
+      els.memoBiasCounter.textContent = `${selectedNums.size} / 3 risk biases flagged`;
+    }
+    if (els.memoBiasPicker) {
+      els.memoBiasPicker.innerHTML = MISJUDGMENT_25.map((b) => {
+        const on = selectedNums.has(b.num);
+        return `
+          <button
+            type="button"
+            class="memo-bias-btn ${on ? "active" : ""}"
+            data-memo-bias="${b.num}"
+            aria-pressed="${on}"
+            title="${escapeHtml(b.investingTrap)}"
+          >
+            #${String(b.num).padStart(2, "0")} ${escapeHtml(b.name.replace(/ Tendency$/i, ""))}
+          </button>
+        `;
+      }).join("");
+
+      els.memoBiasPicker.querySelectorAll("[data-memo-bias]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const num = Number(btn.dataset.memoBias);
+          const list = Array.isArray(memo.biasNums) ? [...memo.biasNums] : [];
+          const idx = list.indexOf(num);
+          if (idx >= 0) {
+            list.splice(idx, 1);
+          } else {
+            if (list.length >= 3) list.shift();
+            list.push(num);
+          }
+          memo.biasNums = list;
+          memo.updatedAt = Date.now();
+          saveMemos();
+          renderMemoBuilder();
+        });
+      });
+    }
+  }
+
+  function exportActiveMemoMarkdown() {
+    const memo = getActiveMemo();
+    const verdict = computeMemoVerdict(memo);
+    const dateStr = new Date().toISOString().slice(0, 10);
+    const slug = (memo.company || "company")
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-|-$/g, "") || "memo";
+    const biases = (memo.biasNums || [])
+      .map((n) => MISJUDGMENT_25.find((b) => b.num === n))
+      .filter(Boolean)
+      .map((b) => `- **#${String(b.num).padStart(2, "0")} ${b.name}** — _Antidote:_ ${b.antidote}`);
+
+    const lines = [
+      `# Omaha Investment Committee Memo — ${memo.company || "Untitled Company"}`,
+      ``,
+      `- **Ticker / Market:** ${memo.ticker || "—"}`,
+      `- **Date:** ${dateStr}`,
+      `- **Committee Verdict:** ${verdict.label}`,
+      `- **Circle of Competence:** ${memo.circle}`,
+      `- **Moat Durability:** ${memo.moatRating} (${memo.moatSource})`,
+      `- **Estimated Margin of Safety:** ${memo.mos}%`,
+      ``,
+      `## 1. Circle of Competence & Business Model`,
+      memo.model || "_Not yet documented._",
+      ``,
+      `## 2. Economic Moat & Pricing Power`,
+      memo.moatNotes || "_Not yet documented._",
+      ``,
+      `## 3. Owner Earnings, Valuation & Buybacks`,
+      `- **Current Price / Cap:** ${memo.price || "—"}`,
+      `- **Conservative Intrinsic Value:** ${memo.iv || "—"}`,
+      ``,
+      memo.valNotes || "_Not yet documented._",
+      ``,
+      `## 4. Management Integrity & Capital Allocation`,
+      `- **Stewardship:** ${memo.mgmtRating} · **Action Plan:** ${memo.action}`,
+      ``,
+      memo.mgmtNotes || "_Not yet documented._",
+      ``,
+      `## 5. Munger Inversion & 25-Bias Pre-Mortem`,
+      ...(biases.length > 0 ? biases : ["_No Munger tendencies flagged yet._"]),
+      ``,
+      `### Bear Case ("How Could This Permanently Lose Money?")`,
+      memo.premortem || "_Not yet documented._",
+      ``,
+      `---`,
+      `_Drafted in The Buffett & Munger Archive (Educational use only — not financial advice)._`
+    ];
+
+    triggerFileDownload(`omaha-memo-${slug}-${dateStr}.md`, lines.join("\n") + "\n", "text/markdown;charset=utf-8");
+    if (els.memoAutosaveStatus) {
+      els.memoAutosaveStatus.textContent = "Exported Markdown memo (.md)";
+    }
+  }
+
+  /* ========================================================================
      Global Universal Command Palette (Cmd/Ctrl + K)
      ======================================================================== */
   let UNIVERSAL_INDEX = [];
@@ -5784,11 +6436,12 @@
       { id: "owner-earnings", title: "Owner Earnings & Intrinsic Value Estimator", sub: "1986 Appendix equation + See's, Coke & Textiles archetypes" },
       { id: "compounding", title: "Compounding & Gotrocks Fee Drag Visualizer", sub: "Dual-curve SVG comparing 0.05% ownership vs Wall Street fee drag" },
       { id: "checklist", title: "4-Filter Buffett & Munger Business Checklist", sub: "12 interactive checks yielding Fat Pitch, Watchlist, or Too Hard verdict" },
-      { id: "track-record", title: "Official 61-Year Berkshire vs. S&P 500 Track Record", sub: "1965–2025 annual returns (19.7% vs 10.5% CAGR) + Core Four equities" },
+      { id: "track-record", title: "70-Year Buffett Track Record (1957–1969 Partnership & 1965–2025 Berkshire)", sub: "BPL 29.5% gross / 23.8% net vs Dow 7.4% + Berkshire 19.7% vs S&P 10.5%" },
       { id: "empire", title: "Berkshire Empire: Insurance Float & 36 Subsidiaries", sub: "$19M → $176B float compounding, FY 2025 segments & operating atlas" },
       { id: "flashcards", title: `Mental Models & Omaha Mastery Flashcards (${FLASHCARD_BANK.length} Cards)`, sub: "Interactive flashcards & 4-option active-recall quiz across biases, glossary, cases & maxims" },
       { id: "compare", title: "Side-by-Side Comparison Lens (Cases · Disciples · Regimes)", sub: "Compare any two case studies, superinvestors, or historical market regimes head-to-head" },
-      { id: "buybacks", title: "Share Repurchase & Look-Through Earnings Lab", sub: "1984 / 1991 / 2022 Buffett buyback accretion math, IV impact & retained-earnings tax deferral" }
+      { id: "buybacks", title: "Share Repurchase & Look-Through Earnings Lab", sub: "1984 / 1991 / 2022 Buffett buyback accretion math, IV impact & retained-earnings tax deferral" },
+      { id: "memo", title: "Omaha Investment Memo Builder (With Munger Pre-Mortem)", sub: "Draft structured 5-part Berkshire company memos, pull valuation labs, export Markdown or Print" }
     ];
     workshopTools.forEach((tool) => {
       idx.push({
@@ -5797,11 +6450,52 @@
         badge: "WORKSHOP TOOL",
         title: tool.title,
         subtitle: tool.sub,
-        keywords: `${tool.title} ${tool.sub} calculator workshop tool quiz flashcards compare buybacks repurchase look-through`,
-        featured: ["track-record", "empire", "flashcards", "buybacks"].includes(tool.id),
+        keywords: `${tool.title} ${tool.sub} calculator workshop tool quiz flashcards compare buybacks partnership memo pre-mortem`,
+        featured: ["track-record", "empire", "flashcards", "memo"].includes(tool.id),
         action: () => {
           setActiveSection("workshop");
           setWorkshopTool(tool.id);
+        }
+      });
+    });
+
+    idx.push({
+      id: "tool:partnership-era",
+      scope: "case",
+      badge: "1957–1969 RECORD",
+      title: "Buffett Partnership Ltd. Annual Track Record (1957–1969)",
+      subtitle: "29.5% gross / 23.8% net vs 7.4% Dow · Zero losing years · Generals, Workouts & Controls",
+      keywords: "partnership bpl 1957 1969 track record generals workouts controls sanborn dempster dow",
+      featured: true,
+      action: () => {
+        state.trackDataset = "partnership";
+        if (els.trDatasetToggle) {
+          els.trDatasetToggle.querySelectorAll("[data-tr-dataset]").forEach((b) => {
+            b.classList.toggle("active", b.dataset.trDataset === "partnership");
+          });
+        }
+        if (els.trEraPills) els.trEraPills.hidden = true;
+        setActiveSection("workshop");
+        setWorkshopTool("track-record");
+        renderTrackRecord();
+      }
+    });
+
+    (state.memos || []).forEach((memo) => {
+      if (!memo || !memo.company) return;
+      idx.push({
+        id: `memo:${memo.id}`,
+        scope: "case",
+        badge: "SAVED MEMO",
+        title: `Memo: ${memo.company}${memo.ticker ? ` (${memo.ticker})` : ""}`,
+        subtitle: `${memo.moatSource || "Investment Thesis"} · MoS ${memo.mos || 0}%`,
+        keywords: `${memo.company} ${memo.ticker || ""} ${memo.model || ""} ${memo.moatNotes || ""} investment memo`,
+        featured: false,
+        action: () => {
+          state.activeMemoId = memo.id;
+          setActiveSection("workshop");
+          setWorkshopTool("memo");
+          renderMemoBuilder();
         }
       });
     });
@@ -6472,7 +7166,22 @@
       btn.addEventListener("click", () => applyChecklistPreset(btn.dataset.chkPreset));
     });
 
-    // 61-Yr Track Record Controls
+    // 70-Yr Track Record Controls (Berkshire 1965–2025 + Partnership 1957–1969)
+    if (els.trDatasetToggle) {
+      els.trDatasetToggle.querySelectorAll("[data-tr-dataset]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.trackDataset = btn.dataset.trDataset === "partnership" ? "partnership" : "berkshire";
+          els.trDatasetToggle.querySelectorAll("[data-tr-dataset]").forEach((b) => {
+            b.classList.toggle("active", b === btn);
+          });
+          if (els.trEraPills) {
+            els.trEraPills.hidden = state.trackDataset === "partnership";
+          }
+          renderTrackRecord();
+        });
+      });
+    }
+
     if (els.trEraPills) {
       els.trEraPills.querySelectorAll("[data-tr-era]").forEach((btn) => {
         btn.addEventListener("click", () => {
@@ -6508,6 +7217,87 @@
         });
       });
     }
+
+    // Unified Omaha Investment Memo Builder (Workshop Tab 9)
+    if (els.memoSelect) {
+      els.memoSelect.addEventListener("change", () => {
+        state.activeMemoId = els.memoSelect.value;
+        renderMemoBuilder();
+      });
+    }
+    if (els.memoNewBtn) {
+      els.memoNewBtn.addEventListener("click", () => {
+        const draft = createBlankMemo("New Company Thesis");
+        state.memos.unshift(draft);
+        state.activeMemoId = draft.id;
+        saveMemos();
+        renderMemoBuilder();
+        buildUniversalIndex();
+        renderNotebookPanel();
+        if (els.memoCompany) {
+          els.memoCompany.focus();
+          els.memoCompany.select();
+        }
+      });
+    }
+    if (els.memoLoadSeesBtn) {
+      els.memoLoadSeesBtn.addEventListener("click", () => loadExampleMemo("sees"));
+    }
+    if (els.memoLoadAppleBtn) {
+      els.memoLoadAppleBtn.addEventListener("click", () => loadExampleMemo("apple"));
+    }
+    if (els.memoDeleteBtn) {
+      els.memoDeleteBtn.addEventListener("click", () => {
+        if (state.memos.length <= 1) {
+          state.memos = [createBlankMemo("Untitled Company")];
+        } else {
+          state.memos = state.memos.filter((m) => m.id !== state.activeMemoId);
+        }
+        state.activeMemoId = state.memos[0].id;
+        saveMemos();
+        renderMemoBuilder();
+        buildUniversalIndex();
+        renderNotebookPanel();
+      });
+    }
+    if (els.memoExportBtn) {
+      els.memoExportBtn.addEventListener("click", exportActiveMemoMarkdown);
+    }
+    if (els.memoPrintBtn) {
+      els.memoPrintBtn.addEventListener("click", () => {
+        document.body.classList.add("printing-memo");
+        const cleanup = () => document.body.classList.remove("printing-memo");
+        window.addEventListener("afterprint", cleanup, { once: true });
+        window.print();
+        setTimeout(cleanup, 1500);
+      });
+    }
+    if (els.memoPullLabsBtn) {
+      els.memoPullLabsBtn.addEventListener("click", pullWorkshopLabsIntoMemo);
+    }
+    const memoFieldIds = [
+      "memoCompany",
+      "memoTicker",
+      "memoCircle",
+      "memoModel",
+      "memoMoatRating",
+      "memoMoatSource",
+      "memoMoatNotes",
+      "memoPrice",
+      "memoIv",
+      "memoMos",
+      "memoValNotes",
+      "memoMgmtRating",
+      "memoAction",
+      "memoMgmtNotes",
+      "memoPremortem"
+    ];
+    memoFieldIds.forEach((k) => {
+      const el = els[k];
+      if (!el) return;
+      const evt = el.tagName === "SELECT" ? "change" : "input";
+      el.addEventListener(evt, syncMemoFromInputs);
+    });
 
     // Berkshire Empire & Insurance Float Controls (Workshop Tab 5)
     if (els.empireSectorPills) {
@@ -6934,6 +7724,7 @@
     renderFlashcards();
     renderCompareLens();
     renderBuybackLab();
+    renderMemoBuilder();
     renderCaseStudies();
     renderSimulator();
     renderMisjudgmentAtlas();
