@@ -18,6 +18,10 @@
   const PERFORMANCE = window.ARCHIVE_PERFORMANCE || [];
   const PERF_META = window.ARCHIVE_PERFORMANCE_META || {};
   const CORE_HOLDINGS_2025 = window.ARCHIVE_CORE_HOLDINGS_2025 || [];
+  const EMPIRE_META = window.ARCHIVE_EMPIRE_META || {};
+  const FLOAT_HISTORY = window.ARCHIVE_FLOAT_HISTORY || [];
+  const SEGMENTS_2025 = window.ARCHIVE_SEGMENTS_2025 || [];
+  const SUBSIDIARIES = window.ARCHIVE_SUBSIDIARIES || [];
 
   const STORAGE_BOOKMARKS = "bm_archive_bookmarks_v1";
   const STORAGE_THEME = "bm_archive_theme_v1";
@@ -77,12 +81,23 @@
     trackEra: "all", // "all" | "1965-1979" | "1980-1994" | "1995-2009" | "2010-2025"
     trackScale: "log", // "log" | "linear"
     trackStake: 10000, // 1000 | 10000
+    empireSector: "all",
+    empireScale: "linear", // "linear" | "log"
+    empireMetric: "earnings", // "earnings" | "revenue"
+    empireSearchQuery: "",
     concordanceMode: "maxims",
     spotlightMaximIdx: 0,
     maximAuthorFilter: "all",
     maximSearchQuery: "",
     glossaryCatFilter: "all",
     glossarySearchQuery: "",
+
+    // Global Command Palette
+    cmdOpen: false,
+    cmdQuery: "",
+    cmdScope: "all",
+    cmdActiveIdx: 0,
+    cmdMatches: [],
 
     // Buffett TV state
     tvChannel: "all", // "all" | "agm" | "charlie" | "lectures" | "documentaries"
@@ -170,6 +185,7 @@
 
     // Study Paths, Case Studies & 25 Tendencies
     studyOverallPill: document.getElementById("study-overall-pill"),
+    printSyllabusBtn: document.getElementById("print-syllabus-btn"),
     studyTrackTabs: document.getElementById("study-track-tabs"),
     studyStage: document.getElementById("study-stage"),
     caseFilterTabs: document.getElementById("case-filter-tabs"),
@@ -184,10 +200,18 @@
     toolCompounding: document.getElementById("tool-compounding"),
     toolChecklist: document.getElementById("tool-checklist"),
     toolTrackRecord: document.getElementById("tool-track-record"),
+    toolEmpire: document.getElementById("tool-empire"),
     trEraPills: document.getElementById("tr-era-pills"),
     trScaleToggle: document.getElementById("tr-scale-toggle"),
     trStakeToggle: document.getElementById("tr-stake-toggle"),
     trackRecordStage: document.getElementById("track-record-stage"),
+    empireSectorPills: document.getElementById("empire-sector-pills"),
+    empireScaleToggle: document.getElementById("empire-scale-toggle"),
+    empireMetricToggle: document.getElementById("empire-metric-toggle"),
+    empireOverviewStage: document.getElementById("empire-overview-stage"),
+    empireSubsCount: document.getElementById("empire-subs-count"),
+    empireSearch: document.getElementById("empire-search"),
+    empireSubsGrid: document.getElementById("empire-subs-grid"),
     oeNetIncome: document.getElementById("oe-net-income"),
     oeDa: document.getElementById("oe-da"),
     oeCapex: document.getElementById("oe-capex"),
@@ -245,11 +269,21 @@
     studyNotesInput: document.getElementById("study-notes-input"),
     studyNotesStatus: document.getElementById("study-notes-status"),
     exportMdBtn: document.getElementById("export-md-btn"),
+    deskPrintBtn: document.getElementById("desk-print-btn"),
     exportJsonBtn: document.getElementById("export-json-btn"),
     importJsonBtn: document.getElementById("import-json-btn"),
     importJsonInput: document.getElementById("import-json-input"),
     deskStatusMsg: document.getElementById("desk-status-msg"),
-    clearBookmarksBtn: document.getElementById("clear-bookmarks-btn")
+    clearBookmarksBtn: document.getElementById("clear-bookmarks-btn"),
+
+    // Global Command Palette
+    cmdBackdrop: document.getElementById("cmd-backdrop"),
+    cmdModal: document.getElementById("cmd-modal"),
+    cmdInput: document.getElementById("cmd-input"),
+    cmdCloseBtn: document.getElementById("cmd-close-btn"),
+    cmdScopes: document.getElementById("cmd-scopes"),
+    cmdResults: document.getElementById("cmd-results"),
+    cmdCount: document.getElementById("cmd-count")
   };
 
   /* ========================================================================
@@ -494,7 +528,7 @@
     }
 
     const toolParam = params.get("tool");
-    if (toolParam && ["owner-earnings", "compounding", "checklist", "track-record"].includes(toolParam)) {
+    if (toolParam && ["owner-earnings", "compounding", "checklist", "track-record", "empire"].includes(toolParam)) {
       setWorkshopTool(toolParam);
       const ws = document.getElementById("workshop");
       if (ws) ws.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -552,6 +586,7 @@
     rebuildTvQueue(true);
     renderCatalog();
     renderTrackRecord();
+    renderBerkshireEmpire();
     renderCaseStudies();
     renderMaxims();
     renderGlossary();
@@ -1784,6 +1819,7 @@
     if (els.toolCompounding) els.toolCompounding.hidden = toolName !== "compounding";
     if (els.toolChecklist) els.toolChecklist.hidden = toolName !== "checklist";
     if (els.toolTrackRecord) els.toolTrackRecord.hidden = toolName !== "track-record";
+    if (els.toolEmpire) els.toolEmpire.hidden = toolName !== "empire";
     if (els.workshopTabs) {
       els.workshopTabs.querySelectorAll(".filter-tab").forEach((btn) => {
         const active = btn.dataset.tool === toolName;
@@ -2349,6 +2385,744 @@
   }
 
   /* ========================================================================
+     Workshop Tab 5: Berkshire Empire, Insurance Float & Subsidiaries Atlas
+     ======================================================================== */
+  function fmtFloatMillions(m) {
+    if (!Number.isFinite(m)) return "$0M";
+    if (m >= 1000) {
+      const b = m / 1000;
+      const formatted = b >= 100 ? b.toFixed(0) : b.toFixed(1).replace(/\.0$/, "");
+      return `$${formatted}B`;
+    }
+    return `$${Math.round(m)}M`;
+  }
+
+  function renderEmpireOverview() {
+    if (!els.empireOverviewStage || FLOAT_HISTORY.length === 0) return;
+
+    const useLog = state.empireScale === "log";
+    const byRev = state.empireMetric === "revenue";
+
+    // Build SVG Insurance Float Growth Chart (1967–2025, true calendar-year X axis)
+    const W = 540;
+    const H = 235;
+    const padL = 56;
+    const padR = 18;
+    const padT = 20;
+    const padB = 28;
+    const plotW = W - padL - padR;
+    const plotH = H - padT - padB;
+
+    const minYear = FLOAT_HISTORY[0].year; // 1967
+    const maxYear = FLOAT_HISTORY[FLOAT_HISTORY.length - 1].year; // 2025
+    const maxFloat = 185000; // $185B ceiling for linear headroom
+    const minLog = Math.log10(15);
+    const maxLog = Math.log10(220000);
+
+    const toX = (yr) => padL + ((yr - minYear) / Math.max(1, maxYear - minYear)) * plotW;
+    const toY = (m) => {
+      if (useLog) {
+        const frac = (Math.log10(Math.max(m, 15)) - minLog) / (maxLog - minLog);
+        return padT + plotH - frac * plotH;
+      }
+      const frac = Math.min(1, m / maxFloat);
+      return padT + plotH - frac * plotH;
+    };
+
+    const linePath = FLOAT_HISTORY.map(
+      (pt, idx) => `${idx === 0 ? "M" : "L"}${toX(pt.year).toFixed(1)},${toY(pt.floatMillions).toFixed(1)}`
+    ).join(" ");
+    const baselineY = (padT + plotH).toFixed(1);
+    const areaPath = `${linePath} L${toX(maxYear).toFixed(1)},${baselineY} L${toX(minYear).toFixed(1)},${baselineY} Z`;
+
+    const yTickValues = useLog ? [20, 200, 2000, 20000, 176000] : [0, 60000, 120000, 180000];
+    const yTicksSvg = yTickValues
+      .map((val) => {
+        const yPos = toY(useLog ? val : val).toFixed(1);
+        const label = val === 0 ? "$0" : fmtFloatMillions(val);
+        return `
+          <line x1="${padL}" y1="${yPos}" x2="${W - padR}" y2="${yPos}" stroke="var(--border-hairline)" stroke-dasharray="3 3" stroke-width="1" />
+          <text x="${padL - 8}" y="${(Number(yPos) + 3.5).toFixed(1)}" text-anchor="end" font-size="9.5" fill="var(--ink-muted)" font-family="IBM Plex Mono, monospace">${escapeHtml(label)}</text>
+        `;
+      })
+      .join("");
+
+    const pointsSvg = FLOAT_HISTORY.map((pt) => {
+      const cx = toX(pt.year).toFixed(1);
+      const cy = toY(pt.floatMillions).toFixed(1);
+      const isMatch = state.selectedYear !== null && pt.year === state.selectedYear;
+      return `<circle cx="${cx}" cy="${cy}" r="${isMatch ? 5 : 3}" fill="${isMatch ? "var(--accent-brass)" : "var(--accent-primary)"}" stroke="var(--bg-surface)" stroke-width="1.4"><title>${pt.year}: ${fmtFloatMillions(pt.floatMillions)} — ${escapeHtml(pt.milestone)}</title></circle>`;
+    }).join("");
+
+    let yearGuideSvg = "";
+    if (state.selectedYear !== null && state.selectedYear >= minYear && state.selectedYear <= maxYear) {
+      const gx = toX(state.selectedYear).toFixed(1);
+      yearGuideSvg = `<line x1="${gx}" y1="${padT}" x2="${gx}" y2="${baselineY}" stroke="var(--accent-brass)" stroke-width="1.4" stroke-dasharray="3 3" />`;
+    }
+
+    // Highlight milestone chips below float SVG
+    const keyMilestoneYears = [1967, 1990, 2000, 2015, 2022, 2025];
+    const milestoneChipsHtml = FLOAT_HISTORY.filter((pt) => keyMilestoneYears.includes(pt.year))
+      .map((pt) => {
+        const isMatch = state.selectedYear === pt.year;
+        return `
+          <button type="button" class="empire-float-chip ${isMatch ? "year-match" : ""}" data-emp-year="${pt.year}" title="${escapeHtml(pt.milestone)}">
+            <strong>${pt.year}</strong> &middot; ${fmtFloatMillions(pt.floatMillions)}
+          </button>
+        `;
+      })
+      .join("");
+
+    // 2025 Operating Segments horizontal bar breakdown
+    const sortedSegments = SEGMENTS_2025.slice().sort((a, b) =>
+      byRev ? b.revenueMillions - a.revenueMillions : b.preTaxEarningsMillions - a.preTaxEarningsMillions
+    );
+    const totalMetric = sortedSegments.reduce(
+      (sum, s) => sum + (byRev ? s.revenueMillions : s.preTaxEarningsMillions),
+      0
+    );
+    const maxMetric = Math.max(
+      1,
+      ...sortedSegments.map((s) => (byRev ? s.revenueMillions : s.preTaxEarningsMillions))
+    );
+
+    const segmentsHtml = sortedSegments
+      .map((seg) => {
+        const val = byRev ? seg.revenueMillions : seg.preTaxEarningsMillions;
+        const pctWidth = Math.max(3, Math.round((val / maxMetric) * 100));
+        const sharePct = ((val / Math.max(1, totalMetric)) * 100).toFixed(1);
+        const marginPct = ((seg.preTaxEarningsMillions / Math.max(1, seg.revenueMillions)) * 100).toFixed(1);
+        return `
+          <div class="empire-seg-row">
+            <div class="empire-seg-top">
+              <span class="empire-seg-name">${escapeHtml(seg.name)}</span>
+              <span class="empire-seg-val">
+                <strong>${fmtMillions(val)}</strong>
+                <span class="tr-card-sub">(${sharePct}% share &middot; ${marginPct}% pre-tax margin)</span>
+              </span>
+            </div>
+            <div class="empire-bar-track">
+              <div class="empire-bar-fill ${byRev ? "empire-rev-fill" : ""}" style="width:${pctWidth}%"></div>
+            </div>
+            <p class="empire-seg-highlight">${escapeHtml(seg.highlight)}</p>
+          </div>
+        `;
+      })
+      .join("");
+
+    els.empireOverviewStage.innerHTML = `
+      <div class="tr-kpi-grid">
+        <div class="kpi-box highlight">
+          <span class="kpi-label">2025 Insurance Float</span>
+          <span class="kpi-value">$${EMPIRE_META.float2025Billions || 176}B</span>
+          <span class="kpi-sub">${(EMPIRE_META.floatMultiple || 9263).toLocaleString("en-US")}&times; since 1967 ($19M) &middot; ${EMPIRE_META.combinedRatio2025 || 87.1}% combined ratio</span>
+        </div>
+        <div class="kpi-box">
+          <span class="kpi-label">FY 2025 Total Revenue</span>
+          <span class="kpi-value">$${((EMPIRE_META.totalRevenue2025Millions || 368372) / 1000).toFixed(1)}B</span>
+          <span class="kpi-sub">7 operating engines &middot; ~${(EMPIRE_META.globalEmployees || 387800).toLocaleString("en-US")} employees</span>
+        </div>
+        <div class="kpi-box highlight">
+          <span class="kpi-label">FY 2025 Operating Earnings</span>
+          <span class="kpi-value">$${EMPIRE_META.afterTaxOperatingEarningsBillions || 44.5}B</span>
+          <span class="kpi-sub">After-tax ($${((EMPIRE_META.totalPreTaxSegmentEarningsMillions || 51714) / 1000).toFixed(1)}B segment pre-tax) &middot; $${EMPIRE_META.operatingCashFlowBillions || 46}B OCF</span>
+        </div>
+        <div class="kpi-box">
+          <span class="kpi-label">Fortress Liquidity &amp; Surplus</span>
+          <span class="kpi-value">&gt;$${EMPIRE_META.cashAndTreasuriesBillions || 370}B</span>
+          <span class="kpi-sub">Cash &amp; U.S. Treasuries &middot; $${EMPIRE_META.statutorySurplusBillions || 333}B statutory surplus</span>
+        </div>
+      </div>
+
+      <div class="tr-split">
+        <div class="tr-chart-card">
+          <div class="tr-card-head">
+            <h3 class="tr-card-title">Insurance Float Engine (1967&ndash;2025)</h3>
+            <span class="tr-card-sub">${useLog ? "Logarithmic scale" : "Linear scale"} &middot; Cost-free capital</span>
+          </div>
+          <svg class="tr-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Berkshire Hathaway insurance float growth from $19M in 1967 to $176B in 2025">
+            ${yTicksSvg}
+            <line x1="${padL}" y1="${baselineY}" x2="${W - padR}" y2="${baselineY}" stroke="var(--border-strong)" stroke-width="1" />
+            <path d="${areaPath}" fill="var(--accent-primary-soft)" />
+            <path d="${linePath}" fill="none" stroke="var(--accent-primary)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+            ${yearGuideSvg}
+            ${pointsSvg}
+            <text x="${padL}" y="${H - 7}" font-size="10" fill="var(--ink-muted)" font-family="IBM Plex Mono, monospace">1967</text>
+            <text x="${toX(1990).toFixed(1)}" y="${H - 7}" text-anchor="middle" font-size="10" fill="var(--ink-muted)" font-family="IBM Plex Mono, monospace">1990</text>
+            <text x="${toX(2005).toFixed(1)}" y="${H - 7}" text-anchor="middle" font-size="10" fill="var(--ink-muted)" font-family="IBM Plex Mono, monospace">2005</text>
+            <text x="${W - padR}" y="${H - 7}" text-anchor="end" font-size="10" fill="var(--ink-muted)" font-family="IBM Plex Mono, monospace">2025</text>
+          </svg>
+          <div class="empire-float-chips">${milestoneChipsHtml}</div>
+          <p class="workshop-footnote" style="margin-top:10px;">
+            ${escapeHtml(EMPIRE_META.footnote || "")}
+            <a href="${escapeHtml(EMPIRE_META.letterUrl || "#")}" target="_blank" rel="noopener noreferrer">2025 Shareholder Letter PDF &#8599;</a>
+          </p>
+        </div>
+
+        <div class="tr-ledger-card">
+          <div class="tr-card-head">
+            <h3 class="tr-card-title">FY 2025 Operating Engines (${byRev ? "Revenue" : "Pre-Tax Earnings"})</h3>
+            <span class="tr-card-sub">Total: ${fmtMillions(totalMetric)} across 7 segments</span>
+          </div>
+          <div class="empire-seg-list">${segmentsHtml}</div>
+        </div>
+      </div>
+    `;
+
+    els.empireOverviewStage.querySelectorAll("[data-emp-year]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const yr = Number(btn.dataset.empYear);
+        if (yr) jumpToYearFromCard(yr);
+      });
+    });
+  }
+
+  function renderEmpireSubsidiaries() {
+    if (!els.empireSubsGrid || SUBSIDIARIES.length === 0) return;
+
+    const q = state.empireSearchQuery.trim().toLowerCase();
+    const filtered = SUBSIDIARIES.filter((sub) => {
+      if (state.empireSector !== "all" && sub.sector !== state.empireSector) return false;
+      if (q) {
+        const hay = `${sub.name} ${sub.sector} ${sub.year} ${sub.dealNote} ${sub.moat}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    }).sort((a, b) => a.year - b.year || a.name.localeCompare(b.name));
+
+    if (els.empireSubsCount) {
+      els.empireSubsCount.textContent =
+        filtered.length === SUBSIDIARIES.length
+          ? `${SUBSIDIARIES.length} iconic operating businesses · Click any year to jump rail`
+          : `Showing ${filtered.length} of ${SUBSIDIARIES.length} operating subsidiaries`;
+    }
+
+    if (filtered.length === 0) {
+      els.empireSubsGrid.innerHTML = `
+        <div class="empty-state" style="grid-column: 1 / -1;">
+          <h3>No subsidiaries match "${escapeHtml(state.empireSearchQuery)}"</h3>
+          <p>Try broadening your keyword or selecting All ${SUBSIDIARIES.length} Subsidiaries.</p>
+        </div>
+      `;
+      return;
+    }
+
+    els.empireSubsGrid.innerHTML = filtered
+      .map((sub) => {
+        const isYearMatch = state.selectedYear !== null && sub.year === state.selectedYear;
+        return `
+          <article class="empire-sub-card ${isYearMatch ? "year-match" : ""}">
+            <div>
+              <div class="case-top">
+                <button type="button" class="case-year-btn" data-jump-year="${sub.year}" title="Jump Right-Side Year Scroller to ${sub.year}">
+                  ${sub.year} &middot; Jump Rail &#8599;
+                </button>
+                <span class="case-archetype-tag">${escapeHtml(sub.sector)}</span>
+              </div>
+              <h4 class="empire-sub-name">${escapeHtml(sub.name)}</h4>
+              <p class="empire-sub-deal">${escapeHtml(sub.dealNote)}</p>
+              <p class="empire-sub-moat"><strong>Moat:</strong> ${escapeHtml(sub.moat)}</p>
+            </div>
+            <div class="card-footer">
+              <span class="card-source">Wholly-Owned Subsidiary</span>
+              <a href="${escapeHtml(sub.url)}" target="_blank" rel="noopener noreferrer" class="card-action">
+                Official Site &#8599;
+              </a>
+            </div>
+          </article>
+        `;
+      })
+      .join("");
+
+    els.empireSubsGrid.querySelectorAll("[data-jump-year]").forEach((btn) => {
+      btn.addEventListener("click", () => jumpToYearFromCard(Number(btn.dataset.jumpYear)));
+    });
+  }
+
+  function renderBerkshireEmpire() {
+    renderEmpireOverview();
+    renderEmpireSubsidiaries();
+  }
+
+  /* ========================================================================
+     Global Universal Command Palette (Cmd/Ctrl + K)
+     ======================================================================== */
+  let UNIVERSAL_INDEX = [];
+
+  function jumpToCatalogItem(item) {
+    if (item.youtubeId) {
+      playSpecificVideoOnTv(item);
+      return;
+    }
+    state.selectedYear = null;
+    state.typeFilter = "all";
+    state.authorFilter = "all";
+    state.topicFilter = "all";
+    state.searchQuery = item.title;
+    state.visibleLimit = 18;
+
+    els.globalSearch.value = item.title;
+    els.searchClearBtn.hidden = false;
+    els.typeTabs.querySelectorAll(".filter-tab").forEach((b) => {
+      const active = b.dataset.type === "all";
+      b.classList.toggle("active", active);
+      b.setAttribute("aria-selected", String(active));
+    });
+    els.speakerToggle.querySelectorAll(".seg-btn").forEach((b) => {
+      b.classList.toggle("active", b.dataset.author === "all");
+    });
+    els.topicChips.querySelectorAll(".topic-chip").forEach((b) => {
+      b.classList.toggle("active", b.dataset.topic === "all");
+    });
+    setSelectedYear(null);
+    const sec = document.getElementById("archive-catalog");
+    if (sec) sec.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  function buildUniversalIndex() {
+    const idx = [];
+    const perfByYear = new Map(PERFORMANCE.map((p) => [p.year, p]));
+
+    // 1. Primary Archive Catalog (260 works)
+    CATALOG.forEach((item) => {
+      idx.push({
+        id: `cat:${item.id}`,
+        scope: "catalog",
+        badge: `${(item.type || "work").toUpperCase()} · ${item.year}`,
+        title: item.title,
+        subtitle: `${item.author} · ${item.sourceName}`,
+        keywords: `${item.summary || ""} ${(item.topics || []).join(" ")} ${item.year} ${item.type} ${item.author}`,
+        year: item.year,
+        featured: ["letter-1986", "letter-2025", "vid-brk-agm-1998", "speech-munger-11-misjudgment"].includes(item.id),
+        action: () => jumpToCatalogItem(item)
+      });
+    });
+
+    // 2. Berkshire Operating Subsidiaries (36 businesses)
+    SUBSIDIARIES.forEach((sub) => {
+      idx.push({
+        id: `sub:${sub.id}`,
+        scope: "subsidiary",
+        badge: `SUBSIDIARY · ${sub.year}`,
+        title: sub.name,
+        subtitle: `${sub.sector} · ${sub.dealNote}`,
+        keywords: `${sub.sector} ${sub.moat} ${sub.dealNote} ${sub.year} berkshire empire subsidiary`,
+        year: sub.year,
+        featured: ["sub-sees", "sub-geico", "sub-bnsf", "sub-oxychem"].includes(sub.id),
+        action: () => {
+          setWorkshopTool("empire");
+          state.empireSector = "all";
+          state.empireSearchQuery = sub.name;
+          if (els.empireSearch) els.empireSearch.value = sub.name;
+          if (els.empireSectorPills) {
+            els.empireSectorPills.querySelectorAll("[data-emp-sector]").forEach((b) => {
+              b.classList.toggle("active", b.dataset.empSector === "all");
+            });
+          }
+          renderBerkshireEmpire();
+          const ws = document.getElementById("workshop");
+          if (ws) ws.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+      });
+    });
+
+    // 3. Notable Disciples (33 people) & their 91 works
+    DISCIPLES.forEach((d) => {
+      idx.push({
+        id: `disciple:${d.id}`,
+        scope: "disciple",
+        badge: "DISCIPLE",
+        title: d.name,
+        subtitle: `${d.firm} · ${d.role}`,
+        keywords: `${d.bio || ""} ${d.connection || ""} ${d.firm} ${d.group}`,
+        featured: ["li-lu", "greg-abel", "seth-klarman", "mohnish-pabrai"].includes(d.id),
+        action: () => {
+          state.discipleGroup = "all";
+          state.activeDiscipleId = d.id;
+          state.discipleMediaFilter = "all";
+          if (els.discipleGroupTabs) {
+            els.discipleGroupTabs.querySelectorAll(".filter-tab").forEach((b) => {
+              const active = b.dataset.group === "all";
+              b.classList.toggle("active", active);
+              b.setAttribute("aria-selected", String(active));
+            });
+          }
+          renderDisciples();
+          const sec = document.getElementById("notable-disciples");
+          if (sec) sec.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+      });
+
+      d.works.forEach((w) => {
+        idx.push({
+          id: `dwork:${w.id}`,
+          scope: "disciple",
+          badge: `${d.name.toUpperCase()} · ${w.year}`,
+          title: w.title,
+          subtitle: `${(w.type || "work").toUpperCase()} · ${w.sourceName}`,
+          keywords: `${w.summary || ""} ${d.name} ${d.firm} ${w.year} ${w.type}`,
+          year: w.year,
+          action: () => {
+            if (w.youtubeId) {
+              playSpecificVideoOnTv({ ...w, author: d.name });
+              return;
+            }
+            state.discipleGroup = "all";
+            state.activeDiscipleId = d.id;
+            state.discipleMediaFilter = "all";
+            renderDisciples();
+            const sec = document.getElementById("notable-disciples");
+            if (sec) sec.scrollIntoView({ behavior: "smooth", block: "start" });
+          }
+        });
+      });
+    });
+
+    // 4. Chronological Years (1951–2026 milestones + BRK vs S&P returns)
+    ALL_YEARS_DESC.forEach((yr) => {
+      const meta = yearMetaMap.get(yr);
+      const perf = perfByYear.get(yr);
+      const perfLabel = perf ? `BRK ${fmtPctSigned(perf.brk)} vs S&P ${fmtPctSigned(perf.sp500)}` : "";
+      const desc = [meta?.milestone || perf?.note || `Archive timeline year ${yr}`, perfLabel]
+        .filter(Boolean)
+        .join(" · ");
+      idx.push({
+        id: `year:${yr}`,
+        scope: "year",
+        badge: `YEAR · ${yr}`,
+        title: `${yr} — Archive Timeline & Performance`,
+        subtitle: desc,
+        keywords: `${yr} ${meta?.milestone || ""} ${perf?.note || ""} track record performance`,
+        year: yr,
+        featured: [1965, 1988, 2025].includes(yr),
+        action: () => jumpToYearFromCard(yr)
+      });
+    });
+
+    // 5. Timeless Maxims (36) & Berkshire Glossary (24)
+    MAXIMS.forEach((m) => {
+      idx.push({
+        id: `maxim:${m.id}`,
+        scope: "wisdom",
+        badge: `MAXIM · ${m.year}`,
+        title: `“${m.quote.length > 84 ? m.quote.slice(0, 82) + "…" : m.quote}”`,
+        subtitle: `${m.author} · ${m.theme}`,
+        keywords: `${m.quote} ${m.author} ${m.theme} ${m.context} ${m.year}`,
+        year: m.year,
+        action: () => {
+          state.concordanceMode = "maxims";
+          state.maximAuthorFilter = "all";
+          const snippet = m.quote.split(/\s+/).slice(0, 5).join(" ");
+          state.maximSearchQuery = snippet;
+          if (els.concordanceModeTabs) {
+            els.concordanceModeTabs.querySelectorAll(".filter-tab").forEach((b) => {
+              const active = b.dataset.mode === "maxims";
+              b.classList.toggle("active", active);
+              b.setAttribute("aria-selected", String(active));
+            });
+          }
+          if (els.concordanceMaximsPanel) els.concordanceMaximsPanel.hidden = false;
+          if (els.concordanceGlossaryPanel) els.concordanceGlossaryPanel.hidden = true;
+          if (els.maximAuthorToggle) {
+            els.maximAuthorToggle.querySelectorAll(".seg-btn").forEach((b) => {
+              b.classList.toggle("active", b.dataset.maximAuthor === "all");
+            });
+          }
+          if (els.maximSearch) els.maximSearch.value = snippet;
+          renderMaxims();
+          const sec = document.getElementById("concordance");
+          if (sec) sec.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+      });
+    });
+
+    GLOSSARY.forEach((g) => {
+      idx.push({
+        id: `glossary:${g.id}`,
+        scope: "wisdom",
+        badge: `GLOSSARY · ${g.year}`,
+        title: g.term,
+        subtitle: `${g.category} · ${g.definition}`,
+        keywords: `${g.term} ${g.coinedBy} ${g.category} ${g.definition} ${g.example} ${g.year}`,
+        year: g.year,
+        featured: ["gl-float", "gl-owner-earnings", "gl-mr-market"].includes(g.id),
+        action: () => {
+          state.concordanceMode = "glossary";
+          state.glossaryCatFilter = "all";
+          state.glossarySearchQuery = g.term;
+          if (els.concordanceModeTabs) {
+            els.concordanceModeTabs.querySelectorAll(".filter-tab").forEach((b) => {
+              const active = b.dataset.mode === "glossary";
+              b.classList.toggle("active", active);
+              b.setAttribute("aria-selected", String(active));
+            });
+          }
+          if (els.concordanceMaximsPanel) els.concordanceMaximsPanel.hidden = true;
+          if (els.concordanceGlossaryPanel) els.concordanceGlossaryPanel.hidden = false;
+          if (els.glossaryCatTabs) {
+            els.glossaryCatTabs.querySelectorAll(".filter-tab").forEach((b) => {
+              const active = b.dataset.gcat === "all";
+              b.classList.toggle("active", active);
+              b.setAttribute("aria-selected", String(active));
+            });
+          }
+          if (els.glossarySearch) els.glossarySearch.value = g.term;
+          renderGlossary();
+          const sec = document.getElementById("concordance");
+          if (sec) sec.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+      });
+    });
+
+    // 6. Charlie Munger's 25 Standard Causes of Human Misjudgment
+    MISJUDGMENT_25.forEach((b) => {
+      const numStr = String(b.num).padStart(2, "0");
+      idx.push({
+        id: `bias:${b.num}`,
+        scope: "bias",
+        badge: `TENDENCY #${numStr}`,
+        title: b.name,
+        subtitle: b.definition,
+        keywords: `#${numStr} ${b.num} ${b.name} ${b.definition} ${b.investingTrap} ${b.antidote} munger psychology misjudgment`,
+        featured: b.num === 1 || b.num === 25,
+        action: () => {
+          state.biasCategoryFilter = "all";
+          state.biasSearchQuery = b.name;
+          if (els.biasCategoryTabs) {
+            els.biasCategoryTabs.querySelectorAll(".filter-tab").forEach((btn) => {
+              const active = btn.dataset.category === "all";
+              btn.classList.toggle("active", active);
+              btn.setAttribute("aria-selected", String(active));
+            });
+          }
+          if (els.biasSearch) els.biasSearch.value = b.name;
+          renderMisjudgmentAtlas();
+          const sec = document.getElementById("misjudgment-atlas");
+          if (sec) sec.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+      });
+    });
+
+    // 7. Case Studies (16), Guided Study Tracks (6), & Analytical Workshop Tools (5)
+    CASE_STUDIES.forEach((cs) => {
+      idx.push({
+        id: `case:${cs.id}`,
+        scope: "case",
+        badge: `CASE STUDY · ${cs.year}`,
+        title: cs.company,
+        subtitle: `${cs.archetypeLabel} · ${cs.capitalContext}`,
+        keywords: `${cs.company} ${cs.economics} ${cs.lesson} ${cs.archetypeLabel} ${cs.year}`,
+        year: cs.year,
+        featured: cs.id === "case-coca-cola",
+        action: () => {
+          state.caseArchetypeFilter = "all";
+          if (els.caseFilterTabs) {
+            els.caseFilterTabs.querySelectorAll(".filter-tab").forEach((btn) => {
+              const active = btn.dataset.archetype === "all";
+              btn.classList.toggle("active", active);
+              btn.setAttribute("aria-selected", String(active));
+            });
+          }
+          setSelectedYear(cs.year);
+          renderCaseStudies();
+          const sec = document.getElementById("case-studies");
+          if (sec) sec.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+      });
+    });
+
+    STUDY_PATHS.forEach((tr) => {
+      idx.push({
+        id: `track:${tr.id}`,
+        scope: "case",
+        badge: `STUDY TRACK · ${tr.code}`,
+        title: tr.title,
+        subtitle: `${tr.level} · ${tr.estimatedTime} · ${tr.steps.length} sessions`,
+        keywords: `${tr.title} ${tr.summary} ${tr.level} syllabus curriculum study`,
+        featured: tr.id === "foundations-101",
+        action: () => {
+          state.activeStudyTrackId = tr.id;
+          renderStudyPaths();
+          const sec = document.getElementById("study-paths");
+          if (sec) sec.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+      });
+    });
+
+    const workshopTools = [
+      { id: "owner-earnings", title: "Owner Earnings & Intrinsic Value Estimator", sub: "1986 Appendix equation + See's, Coke & Textiles archetypes" },
+      { id: "compounding", title: "Compounding & Gotrocks Fee Drag Visualizer", sub: "Dual-curve SVG comparing 0.05% ownership vs Wall Street fee drag" },
+      { id: "checklist", title: "4-Filter Buffett & Munger Business Checklist", sub: "12 interactive checks yielding Fat Pitch, Watchlist, or Too Hard verdict" },
+      { id: "track-record", title: "Official 61-Year Berkshire vs. S&P 500 Track Record", sub: "1965–2025 annual returns (19.7% vs 10.5% CAGR) + Core Four equities" },
+      { id: "empire", title: "Berkshire Empire: Insurance Float & 36 Subsidiaries", sub: "$19M → $176B float compounding, FY 2025 segments & operating atlas" }
+    ];
+    workshopTools.forEach((tool) => {
+      idx.push({
+        id: `tool:${tool.id}`,
+        scope: "case",
+        badge: "WORKSHOP TOOL",
+        title: tool.title,
+        subtitle: tool.sub,
+        keywords: `${tool.title} ${tool.sub} calculator workshop tool`,
+        featured: ["track-record", "empire"].includes(tool.id),
+        action: () => {
+          setWorkshopTool(tool.id);
+          const sec = document.getElementById("workshop");
+          if (sec) sec.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+      });
+    });
+
+    UNIVERSAL_INDEX = idx;
+  }
+
+  function scoreCommandEntry(entry, q, tokens) {
+    const titleLow = entry.title.toLowerCase();
+    const subLow = entry.subtitle.toLowerCase();
+    const keyLow = entry.keywords.toLowerCase();
+    const full = `${titleLow} ${subLow} ${keyLow}`;
+
+    for (let i = 0; i < tokens.length; i++) {
+      if (!full.includes(tokens[i])) return -1;
+    }
+
+    let score = 10;
+    if (titleLow === q) score += 150;
+    else if (titleLow.startsWith(q)) score += 95;
+    else if (titleLow.includes(q)) score += 60;
+
+    if (entry.year && String(entry.year) === q) score += 85;
+    if (subLow.includes(q)) score += 25;
+    tokens.forEach((tok) => {
+      if (titleLow.includes(tok)) score += 20;
+    });
+    if (entry.featured) score += 5;
+    return score;
+  }
+
+  function renderCommandPaletteResults() {
+    if (!els.cmdResults || !els.cmdCount) return;
+
+    const scoped =
+      state.cmdScope === "all"
+        ? UNIVERSAL_INDEX
+        : UNIVERSAL_INDEX.filter((e) => e.scope === state.cmdScope);
+
+    const q = state.cmdQuery.trim().toLowerCase();
+    let matches;
+
+    if (!q) {
+      const featured = scoped.filter((e) => e.featured);
+      const rest = scoped.filter((e) => !e.featured);
+      matches = [...featured, ...rest].slice(0, 24);
+    } else {
+      const tokens = q.split(/\s+/).filter(Boolean);
+      matches = scoped
+        .map((entry) => ({ entry, score: scoreCommandEntry(entry, q, tokens) }))
+        .filter((x) => x.score >= 0)
+        .sort((a, b) => b.score - a.score)
+        .slice(0, 36)
+        .map((x) => x.entry);
+    }
+
+    state.cmdMatches = matches;
+    if (state.cmdActiveIdx >= matches.length) state.cmdActiveIdx = 0;
+
+    els.cmdCount.textContent = q
+      ? `${matches.length} ${matches.length === 1 ? "match" : "matches"} across ${UNIVERSAL_INDEX.length} indexed records`
+      : `Quick jump · ${UNIVERSAL_INDEX.length} total indexed records across all collections`;
+
+    if (matches.length === 0) {
+      els.cmdResults.innerHTML = `
+        <div class="cmd-empty">
+          No records match <strong>&ldquo;${escapeHtml(state.cmdQuery)}&rdquo;</strong>. Try another keyword or switch scope to <strong>All</strong>.
+        </div>
+      `;
+      return;
+    }
+
+    els.cmdResults.innerHTML = matches
+      .map((item, idx) => {
+        const isActive = idx === state.cmdActiveIdx;
+        return `
+          <button
+            type="button"
+            class="cmd-item ${isActive ? "active" : ""}"
+            role="option"
+            aria-selected="${isActive}"
+            data-cmd-idx="${idx}"
+          >
+            <div class="cmd-item-main">
+              <span class="cmd-item-badge">${escapeHtml(item.badge)}</span>
+              <span class="cmd-item-title">${escapeHtml(item.title)}</span>
+              <span class="cmd-item-sub">${escapeHtml(item.subtitle)}</span>
+            </div>
+            <span class="cmd-item-enter" aria-hidden="true">&#8629;</span>
+          </button>
+        `;
+      })
+      .join("");
+
+    els.cmdResults.querySelectorAll("[data-cmd-idx]").forEach((btn) => {
+      btn.addEventListener("mouseenter", () => {
+        const nextIdx = Number(btn.dataset.cmdIdx);
+        if (nextIdx !== state.cmdActiveIdx) {
+          state.cmdActiveIdx = nextIdx;
+          updateCommandActiveRow();
+        }
+      });
+      btn.addEventListener("click", () => {
+        executeCommandPaletteItem(Number(btn.dataset.cmdIdx));
+      });
+    });
+  }
+
+  function updateCommandActiveRow() {
+    if (!els.cmdResults) return;
+    els.cmdResults.querySelectorAll("[data-cmd-idx]").forEach((btn) => {
+      const active = Number(btn.dataset.cmdIdx) === state.cmdActiveIdx;
+      btn.classList.toggle("active", active);
+      btn.setAttribute("aria-selected", String(active));
+      if (active) btn.scrollIntoView({ block: "nearest" });
+    });
+  }
+
+  function executeCommandPaletteItem(idx) {
+    const item = state.cmdMatches[idx];
+    if (!item) return;
+    closeCommandPalette();
+    if (typeof item.action === "function") {
+      item.action();
+    }
+  }
+
+  function openCommandPalette() {
+    if (!els.cmdModal || !els.cmdBackdrop) return;
+    closeDrawer();
+    state.cmdOpen = true;
+    state.cmdActiveIdx = 0;
+    els.cmdBackdrop.hidden = false;
+    els.cmdModal.hidden = false;
+    renderCommandPaletteResults();
+    if (els.cmdInput) {
+      els.cmdInput.focus();
+      els.cmdInput.select();
+    }
+  }
+
+  function closeCommandPalette() {
+    if (!els.cmdModal || !els.cmdBackdrop) return;
+    state.cmdOpen = false;
+    els.cmdBackdrop.hidden = true;
+    els.cmdModal.hidden = true;
+  }
+
+  function toggleCommandPalette() {
+    if (state.cmdOpen) closeCommandPalette();
+    else openCommandPalette();
+  }
+
+  /* ========================================================================
      Verified Wisdom Concordance & Berkshire Glossary
      ======================================================================== */
   function jumpToYearFromCard(yr) {
@@ -2506,7 +3280,7 @@
     const transcripts = CATALOG.filter((i) => i.type === "transcript").length;
     const books = CATALOG.filter((i) => i.type === "book").length;
 
-    els.heroStats.textContent = `${CATALOG.length} Primary Entries · ${letters} Letters · ${transcripts} Transcripts · ${videos} Official Videos · ${books} Books · ${DISCIPLES.length} Disciples · ${STUDY_PATHS.length} Study Tracks · ${CASE_STUDIES.length} Case Studies · 4 Workshop Tools (incl. ${PERFORMANCE.length}-Yr Track Record) · ${MAXIMS.length} Maxims · ${GLOSSARY.length} Glossary Terms`;
+    els.heroStats.textContent = `${CATALOG.length} Primary Entries · ${letters} Letters · ${transcripts} Transcripts · ${videos} Official Videos · ${books} Books · ${DISCIPLES.length} Disciples · ${STUDY_PATHS.length} Study Tracks · ${CASE_STUDIES.length} Case Studies · 5 Workshop Tools (${PERFORMANCE.length}-Yr Record & ${SUBSIDIARIES.length} Subsidiaries) · ${MAXIMS.length} Maxims · ${GLOSSARY.length} Glossary Terms · ⌘K Search`;
   }
 
   function registerServiceWorker() {
@@ -2523,11 +3297,8 @@
     // Theme toggle
     els.themeToggleBtn.addEventListener("click", toggleTheme);
 
-    // Quick search & global search input
-    els.quickSearchBtn.addEventListener("click", () => {
-      els.globalSearch.focus();
-      els.globalSearch.scrollIntoView({ behavior: "smooth", block: "center" });
-    });
+    // Masthead Universal Search button (Cmd/Ctrl + K)
+    els.quickSearchBtn.addEventListener("click", openCommandPalette);
 
     els.globalSearch.addEventListener("input", (e) => {
       state.searchQuery = e.target.value;
@@ -2741,6 +3512,55 @@
       });
     }
 
+    // Berkshire Empire & Insurance Float Controls (Workshop Tab 5)
+    if (els.empireSectorPills) {
+      els.empireSectorPills.querySelectorAll("[data-emp-sector]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.empireSector = btn.dataset.empSector;
+          els.empireSectorPills.querySelectorAll("[data-emp-sector]").forEach((b) => {
+            b.classList.toggle("active", b === btn);
+          });
+          renderEmpireSubsidiaries();
+        });
+      });
+    }
+
+    if (els.empireScaleToggle) {
+      els.empireScaleToggle.querySelectorAll("[data-emp-scale]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.empireScale = btn.dataset.empScale;
+          els.empireScaleToggle.querySelectorAll("[data-emp-scale]").forEach((b) => {
+            b.classList.toggle("active", b === btn);
+          });
+          renderEmpireOverview();
+        });
+      });
+    }
+
+    if (els.empireMetricToggle) {
+      els.empireMetricToggle.querySelectorAll("[data-emp-metric]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.empireMetric = btn.dataset.empMetric;
+          els.empireMetricToggle.querySelectorAll("[data-emp-metric]").forEach((b) => {
+            b.classList.toggle("active", b === btn);
+          });
+          renderEmpireOverview();
+        });
+      });
+    }
+
+    if (els.empireSearch) {
+      els.empireSearch.addEventListener("input", (e) => {
+        state.empireSearchQuery = e.target.value;
+        renderEmpireSubsidiaries();
+      });
+    }
+
+    // Print Study Syllabus button
+    if (els.printSyllabusBtn) {
+      els.printSyllabusBtn.addEventListener("click", () => window.print());
+    }
+
     // Berkshire Case Studies filter tabs
     if (els.caseFilterTabs) {
       els.caseFilterTabs.querySelectorAll(".filter-tab").forEach((btn) => {
@@ -2895,6 +3715,13 @@
       els.exportMdBtn.addEventListener("click", exportMarkdownStudyPack);
     }
 
+    if (els.deskPrintBtn) {
+      els.deskPrintBtn.addEventListener("click", () => {
+        closeDrawer();
+        setTimeout(() => window.print(), 80);
+      });
+    }
+
     if (els.exportJsonBtn) {
       els.exportJsonBtn.addEventListener("click", exportJsonBackup);
     }
@@ -2923,11 +3750,71 @@
       renderDisciples();
     });
 
-    // React to hash navigation changes (e.g. #year=1988 or #tool=track-record)
+    // Global Command Palette Events
+    if (els.cmdBackdrop) {
+      els.cmdBackdrop.addEventListener("click", closeCommandPalette);
+    }
+    if (els.cmdCloseBtn) {
+      els.cmdCloseBtn.addEventListener("click", closeCommandPalette);
+    }
+    if (els.cmdInput) {
+      els.cmdInput.addEventListener("input", (e) => {
+        state.cmdQuery = e.target.value;
+        state.cmdActiveIdx = 0;
+        renderCommandPaletteResults();
+      });
+    }
+    if (els.cmdScopes) {
+      els.cmdScopes.querySelectorAll(".cmd-scope-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.cmdScope = btn.dataset.cmdScope;
+          state.cmdActiveIdx = 0;
+          els.cmdScopes.querySelectorAll(".cmd-scope-btn").forEach((b) => {
+            const active = b === btn;
+            b.classList.toggle("active", active);
+            b.setAttribute("aria-selected", String(active));
+          });
+          renderCommandPaletteResults();
+          if (els.cmdInput) els.cmdInput.focus();
+        });
+      });
+    }
+
+    // React to hash navigation changes (e.g. #year=1988 or #tool=empire)
     window.addEventListener("hashchange", applyUrlHashState);
 
     // Global Keyboard Shortcuts
     document.addEventListener("keydown", (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        toggleCommandPalette();
+        return;
+      }
+
+      if (state.cmdOpen) {
+        if (e.key === "Escape") {
+          e.preventDefault();
+          closeCommandPalette();
+        } else if (e.key === "ArrowDown") {
+          e.preventDefault();
+          if (state.cmdMatches.length > 0) {
+            state.cmdActiveIdx = (state.cmdActiveIdx + 1) % state.cmdMatches.length;
+            updateCommandActiveRow();
+          }
+        } else if (e.key === "ArrowUp") {
+          e.preventDefault();
+          if (state.cmdMatches.length > 0) {
+            state.cmdActiveIdx =
+              (state.cmdActiveIdx - 1 + state.cmdMatches.length) % state.cmdMatches.length;
+            updateCommandActiveRow();
+          }
+        } else if (e.key === "Enter") {
+          e.preventDefault();
+          executeCommandPaletteItem(state.cmdActiveIdx);
+        }
+        return;
+      }
+
       const tag = document.activeElement?.tagName;
       if (e.key === "/" && tag !== "INPUT" && tag !== "TEXTAREA") {
         e.preventDefault();
@@ -2952,6 +3839,7 @@
     renderCompoundingChart();
     renderChecklist();
     renderTrackRecord();
+    renderBerkshireEmpire();
     renderCaseStudies();
     renderMisjudgmentAtlas();
     renderAlmanacSpotlight();
@@ -2959,6 +3847,7 @@
     renderGlossary();
     renderBooksShelf();
     renderDisciples();
+    buildUniversalIndex();
     updateBookmarkUi();
     setDrawerTab("saved");
     bindEvents();

@@ -3294,6 +3294,380 @@ button {
 }
 
 /* ==========================================================================
+   Study Header Actions & Berkshire Empire Explorer (Workshop Tab 5)
+   ========================================================================== */
+.study-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.empire-float-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 12px;
+}
+
+.empire-float-chip {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--ink-secondary);
+  transition: border-color var(--transition), background var(--transition), color var(--transition);
+}
+
+.empire-float-chip:hover,
+.empire-float-chip.year-match {
+  border-color: var(--accent-brass);
+  background: var(--accent-brass-soft);
+  color: var(--ink-primary);
+}
+
+.empire-seg-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.empire-seg-row {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.empire-seg-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.empire-seg-name {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--ink-primary);
+}
+
+.empire-seg-val {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--accent-primary);
+}
+
+.empire-bar-track {
+  width: 100%;
+  height: 9px;
+  background: var(--bg-surface-alt);
+  border: 1px solid var(--border-hairline);
+  border-radius: 999px;
+  overflow: hidden;
+  margin: 2px 0;
+}
+
+.empire-bar-fill {
+  height: 100%;
+  background: var(--accent-primary);
+  border-radius: 999px;
+  transition: width 260ms ease;
+}
+
+.empire-bar-fill.empire-rev-fill {
+  background: var(--accent-brass);
+}
+
+.empire-seg-highlight {
+  margin: 0;
+  font-size: 0.75rem;
+  color: var(--ink-muted);
+  line-height: 1.4;
+}
+
+.empire-subs-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-top: 22px;
+  margin-bottom: 14px;
+  padding-top: 18px;
+  border-top: 1px solid var(--border-hairline);
+}
+
+.empire-subs-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.empire-sub-card {
+  background: var(--bg-canvas);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-md);
+  padding: 15px 16px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+  transition: border-color var(--transition), transform var(--transition);
+}
+
+.empire-sub-card:hover {
+  border-color: var(--border-strong);
+  transform: translateY(-1px);
+}
+
+.empire-sub-card.year-match {
+  border-color: var(--accent-brass);
+  box-shadow: 0 0 0 1px var(--accent-brass);
+}
+
+.empire-sub-name {
+  margin: 8px 0 4px;
+  font-family: var(--font-serif);
+  font-size: 1.06rem;
+  font-weight: 500;
+  color: var(--ink-primary);
+}
+
+.empire-sub-deal {
+  margin: 0 0 8px;
+  font-size: 0.8rem;
+  color: var(--ink-secondary);
+  line-height: 1.45;
+}
+
+.empire-sub-moat {
+  margin: 0;
+  padding: 7px 10px;
+  background: var(--bg-surface);
+  border-left: 2px solid var(--accent-primary);
+  font-size: 0.78rem;
+  color: var(--ink-secondary);
+  line-height: 1.45;
+}
+
+/* ==========================================================================
+   Global Universal Command Palette Modal (Cmd/Ctrl + K)
+   ========================================================================== */
+.cmd-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  background: rgba(18, 17, 15, 0.56);
+  backdrop-filter: blur(4px);
+}
+
+.cmd-backdrop[hidden] {
+  display: none;
+}
+
+.cmd-modal {
+  position: fixed;
+  top: 10vh;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 210;
+  width: min(680px, calc(100vw - 28px));
+  max-height: 78vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.28);
+  overflow: hidden;
+}
+
+.cmd-modal[hidden] {
+  display: none;
+}
+
+.cmd-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--border-hairline);
+  background: var(--bg-canvas);
+}
+
+.cmd-search-icon {
+  color: var(--ink-muted);
+  flex-shrink: 0;
+}
+
+.cmd-input {
+  flex: 1;
+  min-width: 0;
+  background: transparent;
+  border: none;
+  outline: none;
+  font-family: var(--font-sans);
+  font-size: 0.96rem;
+  color: var(--ink-primary);
+}
+
+.cmd-input::placeholder {
+  color: var(--ink-muted);
+}
+
+.cmd-close-btn {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  height: 28px;
+  padding: 0 9px;
+}
+
+.cmd-scopes {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-bottom: 1px solid var(--border-hairline);
+  overflow-x: auto;
+  background: var(--bg-surface-alt);
+}
+
+.cmd-scope-btn {
+  flex-shrink: 0;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 0.76rem;
+  font-weight: 500;
+  color: var(--ink-secondary);
+  transition: background var(--transition), color var(--transition), border-color var(--transition);
+}
+
+.cmd-scope-btn:hover {
+  color: var(--ink-primary);
+  background: var(--bg-surface);
+}
+
+.cmd-scope-btn.active {
+  background: var(--accent-primary);
+  color: #ffffff;
+  border-color: var(--accent-primary);
+}
+
+.cmd-results {
+  flex: 1;
+  overflow-y: auto;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.cmd-item {
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  padding: 9px 11px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  transition: background var(--transition), border-color var(--transition);
+}
+
+.cmd-item:hover,
+.cmd-item.active {
+  background: var(--bg-canvas);
+  border-color: var(--border-strong);
+}
+
+.cmd-item.active {
+  box-shadow: inset 3px 0 0 var(--accent-primary);
+}
+
+.cmd-item-main {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.cmd-item-badge {
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.05em;
+  color: var(--accent-brass);
+  font-weight: 500;
+}
+
+.cmd-item-title {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--ink-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cmd-item-sub {
+  font-size: 0.76rem;
+  color: var(--ink-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cmd-item-enter {
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  color: var(--ink-muted);
+  flex-shrink: 0;
+  opacity: 0.35;
+}
+
+.cmd-item.active .cmd-item-enter {
+  opacity: 1;
+  color: var(--accent-primary);
+}
+
+.cmd-empty {
+  padding: 28px 16px;
+  text-align: center;
+  font-size: 0.86rem;
+  color: var(--ink-secondary);
+}
+
+.cmd-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 8px 14px;
+  border-top: 1px solid var(--border-hairline);
+  background: var(--bg-canvas);
+  font-family: var(--font-mono);
+  font-size: 0.71rem;
+  color: var(--ink-muted);
+}
+
+.cmd-hints kbd {
+  display: inline-block;
+  padding: 1px 5px;
+  border: 1px solid var(--border-strong);
+  border-radius: 4px;
+  background: var(--bg-surface);
+  color: var(--ink-secondary);
+  font-size: 0.68rem;
+}
+
+/* ==========================================================================
    Responsive Breakpoints
    ========================================================================== */
 @media (max-width: 1080px) {
@@ -3321,7 +3695,8 @@ button {
   }
   .catalog-grid,
   .study-track-tabs,
-  .bias-grid {
+  .bias-grid,
+  .empire-subs-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .books-grid,
@@ -3387,6 +3762,7 @@ button {
   .input-grid,
   .kpi-grid,
   .tr-kpi-grid,
+  .empire-subs-grid,
   .books-grid,
   .vaults-grid,
   .dossier-works-grid {
@@ -3425,4 +3801,102 @@ button {
     bottom: 12px;
     max-width: none;
   }
+  .cmd-modal {
+    top: 5vh;
+    max-height: 86vh;
+  }
+  .cmd-hints {
+    display: none;
+  }
 }
+
+/* ==========================================================================
+   Archival Print Stylesheet (@media print)
+   ========================================================================== */
+@media print {
+  :root,
+  [data-theme="dark"] {
+    --bg-canvas: #ffffff;
+    --bg-surface: #ffffff;
+    --bg-surface-alt: #f6f6f4;
+    --ink-primary: #111111;
+    --ink-secondary: #333333;
+    --ink-muted: #555555;
+    --border-hairline: #d4d4d0;
+    --border-strong: #999995;
+    --accent-primary: #1F4E3D;
+    --accent-brass: #7B5D28;
+  }
+
+  body {
+    background: #ffffff !important;
+    color: #111111 !important;
+    font-size: 10.5pt;
+  }
+
+  .masthead,
+  .year-rail,
+  .mobile-year-bar,
+  .buffett-tv-section,
+  .tv-mini-bar,
+  .reading-drawer,
+  .drawer-backdrop,
+  .cmd-modal,
+  .cmd-backdrop,
+  .hero-search-wrap,
+  .year-banner-controls,
+  .filter-bar,
+  .view-switcher,
+  .catalog-pagination,
+  .study-track-tabs,
+  .workshop-presets,
+  .track-toolbar,
+  .empire-subs-toolbar,
+  .bias-controls,
+  .disciple-group-bar,
+  .disciples-directory,
+  .bookmark-btn,
+  #print-syllabus-btn,
+  #reset-filters-btn,
+  #shuffle-maxim-btn {
+    display: none !important;
+  }
+
+  .page-shell,
+  .colophon {
+    padding-right: 0 !important;
+  }
+
+  .container {
+    max-width: 100% !important;
+    padding: 0 !important;
+  }
+
+  .section,
+  .hero {
+    padding: 16pt 0 !important;
+    border-bottom: 1px solid #d4d4d0;
+  }
+
+  .study-stage,
+  .workshop-shell,
+  .catalog-card,
+  .study-step-row,
+  .case-card,
+  .bias-card,
+  .maxim-card,
+  .glossary-card,
+  .empire-sub-card,
+  .book-card,
+  .vault-card {
+    break-inside: avoid;
+    page-break-inside: avoid;
+    box-shadow: none !important;
+  }
+
+  .tr-ledger-scroll {
+    max-height: none !important;
+    overflow: visible !important;
+  }
+}
+
