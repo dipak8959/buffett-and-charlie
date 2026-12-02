@@ -19,21 +19,21 @@
   <!-- Sticky Minimal Masthead -->
   <header class="masthead" id="site-header">
     <div class="masthead-inner">
-      <a href="#top" class="wordmark" id="brand-home">
+      <a href="#buffett-tv" class="wordmark" id="brand-home" data-section-target="buffett-tv">
         <span class="wordmark-monogram" aria-hidden="true">B&amp;M</span>
         <span class="wordmark-text">The Buffett &amp; Munger Archive</span>
       </a>
 
-      <nav class="main-nav" aria-label="Primary navigation">
-        <a href="#buffett-tv" class="nav-link">Buffett TV</a>
-        <a href="#archive-catalog" class="nav-link">Archive</a>
-        <a href="#study-paths" class="nav-link">Study</a>
-        <a href="#topic-dossiers" class="nav-link">Dossiers</a>
-        <a href="#workshop" class="nav-link">Workshop</a>
-        <a href="#case-studies" class="nav-link">Cases</a>
-        <a href="#concordance" class="nav-link">Wisdom</a>
-        <a href="#books-shelf" class="nav-link">Books</a>
-        <a href="#notable-disciples" class="nav-link">Disciples</a>
+      <nav class="main-nav" id="main-nav" aria-label="Primary navigation">
+        <a href="#buffett-tv" class="nav-link active" data-section="buffett-tv" aria-current="page">Buffett TV</a>
+        <a href="#archive" class="nav-link" data-section="archive">Archive</a>
+        <a href="#study" class="nav-link" data-section="study">Study</a>
+        <a href="#dossiers" class="nav-link" data-section="dossiers">Dossiers</a>
+        <a href="#workshop" class="nav-link" data-section="workshop">Workshop</a>
+        <a href="#cases" class="nav-link" data-section="cases">Cases</a>
+        <a href="#wisdom" class="nav-link" data-section="wisdom">Wisdom</a>
+        <a href="#books" class="nav-link" data-section="books">Books</a>
+        <a href="#disciples" class="nav-link" data-section="disciples">Disciples</a>
       </nav>
 
       <div class="masthead-actions">
@@ -65,41 +65,12 @@
   <!-- Fixed Right-Side Year Scroller (Desktop Global Time Rail) -->
   <aside class="year-rail" id="year-rail" aria-label="Chronological year scroller">
     <button type="button" class="year-rail-all active" id="year-rail-all" data-year="all">ALL</button>
-    <div class="year-rail-scroll" id="year-rail-list" role="listbox" aria-label="Select year from 2026 to 1956"></div>
+    <div class="year-rail-scroll" id="year-rail-list" role="listbox" aria-label="Select year from 2026 to 1951"></div>
     <div class="year-rail-tooltip" id="year-rail-tooltip" role="tooltip" hidden></div>
   </aside>
 
   <main id="main-content" class="page-shell">
-    <!-- 1. Editorial Hero & Unified Search -->
-    <section class="hero" id="top">
-      <div class="container">
-        <p class="hero-kicker">NON-COMMERCIAL ARCHIVAL INDEX &middot; 1951 &ndash; 2026</p>
-        <h1 class="hero-title">The Complete Works of Warren Buffett &amp; Charlie Munger</h1>
-        <p class="hero-subtitle">
-          A curated, license-clean library indexing seven decades of shareholder letters, official annual meeting transcripts, speeches, articles, books, notable disciples, and continuous YouTube broadcasts.
-        </p>
-
-        <div class="hero-search-wrap">
-          <div class="search-field">
-            <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-            <input
-              type="search"
-              id="global-search"
-              class="search-input"
-              placeholder="Search letters, talks, transcripts, books, mental models, or disciples (e.g. 1984, moats, Li Lu)..."
-              autocomplete="off"
-              aria-label="Search the entire archive"
-            />
-            <button type="button" class="search-clear" id="search-clear-btn" aria-label="Clear search" hidden>&times;</button>
-          </div>
-          <div class="hero-stats" id="hero-stats" aria-live="polite">
-            Loading archive...
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Active Year Snapshot Banner (appears when a specific year is selected on the Right-Side Year Scroller) -->
+    <!-- Global Active Year Snapshot Banner (appears across every view when a year is active) -->
     <section class="year-banner" id="year-banner" hidden aria-live="polite">
       <div class="container">
         <div class="year-banner-card">
@@ -121,13 +92,13 @@
       </div>
     </section>
 
-    <!-- 2. Buffett TV — Continuous Infinite YouTube Broadcast -->
-    <section class="section buffett-tv-section" id="buffett-tv">
+    <!-- VIEW 1 (DEFAULT LANDING): Buffett TV — Continuous Infinite YouTube Broadcast -->
+    <section class="section buffett-tv-section" id="buffett-tv" data-page-view="buffett-tv">
       <div class="container">
         <div class="section-header">
           <div>
-            <p class="section-kicker">OFFICIAL YOUTUBE CHANNELS ONLY &middot; CONTINUOUS STREAM</p>
-            <h2 class="section-title">Buffett TV</h2>
+            <p class="section-kicker">OFFICIAL YOUTUBE CHANNELS ONLY &middot; CONTINUOUS STREAM &middot; 1951 &ndash; 2026</p>
+            <h1 class="section-title">Buffett TV</h1>
           </div>
           <div class="tv-channels" role="tablist" aria-label="Buffett TV Channels" id="tv-channels">
             <button type="button" class="channel-btn active" role="tab" aria-selected="true" data-channel="all">
@@ -158,9 +129,9 @@
               <div class="tv-facade" id="tv-facade">
                 <div class="tv-facade-content">
                   <span class="tv-status-pill" id="tv-facade-channel">CH 01 &middot; INFINITE BROADCAST</span>
-                  <h3 class="tv-facade-title" id="tv-facade-title">Ready to Tune In</h3>
+                  <h2 class="tv-facade-title" id="tv-facade-title">Ready to Tune In</h2>
                   <p class="tv-facade-desc" id="tv-facade-desc">
-                    Press Tune In to begin an uninterrupted, infinitely looping broadcast of official Warren Buffett &amp; Charlie Munger YouTube talks, annual meetings, and interviews.
+                    Press Tune In to begin an uninterrupted, infinitely looping broadcast of official Warren Buffett &amp; Charlie Munger YouTube talks, annual meetings, and interviews. Playback keeps running in the mini-player while you explore other sections.
                   </p>
                   <button type="button" class="btn-primary btn-lg" id="tv-tune-in-btn">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg>
@@ -198,11 +169,58 @@
             <div class="tv-queue-list" id="tv-queue-list" role="list"></div>
           </div>
         </div>
+
+        <!-- Subtle Archival Quick-Jump Strip beneath Buffett TV -->
+        <div class="tv-explore-strip" aria-label="Explore other archive sections">
+          <div class="tv-explore-meta">
+            <span class="mono-tag">NON-COMMERCIAL ARCHIVE</span>
+            <span class="tv-explore-note">Buffett TV continues playing in the floating mini-player whenever you switch tabs.</span>
+          </div>
+          <div class="tv-explore-links">
+            <button type="button" class="topic-chip" data-section-target="archive">Archive (276 Works)</button>
+            <button type="button" class="topic-chip" data-section-target="study">8 Study Tracks</button>
+            <button type="button" class="topic-chip" data-section-target="dossiers">Dossiers &amp; Regimes</button>
+            <button type="button" class="topic-chip" data-section-target="workshop">8 Workshop Tools</button>
+            <button type="button" class="topic-chip" data-section-target="cases">24 Case Studies</button>
+            <button type="button" class="topic-chip" data-section-target="wisdom">Wisdom &amp; 25 Biases</button>
+            <button type="button" class="topic-chip" data-section-target="books">42 Books</button>
+            <button type="button" class="topic-chip" data-section-target="disciples">40 Disciples</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 2: Editorial Search Header + The Complete Archive Catalog (+ 12 Official Vaults) -->
+    <section class="hero archive-hero view-hidden" id="top" data-page-view="archive">
+      <div class="container">
+        <p class="hero-kicker">NON-COMMERCIAL ARCHIVAL INDEX &middot; 1951 &ndash; 2026</p>
+        <h2 class="hero-title">The Complete Works of Warren Buffett &amp; Charlie Munger</h2>
+        <p class="hero-subtitle">
+          A curated, license-clean library indexing seven decades of shareholder letters, official annual meeting transcripts, speeches, articles, books, notable disciples, and continuous YouTube broadcasts.
+        </p>
+
+        <div class="hero-search-wrap">
+          <div class="search-field">
+            <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <input
+              type="search"
+              id="global-search"
+              class="search-input"
+              placeholder="Search letters, talks, transcripts, books, mental models, or disciples (e.g. 1984, moats, Li Lu)..."
+              autocomplete="off"
+              aria-label="Search the entire archive"
+            />
+            <button type="button" class="search-clear" id="search-clear-btn" aria-label="Clear search" hidden>&times;</button>
+          </div>
+          <div class="hero-stats" id="hero-stats" aria-live="polite">
+            Loading archive...
+          </div>
+        </div>
       </div>
     </section>
 
     <!-- 3. Sticky Discovery & Filter Bar + The Complete Archive Catalog -->
-    <section class="section archive-section" id="archive-catalog">
+    <section class="section archive-section view-hidden" id="archive-catalog" data-page-view="archive">
       <div class="container">
         <div class="section-header">
           <div>
@@ -278,8 +296,8 @@
       </div>
     </section>
 
-    <!-- 4. Guided Study Paths (Curated Curricula with Local Progress Tracking) -->
-    <section class="section study-section" id="study-paths">
+    <!-- VIEW 3: Guided Study Paths (Curated Curricula with Local Progress Tracking) -->
+    <section class="section study-section view-hidden" id="study-paths" data-page-view="study">
       <div class="container">
         <div class="section-header">
           <div>
@@ -297,8 +315,19 @@
       </div>
     </section>
 
-    <!-- 4B. Cross-Archive Thematic Research Dossiers (10 Enduring Omaha Themes · 50 Verified Primary Works) -->
-    <section class="section dossiers-section" id="topic-dossiers">
+    <!-- VIEW 4: Dossiers & Macro Regimes Sub-View Switcher -->
+    <div class="subview-bar view-hidden" id="dossiers-subview-bar" data-page-view="dossiers">
+      <div class="container subview-bar-inner">
+        <span class="subview-bar-label">RESEARCH LENS</span>
+        <div class="type-tabs" id="dossiers-sub-tabs" role="tablist" aria-label="Switch between Thematic Dossiers and Macro Regimes">
+          <button type="button" class="filter-tab active" data-dossiers-sub="dossiers" role="tab" aria-selected="true">Thematic Research Dossiers (10)</button>
+          <button type="button" class="filter-tab" data-dossiers-sub="regimes" role="tab" aria-selected="false">Macro Regimes &amp; AGM Eras (7)</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- VIEW 4A: Cross-Archive Thematic Research Dossiers (10 Enduring Omaha Themes · 50 Verified Primary Works) -->
+    <section class="section dossiers-section view-hidden" id="topic-dossiers" data-page-view="dossiers" data-dossiers-panel="dossiers">
       <div class="container">
         <div class="section-header">
           <div>
@@ -313,8 +342,8 @@
       </div>
     </section>
 
-    <!-- 4C. Macro Regime & AGM Era Explorer (7 Market Regimes · 1965–2026) -->
-    <section class="section regimes-section" id="regime-explorer">
+    <!-- VIEW 4B: Macro Regime & AGM Era Explorer (7 Market Regimes · 1965–2026) -->
+    <section class="section regimes-section view-hidden" id="regime-explorer" data-page-view="dossiers" data-dossiers-panel="regimes">
       <div class="container">
         <div class="section-header">
           <div>
@@ -329,8 +358,8 @@
       </div>
     </section>
 
-    <!-- 5. The Buffett & Munger Analytical Workshop (Pure Client-Side Calculators & Checklist) -->
-    <section class="section workshop-section" id="workshop">
+    <!-- VIEW 5: The Buffett & Munger Analytical Workshop (Pure Client-Side Calculators & Checklist) -->
+    <section class="section workshop-section view-hidden" id="workshop" data-page-view="workshop">
       <div class="container">
         <div class="section-header">
           <div>
@@ -643,8 +672,8 @@
       </div>
     </section>
 
-    <!-- 6. Iconic Berkshire Hathaway Case Studies (1951–2026) -->
-    <section class="section cases-section" id="case-studies">
+    <!-- VIEW 6: Iconic Berkshire Hathaway Case Studies (1951–2026) -->
+    <section class="section cases-section view-hidden" id="case-studies" data-page-view="cases">
       <div class="container">
         <div class="section-header">
           <div>
@@ -663,51 +692,18 @@
       </div>
     </section>
 
-    <!-- 7. Charlie Munger's 25 Standard Causes of Human Misjudgment Atlas -->
-    <section class="section misjudgment-section" id="misjudgment-atlas">
+    <!-- VIEW 7: Verified Wisdom Concordance, Berkshire Glossary & Munger's 25 Biases -->
+    <section class="section concordance-section view-hidden" id="concordance" data-page-view="wisdom">
       <div class="container">
         <div class="section-header">
           <div>
-            <p class="section-kicker">INTERACTIVE MENTAL MODEL CHECKLIST &middot; TALK ELEVEN COMPANION</p>
-            <h2 class="section-title">Munger's 25 Tendencies of Human Misjudgment</h2>
+            <p class="section-kicker">SOURCE-CITED PRINCIPLES, OMAHA DICTIONARY &amp; TALK ELEVEN ATLAS</p>
+            <h2 class="section-title">Wisdom, Glossary &amp; Munger's 25 Biases</h2>
           </div>
-          <a href="https://www.stripe.press/poor-charlies-almanack/talk-eleven" target="_blank" rel="noopener noreferrer" class="btn-outline btn-sm">
-            Read Talk Eleven Free (Stripe Press) &#8599;
-          </a>
-        </div>
-
-        <div class="bias-controls">
-          <div class="type-tabs" id="bias-category-tabs" role="tablist" aria-label="Filter tendencies by category">
-            <button type="button" class="filter-tab active" data-category="all" role="tab" aria-selected="true">All 25</button>
-            <button type="button" class="filter-tab" data-category="incentives" role="tab" aria-selected="false">Incentives &amp; Social</button>
-            <button type="button" class="filter-tab" data-category="cognitive" role="tab" aria-selected="false">Cognitive Biases</button>
-            <button type="button" class="filter-tab" data-category="emotional" role="tab" aria-selected="false">Emotional Traps</button>
-            <button type="button" class="filter-tab" data-category="systemic" role="tab" aria-selected="false">Systemic &amp; Lollapalooza</button>
-          </div>
-          <input
-            type="search"
-            id="bias-search"
-            class="bias-search-input"
-            placeholder="Filter tendencies (e.g. incentive, envy, social proof, Lollapalooza)..."
-            aria-label="Filter Charlie Munger's 25 tendencies"
-          />
-        </div>
-
-        <div class="bias-grid" id="bias-grid"></div>
-      </div>
-    </section>
-
-    <!-- 8. Verified Wisdom Concordance & Berkshire Glossary -->
-    <section class="section concordance-section" id="concordance">
-      <div class="container">
-        <div class="section-header">
-          <div>
-            <p class="section-kicker">SOURCE-CITED PRINCIPLES &amp; OMAHA DICTIONARY &middot; CLICK YEARS TO JUMP RAIL</p>
-            <h2 class="section-title">Wisdom Concordance &amp; Berkshire Glossary</h2>
-          </div>
-          <div class="type-tabs" id="concordance-mode-tabs" role="tablist" aria-label="Switch between Maxims and Glossary">
+          <div class="type-tabs" id="concordance-mode-tabs" role="tablist" aria-label="Switch between Maxims, Glossary, and 25 Misjudgments">
             <button type="button" class="filter-tab active" data-mode="maxims" role="tab" aria-selected="true">Timeless Maxims (50)</button>
             <button type="button" class="filter-tab" data-mode="glossary" role="tab" aria-selected="false">Berkshire Glossary (36)</button>
+            <button type="button" class="filter-tab" data-mode="biases" role="tab" aria-selected="false">25 Misjudgments</button>
           </div>
         </div>
 
@@ -756,11 +752,40 @@
 
           <div class="glossary-grid" id="glossary-grid"></div>
         </div>
+
+        <!-- Mode C: Charlie Munger's 25 Standard Causes of Human Misjudgment Atlas -->
+        <div id="concordance-biases-panel" hidden>
+          <div class="biases-subhead" id="misjudgment-atlas">
+            <p class="section-note" style="margin:0;">Interactive mental model companion to Charlie Munger's landmark Harvard speech cataloging 25 psychological forces behind human error.</p>
+            <a href="https://www.stripe.press/poor-charlies-almanack/talk-eleven" target="_blank" rel="noopener noreferrer" class="btn-outline btn-sm">
+              Read Talk Eleven Free (Stripe Press) &#8599;
+            </a>
+          </div>
+
+          <div class="bias-controls">
+            <div class="type-tabs" id="bias-category-tabs" role="tablist" aria-label="Filter tendencies by category">
+              <button type="button" class="filter-tab active" data-category="all" role="tab" aria-selected="true">All 25</button>
+              <button type="button" class="filter-tab" data-category="incentives" role="tab" aria-selected="false">Incentives &amp; Social</button>
+              <button type="button" class="filter-tab" data-category="cognitive" role="tab" aria-selected="false">Cognitive Biases</button>
+              <button type="button" class="filter-tab" data-category="emotional" role="tab" aria-selected="false">Emotional Traps</button>
+              <button type="button" class="filter-tab" data-category="systemic" role="tab" aria-selected="false">Systemic &amp; Lollapalooza</button>
+            </div>
+            <input
+              type="search"
+              id="bias-search"
+              class="bias-search-input"
+              placeholder="Filter tendencies (e.g. incentive, envy, social proof, Lollapalooza)..."
+              aria-label="Filter Charlie Munger's 25 tendencies"
+            />
+          </div>
+
+          <div class="bias-grid" id="bias-grid"></div>
+        </div>
       </div>
     </section>
 
-    <!-- 9. Essential Books Shelf (CSS Clothbound Typographic Covers) -->
-    <section class="section books-section" id="books-shelf">
+    <!-- VIEW 8: Essential Books Shelf (CSS Clothbound Typographic Covers) -->
+    <section class="section books-section view-hidden" id="books-shelf" data-page-view="books">
       <div class="container">
         <div class="section-header">
           <div>
@@ -777,8 +802,8 @@
       </div>
     </section>
 
-    <!-- 10. Notable Disciples — Organized by Person -->
-    <section class="section disciples-section" id="notable-disciples">
+    <!-- VIEW 9: Notable Disciples — Organized by Person -->
+    <section class="section disciples-section view-hidden" id="notable-disciples" data-page-view="disciples">
       <div class="container">
         <div class="section-header">
           <div>
@@ -805,8 +830,8 @@
       </div>
     </section>
 
-    <!-- 11. Official Open Vaults & Primary Research Portals -->
-    <section class="section vaults-section" id="official-vaults">
+    <!-- Official Open Vaults & Primary Research Portals (anchored cleanly under Archive view) -->
+    <section class="section vaults-section view-hidden" id="official-vaults" data-page-view="archive">
       <div class="container">
         <div class="section-header">
           <div>

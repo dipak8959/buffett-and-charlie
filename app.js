@@ -80,6 +80,10 @@
     biasCategoryFilter: "all",
     biasSearchQuery: "",
 
+    // Single-Section Multi-View Navigation (Idea 2: Buffett TV landing)
+    activeSection: "buffett-tv",
+    dossiersSubTab: "dossiers", // "dossiers" | "regimes"
+
     // Analytical Workshop & Wisdom Concordance
     activeWorkshopTool: "owner-earnings",
     checklistAnswers: loadChecklistAnswers(), // { [chkId]: "pass" | "unsure" | "fail" }
@@ -282,10 +286,14 @@
     checklistVerdict: document.getElementById("checklist-verdict"),
     checklistGrid: document.getElementById("checklist-grid"),
 
-    // Wisdom Concordance & Berkshire Glossary
+    // Wisdom Concordance, Berkshire Glossary & Munger's 25 Biases
+    mainNav: document.getElementById("main-nav"),
+    brandHome: document.getElementById("brand-home"),
+    dossiersSubTabs: document.getElementById("dossiers-sub-tabs"),
     concordanceModeTabs: document.getElementById("concordance-mode-tabs"),
     concordanceMaximsPanel: document.getElementById("concordance-maxims-panel"),
     concordanceGlossaryPanel: document.getElementById("concordance-glossary-panel"),
+    concordanceBiasesPanel: document.getElementById("concordance-biases-panel"),
     almanacSpotlight: document.getElementById("almanac-spotlight"),
     maximAuthorToggle: document.getElementById("maxim-author-toggle"),
     maximSearch: document.getElementById("maxim-search"),
@@ -578,11 +586,201 @@
     }
   }
 
+  /* ========================================================================
+     Single-Section Multi-View Navigation Controller (Idea 2: Buffett TV Landing)
+     ======================================================================== */
+  const VALID_SECTIONS = new Set([
+    "buffett-tv",
+    "archive",
+    "study",
+    "dossiers",
+    "workshop",
+    "cases",
+    "wisdom",
+    "books",
+    "disciples"
+  ]);
+
+  const SECTION_ALIASES = {
+    top: "buffett-tv",
+    "buffett-tv": "buffett-tv",
+    archive: "archive",
+    "archive-catalog": "archive",
+    "official-vaults": "archive",
+    study: "study",
+    "study-paths": "study",
+    dossiers: "dossiers",
+    "topic-dossiers": "dossiers",
+    regimes: "dossiers",
+    "regime-explorer": "dossiers",
+    workshop: "workshop",
+    cases: "cases",
+    "case-studies": "cases",
+    wisdom: "wisdom",
+    concordance: "wisdom",
+    biases: "wisdom",
+    "misjudgment-atlas": "wisdom",
+    books: "books",
+    "books-shelf": "books",
+    disciples: "disciples",
+    "notable-disciples": "disciples"
+  };
+
+  function setDossiersSubTab(sub) {
+    const normalized = sub === "regimes" ? "regimes" : "dossiers";
+    state.dossiersSubTab = normalized;
+
+    if (els.dossiersSubTabs) {
+      els.dossiersSubTabs.querySelectorAll("[data-dossiers-sub]").forEach((btn) => {
+        const active = btn.dataset.dossiersSub === normalized;
+        btn.classList.toggle("active", active);
+        btn.setAttribute("aria-selected", String(active));
+      });
+    }
+
+    if (state.activeSection === "dossiers") {
+      document.querySelectorAll("[data-dossiers-panel]").forEach((panel) => {
+        panel.classList.toggle("view-hidden", panel.dataset.dossiersPanel !== normalized);
+      });
+    }
+  }
+
+  function setConcordanceMode(mode) {
+    const normalized = ["maxims", "glossary", "biases"].includes(mode) ? mode : "maxims";
+    state.concordanceMode = normalized;
+
+    if (els.concordanceModeTabs) {
+      els.concordanceModeTabs.querySelectorAll(".filter-tab").forEach((b) => {
+        const active = b.dataset.mode === normalized;
+        b.classList.toggle("active", active);
+        b.setAttribute("aria-selected", String(active));
+      });
+    }
+    if (els.concordanceMaximsPanel) {
+      els.concordanceMaximsPanel.hidden = normalized !== "maxims";
+    }
+    if (els.concordanceGlossaryPanel) {
+      els.concordanceGlossaryPanel.hidden = normalized !== "glossary";
+    }
+    if (els.concordanceBiasesPanel) {
+      els.concordanceBiasesPanel.hidden = normalized !== "biases";
+    }
+  }
+
+  function syncTvBackgroundDocking() {
+    if (!els.tvSection) return;
+    const isTvActive = state.activeSection === "buffett-tv";
+    if (isTvActive) {
+      els.tvSection.classList.remove("view-hidden", "tv-background-docked");
+    } else if (state.tvTunedIn) {
+      // Keep YouTube IFrame Player mounted off-screen so playback never pauses on tab switches
+      els.tvSection.classList.remove("view-hidden");
+      els.tvSection.classList.add("tv-background-docked");
+    } else {
+      els.tvSection.classList.remove("tv-background-docked");
+      els.tvSection.classList.add("view-hidden");
+    }
+
+    if (els.tvMiniBar) {
+      if (!isTvActive && state.tvTunedIn) {
+        els.tvMiniBar.hidden = false;
+      } else if (!state.tvTunedIn) {
+        els.tvMiniBar.hidden = true;
+      } else {
+        // Back on Buffett TV top view — hide mini-bar until scrolled past player
+        els.tvMiniBar.hidden = true;
+      }
+    }
+  }
+
+  function setActiveSection(rawKey, opts = {}) {
+    const key = SECTION_ALIASES[rawKey] || (VALID_SECTIONS.has(rawKey) ? rawKey : "buffett-tv");
+    state.activeSection = key;
+
+    // Handle sub-tab hints from alias hashes (#regimes / #biases)
+    if (rawKey === "regimes" || rawKey === "regime-explorer") {
+      state.dossiersSubTab = "regimes";
+    } else if (rawKey === "topic-dossiers") {
+      state.dossiersSubTab = "dossiers";
+    } else if (rawKey === "biases" || rawKey === "misjudgment-atlas") {
+      setConcordanceMode("biases");
+    }
+
+    // Toggle all single-section views cleanly
+    document.querySelectorAll("[data-page-view]").forEach((el) => {
+      const viewName = el.dataset.pageView;
+      if (viewName === "buffett-tv") return; // managed by syncTvBackgroundDocking()
+
+      if (viewName === "dossiers" && el.dataset.dossiersPanel) {
+        const show = key === "dossiers" && el.dataset.dossiersPanel === state.dossiersSubTab;
+        el.classList.toggle("view-hidden", !show);
+      } else {
+        el.classList.toggle("view-hidden", viewName !== key);
+      }
+    });
+
+    // Keep Dossiers sub-tabs synced when entering Dossiers
+    if (key === "dossiers") {
+      setDossiersSubTab(state.dossiersSubTab);
+    }
+
+    // Keep Buffett TV visible, docked off-screen (when tuned in), or hidden
+    syncTvBackgroundDocking();
+
+    // Update top navigation active highlight
+    if (els.mainNav) {
+      els.mainNav.querySelectorAll(".nav-link[data-section]").forEach((link) => {
+        const active = link.dataset.section === key;
+        link.classList.toggle("active", active);
+        if (active) {
+          link.setAttribute("aria-current", "page");
+          if (!opts.skipNavScroll && window.innerWidth <= 980) {
+            link.scrollIntoView({ inline: "center", block: "nearest", behavior: "smooth" });
+          }
+        } else {
+          link.removeAttribute("aria-current");
+        }
+      });
+    }
+
+    if (!opts.skipHash && window.history && typeof window.history.replaceState === "function") {
+      const targetHash = `#${key}`;
+      if (window.location.hash !== targetHash && !window.location.hash.includes("=")) {
+        window.history.replaceState(null, "", targetHash);
+      } else if (!opts.preserveParamHash && window.location.hash !== targetHash) {
+        window.history.replaceState(null, "", targetHash);
+      }
+    }
+
+    if (!opts.skipScroll) {
+      window.scrollTo({ top: 0, behavior: "instant" });
+    }
+  }
+
   function applyUrlHashState() {
-    const raw = (window.location.hash || "").replace(/^#/, "");
-    if (!raw || !raw.includes("=")) return;
+    const raw = (window.location.hash || "").replace(/^#/, "").trim();
+    if (!raw) {
+      setActiveSection("buffett-tv", { skipHash: true, skipScroll: true, skipNavScroll: true });
+      return;
+    }
+
+    // Simple section route hash (e.g. #archive, #workshop, #dossiers, #regimes, #wisdom, #biases)
+    if (!raw.includes("=")) {
+      if (SECTION_ALIASES[raw] || VALID_SECTIONS.has(raw)) {
+        setActiveSection(raw, { skipHash: true });
+      }
+      return;
+    }
 
     const params = new URLSearchParams(raw);
+    const viewParam = params.get("view") || params.get("section");
+    let activatedSection = false;
+
+    if (viewParam && (SECTION_ALIASES[viewParam] || VALID_SECTIONS.has(viewParam))) {
+      setActiveSection(viewParam, { skipHash: true, preserveParamHash: true });
+      activatedSection = true;
+    }
+
     const yrParam = params.get("year");
     if (yrParam) {
       const yr = parseInt(yrParam, 10);
@@ -593,41 +791,47 @@
 
     const toolParam = params.get("tool");
     if (toolParam && ["owner-earnings", "compounding", "checklist", "track-record", "empire", "flashcards", "compare", "buybacks"].includes(toolParam)) {
+      setActiveSection("workshop", { skipHash: true, preserveParamHash: true });
       setWorkshopTool(toolParam);
-      const ws = document.getElementById("workshop");
-      if (ws) ws.scrollIntoView({ behavior: "smooth", block: "start" });
+      activatedSection = true;
     }
 
     const dossierParam = params.get("dossier");
     if (dossierParam && DOSSIERS.some((d) => d.id === dossierParam)) {
       state.activeDossierId = dossierParam;
+      setDossiersSubTab("dossiers");
+      setActiveSection("dossiers", { skipHash: true, preserveParamHash: true });
       renderDossiers();
-      const td = document.getElementById("topic-dossiers");
-      if (td) td.scrollIntoView({ behavior: "smooth", block: "start" });
+      activatedSection = true;
     }
 
     const regimeParam = params.get("regime");
     if (regimeParam && REGIMES.some((r) => r.id === regimeParam)) {
       state.activeRegimeId = regimeParam;
+      setDossiersSubTab("regimes");
+      setActiveSection("dossiers", { skipHash: true, preserveParamHash: true });
       renderRegimes();
-      const re = document.getElementById("regime-explorer");
-      if (re) re.scrollIntoView({ behavior: "smooth", block: "start" });
+      activatedSection = true;
     }
 
     const discipleParam = params.get("disciple");
     if (discipleParam && DISCIPLES.some((d) => d.id === discipleParam)) {
       state.activeDiscipleId = discipleParam;
+      setActiveSection("disciples", { skipHash: true, preserveParamHash: true });
       renderDisciples();
-      const ds = document.getElementById("notable-disciples");
-      if (ds) ds.scrollIntoView({ behavior: "smooth", block: "start" });
+      activatedSection = true;
     }
 
     const trackParam = params.get("track");
     if (trackParam && STUDY_PATHS.some((t) => t.id === trackParam)) {
       state.activeStudyTrackId = trackParam;
+      setActiveSection("study", { skipHash: true, preserveParamHash: true });
       renderStudyPaths();
-      const sp = document.getElementById("study-paths");
-      if (sp) sp.scrollIntoView({ behavior: "smooth", block: "start" });
+      activatedSection = true;
+    }
+
+    if (!activatedSection) {
+      setActiveSection(state.activeSection || "buffett-tv", { skipHash: true, skipScroll: true });
     }
   }
 
@@ -912,11 +1116,13 @@
   function tuneInAndPlay() {
     state.tvTunedIn = true;
     els.tvFacade.hidden = true;
+    syncTvBackgroundDocking();
     playCurrentTvItem();
   }
 
   function playSpecificVideoOnTv(item) {
     if (!item || !item.youtubeId) return;
+    setActiveSection("buffett-tv");
     const queueIdx = state.tvQueue.findIndex((q) => q.id === item.id);
     if (queueIdx !== -1) {
       state.tvCustomVideo = null;
@@ -925,7 +1131,6 @@
       state.tvCustomVideo = item;
     }
     tuneInAndPlay();
-    els.tvSection.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
   function advanceTv(delta) {
@@ -952,7 +1157,9 @@
     const observer = new IntersectionObserver(
       (entries) => {
         const entry = entries[0];
-        const showMini = state.tvTunedIn && !entry.isIntersecting;
+        const showMini =
+          state.tvTunedIn &&
+          (state.activeSection !== "buffett-tv" || !entry.isIntersecting);
         els.tvMiniBar.hidden = !showMini;
       },
       { threshold: 0.15 }
@@ -2234,11 +2441,10 @@
         state.compareMode = "regimes";
         state.compareIdA = active.id;
         state.compareIdB = active.id === "regime-gfc" ? "regime-dotcom" : "regime-gfc";
+        setActiveSection("workshop");
         setWorkshopTool("compare");
         syncCompareModeTabs();
         renderCompareLens();
-        const ws = document.getElementById("workshop");
-        if (ws) ws.scrollIntoView({ behavior: "smooth", block: "start" });
       });
     }
   }
@@ -3810,8 +4016,7 @@
             });
           }
           renderDisciples();
-          const sec = document.getElementById("notable-disciples");
-          if (sec) sec.scrollIntoView({ behavior: "smooth", block: "start" });
+          setActiveSection("disciples");
         });
       });
     } else {
@@ -3871,9 +4076,9 @@
       els.compareStage.querySelectorAll("[data-cmp-regime]").forEach((btn) => {
         btn.addEventListener("click", () => {
           state.activeRegimeId = btn.dataset.cmpRegime;
+          setDossiersSubTab("regimes");
+          setActiveSection("dossiers");
           renderRegimes();
-          const sec = document.getElementById("regime-explorer");
-          if (sec) sec.scrollIntoView({ behavior: "smooth", block: "start" });
         });
       });
     }
@@ -4077,15 +4282,14 @@
       b.classList.toggle("active", b.dataset.topic === "all");
     });
     setSelectedYear(null);
-    const sec = document.getElementById("archive-catalog");
-    if (sec) sec.scrollIntoView({ behavior: "smooth", block: "start" });
+    setActiveSection("archive");
   }
 
   function buildUniversalIndex() {
     const idx = [];
     const perfByYear = new Map(PERFORMANCE.map((p) => [p.year, p]));
 
-    // 1. Primary Archive Catalog (260 works)
+    // 1. Primary Archive Catalog (276 works)
     CATALOG.forEach((item) => {
       idx.push({
         id: `cat:${item.id}`,
@@ -4112,6 +4316,7 @@
         year: sub.year,
         featured: ["sub-sees", "sub-geico", "sub-bnsf", "sub-oxychem"].includes(sub.id),
         action: () => {
+          setActiveSection("workshop");
           setWorkshopTool("empire");
           state.empireSector = "all";
           state.empireSearchQuery = sub.name;
@@ -4122,8 +4327,6 @@
             });
           }
           renderBerkshireEmpire();
-          const ws = document.getElementById("workshop");
-          if (ws) ws.scrollIntoView({ behavior: "smooth", block: "start" });
         }
       });
     });
@@ -4150,8 +4353,7 @@
             });
           }
           renderDisciples();
-          const sec = document.getElementById("notable-disciples");
-          if (sec) sec.scrollIntoView({ behavior: "smooth", block: "start" });
+          setActiveSection("disciples");
         }
       });
 
@@ -4173,8 +4375,7 @@
             state.activeDiscipleId = d.id;
             state.discipleMediaFilter = "all";
             renderDisciples();
-            const sec = document.getElementById("notable-disciples");
-            if (sec) sec.scrollIntoView({ behavior: "smooth", block: "start" });
+            setActiveSection("disciples");
           }
         });
       });
@@ -4212,19 +4413,10 @@
         keywords: `${m.quote} ${m.author} ${m.theme} ${m.context} ${m.year}`,
         year: m.year,
         action: () => {
-          state.concordanceMode = "maxims";
+          setConcordanceMode("maxims");
           state.maximAuthorFilter = "all";
           const snippet = m.quote.split(/\s+/).slice(0, 5).join(" ");
           state.maximSearchQuery = snippet;
-          if (els.concordanceModeTabs) {
-            els.concordanceModeTabs.querySelectorAll(".filter-tab").forEach((b) => {
-              const active = b.dataset.mode === "maxims";
-              b.classList.toggle("active", active);
-              b.setAttribute("aria-selected", String(active));
-            });
-          }
-          if (els.concordanceMaximsPanel) els.concordanceMaximsPanel.hidden = false;
-          if (els.concordanceGlossaryPanel) els.concordanceGlossaryPanel.hidden = true;
           if (els.maximAuthorToggle) {
             els.maximAuthorToggle.querySelectorAll(".seg-btn").forEach((b) => {
               b.classList.toggle("active", b.dataset.maximAuthor === "all");
@@ -4232,8 +4424,7 @@
           }
           if (els.maximSearch) els.maximSearch.value = snippet;
           renderMaxims();
-          const sec = document.getElementById("concordance");
-          if (sec) sec.scrollIntoView({ behavior: "smooth", block: "start" });
+          setActiveSection("wisdom");
         }
       });
     });
@@ -4249,18 +4440,9 @@
         year: g.year,
         featured: ["gl-insurance-float", "gl-owner-earnings", "gl-mr-market"].includes(g.id),
         action: () => {
-          state.concordanceMode = "glossary";
+          setConcordanceMode("glossary");
           state.glossaryCatFilter = "all";
           state.glossarySearchQuery = g.term;
-          if (els.concordanceModeTabs) {
-            els.concordanceModeTabs.querySelectorAll(".filter-tab").forEach((b) => {
-              const active = b.dataset.mode === "glossary";
-              b.classList.toggle("active", active);
-              b.setAttribute("aria-selected", String(active));
-            });
-          }
-          if (els.concordanceMaximsPanel) els.concordanceMaximsPanel.hidden = true;
-          if (els.concordanceGlossaryPanel) els.concordanceGlossaryPanel.hidden = false;
           if (els.glossaryCatTabs) {
             els.glossaryCatTabs.querySelectorAll(".filter-tab").forEach((b) => {
               const active = b.dataset.gcat === "all";
@@ -4270,13 +4452,12 @@
           }
           if (els.glossarySearch) els.glossarySearch.value = g.term;
           renderGlossary();
-          const sec = document.getElementById("concordance");
-          if (sec) sec.scrollIntoView({ behavior: "smooth", block: "start" });
+          setActiveSection("wisdom");
         }
       });
     });
 
-    // 6. Charlie Munger's 25 Standard Causes of Human Misjudgment
+    // 6. Charlie Munger's 25 Standard Causes of Human Misjudgment (inside Wisdom -> 25 Misjudgments)
     MISJUDGMENT_25.forEach((b) => {
       const numStr = String(b.num).padStart(2, "0");
       idx.push({
@@ -4288,6 +4469,7 @@
         keywords: `#${numStr} ${b.num} ${b.name} ${b.definition} ${b.investingTrap} ${b.antidote} munger psychology misjudgment`,
         featured: b.num === 1 || b.num === 25,
         action: () => {
+          setConcordanceMode("biases");
           state.biasCategoryFilter = "all";
           state.biasSearchQuery = b.name;
           if (els.biasCategoryTabs) {
@@ -4299,8 +4481,7 @@
           }
           if (els.biasSearch) els.biasSearch.value = b.name;
           renderMisjudgmentAtlas();
-          const sec = document.getElementById("misjudgment-atlas");
-          if (sec) sec.scrollIntoView({ behavior: "smooth", block: "start" });
+          setActiveSection("wisdom");
         }
       });
     });
@@ -4327,8 +4508,7 @@
           }
           setSelectedYear(cs.year);
           renderCaseStudies();
-          const sec = document.getElementById("case-studies");
-          if (sec) sec.scrollIntoView({ behavior: "smooth", block: "start" });
+          setActiveSection("cases");
         }
       });
     });
@@ -4345,8 +4525,7 @@
         action: () => {
           state.activeStudyTrackId = tr.id;
           renderStudyPaths();
-          const sec = document.getElementById("study-paths");
-          if (sec) sec.scrollIntoView({ behavior: "smooth", block: "start" });
+          setActiveSection("study");
         }
       });
     });
@@ -4362,9 +4541,9 @@
         featured: ["dossier-inflation", "dossier-moats"].includes(d.id),
         action: () => {
           state.activeDossierId = d.id;
+          setDossiersSubTab("dossiers");
+          setActiveSection("dossiers");
           renderDossiers();
-          const sec = document.getElementById("topic-dossiers");
-          if (sec) sec.scrollIntoView({ behavior: "smooth", block: "start" });
         }
       });
     });
@@ -4380,9 +4559,9 @@
         featured: ["regime-dotcom", "regime-gfc"].includes(r.id),
         action: () => {
           state.activeRegimeId = r.id;
+          setDossiersSubTab("regimes");
+          setActiveSection("dossiers");
           renderRegimes();
-          const sec = document.getElementById("regime-explorer");
-          if (sec) sec.scrollIntoView({ behavior: "smooth", block: "start" });
         }
       });
     });
@@ -4407,9 +4586,8 @@
         keywords: `${tool.title} ${tool.sub} calculator workshop tool quiz flashcards compare buybacks repurchase look-through`,
         featured: ["track-record", "empire", "flashcards", "buybacks"].includes(tool.id),
         action: () => {
+          setActiveSection("workshop");
           setWorkshopTool(tool.id);
-          const sec = document.getElementById("workshop");
-          if (sec) sec.scrollIntoView({ behavior: "smooth", block: "start" });
         }
       });
     });
@@ -4806,6 +4984,39 @@
       els.tvDeck.classList.toggle("theater-mode", state.tvTheater);
     });
 
+    // Single-Section Top Menu Navigation (Idea 2: Buffett TV landing)
+    if (els.mainNav) {
+      els.mainNav.querySelectorAll(".nav-link[data-section]").forEach((link) => {
+        link.addEventListener("click", (e) => {
+          e.preventDefault();
+          setActiveSection(link.dataset.section);
+        });
+      });
+    }
+
+    if (els.brandHome) {
+      els.brandHome.addEventListener("click", (e) => {
+        e.preventDefault();
+        setActiveSection("buffett-tv");
+      });
+    }
+
+    document.querySelectorAll("[data-section-target]").forEach((el) => {
+      if (el === els.brandHome) return;
+      el.addEventListener("click", (e) => {
+        e.preventDefault();
+        setActiveSection(el.dataset.sectionTarget);
+      });
+    });
+
+    if (els.dossiersSubTabs) {
+      els.dossiersSubTabs.querySelectorAll("[data-dossiers-sub]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          setDossiersSubTab(btn.dataset.dossiersSub);
+        });
+      });
+    }
+
     // Mini-player controls
     els.miniToggleBtn.addEventListener("click", () => {
       if (!ytPlayer) return;
@@ -4817,7 +5028,7 @@
     });
     els.miniNextBtn.addEventListener("click", () => advanceTv(1));
     els.miniReturnBtn.addEventListener("click", () => {
-      els.tvSection.scrollIntoView({ behavior: "smooth", block: "start" });
+      setActiveSection("buffett-tv");
     });
     els.miniCloseBtn.addEventListener("click", () => {
       if (ytPlayer && typeof ytPlayer.pauseVideo === "function") {
@@ -4827,6 +5038,7 @@
       state.tvIsPlaying = false;
       els.tvFacade.hidden = false;
       els.tvMiniBar.hidden = true;
+      syncTvBackgroundDocking();
     });
 
     // Catalog Filters
@@ -5135,22 +5347,11 @@
       });
     }
 
-    // Wisdom Concordance & Berkshire Glossary tabs & filters
+    // Wisdom Concordance, Berkshire Glossary & Munger's 25 Biases tabs
     if (els.concordanceModeTabs) {
       els.concordanceModeTabs.querySelectorAll(".filter-tab").forEach((btn) => {
         btn.addEventListener("click", () => {
-          state.concordanceMode = btn.dataset.mode;
-          els.concordanceModeTabs.querySelectorAll(".filter-tab").forEach((b) => {
-            const active = b === btn;
-            b.classList.toggle("active", active);
-            b.setAttribute("aria-selected", String(active));
-          });
-          if (els.concordanceMaximsPanel) {
-            els.concordanceMaximsPanel.hidden = state.concordanceMode !== "maxims";
-          }
-          if (els.concordanceGlossaryPanel) {
-            els.concordanceGlossaryPanel.hidden = state.concordanceMode !== "glossary";
-          }
+          setConcordanceMode(btn.dataset.mode);
         });
       });
     }
@@ -5255,6 +5456,7 @@
     if (els.deskPrintBtn) {
       els.deskPrintBtn.addEventListener("click", () => {
         closeDrawer();
+        setActiveSection("study", { skipScroll: true });
         setTimeout(() => window.print(), 80);
       });
     }
@@ -5319,7 +5521,7 @@
       });
     }
 
-    // React to hash navigation changes (e.g. #year=1988 or #tool=compare or #regime=regime-gfc)
+    // React to hash navigation changes (e.g. #archive, #workshop, #year=1988, #tool=buybacks, #regime=regime-gfc)
     window.addEventListener("hashchange", applyUrlHashState);
 
     // Global Keyboard Shortcuts
@@ -5357,6 +5559,7 @@
       const tag = document.activeElement?.tagName;
       if (e.key === "/" && tag !== "INPUT" && tag !== "TEXTAREA") {
         e.preventDefault();
+        setActiveSection("archive");
         els.globalSearch.focus();
       } else if (e.key === "Escape") {
         closeDrawer();
