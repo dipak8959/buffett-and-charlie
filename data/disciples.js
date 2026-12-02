@@ -1,5 +1,5 @@
 /**
- * Notable Disciples & Superinvestors of Graham-and-Doddsville — Organized by Person (28 Investors)
+ * Notable Disciples & Superinvestors of Graham-and-Doddsville — Organized by Person (33 Investors)
  * Grouped by lineage category:
  *  - "compounders"     (Modern Value & Quality Compounders)
  *  - "superinvestors"  (1984 Original Superinvestors of Graham-and-Doddsville)
@@ -1078,6 +1078,211 @@ window.ARCHIVE_DISCIPLES = [
         summary: "Directly inspired by Berkshire Hathaway's 1996 Owner's Manual, outlining partner alignment, skin in the game, and long-term capital compounding.",
         sourceName: "stellarwealthindia.com",
         sourceUrl: "https://stellarwealthindia.com/owners-manual/"
+      }
+    ]
+  },
+  {
+    id: "michael-mauboussin",
+    name: "Michael J. Mauboussin",
+    initials: "MM",
+    firm: "Counterpoint Global · Columbia Business School",
+    role: "Head of Consilient Research & Adjunct Professor",
+    group: "educators",
+    connection: "Has taught Columbia Business School's flagship Security Analysis course for 30+ years—bridging Charlie Munger's multidisciplinary latticework with capital allocation, ROIC, and base-rate analysis.",
+    bio: "Head of Consilient Research at Morgan Stanley's Counterpoint Global and author of 'Expectations Investing', Michael Mauboussin translates corporate finance, complexity science, and behavioral base rates into actionable investing research.",
+    works: [
+      {
+        id: "disc-mauboussin-columbia-2021",
+        title: "Book Talk: Expectations Investing — Reading Stock Prices (Columbia Business School)",
+        type: "video",
+        year: 2021,
+        summary: "Columbia Business School lecture explaining how to reverse-engineer market-implied cash flow expectations rather than guessing arbitrary price targets.",
+        sourceName: "Columbia Business School (YouTube)",
+        sourceUrl: "https://www.youtube.com/watch?v=zgfwWMSlol0",
+        youtubeId: "zgfwWMSlol0",
+        duration: "57:30"
+      },
+      {
+        id: "disc-mauboussin-onejob-2025",
+        title: "The One Job of an Equity Investor: Capital Allocation & Base Rates (2025)",
+        type: "video",
+        year: 2025,
+        summary: "Mauboussin breaks down ROIC, return on incremental invested capital, intangible investments, and outside-view base-rate forecasting.",
+        sourceName: "YouTube Interview",
+        sourceUrl: "https://www.youtube.com/watch?v=4kD3BDYOGx0",
+        youtubeId: "4kD3BDYOGx0",
+        duration: "1:04:15"
+      },
+      {
+        id: "disc-mauboussin-valuation-2025",
+        title: "Michael Mauboussin on Valuation, Capital Allocation & Moats (2025)",
+        type: "video",
+        year: 2025,
+        summary: "Deep analytical discussion on share buybacks, competitive advantage periods, and avoiding valuation shortcuts.",
+        sourceName: "YouTube Interview",
+        sourceUrl: "https://www.youtube.com/watch?v=SaD7GSaz5Q8",
+        youtubeId: "SaD7GSaz5Q8",
+        duration: "52:40"
+      },
+      {
+        id: "disc-mauboussin-book-expectations",
+        title: "Expectations Investing: Reading Stock Prices for Better Returns (Revised Edition)",
+        type: "book",
+        year: 2021,
+        summary: "Co-authored with Alfred Rappaport—recasts discounted cash flow valuation through a practical Buffett-and-Munger expectations lens.",
+        sourceName: "Open Library",
+        sourceUrl: "https://openlibrary.org/search?q=Expectations+Investing+Mauboussin"
+      }
+    ]
+  },
+  {
+    id: "dev-kantesaria",
+    name: "Dev Kantesaria",
+    initials: "DK",
+    firm: "Valley Forge Capital Management",
+    role: "Founder & Managing Partner",
+    group: "compounders",
+    connection: "Models Valley Forge's ultra-concentrated portfolio directly on Warren Buffett's 'inevitable' toll-bridge moats—focusing on predictable, capital-light franchises like Moody's, S&P Global, and FICO.",
+    bio: "Founder of Valley Forge Capital Management (2007), Dev Kantesaria concentrates capital in fewer than a dozen high-margin, high-ROIC organic compounders with near-monopolistic pricing power.",
+    works: [
+      {
+        id: "disc-kantesaria-tip-2021",
+        title: "Buffett Investing Principles & Toll-Bridge Compounders (TIP389)",
+        type: "video",
+        year: 2021,
+        summary: "Dev Kantesaria walks through his Buffett-inspired quality filter: predictable organic growth, low capital intensity, pricing power, and extreme portfolio concentration.",
+        sourceName: "The Investor's Podcast (YouTube)",
+        sourceUrl: "https://www.youtube.com/watch?v=csn-II3Xg9c",
+        youtubeId: "csn-II3Xg9c",
+        duration: "1:06:20"
+      },
+      {
+        id: "disc-kantesaria-growth-2024",
+        title: "Growth, Profitability & Evaluating Unassailable Moats (2024)",
+        type: "video",
+        year: 2024,
+        summary: "In-depth discussion on why superior capital efficiency and durable competitive structure outweigh low headline P/E ratios.",
+        sourceName: "YouTube Interview",
+        sourceUrl: "https://www.youtube.com/watch?v=IchsreKkNYc",
+        youtubeId: "IchsreKkNYc",
+        duration: "51:15"
+      },
+      {
+        id: "disc-kantesaria-goodinvesting-2023",
+        title: "Dev Kantesaria on Quality Investing — Valley Forge Formula Interview",
+        type: "article",
+        year: 2023,
+        summary: "Long-form interview unpacking Valley Forge's elimination checklist, credit ratings duopolies, and staying strictly inside a narrow circle of competence.",
+        sourceName: "Good Investing",
+        sourceUrl: "https://www.good-investing.net/2023/01/26/dev-kantesaria-what-is-your-formula-for-quality-investing/"
+      }
+    ]
+  },
+  {
+    id: "john-huber",
+    name: "John Huber",
+    initials: "JH",
+    firm: "Saber Capital Management",
+    role: "Founder & Portfolio Manager",
+    group: "compounders",
+    connection: "Structured Saber Capital directly on the 1956 Buffett Partnership zero-management-fee alignment (0% base fee, 25% above a 6% hurdle) and publishes widely studied Buffett/Munger essays.",
+    bio: "Managing Partner of Saber Capital Management and author of 'Base Hit Investing', John Huber writes deep case studies on ROIC, reinvestment moats, banking economics, and Berkshire's early partnership history.",
+    works: [
+      {
+        id: "disc-huber-roic-letters",
+        title: "Saber Capital Research & Return on Capital (ROIC) Series",
+        type: "letter",
+        year: 2025,
+        summary: "John Huber's complete archive of client letters, ROIC deep-dives, and 'Importance of ROIC' essays applying Buffett and Munger's reinvestment math.",
+        sourceName: "sabercapitalmgt.com",
+        sourceUrl: "https://sabercapitalmgt.com/letters-and-notes/"
+      },
+      {
+        id: "disc-huber-enduring-2022",
+        title: "Sources of Enduring Business Success (Saber Capital Essay)",
+        type: "article",
+        year: 2022,
+        summary: "Examines what makes select compounders widen their moats over decades while peers mean-revert.",
+        sourceName: "sabercapitalmgt.com",
+        sourceUrl: "https://sabercapitalmgt.com/sources-of-enduring-business-success/"
+      },
+      {
+        id: "disc-huber-3engines-2023",
+        title: "The 3 Engines of Value — Guest Lecture at NC State (Base Hit Investing)",
+        type: "article",
+        year: 2023,
+        summary: "Breaks down total shareholder return into earnings growth, valuation multiple change, and capital return (dividends & buybacks).",
+        sourceName: "Base Hit Investing",
+        sourceUrl: "https://basehitinvesting.substack.com/p/3-engines-of-value-guest-lecture"
+      }
+    ]
+  },
+  {
+    id: "francis-chou",
+    name: "Francis Chou",
+    initials: "FC",
+    firm: "Chou Associates Management",
+    role: "Founder & CEO",
+    group: "superinvestors",
+    connection: "Lifelong Graham-and-Buffett deep-value investor and longtime confidant of Prem Watsa (Fairfax)—renowned for waiving his own management fees during periods of poor performance.",
+    bio: "Born in India and starting as a Bell Canada telephone repairman reading Benjamin Graham after shifts, Francis Chou launched Chou Associates in 1981 and was named Morningstar's Canadian Fund Manager of the Decade.",
+    works: [
+      {
+        id: "disc-chou-letters-inception",
+        title: "Chou Associates — Complete Letters of the Manager Since Inception (Official PDF)",
+        type: "letter",
+        year: 2015,
+        summary: "Decades of candid, plain-spoken Graham-and-Buffett annual manager letters compiled directly by Chou Associates Management.",
+        sourceName: "choufunds.com (Official PDF)",
+        sourceUrl: "https://choufunds.com/pdf/Letters%20of%20the%20Manager%20since%20Inception.pdf"
+      },
+      {
+        id: "disc-chou-reports-hub",
+        title: "Chou Funds — Official Annual & Semi-Annual Reports Archive (Through 2025)",
+        type: "letter",
+        year: 2025,
+        summary: "Complete repository of Francis Chou's recent annual reports, portfolio disclosures, and commentary on deep value and distressed credit.",
+        sourceName: "choufunds.com",
+        sourceUrl: "https://choufunds.com/documents.html"
+      }
+    ]
+  },
+  {
+    id: "arnold-van-den-berg",
+    name: "Arnold Van Den Berg",
+    initials: "AV",
+    firm: "Century Management",
+    role: "Founder, CEO & Co-CIO",
+    group: "superinvestors",
+    connection: "Self-taught Benjamin Graham and Warren Buffett disciple who founded Century Management at the 1974 bear-market bottom and compounded wealth over 50+ years; profiled in 'Richer, Wiser, Happier'.",
+    bio: "Holocaust survivor with no formal education beyond high school, Arnold Van Den Berg mastered Graham and Buffett's value investing discipline through relentless self-study—building a 52-year stewardship legacy in Austin, Texas.",
+    works: [
+      {
+        id: "disc-vandenberg-legacy",
+        title: "Century Management — Arnold Van Den Berg's 52-Year Value Investing Legacy",
+        type: "article",
+        year: 2026,
+        summary: "Official biographical retrospective chronicling Van Den Berg's journey from surviving wartime Amsterdam to founding Century Management in 1974.",
+        sourceName: "centman.com",
+        sourceUrl: "https://centman.com/who-we-are/our-legacy"
+      },
+      {
+        id: "disc-vandenberg-ivey",
+        title: "Ben Graham Centre for Value Investing — Arnold Van Den Berg Interviews & Notes",
+        type: "article",
+        year: 2023,
+        summary: "Curated university archive of Arnold Van Den Berg's teachings on subconscious bias, margin of safety, and buying quality during market despair.",
+        sourceName: "Ivey Business School",
+        sourceUrl: "https://www.ivey.uwo.ca/bengrahaminvesting/resources/interviews-notes/arnold-van-den-berg/"
+      },
+      {
+        id: "disc-vandenberg-youtube",
+        title: "Century Management — Thoughts, Market Commentary & Interviews Hub",
+        type: "article",
+        year: 2024,
+        summary: "Official media library featuring Arnold Van Den Berg's long-form discussions on discipline, temperament, and intrinsic value.",
+        sourceName: "centman.com",
+        sourceUrl: "https://centman.com/forum/youtube"
       }
     ]
   }

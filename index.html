@@ -26,8 +26,9 @@
         <a href="#buffett-tv" class="nav-link">Buffett TV</a>
         <a href="#archive-catalog" class="nav-link">Archive</a>
         <a href="#study-paths" class="nav-link">Study</a>
+        <a href="#workshop" class="nav-link">Workshop</a>
         <a href="#case-studies" class="nav-link">Cases</a>
-        <a href="#misjudgment-atlas" class="nav-link">25 Biases</a>
+        <a href="#concordance" class="nav-link">Wisdom</a>
         <a href="#books-shelf" class="nav-link">Books</a>
         <a href="#notable-disciples" class="nav-link">Disciples</a>
       </nav>
@@ -289,7 +290,145 @@
       </div>
     </section>
 
-    <!-- 5. Iconic Berkshire Hathaway Case Studies (1951–2020) -->
+    <!-- 5. The Buffett & Munger Analytical Workshop (Pure Client-Side Calculators & Checklist) -->
+    <section class="section workshop-section" id="workshop">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <p class="section-kicker">INTERACTIVE EDUCATIONAL SANDBOX &middot; 100% LOCAL IN YOUR BROWSER</p>
+            <h2 class="section-title">The Analytical Workshop</h2>
+          </div>
+          <div class="type-tabs" id="workshop-tabs" role="tablist" aria-label="Select an analytical tool">
+            <button type="button" class="filter-tab active" data-tool="owner-earnings" role="tab" aria-selected="true">Owner Earnings &amp; IV</button>
+            <button type="button" class="filter-tab" data-tool="compounding" role="tab" aria-selected="false">Compounding &amp; Fee Drag</button>
+            <button type="button" class="filter-tab" data-tool="checklist" role="tab" aria-selected="false">4-Filter Business Checklist</button>
+          </div>
+        </div>
+
+        <div class="workshop-shell" id="workshop-shell" aria-live="polite">
+          <!-- Panel 1: Owner Earnings & Intrinsic Value Estimator -->
+          <div class="workshop-panel" id="tool-owner-earnings">
+            <div class="workshop-presets">
+              <span class="topic-label">Archetypes:</span>
+              <button type="button" class="topic-chip active" data-oe-preset="sees">See's Candies (Asset-Light)</button>
+              <button type="button" class="topic-chip" data-oe-preset="coke">Coca-Cola (Global Compounder)</button>
+              <button type="button" class="topic-chip" data-oe-preset="textiles">Berkshire Textiles (CapEx Trap)</button>
+            </div>
+
+            <div class="workshop-split">
+              <div class="workshop-inputs">
+                <div class="input-grid">
+                  <label class="field-group">
+                    <span class="field-label">Net Income ($M)</span>
+                    <input type="number" id="oe-net-income" value="50" min="0" step="5" />
+                  </label>
+                  <label class="field-group">
+                    <span class="field-label">Deprec. &amp; Amort. ($M)</span>
+                    <input type="number" id="oe-da" value="8" min="0" step="1" />
+                  </label>
+                  <label class="field-group">
+                    <span class="field-label">Maintenance CapEx ($M)</span>
+                    <input type="number" id="oe-capex" value="6" min="0" step="1" />
+                  </label>
+                  <label class="field-group">
+                    <span class="field-label">Working Capital &Delta; ($M)</span>
+                    <input type="number" id="oe-wc" value="2" step="1" />
+                  </label>
+                  <label class="field-group">
+                    <span class="field-label">10-Yr Growth Rate (%)</span>
+                    <input type="number" id="oe-growth" value="8" min="-10" max="30" step="0.5" />
+                  </label>
+                  <label class="field-group">
+                    <span class="field-label">Discount / Hurdle Rate (%)</span>
+                    <input type="number" id="oe-discount" value="10" min="4" max="20" step="0.5" />
+                  </label>
+                  <label class="field-group">
+                    <span class="field-label">Terminal Multiple (&times;)</span>
+                    <input type="number" id="oe-terminal" value="14" min="4" max="30" step="1" />
+                  </label>
+                  <label class="field-group">
+                    <span class="field-label">Margin of Safety (%)</span>
+                    <input type="number" id="oe-mos" value="30" min="0" max="60" step="5" />
+                  </label>
+                </div>
+                <p class="workshop-footnote">
+                  Formula from <a href="https://www.berkshirehathaway.com/letters/1986.html" target="_blank" rel="noopener noreferrer">Buffett's 1986 Letter Appendix &#8599;</a>:
+                  <code>Owner Earnings = Net Income + D&amp;A &minus; Maintenance CapEx &minus; Working Capital &Delta;</code>. Educational illustration only—never financial advice.
+                </p>
+              </div>
+
+              <div class="workshop-results" id="oe-results"></div>
+            </div>
+          </div>
+
+          <!-- Panel 2: Compounding & "Gotrocks" Fee Drag Visualizer -->
+          <div class="workshop-panel" id="tool-compounding" hidden>
+            <div class="workshop-split">
+              <div class="workshop-inputs">
+                <div class="slider-stack">
+                  <label class="slider-group">
+                    <span class="slider-top">
+                      <span class="field-label">Initial Capital</span>
+                      <strong class="mono-val" id="cmp-init-val">$10,000</strong>
+                    </span>
+                    <input type="range" id="cmp-init" min="1000" max="250000" step="1000" value="10000" />
+                  </label>
+                  <label class="slider-group">
+                    <span class="slider-top">
+                      <span class="field-label">Annual Contribution</span>
+                      <strong class="mono-val" id="cmp-contrib-val">$6,000 / yr</strong>
+                    </span>
+                    <input type="range" id="cmp-contrib" min="0" max="50000" step="500" value="6000" />
+                  </label>
+                  <label class="slider-group">
+                    <span class="slider-top">
+                      <span class="field-label">Gross Annual Business Return</span>
+                      <strong class="mono-val" id="cmp-return-val">10.0%</strong>
+                    </span>
+                    <input type="range" id="cmp-return" min="4" max="20" step="0.5" value="10" />
+                  </label>
+                  <label class="slider-group">
+                    <span class="slider-top">
+                      <span class="field-label">Wall Street "Helper" Fee Drag</span>
+                      <strong class="mono-val" id="cmp-fee-val">2.00% / yr</strong>
+                    </span>
+                    <input type="range" id="cmp-fee" min="0.1" max="4" step="0.1" value="2" />
+                  </label>
+                  <label class="slider-group">
+                    <span class="slider-top">
+                      <span class="field-label">Compounding Horizon</span>
+                      <strong class="mono-val" id="cmp-years-val">35 years</strong>
+                    </span>
+                    <input type="range" id="cmp-years" min="5" max="50" step="1" value="35" />
+                  </label>
+                </div>
+                <p class="workshop-footnote">
+                  Inspired by Buffett's <a href="https://www.berkshirehathaway.com/letters/2005ltr.pdf" target="_blank" rel="noopener noreferrer">2005 "Gotrocks Family" Letter &#8599;</a> and <a href="https://www.berkshirehathaway.com/letters/2017ltr.pdf" target="_blank" rel="noopener noreferrer">2017 Index Wager &#8599;</a> comparing low-cost ownership (0.05% index) against high-fee friction.
+                </p>
+              </div>
+
+              <div class="workshop-results" id="cmp-results"></div>
+            </div>
+          </div>
+
+          <!-- Panel 3: The 4-Filter Buffett & Munger Business Checklist -->
+          <div class="workshop-panel" id="tool-checklist" hidden>
+            <div class="checklist-toolbar">
+              <div class="workshop-presets" style="margin-bottom:0;">
+                <span class="topic-label">Load Example:</span>
+                <button type="button" class="topic-chip" data-chk-preset="sees">See's Candies Archetype</button>
+                <button type="button" class="topic-chip" data-chk-preset="airline">Commodity Airline Trap</button>
+                <button type="button" class="topic-chip" data-chk-preset="reset">Clear All</button>
+              </div>
+              <div class="checklist-verdict-bar" id="checklist-verdict"></div>
+            </div>
+            <div class="checklist-grid" id="checklist-grid"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. Iconic Berkshire Hathaway Case Studies (1951–2020) -->
     <section class="section cases-section" id="case-studies">
       <div class="container">
         <div class="section-header">
@@ -309,7 +448,7 @@
       </div>
     </section>
 
-    <!-- 6. Charlie Munger's 25 Standard Causes of Human Misjudgment Atlas -->
+    <!-- 7. Charlie Munger's 25 Standard Causes of Human Misjudgment Atlas -->
     <section class="section misjudgment-section" id="misjudgment-atlas">
       <div class="container">
         <div class="section-header">
@@ -343,7 +482,69 @@
       </div>
     </section>
 
-    <!-- 7. Essential Books Shelf (CSS Clothbound Typographic Covers) -->
+    <!-- 8. Verified Wisdom Concordance & Berkshire Glossary -->
+    <section class="section concordance-section" id="concordance">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <p class="section-kicker">SOURCE-CITED PRINCIPLES &amp; OMAHA DICTIONARY &middot; CLICK YEARS TO JUMP RAIL</p>
+            <h2 class="section-title">Wisdom Concordance &amp; Berkshire Glossary</h2>
+          </div>
+          <div class="type-tabs" id="concordance-mode-tabs" role="tablist" aria-label="Switch between Maxims and Glossary">
+            <button type="button" class="filter-tab active" data-mode="maxims" role="tab" aria-selected="true">Timeless Maxims (36)</button>
+            <button type="button" class="filter-tab" data-mode="glossary" role="tab" aria-selected="false">Berkshire Glossary (24)</button>
+          </div>
+        </div>
+
+        <!-- Mode A: Timeless Maxims -->
+        <div id="concordance-maxims-panel">
+          <div class="almanac-spotlight" id="almanac-spotlight"></div>
+
+          <div class="bias-controls">
+            <div class="speaker-toggle" id="maxim-author-toggle" role="group" aria-label="Filter maxims by speaker">
+              <button type="button" class="seg-btn active" data-maxim-author="all">Both (36)</button>
+              <button type="button" class="seg-btn" data-maxim-author="Warren Buffett">Buffett</button>
+              <button type="button" class="seg-btn" data-maxim-author="Charlie Munger">Munger</button>
+            </div>
+            <input
+              type="search"
+              id="maxim-search"
+              class="bias-search-input"
+              placeholder="Search maxims (e.g. invert, tide, forever, reputation, incentive)..."
+              aria-label="Search verified maxims"
+            />
+          </div>
+
+          <div class="maxims-grid" id="maxims-grid"></div>
+        </div>
+
+        <!-- Mode B: Berkshire & Munger Glossary -->
+        <div id="concordance-glossary-panel" hidden>
+          <div class="bias-controls">
+            <div class="type-tabs" id="glossary-cat-tabs" role="tablist" aria-label="Filter glossary by category">
+              <button type="button" class="filter-tab active" data-gcat="all" role="tab" aria-selected="true">All 24</button>
+              <button type="button" class="filter-tab" data-gcat="Valuation" role="tab" aria-selected="false">Valuation</button>
+              <button type="button" class="filter-tab" data-gcat="Business Quality" role="tab" aria-selected="false">Business Quality</button>
+              <button type="button" class="filter-tab" data-gcat="Capital Allocation" role="tab" aria-selected="false">Capital Allocation</button>
+              <button type="button" class="filter-tab" data-gcat="Accounting & Finance" role="tab" aria-selected="false">Accounting</button>
+              <button type="button" class="filter-tab" data-gcat="Psychology & Models" role="tab" aria-selected="false">Psychology &amp; Models</button>
+              <button type="button" class="filter-tab" data-gcat="Character & Ethics" role="tab" aria-selected="false">Ethics</button>
+            </div>
+            <input
+              type="search"
+              id="glossary-search"
+              class="bias-search-input"
+              placeholder="Search terms (e.g. float, owner earnings, Mr. Market, Lollapalooza)..."
+              aria-label="Search Berkshire Glossary"
+            />
+          </div>
+
+          <div class="glossary-grid" id="glossary-grid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 9. Essential Books Shelf (CSS Clothbound Typographic Covers) -->
     <section class="section books-section" id="books-shelf">
       <div class="container">
         <div class="section-header">
@@ -361,12 +562,12 @@
       </div>
     </section>
 
-    <!-- 8. Notable Disciples — Organized by Person -->
+    <!-- 10. Notable Disciples — Organized by Person -->
     <section class="section disciples-section" id="notable-disciples">
       <div class="container">
         <div class="section-header">
           <div>
-            <p class="section-kicker">THE OMAHA LINEAGE &middot; 28 INVESTORS ORGANIZED BY PERSON</p>
+            <p class="section-kicker">THE OMAHA LINEAGE &middot; 33 INVESTORS ORGANIZED BY PERSON</p>
             <h2 class="section-title">Notable Disciples &amp; Superinvestors</h2>
           </div>
           <p class="section-note" id="disciples-year-note">Books, annual letters, videos, and essays from investors shaped by Buffett &amp; Munger.</p>
@@ -530,6 +731,7 @@
   <script src="data/catalog.js"></script>
   <script src="data/disciples.js"></script>
   <script src="data/study.js"></script>
+  <script src="data/encyclopedia.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

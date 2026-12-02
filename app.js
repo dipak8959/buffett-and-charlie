@@ -12,6 +12,9 @@
   const STUDY_PATHS = window.ARCHIVE_STUDY_PATHS || [];
   const CASE_STUDIES = window.ARCHIVE_CASE_STUDIES || [];
   const MISJUDGMENT_25 = window.ARCHIVE_MISJUDGMENT_25 || [];
+  const MAXIMS = window.ARCHIVE_MAXIMS || [];
+  const GLOSSARY = window.ARCHIVE_GLOSSARY || [];
+  const CHECKLIST_ITEMS = window.ARCHIVE_CHECKLIST_ITEMS || [];
 
   const STORAGE_BOOKMARKS = "bm_archive_bookmarks_v1";
   const STORAGE_THEME = "bm_archive_theme_v1";
@@ -60,6 +63,16 @@
     caseArchetypeFilter: "all",
     biasCategoryFilter: "all",
     biasSearchQuery: "",
+
+    // Analytical Workshop & Wisdom Concordance
+    activeWorkshopTool: "owner-earnings",
+    checklistAnswers: {}, // { [chkId]: "pass" | "unsure" | "fail" }
+    concordanceMode: "maxims",
+    spotlightMaximIdx: 0,
+    maximAuthorFilter: "all",
+    maximSearchQuery: "",
+    glossaryCatFilter: "all",
+    glossarySearchQuery: "",
 
     // Buffett TV state
     tvChannel: "all", // "all" | "agm" | "charlie" | "lectures" | "documentaries"
@@ -153,6 +166,46 @@
     biasCategoryTabs: document.getElementById("bias-category-tabs"),
     biasSearch: document.getElementById("bias-search"),
     biasGrid: document.getElementById("bias-grid"),
+
+    // Analytical Workshop
+    workshopTabs: document.getElementById("workshop-tabs"),
+    toolOwnerEarnings: document.getElementById("tool-owner-earnings"),
+    toolCompounding: document.getElementById("tool-compounding"),
+    toolChecklist: document.getElementById("tool-checklist"),
+    oeNetIncome: document.getElementById("oe-net-income"),
+    oeDa: document.getElementById("oe-da"),
+    oeCapex: document.getElementById("oe-capex"),
+    oeWc: document.getElementById("oe-wc"),
+    oeGrowth: document.getElementById("oe-growth"),
+    oeDiscount: document.getElementById("oe-discount"),
+    oeTerminal: document.getElementById("oe-terminal"),
+    oeMos: document.getElementById("oe-mos"),
+    oeResults: document.getElementById("oe-results"),
+    cmpInit: document.getElementById("cmp-init"),
+    cmpContrib: document.getElementById("cmp-contrib"),
+    cmpReturn: document.getElementById("cmp-return"),
+    cmpFee: document.getElementById("cmp-fee"),
+    cmpYears: document.getElementById("cmp-years"),
+    cmpInitVal: document.getElementById("cmp-init-val"),
+    cmpContribVal: document.getElementById("cmp-contrib-val"),
+    cmpReturnVal: document.getElementById("cmp-return-val"),
+    cmpFeeVal: document.getElementById("cmp-fee-val"),
+    cmpYearsVal: document.getElementById("cmp-years-val"),
+    cmpResults: document.getElementById("cmp-results"),
+    checklistVerdict: document.getElementById("checklist-verdict"),
+    checklistGrid: document.getElementById("checklist-grid"),
+
+    // Wisdom Concordance & Berkshire Glossary
+    concordanceModeTabs: document.getElementById("concordance-mode-tabs"),
+    concordanceMaximsPanel: document.getElementById("concordance-maxims-panel"),
+    concordanceGlossaryPanel: document.getElementById("concordance-glossary-panel"),
+    almanacSpotlight: document.getElementById("almanac-spotlight"),
+    maximAuthorToggle: document.getElementById("maxim-author-toggle"),
+    maximSearch: document.getElementById("maxim-search"),
+    maximsGrid: document.getElementById("maxims-grid"),
+    glossaryCatTabs: document.getElementById("glossary-cat-tabs"),
+    glossarySearch: document.getElementById("glossary-search"),
+    glossaryGrid: document.getElementById("glossary-grid"),
 
     // Books & Disciples
     bookShelfTabs: document.getElementById("book-shelf-tabs"),
@@ -360,6 +413,8 @@
     rebuildTvQueue(true);
     renderCatalog();
     renderCaseStudies();
+    renderMaxims();
+    renderGlossary();
     renderBooksShelf();
     renderDisciples();
   }
@@ -1365,6 +1420,459 @@
   }
 
   /* ========================================================================
+     The Buffett & Munger Analytical Workshop (Pure Client-Side Sandbox)
+     ======================================================================== */
+  function fmtCurrency(n, decimals = 0) {
+    if (!Number.isFinite(n)) return "$0";
+    const sign = n < 0 ? "-" : "";
+    const abs = Math.abs(n);
+    if (abs >= 1e6) return `${sign}$${(abs / 1e6).toFixed(2)}M`;
+    return `${sign}$${abs.toLocaleString("en-US", {
+      minimumFractionDigits: decimals,
+      maximumFractionDigits: decimals
+    })}`;
+  }
+
+  function fmtMillions(n) {
+    if (!Number.isFinite(n)) return "$0M";
+    const sign = n < 0 ? "-" : "";
+    const abs = Math.abs(n);
+    if (abs >= 1000) return `${sign}$${(abs / 1000).toFixed(2)}B`;
+    return `${sign}$${abs.toFixed(1)}M`;
+  }
+
+  function setWorkshopTool(toolName) {
+    state.activeWorkshopTool = toolName;
+    if (els.toolOwnerEarnings) els.toolOwnerEarnings.hidden = toolName !== "owner-earnings";
+    if (els.toolCompounding) els.toolCompounding.hidden = toolName !== "compounding";
+    if (els.toolChecklist) els.toolChecklist.hidden = toolName !== "checklist";
+    if (els.workshopTabs) {
+      els.workshopTabs.querySelectorAll(".filter-tab").forEach((btn) => {
+        const active = btn.dataset.tool === toolName;
+        btn.classList.toggle("active", active);
+        btn.setAttribute("aria-selected", String(active));
+      });
+    }
+  }
+
+  function applyOwnerEarningsPreset(key) {
+    const presets = {
+      sees: { ni: 50, da: 8, capex: 6, wc: 2, growth: 8, discount: 10, terminal: 14, mos: 30 },
+      coke: { ni: 1050, da: 160, capex: 130, wc: 30, growth: 11, discount: 10, terminal: 16, mos: 25 },
+      textiles: { ni: 12, da: 14, capex: 24, wc: 4, growth: 1, discount: 10, terminal: 8, mos: 40 }
+    };
+    const p = presets[key];
+    if (!p || !els.oeNetIncome) return;
+    els.oeNetIncome.value = p.ni;
+    els.oeDa.value = p.da;
+    els.oeCapex.value = p.capex;
+    els.oeWc.value = p.wc;
+    els.oeGrowth.value = p.growth;
+    els.oeDiscount.value = p.discount;
+    els.oeTerminal.value = p.terminal;
+    els.oeMos.value = p.mos;
+
+    document.querySelectorAll("[data-oe-preset]").forEach((btn) => {
+      btn.classList.toggle("active", btn.dataset.oePreset === key);
+    });
+    renderOwnerEarnings();
+  }
+
+  function renderOwnerEarnings() {
+    if (!els.oeResults || !els.oeNetIncome) return;
+    const ni = parseFloat(els.oeNetIncome.value) || 0;
+    const da = parseFloat(els.oeDa.value) || 0;
+    const capex = parseFloat(els.oeCapex.value) || 0;
+    const wc = parseFloat(els.oeWc.value) || 0;
+    const growth = (parseFloat(els.oeGrowth.value) || 0) / 100;
+    const discount = Math.max(0.02, (parseFloat(els.oeDiscount.value) || 10) / 100);
+    const terminalMult = Math.max(1, parseFloat(els.oeTerminal.value) || 14);
+    const mos = Math.min(80, Math.max(0, parseFloat(els.oeMos.value) || 30)) / 100;
+
+    const naiveCashFlow = ni + da;
+    const ownerEarnings = ni + da - capex - wc;
+
+    let pvCashFlows = 0;
+    let cf = ownerEarnings;
+    for (let yr = 1; yr <= 10; yr++) {
+      cf = cf * (1 + growth);
+      pvCashFlows += cf / Math.pow(1 + discount, yr);
+    }
+    const pvTerminal = (cf * terminalMult) / Math.pow(1 + discount, 10);
+    const intrinsicValue = Math.max(0, pvCashFlows + pvTerminal);
+    const buyTarget = intrinsicValue * (1 - mos);
+
+    const maxBar = Math.max(Math.abs(naiveCashFlow), Math.abs(ownerEarnings), 1);
+    const naivePct = Math.min(100, Math.max(4, Math.round((Math.max(0, naiveCashFlow) / maxBar) * 100)));
+    const oePct = Math.min(100, Math.max(0, Math.round((Math.max(0, ownerEarnings) / maxBar) * 100)));
+    const conversionPct = ni > 0 ? Math.round((ownerEarnings / ni) * 100) : 0;
+
+    const qualityNote =
+      ownerEarnings <= 0
+        ? "Warning: Maintenance CapEx & working capital consume all reported earnings—classic Berkshire textile-mill value trap."
+        : conversionPct >= 95
+        ? "Asset-light cash conversion (~100%+ of net income)—resembles See's Candies & Coca-Cola franchise economics."
+        : "Moderate capital intensity—verify reinvestment returns exceed your hurdle rate.";
+
+    els.oeResults.innerHTML = `
+      <div class="kpi-grid">
+        <div class="kpi-box ${ownerEarnings > 0 ? "highlight" : "warn"}">
+          <span class="kpi-label">Annual Owner Earnings</span>
+          <span class="kpi-value">${fmtMillions(ownerEarnings)}</span>
+          <span class="kpi-sub">${conversionPct}% of Net Income</span>
+        </div>
+        <div class="kpi-box">
+          <span class="kpi-label">10-Yr Estimated Intrinsic Value</span>
+          <span class="kpi-value">${fmtMillions(intrinsicValue)}</span>
+          <span class="kpi-sub">PV Cash Flows ${fmtMillions(pvCashFlows)} + Terminal ${fmtMillions(pvTerminal)}</span>
+        </div>
+        <div class="kpi-box highlight">
+          <span class="kpi-label">Max Buy Price (${Math.round(mos * 100)}% Margin of Safety)</span>
+          <span class="kpi-value">${fmtMillions(buyTarget)}</span>
+          <span class="kpi-sub">Benjamin Graham Ch. 20 discipline</span>
+        </div>
+        <div class="kpi-box">
+          <span class="kpi-label">Naive Cash Flow (NI + D&amp;A)</span>
+          <span class="kpi-value">${fmtMillions(naiveCashFlow)}</span>
+          <span class="kpi-sub">Ignores ${fmtMillions(capex)} maintenance capex</span>
+        </div>
+      </div>
+
+      <div class="compare-bars">
+        <div class="compare-row">
+          <div class="compare-row-top">
+            <span>Naive "Cash Flow" (Net Income + D&amp;A)</span>
+            <strong>${fmtMillions(naiveCashFlow)}</strong>
+          </div>
+          <div class="compare-track"><div class="compare-fill brass" style="width:${naivePct}%"></div></div>
+        </div>
+        <div class="compare-row">
+          <div class="compare-row-top">
+            <span>True Buffett Owner Earnings (After Maintenance CapEx)</span>
+            <strong>${fmtMillions(ownerEarnings)}</strong>
+          </div>
+          <div class="compare-track"><div class="compare-fill forest" style="width:${oePct}%"></div></div>
+        </div>
+      </div>
+
+      <p class="case-lesson" style="margin-top:0;">${escapeHtml(qualityNote)}</p>
+    `;
+  }
+
+  function renderCompoundingChart() {
+    if (!els.cmpResults || !els.cmpInit) return;
+    const initCap = parseFloat(els.cmpInit.value) || 10000;
+    const annualContrib = parseFloat(els.cmpContrib.value) || 0;
+    const grossRate = (parseFloat(els.cmpReturn.value) || 10) / 100;
+    const feeRate = (parseFloat(els.cmpFee.value) || 2) / 100;
+    const years = parseInt(els.cmpYears.value, 10) || 35;
+
+    els.cmpInitVal.textContent = fmtCurrency(initCap);
+    els.cmpContribVal.textContent = `${fmtCurrency(annualContrib)} / yr`;
+    els.cmpReturnVal.textContent = `${(grossRate * 100).toFixed(1)}%`;
+    els.cmpFeeVal.textContent = `${(feeRate * 100).toFixed(2)}% / yr`;
+    els.cmpYearsVal.textContent = `${years} years`;
+
+    const indexFee = 0.0005; // 0.05% low-cost index benchmark
+    const rLow = Math.max(-0.5, grossRate - indexFee);
+    const rHigh = Math.max(-0.5, grossRate - feeRate);
+
+    const lowPts = [initCap];
+    const highPts = [initCap];
+    for (let y = 1; y <= years; y++) {
+      lowPts.push(lowPts[y - 1] * (1 + rLow) + annualContrib);
+      highPts.push(highPts[y - 1] * (1 + rHigh) + annualContrib);
+    }
+
+    const finalLow = lowPts[years];
+    const finalHigh = highPts[years];
+    const totalContributed = initCap + annualContrib * years;
+    const feeLost = Math.max(0, finalLow - finalHigh);
+    const feeSharePct = finalLow > 0 ? Math.round((feeLost / finalLow) * 100) : 0;
+
+    // Build crisp inline SVG dual-curve chart (viewBox 480x190)
+    const W = 480;
+    const H = 190;
+    const padL = 12;
+    const padR = 12;
+    const padT = 16;
+    const padB = 26;
+    const plotW = W - padL - padR;
+    const plotH = H - padT - padB;
+    const maxY = Math.max(finalLow, finalHigh, 1);
+
+    const toX = (i) => padL + (i / years) * plotW;
+    const toY = (v) => padT + plotH - (v / maxY) * plotH;
+
+    const lowPath = lowPts.map((v, i) => `${i === 0 ? "M" : "L"}${toX(i).toFixed(1)},${toY(v).toFixed(1)}`).join(" ");
+    const highPath = highPts.map((v, i) => `${i === 0 ? "M" : "L"}${toX(i).toFixed(1)},${toY(v).toFixed(1)}`).join(" ");
+    const areaBetween = `${lowPath} ` + highPts
+      .slice()
+      .reverse()
+      .map((v, idx) => `L${toX(years - idx).toFixed(1)},${toY(v).toFixed(1)}`)
+      .join(" ") + " Z";
+
+    els.cmpResults.innerHTML = `
+      <div class="kpi-grid">
+        <div class="kpi-box highlight">
+          <span class="kpi-label">Low-Cost Compounding (0.05% Fee)</span>
+          <span class="kpi-value">${fmtCurrency(finalLow)}</span>
+          <span class="kpi-sub">${(finalLow / Math.max(1, totalContributed)).toFixed(1)}&times; total cash invested</span>
+        </div>
+        <div class="kpi-box">
+          <span class="kpi-label">High-Fee Outcome (${(feeRate * 100).toFixed(2)}% Fee)</span>
+          <span class="kpi-value">${fmtCurrency(finalHigh)}</span>
+          <span class="kpi-sub">Total principal contributed: ${fmtCurrency(totalContributed)}</span>
+        </div>
+        <div class="kpi-box warn" style="grid-column: 1 / -1;">
+          <span class="kpi-label">Wealth Confiscated by Wall Street "Helpers" Over ${years} Years</span>
+          <span class="kpi-value">${fmtCurrency(feeLost)} (${feeSharePct}% of ending wealth)</span>
+          <span class="kpi-sub">Buffett's 2005 Gotrocks Rule: compounding works exponentially both for returns and for frictional fee drag.</span>
+        </div>
+      </div>
+
+      <div class="cmp-chart-wrap">
+        <div class="cmp-chart-legend">
+          <span><span class="legend-swatch" style="background:var(--accent-primary);"></span>Low-Cost (0.05%)</span>
+          <span><span class="legend-swatch" style="background:var(--accent-brass);"></span>With ${(feeRate * 100).toFixed(2)}% Annual Fee</span>
+        </div>
+        <svg class="cmp-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Compounding comparison chart showing low-cost vs high-fee growth over ${years} years">
+          <line x1="${padL}" y1="${padT + plotH}" x2="${W - padR}" y2="${padT + plotH}" stroke="var(--border-strong)" stroke-width="1" />
+          <line x1="${padL}" y1="${padT + plotH * 0.5}" x2="${W - padR}" y2="${padT + plotH * 0.5}" stroke="var(--border-hairline)" stroke-dasharray="3 3" stroke-width="1" />
+          <path d="${areaBetween}" fill="var(--accent-brass-soft)" />
+          <path d="${lowPath}" fill="none" stroke="var(--accent-primary)" stroke-width="2.6" stroke-linecap="round" />
+          <path d="${highPath}" fill="none" stroke="var(--accent-brass)" stroke-width="2.2" stroke-dasharray="5 3" stroke-linecap="round" />
+          <circle cx="${toX(years).toFixed(1)}" cy="${toY(finalLow).toFixed(1)}" r="4" fill="var(--accent-primary)" />
+          <circle cx="${toX(years).toFixed(1)}" cy="${toY(finalHigh).toFixed(1)}" r="4" fill="var(--accent-brass)" />
+          <text x="${padL}" y="${H - 6}" font-size="10" fill="var(--ink-muted)" font-family="IBM Plex Mono, monospace">Yr 0</text>
+          <text x="${(padL + plotW * 0.5).toFixed(1)}" y="${H - 6}" text-anchor="middle" font-size="10" fill="var(--ink-muted)" font-family="IBM Plex Mono, monospace">Yr ${Math.round(years / 2)}</text>
+          <text x="${W - padR}" y="${H - 6}" text-anchor="end" font-size="10" fill="var(--ink-muted)" font-family="IBM Plex Mono, monospace">Yr ${years}</text>
+        </svg>
+      </div>
+    `;
+  }
+
+  function applyChecklistPreset(preset) {
+    state.checklistAnswers = {};
+    if (preset === "sees") {
+      CHECKLIST_ITEMS.forEach((item) => {
+        state.checklistAnswers[item.id] = "pass";
+      });
+    } else if (preset === "airline") {
+      CHECKLIST_ITEMS.forEach((item, idx) => {
+        state.checklistAnswers[item.id] = [0, 1].includes(idx) ? "pass" : [3, 4, 5, 8, 10].includes(idx) ? "fail" : "unsure";
+      });
+    }
+    renderChecklist();
+  }
+
+  function renderChecklist() {
+    if (!els.checklistGrid || !els.checklistVerdict || CHECKLIST_ITEMS.length === 0) return;
+
+    let passes = 0;
+    let fails = 0;
+    let answered = 0;
+    CHECKLIST_ITEMS.forEach((item) => {
+      const ans = state.checklistAnswers[item.id];
+      if (ans) answered += 1;
+      if (ans === "pass") passes += 1;
+      if (ans === "fail") fails += 1;
+    });
+
+    let verdictClass = "";
+    let verdictText = `Answered ${answered} / ${CHECKLIST_ITEMS.length} · Score a business below`;
+    if (answered >= 6) {
+      if (fails === 0 && passes >= 10) {
+        verdictClass = "fat-pitch";
+        verdictText = `Verdict: Fat Pitch — Swing Hard (${passes}/${CHECKLIST_ITEMS.length} Pass)`;
+      } else if (fails >= 2) {
+        verdictClass = "too-hard";
+        verdictText = `Verdict: "Too Hard" Pile — Pass (${fails} Red Flags)`;
+      } else {
+        verdictClass = "watchlist";
+        verdictText = `Verdict: Watchlist — Wait for Mr. Market (${passes} Pass · ${fails} Fail)`;
+      }
+    }
+
+    els.checklistVerdict.innerHTML = `<span class="verdict-pill ${verdictClass}">${escapeHtml(verdictText)}</span>`;
+
+    els.checklistGrid.innerHTML = CHECKLIST_ITEMS.map((item) => {
+      const val = state.checklistAnswers[item.id] || "";
+      return `
+        <div class="chk-card">
+          <div>
+            <span class="chk-pillar">${escapeHtml(item.pillar)}</span>
+            <p class="chk-text">${escapeHtml(item.text)}</p>
+          </div>
+          <div class="chk-choices" role="group" aria-label="${escapeHtml(item.text)}">
+            <button type="button" class="chk-btn ${val === "pass" ? "active-pass" : ""}" data-chk-id="${escapeHtml(item.id)}" data-chk-val="pass">Pass</button>
+            <button type="button" class="chk-btn ${val === "unsure" ? "active-unsure" : ""}" data-chk-id="${escapeHtml(item.id)}" data-chk-val="unsure">Uncertain</button>
+            <button type="button" class="chk-btn ${val === "fail" ? "active-fail" : ""}" data-chk-id="${escapeHtml(item.id)}" data-chk-val="fail">Fail</button>
+          </div>
+        </div>
+      `;
+    }).join("");
+
+    els.checklistGrid.querySelectorAll("[data-chk-id]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const id = btn.dataset.chkId;
+        const val = btn.dataset.chkVal;
+        state.checklistAnswers[id] = state.checklistAnswers[id] === val ? "" : val;
+        renderChecklist();
+      });
+    });
+  }
+
+  /* ========================================================================
+     Verified Wisdom Concordance & Berkshire Glossary
+     ======================================================================== */
+  function jumpToYearFromCard(yr) {
+    setSelectedYear(yr);
+    if (els.yearBanner && !els.yearBanner.hidden) {
+      els.yearBanner.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }
+
+  function renderAlmanacSpotlight() {
+    if (!els.almanacSpotlight || MAXIMS.length === 0) return;
+    const item = MAXIMS[state.spotlightMaximIdx % MAXIMS.length];
+    els.almanacSpotlight.innerHTML = `
+      <div class="almanac-body">
+        <span class="almanac-kicker">ALMANAC SPOTLIGHT &middot; ${escapeHtml(item.theme)} &middot; ${item.year}</span>
+        <blockquote class="almanac-quote">&ldquo;${escapeHtml(item.quote)}&rdquo;</blockquote>
+        <p class="almanac-attribution">
+          <strong>&mdash; ${escapeHtml(item.author)}</strong> &middot; ${escapeHtml(item.context)}
+        </p>
+      </div>
+      <div class="almanac-actions">
+        <button type="button" class="btn-outline btn-sm" id="shuffle-maxim-btn">Draw Another Maxim &#8635;</button>
+        <a href="${escapeHtml(item.sourceUrl)}" target="_blank" rel="noopener noreferrer" class="card-action">
+          ${escapeHtml(item.sourceName)} &#8599;
+        </a>
+      </div>
+    `;
+    const btn = document.getElementById("shuffle-maxim-btn");
+    if (btn) {
+      btn.addEventListener("click", () => {
+        let next = state.spotlightMaximIdx;
+        while (next === state.spotlightMaximIdx && MAXIMS.length > 1) {
+          next = Math.floor(Math.random() * MAXIMS.length);
+        }
+        state.spotlightMaximIdx = next;
+        renderAlmanacSpotlight();
+      });
+    }
+  }
+
+  function renderMaxims() {
+    if (!els.maximsGrid || MAXIMS.length === 0) return;
+    const q = state.maximSearchQuery.trim().toLowerCase();
+    const filtered = MAXIMS.filter((m) => {
+      if (state.maximAuthorFilter !== "all" && m.author !== state.maximAuthorFilter) return false;
+      if (q) {
+        const hay = `${m.quote} ${m.author} ${m.theme} ${m.context} ${m.year}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+
+    if (filtered.length === 0) {
+      els.maximsGrid.innerHTML = `
+        <div class="empty-state" style="grid-column: 1 / -1;">
+          <h3>No maxims match "${escapeHtml(state.maximSearchQuery)}"</h3>
+          <p>Try broadening your keyword or switching to Both speakers.</p>
+        </div>
+      `;
+      return;
+    }
+
+    els.maximsGrid.innerHTML = filtered
+      .map((m) => {
+        const isYearMatch = state.selectedYear !== null && m.year === state.selectedYear;
+        return `
+          <article class="maxim-card ${isYearMatch ? "year-match" : ""}">
+            <div>
+              <div class="case-top">
+                <button type="button" class="case-year-btn" data-jump-year="${m.year}" title="Jump Right-Side Year Scroller to ${m.year}">
+                  ${m.year} &middot; Jump Rail &#8599;
+                </button>
+                <span class="case-archetype-tag">${escapeHtml(m.theme)}</span>
+              </div>
+              <blockquote class="maxim-quote">&ldquo;${escapeHtml(m.quote)}&rdquo;</blockquote>
+              <p class="maxim-context"><strong>${escapeHtml(m.author)}:</strong> ${escapeHtml(m.context)}</p>
+            </div>
+            <div class="card-footer">
+              <span class="card-source">Verified Citation</span>
+              <a href="${escapeHtml(m.sourceUrl)}" target="_blank" rel="noopener noreferrer" class="card-action">
+                ${escapeHtml(m.sourceName)} &#8599;
+              </a>
+            </div>
+          </article>
+        `;
+      })
+      .join("");
+
+    els.maximsGrid.querySelectorAll("[data-jump-year]").forEach((btn) => {
+      btn.addEventListener("click", () => jumpToYearFromCard(Number(btn.dataset.jumpYear)));
+    });
+  }
+
+  function renderGlossary() {
+    if (!els.glossaryGrid || GLOSSARY.length === 0) return;
+    const q = state.glossarySearchQuery.trim().toLowerCase();
+    const filtered = GLOSSARY.filter((g) => {
+      if (state.glossaryCatFilter !== "all" && g.category !== state.glossaryCatFilter) return false;
+      if (q) {
+        const hay = `${g.term} ${g.coinedBy} ${g.category} ${g.definition} ${g.example} ${g.year}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    }).sort((a, b) => a.term.localeCompare(b.term));
+
+    if (filtered.length === 0) {
+      els.glossaryGrid.innerHTML = `
+        <div class="empty-state" style="grid-column: 1 / -1;">
+          <h3>No glossary terms match "${escapeHtml(state.glossarySearchQuery)}"</h3>
+          <p>Try another keyword or reset to All 24 terms.</p>
+        </div>
+      `;
+      return;
+    }
+
+    els.glossaryGrid.innerHTML = filtered
+      .map((g) => {
+        const isYearMatch = state.selectedYear !== null && g.year === state.selectedYear;
+        return `
+          <article class="glossary-card ${isYearMatch ? "year-match" : ""}">
+            <div>
+              <div class="case-top">
+                <button type="button" class="case-year-btn" data-jump-year="${g.year}" title="Jump Right-Side Year Scroller to ${g.year}">
+                  ${g.year} &middot; Jump Rail &#8599;
+                </button>
+                <span class="case-archetype-tag">${escapeHtml(g.category)}</span>
+              </div>
+              <h3 class="glossary-term">${escapeHtml(g.term)}</h3>
+              <p class="glossary-coined">${escapeHtml(g.coinedBy)}</p>
+              <p class="glossary-def">${escapeHtml(g.definition)}</p>
+              <p class="glossary-example"><strong>In Practice:</strong> ${escapeHtml(g.example)}</p>
+            </div>
+            <div class="card-footer">
+              <span class="card-source">Primary Reference</span>
+              <a href="${escapeHtml(g.sourceUrl)}" target="_blank" rel="noopener noreferrer" class="card-action">
+                ${escapeHtml(g.sourceLabel)} &#8599;
+              </a>
+            </div>
+          </article>
+        `;
+      })
+      .join("");
+
+    els.glossaryGrid.querySelectorAll("[data-jump-year]").forEach((btn) => {
+      btn.addEventListener("click", () => jumpToYearFromCard(Number(btn.dataset.jumpYear)));
+    });
+  }
+
+  /* ========================================================================
      Hero Stats & Event Wiring
      ======================================================================== */
   function renderHeroStats() {
@@ -1373,7 +1881,7 @@
     const transcripts = CATALOG.filter((i) => i.type === "transcript").length;
     const books = CATALOG.filter((i) => i.type === "book").length;
 
-    els.heroStats.textContent = `${CATALOG.length} Primary Entries · ${letters} Letters · ${transcripts} Transcripts · ${videos} Official Videos · ${books} Books · ${DISCIPLES.length} Disciples · ${STUDY_PATHS.length} Study Tracks · ${CASE_STUDIES.length} Case Studies · 25 Biases`;
+    els.heroStats.textContent = `${CATALOG.length} Primary Entries · ${letters} Letters · ${transcripts} Transcripts · ${videos} Official Videos · ${books} Books · ${DISCIPLES.length} Disciples · ${STUDY_PATHS.length} Study Tracks · ${CASE_STUDIES.length} Case Studies · 3 Workshop Tools · ${MAXIMS.length} Maxims · ${GLOSSARY.length} Glossary Terms`;
   }
 
   function bindEvents() {
@@ -1526,6 +2034,38 @@
       renderCatalog();
     });
 
+    // Analytical Workshop Tabs, Inputs & Presets
+    if (els.workshopTabs) {
+      els.workshopTabs.querySelectorAll(".filter-tab").forEach((btn) => {
+        btn.addEventListener("click", () => setWorkshopTool(btn.dataset.tool));
+      });
+    }
+
+    document.querySelectorAll("[data-oe-preset]").forEach((btn) => {
+      btn.addEventListener("click", () => applyOwnerEarningsPreset(btn.dataset.oePreset));
+    });
+
+    [
+      els.oeNetIncome,
+      els.oeDa,
+      els.oeCapex,
+      els.oeWc,
+      els.oeGrowth,
+      els.oeDiscount,
+      els.oeTerminal,
+      els.oeMos
+    ].forEach((inp) => {
+      if (inp) inp.addEventListener("input", renderOwnerEarnings);
+    });
+
+    [els.cmpInit, els.cmpContrib, els.cmpReturn, els.cmpFee, els.cmpYears].forEach((inp) => {
+      if (inp) inp.addEventListener("input", renderCompoundingChart);
+    });
+
+    document.querySelectorAll("[data-chk-preset]").forEach((btn) => {
+      btn.addEventListener("click", () => applyChecklistPreset(btn.dataset.chkPreset));
+    });
+
     // Berkshire Case Studies filter tabs
     if (els.caseFilterTabs) {
       els.caseFilterTabs.querySelectorAll(".filter-tab").forEach((btn) => {
@@ -1560,6 +2100,66 @@
       els.biasSearch.addEventListener("input", (e) => {
         state.biasSearchQuery = e.target.value;
         renderMisjudgmentAtlas();
+      });
+    }
+
+    // Wisdom Concordance & Berkshire Glossary tabs & filters
+    if (els.concordanceModeTabs) {
+      els.concordanceModeTabs.querySelectorAll(".filter-tab").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.concordanceMode = btn.dataset.mode;
+          els.concordanceModeTabs.querySelectorAll(".filter-tab").forEach((b) => {
+            const active = b === btn;
+            b.classList.toggle("active", active);
+            b.setAttribute("aria-selected", String(active));
+          });
+          if (els.concordanceMaximsPanel) {
+            els.concordanceMaximsPanel.hidden = state.concordanceMode !== "maxims";
+          }
+          if (els.concordanceGlossaryPanel) {
+            els.concordanceGlossaryPanel.hidden = state.concordanceMode !== "glossary";
+          }
+        });
+      });
+    }
+
+    if (els.maximAuthorToggle) {
+      els.maximAuthorToggle.querySelectorAll(".seg-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.maximAuthorFilter = btn.dataset.maximAuthor;
+          els.maximAuthorToggle.querySelectorAll(".seg-btn").forEach((b) => {
+            b.classList.toggle("active", b === btn);
+          });
+          renderMaxims();
+        });
+      });
+    }
+
+    if (els.maximSearch) {
+      els.maximSearch.addEventListener("input", (e) => {
+        state.maximSearchQuery = e.target.value;
+        renderMaxims();
+      });
+    }
+
+    if (els.glossaryCatTabs) {
+      els.glossaryCatTabs.querySelectorAll(".filter-tab").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.glossaryCatFilter = btn.dataset.gcat;
+          els.glossaryCatTabs.querySelectorAll(".filter-tab").forEach((b) => {
+            const active = b === btn;
+            b.classList.toggle("active", active);
+            b.setAttribute("aria-selected", String(active));
+          });
+          renderGlossary();
+        });
+      });
+    }
+
+    if (els.glossarySearch) {
+      els.glossarySearch.addEventListener("input", (e) => {
+        state.glossarySearchQuery = e.target.value;
+        renderGlossary();
       });
     }
 
@@ -1629,8 +2229,14 @@
     rebuildTvQueue(false);
     renderCatalog();
     renderStudyPaths();
+    renderOwnerEarnings();
+    renderCompoundingChart();
+    renderChecklist();
     renderCaseStudies();
     renderMisjudgmentAtlas();
+    renderAlmanacSpotlight();
+    renderMaxims();
+    renderGlossary();
     renderBooksShelf();
     renderDisciples();
     updateBookmarkUi();
