@@ -25,6 +25,7 @@
   const DOSSIERS = window.ARCHIVE_DOSSIERS || [];
   const REGIMES = window.ARCHIVE_REGIMES || [];
   const MARATHONS = window.ARCHIVE_MARATHONS || [];
+  const SIMULATOR = window.ARCHIVE_SIMULATOR || [];
 
   const STORAGE_BOOKMARKS = "bm_archive_bookmarks_v1";
   const STORAGE_THEME = "bm_archive_theme_v1";
@@ -34,6 +35,7 @@
   const STORAGE_MASTERY = "bm_archive_mastery_v1";
   const STORAGE_TV_PROGRESS = "bm_archive_tv_progress_v1";
   const STORAGE_TV_NOTES = "bm_archive_tv_notes_v1";
+  const STORAGE_SIM = "bm_archive_sim_v1";
   const TV_SPEEDS = [1, 1.25, 1.5, 1.75, 2];
 
   // Build quick lookup maps
@@ -81,6 +83,9 @@
     activeDossierId: DOSSIERS[0]?.id || null,
     activeRegimeId: REGIMES[2]?.id || REGIMES[0]?.id || null,
     caseArchetypeFilter: "all",
+    casesSubTab: "cases", // "cases" | "simulator"
+    activeSimId: SIMULATOR[0]?.id || null,
+    simAnswers: loadSimAnswers(),
     biasCategoryFilter: "all",
     biasSearchQuery: "",
 
@@ -334,6 +339,12 @@
     mainNav: document.getElementById("main-nav"),
     brandHome: document.getElementById("brand-home"),
     dossiersSubTabs: document.getElementById("dossiers-sub-tabs"),
+    casesSubTabs: document.getElementById("cases-sub-tabs"),
+    simProgressPill: document.getElementById("sim-progress-pill"),
+    simResetBtn: document.getElementById("sim-reset-btn"),
+    simScorecard: document.getElementById("sim-scorecard"),
+    simRail: document.getElementById("sim-rail"),
+    simStage: document.getElementById("sim-stage"),
     concordanceModeTabs: document.getElementById("concordance-mode-tabs"),
     concordanceMaximsPanel: document.getElementById("concordance-maxims-panel"),
     concordanceGlossaryPanel: document.getElementById("concordance-glossary-panel"),
@@ -513,6 +524,24 @@
   function saveTvNotes() {
     try {
       localStorage.setItem(STORAGE_TV_NOTES, JSON.stringify(state.tvNotes || []));
+    } catch {
+      // Ignore storage quota errors
+    }
+  }
+
+  function loadSimAnswers() {
+    try {
+      const raw = localStorage.getItem(STORAGE_SIM);
+      const parsed = raw ? JSON.parse(raw) : {};
+      return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : {};
+    } catch {
+      return {};
+    }
+  }
+
+  function saveSimAnswers() {
+    try {
+      localStorage.setItem(STORAGE_SIM, JSON.stringify(state.simAnswers || {}));
     } catch {
       // Ignore storage quota errors
     }
@@ -705,6 +734,9 @@
     workshop: "workshop",
     cases: "cases",
     "case-studies": "cases",
+    simulator: "cases",
+    "case-simulator": "cases",
+    chair: "cases",
     wisdom: "wisdom",
     concordance: "wisdom",
     biases: "wisdom",
@@ -730,6 +762,25 @@
     if (state.activeSection === "dossiers") {
       document.querySelectorAll("[data-dossiers-panel]").forEach((panel) => {
         panel.classList.toggle("view-hidden", panel.dataset.dossiersPanel !== normalized);
+      });
+    }
+  }
+
+  function setCasesSubTab(sub) {
+    const normalized = sub === "simulator" ? "simulator" : "cases";
+    state.casesSubTab = normalized;
+
+    if (els.casesSubTabs) {
+      els.casesSubTabs.querySelectorAll("[data-cases-sub]").forEach((btn) => {
+        const active = btn.dataset.casesSub === normalized;
+        btn.classList.toggle("active", active);
+        btn.setAttribute("aria-selected", String(active));
+      });
+    }
+
+    if (state.activeSection === "cases") {
+      document.querySelectorAll("[data-cases-panel]").forEach((panel) => {
+        panel.classList.toggle("view-hidden", panel.dataset.casesPanel !== normalized);
       });
     }
   }
@@ -786,11 +837,15 @@
     const key = SECTION_ALIASES[rawKey] || (VALID_SECTIONS.has(rawKey) ? rawKey : "buffett-tv");
     state.activeSection = key;
 
-    // Handle sub-tab hints from alias hashes (#regimes / #biases)
+    // Handle sub-tab hints from alias hashes (#regimes / #simulator / #biases)
     if (rawKey === "regimes" || rawKey === "regime-explorer") {
       state.dossiersSubTab = "regimes";
     } else if (rawKey === "topic-dossiers") {
       state.dossiersSubTab = "dossiers";
+    } else if (rawKey === "simulator" || rawKey === "case-simulator" || rawKey === "chair") {
+      state.casesSubTab = "simulator";
+    } else if (rawKey === "case-studies") {
+      state.casesSubTab = "cases";
     } else if (rawKey === "biases" || rawKey === "misjudgment-atlas") {
       setConcordanceMode("biases");
     }
@@ -803,14 +858,19 @@
       if (viewName === "dossiers" && el.dataset.dossiersPanel) {
         const show = key === "dossiers" && el.dataset.dossiersPanel === state.dossiersSubTab;
         el.classList.toggle("view-hidden", !show);
+      } else if (viewName === "cases" && el.dataset.casesPanel) {
+        const show = key === "cases" && el.dataset.casesPanel === state.casesSubTab;
+        el.classList.toggle("view-hidden", !show);
       } else {
         el.classList.toggle("view-hidden", viewName !== key);
       }
     });
 
-    // Keep Dossiers sub-tabs synced when entering Dossiers
+    // Keep sub-tabs synced when entering Dossiers or Cases
     if (key === "dossiers") {
       setDossiersSubTab(state.dossiersSubTab);
+    } else if (key === "cases") {
+      setCasesSubTab(state.casesSubTab);
     }
 
     // Keep Buffett TV visible, docked off-screen (when tuned in), or hidden
@@ -853,7 +913,7 @@
       return;
     }
 
-    // Simple section route hash (e.g. #archive, #workshop, #dossiers, #regimes, #wisdom, #biases)
+    // Simple section route hash (e.g. #archive, #workshop, #dossiers, #regimes, #simulator, #wisdom, #biases)
     if (!raw.includes("=")) {
       if (SECTION_ALIASES[raw] || VALID_SECTIONS.has(raw)) {
         setActiveSection(raw, { skipHash: true });
@@ -900,6 +960,15 @@
       setDossiersSubTab("regimes");
       setActiveSection("dossiers", { skipHash: true, preserveParamHash: true });
       renderRegimes();
+      activatedSection = true;
+    }
+
+    const simParam = params.get("sim");
+    if (simParam && SIMULATOR.some((s) => s.id === simParam)) {
+      state.activeSimId = simParam;
+      setCasesSubTab("simulator");
+      setActiveSection("cases", { skipHash: true, preserveParamHash: true });
+      renderSimulator();
       activatedSection = true;
     }
 
@@ -1323,6 +1392,7 @@
 
     els.tvCompanionsGrid.querySelectorAll("[data-companion-case]").forEach((btn) => {
       btn.addEventListener("click", () => {
+        setCasesSubTab("cases");
         setActiveSection("cases");
         const target = document.querySelector(`.case-card[data-case-id="${btn.dataset.companionCase}"]`);
         if (target) target.scrollIntoView({ behavior: "smooth", block: "center" });
@@ -2249,6 +2319,7 @@
       const totalSessions = STUDY_PATHS.reduce((sum, t) => sum + t.steps.length, 0);
       const totalCards = FLASHCARD_BANK.length || (MISJUDGMENT_25.length + GLOSSARY.length + CASE_STUDIES.length + MAXIMS.length);
       const watchedVideos = Object.values(state.tvProgress || {}).filter((p) => p && p.watched).length;
+      const simStats = computeSimulatorStats();
       els.deskSummary.innerHTML = `
         <div class="desk-stat">
           <span class="desk-stat-num">${state.bookmarks.size}</span>
@@ -2261,6 +2332,10 @@
         <div class="desk-stat">
           <span class="desk-stat-num">${state.masteredCards.size}/${totalCards}</span>
           <span class="desk-stat-lbl">Cards Mastered</span>
+        </div>
+        <div class="desk-stat">
+          <span class="desk-stat-num">${simStats.completed}/${simStats.total}${simStats.completed > 0 ? ` (${simStats.overallPct}%)` : ""}</span>
+          <span class="desk-stat-lbl">Buffett's Chair</span>
         </div>
         <div class="desk-stat">
           <span class="desk-stat-num">${watchedVideos} / ${scoredCount}</span>
@@ -2294,6 +2369,7 @@
     const dateStr = new Date().toISOString().slice(0, 10);
     const totalCards = FLASHCARD_BANK.length;
     const watchedCount = Object.values(state.tvProgress || {}).filter((p) => p && p.watched).length;
+    const simStats = computeSimulatorStats();
     const lines = [
       `# The Buffett & Munger Archive — Personal Study Notebook`,
       ``,
@@ -2301,12 +2377,26 @@
       `Archive URL: https://dipak8959.github.io/buffett-and-charlie/`,
       `Mastery Flashcards Completed: ${state.masteredCards.size} / ${totalCards}`,
       `Buffett TV Broadcasts Watched: ${watchedCount}`,
+      `Sit in Buffett's Chair Simulator: ${simStats.completed} / ${simStats.total}${simStats.completed > 0 ? ` (${simStats.overallPct}% — ${simStats.rankLabel})` : ""}`,
       ``,
       `## Personal Study Notes`,
       ``,
       state.studyNotes.trim() ? state.studyNotes.trim() : "_No personal study notes written yet._",
       ``
     ];
+
+    if (simStats.completed > 0) {
+      lines.push(`## Sit in Buffett's Chair Decisions (${simStats.completed}/${simStats.total})`, ``);
+      SIMULATOR.forEach((sc) => {
+        const k = state.simAnswers[sc.id];
+        if (!k) return;
+        const opt = sc.options.find((o) => o.key === k);
+        if (opt) {
+          lines.push(`- **${sc.year} · ${sc.title}** (${sc.pillar}): Chose **${opt.key}** (${opt.points}/100) — _${opt.label}_`);
+        }
+      });
+      lines.push(``);
+    }
 
     if (state.tvNotes && state.tvNotes.length > 0) {
       lines.push(`## Timestamped Broadcast Notes (${state.tvNotes.length})`, ``);
@@ -2362,7 +2452,7 @@
     const dateStr = new Date().toISOString().slice(0, 10);
     const payload = {
       app: "buffett-and-munger-archive",
-      version: 3,
+      version: 4,
       exportedAt: new Date().toISOString(),
       bookmarks: Array.from(state.bookmarks),
       completedStudySteps: Array.from(state.completedStudySteps),
@@ -2370,7 +2460,8 @@
       checklistAnswers: state.checklistAnswers || {},
       studyNotes: state.studyNotes || "",
       tvProgress: state.tvProgress || {},
-      tvNotes: state.tvNotes || []
+      tvNotes: state.tvNotes || [],
+      simAnswers: state.simAnswers || {}
     };
     triggerFileDownload(
       `buffett-munger-archive-backup-${dateStr}.json`,
@@ -2452,6 +2543,18 @@
         saveTvNotes();
       }
 
+      if (data.simAnswers && typeof data.simAnswers === "object" && !Array.isArray(data.simAnswers)) {
+        const validSimIds = new Map(SIMULATOR.map((s) => [s.id, new Set(s.options.map((o) => o.key))]));
+        const cleanedSim = {};
+        Object.entries(data.simAnswers).forEach(([k, v]) => {
+          if (validSimIds.has(k) && validSimIds.get(k).has(v)) {
+            cleanedSim[k] = v;
+          }
+        });
+        state.simAnswers = cleanedSim;
+        saveSimAnswers();
+      }
+
       updateBookmarkUi();
       renderCatalog();
       renderDossiers();
@@ -2462,10 +2565,11 @@
       renderChecklist();
       renderFlashcards();
       renderMarathons();
+      renderSimulator();
       updateTvNowPlayingUi();
       renderNotebookPanel();
       showDeskStatus(
-        `Restored ${state.bookmarks.size} bookmarks, ${state.completedStudySteps.size} study sessions, ${state.masteredCards.size} mastered cards, ${state.tvNotes.length} video notes & notes.`
+        `Restored ${state.bookmarks.size} bookmarks, ${state.completedStudySteps.size} study sessions, ${state.masteredCards.size} mastered cards, ${Object.keys(state.simAnswers).length} simulator calls & ${state.tvNotes.length} video notes.`
       );
     } catch {
       showDeskStatus("Could not restore JSON backup—please select a valid archive backup file.", true);
@@ -3210,6 +3314,370 @@
         setSelectedYear(yr);
         if (els.yearBanner && !els.yearBanner.hidden) {
           els.yearBanner.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+      });
+    });
+  }
+
+  /* ========================================================================
+     "Sit in Buffett's Chair" — Historical Capital Allocation Simulator
+     ======================================================================== */
+  const SIM_PILLARS = [
+    "Margin of Safety",
+    "Circle of Competence",
+    "Capital Allocation",
+    "Crisis Temperament"
+  ];
+
+  function computeSimulatorStats() {
+    const answers = state.simAnswers || {};
+    let completed = 0;
+    let totalPoints = 0;
+    const pillarMap = {};
+    SIM_PILLARS.forEach((p) => {
+      pillarMap[p] = { earned: 0, max: 0, completed: 0, total: 0 };
+    });
+
+    SIMULATOR.forEach((sc) => {
+      const bucket = pillarMap[sc.pillar] || (pillarMap[sc.pillar] = { earned: 0, max: 0, completed: 0, total: 0 });
+      bucket.total += 1;
+      const chosenKey = answers[sc.id];
+      if (chosenKey) {
+        const opt = sc.options.find((o) => o.key === chosenKey);
+        if (opt) {
+          completed += 1;
+          totalPoints += opt.points;
+          bucket.completed += 1;
+          bucket.earned += opt.points;
+          bucket.max += 100;
+        }
+      }
+    });
+
+    const overallPct = completed > 0 ? Math.round(totalPoints / completed) : 0;
+    let rankLabel = "Unseated — Pick a Decision";
+    if (completed > 0) {
+      if (overallPct >= 88) rankLabel = "Omaha Partner Temperament";
+      else if (overallPct >= 68) rankLabel = "Disciplined Value Allocator";
+      else if (overallPct >= 45) rankLabel = "Apprentice of Graham & Dodd";
+      else rankLabel = "Vulnerable to Mr. Market";
+    }
+    return { completed, total: SIMULATOR.length, overallPct, rankLabel, pillarMap };
+  }
+
+  function renderSimulator() {
+    if (!els.simRail || !els.simStage || SIMULATOR.length === 0) return;
+
+    const stats = computeSimulatorStats();
+    if (els.simProgressPill) {
+      els.simProgressPill.textContent = `${stats.completed} / ${stats.total} decisions completed`;
+    }
+
+    // 1. Render Omaha Temperament Scorecard
+    if (els.simScorecard) {
+      const pillarHtml = SIM_PILLARS.map((pillar) => {
+        const b = stats.pillarMap[pillar];
+        const pct = b && b.completed > 0 ? Math.round((b.earned / b.max) * 100) : 0;
+        return `
+          <div class="sim-pillar-item">
+            <div class="sim-pillar-top">
+              <span class="sim-pillar-name">${escapeHtml(pillar)}</span>
+              <span class="mono-tag">${b.completed}/${b.total}${b.completed > 0 ? ` · ${pct}%` : ""}</span>
+            </div>
+            <div class="sim-pillar-track">
+              <div class="sim-pillar-fill" style="width:${pct}%"></div>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      els.simScorecard.innerHTML = `
+        <div class="sim-score-hero">
+          <span class="mono-tag">OMAHA TEMPERAMENT SCORECARD</span>
+          <div class="sim-score-main">
+            <strong class="sim-score-pct">${stats.completed > 0 ? `${stats.overallPct}%` : "—"}</strong>
+            <div>
+              <div class="sim-score-rank">${escapeHtml(stats.rankLabel)}</div>
+              <div class="sim-score-sub">Alignment with Buffett &amp; Munger's historical capital allocation calls</div>
+            </div>
+          </div>
+        </div>
+        <div class="sim-pillars-grid">${pillarHtml}</div>
+      `;
+    }
+
+    // Ensure valid active scenario
+    let active = SIMULATOR.find((s) => s.id === state.activeSimId) || SIMULATOR[0];
+    state.activeSimId = active.id;
+
+    // 2. Render 12-Scenario Selector Rail
+    els.simRail.innerHTML = SIMULATOR.map((sc) => {
+      const isSelected = sc.id === active.id;
+      const chosenKey = (state.simAnswers || {})[sc.id];
+      const chosenOpt = chosenKey ? sc.options.find((o) => o.key === chosenKey) : null;
+      let statusCls = "unsolved";
+      let statusSymbol = String(sc.num).padStart(2, "0");
+      if (chosenOpt) {
+        statusCls = chosenOpt.points >= 90 ? "perfect" : chosenOpt.points >= 35 ? "partial" : "miss";
+        statusSymbol = chosenOpt.points >= 90 ? "✓" : chosenOpt.points >= 35 ? "~" : "×";
+      }
+      return `
+        <button
+          type="button"
+          class="sim-rail-item ${isSelected ? "active" : ""} is-${statusCls}"
+          data-sim-id="${escapeHtml(sc.id)}"
+          role="tab"
+          aria-selected="${isSelected}"
+        >
+          <span class="sim-rail-dot is-${statusCls}">${statusSymbol}</span>
+          <span class="sim-rail-meta">
+            <span class="sim-rail-year">${sc.year} &middot; ${escapeHtml(sc.pillar)}</span>
+            <span class="sim-rail-title">${escapeHtml(sc.title)}</span>
+          </span>
+        </button>
+      `;
+    }).join("");
+
+    els.simRail.querySelectorAll("[data-sim-id]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.activeSimId = btn.dataset.simId;
+        renderSimulator();
+      });
+    });
+
+    // 3. Render Active Scenario Stage (strict zero-hindsight before choice!)
+    const chosenKey = (state.simAnswers || {})[active.id] || null;
+    const chosenOpt = chosenKey ? active.options.find((o) => o.key === chosenKey) : null;
+    const activeIdx = SIMULATOR.findIndex((s) => s.id === active.id);
+    const nextScenario = SIMULATOR[(activeIdx + 1) % SIMULATOR.length];
+
+    const factsHtml = active.facts
+      .map(
+        (fact, idx) => `
+          <div class="sim-fact-card">
+            <span class="sim-fact-num">FACT 0${idx + 1}</span>
+            <p>${escapeHtml(fact)}</p>
+          </div>
+        `
+      )
+      .join("");
+
+    const optionsHtml = active.options
+      .map((opt) => {
+        const isChosen = chosenKey === opt.key;
+        const isBest = Boolean(chosenOpt) && opt.key === active.bestKey;
+        const stateCls = chosenOpt
+          ? isBest
+            ? "is-best"
+            : isChosen
+              ? "is-chosen-other"
+              : "is-dimmed"
+          : "";
+        return `
+          <button
+            type="button"
+            class="sim-option-card ${isChosen ? "selected" : ""} ${stateCls}"
+            data-sim-choice="${escapeHtml(opt.key)}"
+            ${chosenOpt ? "disabled" : ""}
+          >
+            <span class="sim-option-key">${escapeHtml(opt.key)}</span>
+            <span class="sim-option-body">
+              <span class="sim-option-label">${escapeHtml(opt.label)}</span>
+              <span class="sim-option-summary">${escapeHtml(opt.summary)}</span>
+            </span>
+            ${
+              chosenOpt
+                ? `<span class="sim-option-badge">${isBest ? "Buffett's Move" : isChosen ? `Your Call (${opt.points}/100)` : `${opt.points}/100`}</span>`
+                : `<span class="sim-option-cta">Commit &rarr;</span>`
+            }
+          </button>
+        `;
+      })
+      .join("");
+
+    let revealHtml = "";
+    if (chosenOpt) {
+      const verdictClass = chosenOpt.points >= 90 ? "verdict-pass" : chosenOpt.points >= 35 ? "verdict-partial" : "verdict-miss";
+      const verdictTitle =
+        chosenOpt.points >= 90
+          ? `Omaha Alignment: ${chosenOpt.points}/100 — Exact Buffett & Munger Call`
+          : chosenOpt.points >= 35
+            ? `Partial Alignment: ${chosenOpt.points}/100 — Cautious, Not Optimal`
+            : `Divergence: ${chosenOpt.points}/100 — Classic Behavioral Trap`;
+
+      const biasChipsHtml = (active.mentalModelNums || [])
+        .map((num) => MISJUDGMENT_25.find((b) => b.num === num))
+        .filter(Boolean)
+        .map(
+          (b) => `
+            <button type="button" class="sim-bias-chip" data-sim-bias-num="${b.num}">
+              #${String(b.num).padStart(2, "0")} ${escapeHtml(b.name)} &rarr;
+            </button>
+          `
+        )
+        .join("");
+
+      const relatedVideo = active.relatedVideoId ? allItemsById.get(active.relatedVideoId) : null;
+      const relatedLetter = active.relatedLetterId ? allItemsById.get(active.relatedLetterId) : null;
+      const relatedCase = active.relatedCaseId ? CASE_STUDIES.find((c) => c.id === active.relatedCaseId) : null;
+
+      revealHtml = `
+        <div class="sim-reveal-box ${verdictClass}" id="sim-reveal-box">
+          <div class="sim-reveal-head">
+            <div>
+              <span class="mono-tag">HISTORICAL VERDICT REVEALED</span>
+              <h4 class="sim-reveal-title">${escapeHtml(verdictTitle)}</h4>
+            </div>
+            <button type="button" class="btn-outline btn-xs" id="sim-retry-btn">Try Scenario Again</button>
+          </div>
+
+          <p class="sim-reveal-feedback"><strong>Your Call (${escapeHtml(chosenOpt.key)}):</strong> ${escapeHtml(chosenOpt.feedback)}</p>
+
+          <div class="sim-history-grid">
+            <div class="sim-history-block">
+              <span class="mono-tag">WHAT BUFFETT &amp; MUNGER DID</span>
+              <p>${escapeHtml(active.actualDecision)}</p>
+            </div>
+            <div class="sim-history-block">
+              <span class="mono-tag">COMPOUNDING OUTCOME</span>
+              <p>${escapeHtml(active.actualOutcome)}</p>
+            </div>
+          </div>
+
+          ${
+            biasChipsHtml
+              ? `
+            <div class="sim-models-row">
+              <span class="mono-tag">MUNGER TENDENCIES IN PLAY</span>
+              <div class="sim-bias-chips">${biasChipsHtml}</div>
+            </div>
+          `
+              : ""
+          }
+
+          <div class="sim-crosslinks">
+            ${
+              relatedVideo && relatedVideo.youtubeId
+                ? `<button type="button" class="btn-primary btn-sm" data-sim-watch="${escapeHtml(relatedVideo.id)}">&#9654; Watch Related Broadcast (${relatedVideo.year})</button>`
+                : ""
+            }
+            ${
+              relatedLetter
+                ? `<a href="${escapeHtml(relatedLetter.sourceUrl)}" target="_blank" rel="noopener noreferrer" class="btn-outline btn-sm">Open Primary Source (${relatedLetter.year}) &#8599;</a>`
+                : ""
+            }
+            ${
+              relatedCase
+                ? `<button type="button" class="btn-outline btn-sm" data-sim-case="${escapeHtml(relatedCase.id)}">Read Case Study (${escapeHtml(relatedCase.company)})</button>`
+                : ""
+            }
+            <button type="button" class="btn-outline btn-sm sim-next-btn" id="sim-next-btn">
+              Next Decision (#${String(nextScenario.num).padStart(2, "0")}) &rarr;
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    els.simStage.innerHTML = `
+      <article class="sim-briefing-card">
+        <div class="sim-briefing-top">
+          <span class="mono-tag">DECISION ${String(active.num).padStart(2, "0")} OF ${SIMULATOR.length} &middot; ${escapeHtml(active.dateLabel)}</span>
+          <span class="sim-pillar-badge">${escapeHtml(active.pillar)}</span>
+        </div>
+
+        <h3 class="sim-briefing-title">${escapeHtml(active.title)}</h3>
+        <p class="sim-briefing-setting">${escapeHtml(active.setting)}</p>
+
+        <div class="sim-facts-section">
+          <span class="mono-tag">POINT-IN-TIME BRIEFING DOSSIER (ZERO HINDSIGHT)</span>
+          <div class="sim-facts-grid">${factsHtml}</div>
+        </div>
+
+        <div class="sim-prompt-section">
+          <h4 class="sim-prompt-title">${escapeHtml(active.prompt)}</h4>
+          <div class="sim-options-list">${optionsHtml}</div>
+        </div>
+
+        ${revealHtml}
+      </article>
+    `;
+
+    // Bind option commits
+    els.simStage.querySelectorAll("[data-sim-choice]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        if (state.simAnswers[active.id]) return;
+        state.simAnswers[active.id] = btn.dataset.simChoice;
+        saveSimAnswers();
+        renderSimulator();
+        renderNotebookPanel();
+      });
+    });
+
+    const retryBtn = els.simStage.querySelector("#sim-retry-btn");
+    if (retryBtn) {
+      retryBtn.addEventListener("click", () => {
+        delete state.simAnswers[active.id];
+        saveSimAnswers();
+        renderSimulator();
+        renderNotebookPanel();
+      });
+    }
+
+    const nextBtn = els.simStage.querySelector("#sim-next-btn");
+    if (nextBtn) {
+      nextBtn.addEventListener("click", () => {
+        state.activeSimId = nextScenario.id;
+        renderSimulator();
+        els.simStage.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      });
+    }
+
+    els.simStage.querySelectorAll("[data-sim-bias-num]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const b = MISJUDGMENT_25.find((x) => x.num === Number(btn.dataset.simBiasNum));
+        state.biasCategoryFilter = "all";
+        state.biasSearchQuery = b ? b.name : "";
+        if (els.biasSearch) els.biasSearch.value = state.biasSearchQuery;
+        if (els.biasCategoryTabs) {
+          els.biasCategoryTabs.querySelectorAll(".filter-tab").forEach((t) => {
+            const on = t.dataset.category === "all";
+            t.classList.toggle("active", on);
+            t.setAttribute("aria-selected", String(on));
+          });
+        }
+        renderMisjudgmentAtlas();
+        setConcordanceMode("biases");
+        setActiveSection("wisdom");
+      });
+    });
+
+    els.simStage.querySelectorAll("[data-sim-watch]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const vid = allItemsById.get(btn.dataset.simWatch);
+        if (vid && vid.youtubeId) {
+          selectVideoOnTv(vid, { autoPlay: true });
+          setActiveSection("buffett-tv");
+        }
+      });
+    });
+
+    els.simStage.querySelectorAll("[data-sim-case]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const cs = CASE_STUDIES.find((c) => c.id === btn.dataset.simCase);
+        if (cs) {
+          state.caseArchetypeFilter = "all";
+          if (els.caseFilterTabs) {
+            els.caseFilterTabs.querySelectorAll(".filter-tab").forEach((t) => {
+              const on = t.dataset.archetype === "all";
+              t.classList.toggle("active", on);
+              t.setAttribute("aria-selected", String(on));
+            });
+          }
+          setSelectedYear(cs.year);
+          renderCaseStudies();
+          setCasesSubTab("cases");
+          setActiveSection("cases");
         }
       });
     });
@@ -5218,10 +5686,46 @@
           }
           setSelectedYear(cs.year);
           renderCaseStudies();
+          setCasesSubTab("cases");
           setActiveSection("cases");
         }
       });
     });
+
+    if (SIMULATOR.length > 0) {
+      idx.push({
+        id: "sim:hub",
+        scope: "case",
+        badge: "SIMULATOR · 12 DECISIONS",
+        title: "Sit in Buffett's Chair — Historical Capital Allocation Simulator",
+        subtitle: "1963–2020 zero-hindsight decisions · AmEx, See's, Coke, Salomon, Dexter, Goldman, Apple & Japan",
+        keywords: "simulator sit in buffett chair capital allocation quiz decisions temperament scorecard",
+        featured: true,
+        action: () => {
+          setCasesSubTab("simulator");
+          setActiveSection("cases");
+          renderSimulator();
+        }
+      });
+
+      SIMULATOR.forEach((sc) => {
+        idx.push({
+          id: `sim:${sc.id}`,
+          scope: "case",
+          badge: `SIMULATOR #${String(sc.num).padStart(2, "0")} · ${sc.year}`,
+          title: `Decision: ${sc.title}`,
+          subtitle: `${sc.pillar} · ${sc.dateLabel}`,
+          keywords: `${sc.title} ${sc.pillar} ${sc.dateLabel} ${sc.setting} simulator buffett chair decision`,
+          featured: sc.num === 1 || sc.num === 9,
+          action: () => {
+            state.activeSimId = sc.id;
+            setCasesSubTab("simulator");
+            setActiveSection("cases");
+            renderSimulator();
+          }
+        });
+      });
+    }
 
     STUDY_PATHS.forEach((tr) => {
       idx.push({
@@ -5839,6 +6343,24 @@
       });
     }
 
+    if (els.casesSubTabs) {
+      els.casesSubTabs.querySelectorAll("[data-cases-sub]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          setCasesSubTab(btn.dataset.casesSub);
+        });
+      });
+    }
+
+    if (els.simResetBtn) {
+      els.simResetBtn.addEventListener("click", () => {
+        if (Object.keys(state.simAnswers || {}).length === 0) return;
+        state.simAnswers = {};
+        saveSimAnswers();
+        renderSimulator();
+        renderNotebookPanel();
+      });
+    }
+
     // Mini-player controls
     els.miniToggleBtn.addEventListener("click", () => {
       if (!ytPlayer) return;
@@ -6413,6 +6935,7 @@
     renderCompareLens();
     renderBuybackLab();
     renderCaseStudies();
+    renderSimulator();
     renderMisjudgmentAtlas();
     renderAlmanacSpotlight();
     renderMaxims();

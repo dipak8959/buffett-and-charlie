@@ -5,7 +5,7 @@
  * Never intercepts third-party hosts (YouTube, Google Fonts, external links).
  */
 
-const CACHE_NAME = "bm-archive-v11";
+const CACHE_NAME = "bm-archive-v12";
 const STATIC_ASSETS = [
   "./",
   "./index.html",
@@ -22,7 +22,8 @@ const STATIC_ASSETS = [
   "./data/empire.js",
   "./data/dossiers.js",
   "./data/regimes.js",
-  "./data/marathons.js"
+  "./data/marathons.js",
+  "./data/simulator.js"
 ];
 
 self.addEventListener("install", (event) => {

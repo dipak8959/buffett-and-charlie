@@ -5512,6 +5512,565 @@ button {
 /* ==========================================================================
    Archival Print Stylesheet (@media print)
    ========================================================================== */
+/* ==========================================================================
+   Phase 2: "Sit in Buffett's Chair" Historical Capital Allocation Simulator
+   ========================================================================== */
+.sim-scorecard {
+  display: grid;
+  grid-template-columns: minmax(260px, 1.05fr) minmax(0, 1.6fr);
+  gap: 20px;
+  padding: 20px 24px;
+  margin-bottom: 22px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-soft);
+}
+
+.sim-score-hero {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  justify-content: center;
+  padding-right: 16px;
+  border-right: 1px solid var(--border-hairline);
+}
+
+.sim-score-main {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.sim-score-pct {
+  font-family: var(--font-serif);
+  font-size: 2.35rem;
+  line-height: 1;
+  font-weight: 600;
+  color: var(--accent-primary);
+  min-width: 78px;
+}
+
+.sim-score-rank {
+  font-family: var(--font-serif);
+  font-size: 1.15rem;
+  font-weight: 600;
+  color: var(--ink-primary);
+  margin-bottom: 3px;
+}
+
+.sim-score-sub {
+  font-size: 0.82rem;
+  color: var(--ink-muted);
+  line-height: 1.45;
+}
+
+.sim-pillars-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 18px;
+  align-content: center;
+}
+
+.sim-pillar-item {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.sim-pillar-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.sim-pillar-name {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--ink-primary);
+}
+
+.sim-pillar-track {
+  height: 7px;
+  border-radius: 999px;
+  background: var(--bg-surface-alt);
+  border: 1px solid var(--border-hairline);
+  overflow: hidden;
+}
+
+.sim-pillar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent-primary), var(--accent-brass));
+  border-radius: 999px;
+  transition: width 300ms ease;
+}
+
+.sim-workspace {
+  display: grid;
+  grid-template-columns: 310px minmax(0, 1fr);
+  gap: 22px;
+  align-items: start;
+}
+
+.sim-workspace > *,
+.sim-scorecard > * {
+  min-width: 0;
+}
+
+.sim-rail {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-lg);
+  padding: 10px;
+}
+
+.sim-rail-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  text-align: left;
+  width: 100%;
+  padding: 10px 11px;
+  border-radius: var(--radius-md);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--ink-primary);
+  cursor: pointer;
+  transition: background-color var(--transition), border-color var(--transition);
+}
+
+.sim-rail-item:hover {
+  background: var(--bg-surface-alt);
+  border-color: var(--border-hairline);
+}
+
+.sim-rail-item.active {
+  background: var(--accent-soft);
+  border-color: var(--accent-primary);
+}
+
+.sim-rail-dot {
+  flex-shrink: 0;
+  width: 26px;
+  height: 26px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  border: 1px solid var(--border-strong);
+  color: var(--ink-muted);
+  background: var(--bg-canvas);
+  margin-top: 1px;
+}
+
+.sim-rail-dot.is-perfect {
+  background: var(--accent-primary);
+  border-color: var(--accent-primary);
+  color: #ffffff;
+}
+
+.sim-rail-dot.is-partial {
+  background: var(--accent-brass);
+  border-color: var(--accent-brass);
+  color: #ffffff;
+}
+
+.sim-rail-dot.is-miss {
+  background: #8f3a2e;
+  border-color: #8f3a2e;
+  color: #ffffff;
+}
+
+.sim-rail-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.sim-rail-year {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  color: var(--ink-muted);
+  letter-spacing: 0.03em;
+}
+
+.sim-rail-title {
+  font-size: 0.84rem;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--ink-primary);
+}
+
+.sim-briefing-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-lg);
+  padding: 26px 28px;
+  box-shadow: var(--shadow-soft);
+}
+
+.sim-briefing-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.sim-pillar-badge {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 500;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent-primary);
+  border: 1px solid var(--border-hairline);
+}
+
+.sim-briefing-title {
+  font-family: var(--font-serif);
+  font-size: clamp(1.38rem, 2.2vw, 1.75rem);
+  line-height: 1.25;
+  margin: 0 0 12px;
+  color: var(--ink-primary);
+}
+
+.sim-briefing-setting {
+  font-size: 0.98rem;
+  line-height: 1.65;
+  color: var(--ink-secondary);
+  margin: 0 0 22px;
+}
+
+.sim-facts-section {
+  margin-bottom: 24px;
+}
+
+.sim-facts-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 10px;
+}
+
+.sim-fact-card {
+  background: var(--bg-canvas);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-md);
+  padding: 13px 15px;
+}
+
+.sim-fact-num {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 0.67rem;
+  letter-spacing: 0.06em;
+  color: var(--accent-brass);
+  margin-bottom: 5px;
+}
+
+.sim-fact-card p {
+  margin: 0;
+  font-size: 0.86rem;
+  line-height: 1.5;
+  color: var(--ink-primary);
+}
+
+.sim-prompt-title {
+  font-family: var(--font-serif);
+  font-size: 1.15rem;
+  margin: 0 0 14px;
+  color: var(--ink-primary);
+}
+
+.sim-options-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.sim-option-card {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+  text-align: left;
+  padding: 15px 16px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-strong);
+  background: var(--bg-canvas);
+  color: var(--ink-primary);
+  cursor: pointer;
+  transition: transform var(--transition), border-color var(--transition), background-color var(--transition), box-shadow var(--transition);
+}
+
+.sim-option-card:not(:disabled):hover {
+  border-color: var(--accent-primary);
+  background: var(--accent-soft);
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-soft);
+}
+
+.sim-option-card:disabled {
+  cursor: default;
+}
+
+.sim-option-card.is-best {
+  border-color: var(--accent-primary);
+  background: var(--accent-soft);
+}
+
+.sim-option-card.is-chosen-other {
+  border-color: var(--accent-brass);
+  background: rgba(154, 123, 62, 0.1);
+}
+
+.sim-option-card.is-dimmed {
+  opacity: 0.66;
+}
+
+.sim-option-key {
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-weight: 600;
+  font-size: 0.85rem;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-surface);
+  color: var(--ink-primary);
+}
+
+.sim-option-card.is-best .sim-option-key {
+  background: var(--accent-primary);
+  border-color: var(--accent-primary);
+  color: #ffffff;
+}
+
+.sim-option-body {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.sim-option-label {
+  font-size: 0.94rem;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--ink-primary);
+}
+
+.sim-option-summary {
+  font-size: 0.82rem;
+  line-height: 1.45;
+  color: var(--ink-muted);
+}
+
+.sim-option-cta,
+.sim-option-badge {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 500;
+  white-space: nowrap;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border-hairline);
+  background: var(--bg-surface);
+  color: var(--ink-secondary);
+}
+
+.sim-option-card.is-best .sim-option-badge {
+  background: var(--accent-primary);
+  border-color: var(--accent-primary);
+  color: #ffffff;
+}
+
+.sim-reveal-box {
+  margin-top: 24px;
+  padding: 22px 24px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-strong);
+  border-left: 4px solid var(--accent-primary);
+  background: var(--bg-surface-alt);
+}
+
+.sim-reveal-box.verdict-partial {
+  border-left-color: var(--accent-brass);
+}
+
+.sim-reveal-box.verdict-miss {
+  border-left-color: #9f3e32;
+}
+
+.sim-reveal-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.sim-reveal-title {
+  font-family: var(--font-serif);
+  font-size: 1.22rem;
+  margin: 4px 0 0;
+  color: var(--ink-primary);
+}
+
+.sim-reveal-feedback {
+  margin: 0 0 18px;
+  font-size: 0.93rem;
+  line-height: 1.6;
+  color: var(--ink-primary);
+}
+
+.sim-history-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 18px;
+}
+
+.sim-history-block {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-md);
+  padding: 14px 16px;
+}
+
+.sim-history-block p {
+  margin: 8px 0 0;
+  font-size: 0.87rem;
+  line-height: 1.55;
+  color: var(--ink-secondary);
+}
+
+.sim-models-row {
+  margin-bottom: 18px;
+}
+
+.sim-bias-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.sim-bias-chip {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-surface);
+  color: var(--ink-primary);
+  cursor: pointer;
+  transition: border-color var(--transition), color var(--transition), background-color var(--transition);
+}
+
+.sim-bias-chip:hover {
+  border-color: var(--accent-primary);
+  color: var(--accent-primary);
+  background: var(--accent-soft);
+}
+
+.sim-crosslinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border-hairline);
+}
+
+.sim-next-btn {
+  margin-left: auto;
+}
+
+@media (max-width: 1020px) {
+  .sim-scorecard {
+    grid-template-columns: 1fr;
+  }
+
+  .sim-score-hero {
+    padding-right: 0;
+    padding-bottom: 14px;
+    border-right: none;
+    border-bottom: 1px solid var(--border-hairline);
+  }
+
+  .sim-workspace {
+    grid-template-columns: 1fr;
+  }
+
+  .sim-rail {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    max-height: 240px;
+    overflow-y: auto;
+  }
+}
+
+@media (max-width: 680px) {
+  .sim-pillars-grid,
+  .sim-facts-grid,
+  .sim-history-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .sim-rail {
+    grid-template-columns: 1fr;
+  }
+
+  .sim-briefing-card {
+    padding: 18px 14px;
+  }
+
+  .sim-briefing-top .mono-tag,
+  .sim-facts-section .mono-tag,
+  .sim-bias-chip,
+  .sim-crosslinks .btn-primary,
+  .sim-crosslinks .btn-outline {
+    white-space: normal;
+    text-align: left;
+    max-width: 100%;
+  }
+
+  .sim-reveal-box {
+    padding: 16px 14px;
+  }
+
+  .sim-option-card {
+    grid-template-columns: 32px minmax(0, 1fr);
+    gap: 10px;
+    padding: 13px 12px;
+  }
+
+  .sim-option-cta,
+  .sim-option-badge {
+    grid-column: 2;
+    justify-self: start;
+  }
+
+  .sim-next-btn {
+    margin-left: 0;
+  }
+}
+
 @media print {
   :root,
   [data-theme="dark"] {

@@ -271,7 +271,7 @@
             <button type="button" class="topic-chip" data-section-target="study">8 Study Tracks</button>
             <button type="button" class="topic-chip" data-section-target="dossiers">Dossiers &amp; Regimes</button>
             <button type="button" class="topic-chip" data-section-target="workshop">8 Workshop Tools</button>
-            <button type="button" class="topic-chip" data-section-target="cases">24 Case Studies</button>
+            <button type="button" class="topic-chip" data-section-target="cases">24 Cases &amp; Simulator</button>
             <button type="button" class="topic-chip" data-section-target="wisdom">Wisdom &amp; 25 Biases</button>
             <button type="button" class="topic-chip" data-section-target="books">42 Books</button>
             <button type="button" class="topic-chip" data-section-target="disciples">40 Disciples</button>
@@ -762,8 +762,19 @@
       </div>
     </section>
 
-    <!-- VIEW 6: Iconic Berkshire Hathaway Case Studies (1951–2026) -->
-    <section class="section cases-section view-hidden" id="case-studies" data-page-view="cases">
+    <!-- VIEW 6: Cases & Decision Simulator Sub-View Switcher -->
+    <div class="subview-bar view-hidden" id="cases-subview-bar" data-page-view="cases">
+      <div class="container subview-bar-inner">
+        <span class="subview-bar-label">CASE LAB</span>
+        <div class="type-tabs" id="cases-sub-tabs" role="tablist" aria-label="Switch between Case Studies and Decision Simulator">
+          <button type="button" class="filter-tab active" data-cases-sub="cases" role="tab" aria-selected="true">24 Landmark Case Studies</button>
+          <button type="button" class="filter-tab" data-cases-sub="simulator" role="tab" aria-selected="false">Sit in Buffett's Chair (12 Decisions)</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- VIEW 6A: Iconic Berkshire Hathaway Case Studies (1951–2026) -->
+    <section class="section cases-section view-hidden" id="case-studies" data-page-view="cases" data-cases-panel="cases">
       <div class="container">
         <div class="section-header">
           <div>
@@ -779,6 +790,29 @@
           </div>
         </div>
         <div class="cases-grid" id="cases-grid"></div>
+      </div>
+    </section>
+
+    <!-- VIEW 6B: "Sit in Buffett's Chair" Historical Capital Allocation Simulator (1963–2020) -->
+    <section class="section simulator-section view-hidden" id="case-simulator" data-page-view="cases" data-cases-panel="simulator">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <p class="section-kicker">ZERO-HINDSIGHT CAPITAL ALLOCATION SIMULATOR &middot; 1963 &ndash; 2020 &middot; 12 TURNING POINTS</p>
+            <h2 class="section-title">Sit in Buffett's Chair</h2>
+          </div>
+          <div class="study-header-actions">
+            <span class="study-overall-pill" id="sim-progress-pill">0 / 12 decisions completed</span>
+            <button type="button" class="btn-outline btn-sm" id="sim-reset-btn" title="Reset all simulator answers">Reset Scorecard</button>
+          </div>
+        </div>
+
+        <div class="sim-scorecard" id="sim-scorecard" aria-live="polite"></div>
+
+        <div class="sim-workspace">
+          <aside class="sim-rail" id="sim-rail" role="tablist" aria-label="Select one of 12 historical capital allocation decisions"></aside>
+          <div class="sim-stage" id="sim-stage" aria-live="polite"></div>
+        </div>
       </div>
     </section>
 
@@ -1177,6 +1211,7 @@
   <script src="data/dossiers.js"></script>
   <script src="data/regimes.js"></script>
   <script src="data/marathons.js"></script>
+  <script src="data/simulator.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
