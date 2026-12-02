@@ -945,8 +945,10 @@ button {
   padding: 12px 14px;
   border-bottom: 1px solid var(--border-hairline);
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
+  gap: 6px 8px;
   background: var(--bg-surface-alt);
 }
 
@@ -5009,6 +5011,502 @@ button {
   border-radius: var(--radius-md);
   background: var(--bg-surface);
   border: 1px solid var(--border-hairline);
+}
+
+/* ==========================================================================
+   Phase 1: Buffett TV Pro Study & Broadcast Studio
+   ========================================================================== */
+.tv-radio-overlay[hidden],
+.tv-note-composer[hidden],
+.tv-continue-banner[hidden],
+.desk-video-notes-box[hidden] {
+  display: none !important;
+}
+
+.tv-radio-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  background: radial-gradient(circle at 22% 18%, rgba(31, 78, 61, 0.45), rgba(14, 17, 15, 0.96) 68%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  text-align: center;
+  color: #f3f1eb;
+}
+
+.tv-radio-inner {
+  max-width: 480px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.tv-radio-title {
+  font-family: var(--font-serif);
+  font-size: clamp(1.1rem, 2vw, 1.45rem);
+  font-weight: 500;
+  line-height: 1.3;
+  color: #ffffff;
+  margin: 0;
+}
+
+.tv-radio-sub {
+  font-size: 0.82rem;
+  color: rgba(243, 241, 235, 0.78);
+  margin: 0;
+}
+
+.tv-radio-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.tv-radio-exit-btn {
+  color: #f3f1eb;
+  border-color: rgba(243, 241, 235, 0.36);
+}
+
+.tv-radio-exit-btn:hover {
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+}
+
+.tv-resume-badge {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent-primary);
+  font-weight: 500;
+}
+
+.tv-controls button[aria-pressed="true"] {
+  background: var(--accent-primary);
+  border-color: var(--accent-primary);
+  color: #ffffff;
+}
+
+.tv-note-composer {
+  margin-top: 10px;
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--accent-primary);
+  background: var(--bg-canvas);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.tv-note-composer-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.tv-note-composer-hint {
+  font-size: 0.75rem;
+  color: var(--ink-muted);
+}
+
+.tv-note-composer-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.tv-note-input {
+  flex: 1 1 220px;
+  min-width: 0;
+  padding: 8px 11px;
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-sm);
+  background: var(--bg-surface);
+  color: var(--ink-primary);
+  font-size: 0.84rem;
+  font-family: var(--font-sans);
+}
+
+.tv-note-input:focus {
+  outline: none;
+  border-color: var(--accent-primary);
+}
+
+.tv-queue-header-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.tv-unwatched-pill {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  padding: 3px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--border-hairline);
+  background: var(--bg-canvas);
+  color: var(--ink-secondary);
+  cursor: pointer;
+  transition: background-color var(--transition), color var(--transition), border-color var(--transition);
+}
+
+.tv-unwatched-pill:hover {
+  border-color: var(--accent-primary);
+  color: var(--accent-primary);
+}
+
+.tv-unwatched-pill[aria-pressed="true"] {
+  background: var(--accent-primary);
+  border-color: var(--accent-primary);
+  color: #ffffff;
+}
+
+.tv-continue-banner {
+  width: 100%;
+  text-align: left;
+  border: none;
+  border-bottom: 1px solid var(--border-hairline);
+  background: var(--accent-soft);
+  padding: 9px 12px;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  transition: background-color var(--transition);
+}
+
+.tv-continue-banner:hover {
+  background: rgba(31, 78, 61, 0.14);
+}
+
+.tv-continue-label {
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  color: var(--accent-primary);
+  white-space: nowrap;
+}
+
+.tv-continue-title {
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--ink-primary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tv-queue-item {
+  position: relative;
+}
+
+.tv-queue-item.is-watched .tv-queue-item-title {
+  color: var(--ink-secondary);
+}
+
+.tv-watched-check {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: var(--accent-primary);
+  color: #ffffff;
+  font-size: 0.62rem;
+  margin-right: 4px;
+  vertical-align: 1px;
+}
+
+.tv-queue-progress-bar {
+  display: block;
+  margin-top: 5px;
+  height: 3px;
+  width: 100%;
+  border-radius: 999px;
+  background: var(--border-hairline);
+  overflow: hidden;
+}
+
+.tv-queue-progress-fill {
+  display: block;
+  height: 100%;
+  background: var(--accent-primary);
+  border-radius: 999px;
+}
+
+/* Curated Box Sets (Marathons) */
+.tv-marathons-bar {
+  margin-top: 16px;
+  padding: 14px 16px;
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+}
+
+.tv-marathons-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+
+.tv-marathons-sub {
+  font-size: 0.82rem;
+  color: var(--ink-muted);
+}
+
+.btn-xs {
+  font-size: 0.75rem;
+  padding: 2px 6px;
+}
+
+.tv-marathons-strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.tv-marathon-card {
+  text-align: left;
+  padding: 10px 12px;
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-sm);
+  background: var(--bg-canvas);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  transition: border-color var(--transition), background-color var(--transition), transform var(--transition);
+}
+
+.tv-marathon-card:hover {
+  border-color: var(--accent-primary);
+  transform: translateY(-1px);
+}
+
+.tv-marathon-card.active {
+  border-color: var(--accent-primary);
+  background: var(--accent-soft);
+}
+
+.tv-marathon-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.tv-marathon-badge {
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.05em;
+  color: var(--accent-brass);
+  font-weight: 600;
+}
+
+.tv-marathon-count {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  color: var(--ink-muted);
+}
+
+.tv-marathon-title {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--ink-primary);
+  line-height: 1.3;
+}
+
+.tv-marathon-desc {
+  font-size: 0.74rem;
+  color: var(--ink-muted);
+  line-height: 1.35;
+}
+
+/* Companion Reading & Timestamped Notes Dock */
+.tv-study-dock {
+  margin-top: 14px;
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: 14px;
+}
+
+.tv-study-panel {
+  padding: 14px 16px;
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.tv-study-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.tv-study-panel-sub {
+  font-size: 0.76rem;
+  color: var(--ink-muted);
+}
+
+.tv-companions-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.tv-companion-card {
+  text-align: left;
+  padding: 10px 11px;
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-sm);
+  background: var(--bg-canvas);
+  color: inherit;
+  text-decoration: none;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  transition: border-color var(--transition), background-color var(--transition);
+}
+
+.tv-companion-card:hover {
+  border-color: var(--accent-primary);
+  background: var(--bg-surface-alt);
+}
+
+.tv-companion-kind {
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  letter-spacing: 0.04em;
+  color: var(--accent-primary);
+  text-transform: uppercase;
+}
+
+.tv-companion-title {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--ink-primary);
+  line-height: 1.3;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.tv-companion-meta {
+  font-size: 0.72rem;
+  color: var(--ink-muted);
+}
+
+.tv-video-notes-list,
+.desk-video-notes-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.tv-video-note-row {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: start;
+  gap: 8px;
+  padding: 8px 10px;
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-sm);
+  background: var(--bg-canvas);
+}
+
+.tv-note-ts-btn {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 999px;
+  border: 1px solid var(--accent-primary);
+  background: var(--accent-soft);
+  color: var(--accent-primary);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.tv-note-ts-btn:hover {
+  background: var(--accent-primary);
+  color: #ffffff;
+}
+
+.tv-note-body {
+  font-size: 0.8rem;
+  color: var(--ink-primary);
+  line-height: 1.4;
+}
+
+.tv-note-video-ref {
+  display: block;
+  font-size: 0.7rem;
+  color: var(--ink-muted);
+  margin-top: 2px;
+}
+
+.tv-note-del-btn {
+  border: none;
+  background: transparent;
+  color: var(--ink-muted);
+  cursor: pointer;
+  font-size: 0.9rem;
+  padding: 0 4px;
+  line-height: 1;
+}
+
+.tv-note-del-btn:hover {
+  color: #b42318;
+}
+
+.tv-notes-empty {
+  font-size: 0.8rem;
+  color: var(--ink-muted);
+  margin: 0;
+  line-height: 1.45;
+}
+
+.desk-video-notes-box {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border-hairline);
+}
+
+@media (max-width: 1040px) {
+  .tv-marathons-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .tv-study-dock {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 720px) {
+  .tv-marathons-strip,
+  .tv-companions-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 /* ==========================================================================

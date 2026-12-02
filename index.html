@@ -142,6 +142,19 @@
                   </button>
                 </div>
               </div>
+
+              <!-- Omaha Radio Audio-Focus Overlay (keeps YouTube audio running cleanly) -->
+              <div class="tv-radio-overlay" id="tv-radio-overlay" hidden>
+                <div class="tv-radio-inner">
+                  <span class="tv-status-pill"><span class="live-dot"></span> OMAHA RADIO &middot; AUDIO FOCUS</span>
+                  <h3 class="tv-radio-title" id="tv-radio-title">&mdash;</h3>
+                  <p class="tv-radio-sub" id="tv-radio-sub">Listening in distraction-free mode &middot; Playback speed and lock-screen media keys active</p>
+                  <div class="tv-radio-actions">
+                    <button type="button" class="btn-primary btn-sm" id="tv-radio-toggle-btn">Play / Pause</button>
+                    <button type="button" class="btn-outline btn-sm tv-radio-exit-btn" id="tv-radio-exit-btn">Return to Video</button>
+                  </div>
+                </div>
+              </div>
             </div>
 
             <div class="tv-now-playing-bar">
@@ -150,6 +163,7 @@
                   <span class="mono-tag" id="tv-now-year">2026</span>
                   <span class="tv-now-author" id="tv-now-author">Warren Buffett</span>
                   <span class="tv-sync-note" id="tv-sync-note" hidden></span>
+                  <span class="tv-resume-badge" id="tv-resume-badge" hidden></span>
                 </div>
                 <h3 class="tv-now-title" id="tv-now-title">&mdash;</h3>
                 <p class="tv-now-source" id="tv-now-source"></p>
@@ -157,18 +171,52 @@
               <div class="tv-controls">
                 <button type="button" class="btn-outline btn-sm" id="tv-prev-btn" title="Previous video">&laquo; Prev</button>
                 <button type="button" class="btn-outline btn-sm" id="tv-next-btn" title="Next video">Next &raquo;</button>
+                <button type="button" class="btn-outline btn-sm" id="tv-speed-btn" title="Cycle playback speed">1&times;</button>
                 <button type="button" class="btn-outline btn-sm" id="tv-shuffle-btn" aria-pressed="false" title="Toggle shuffle">Shuffle: Off</button>
+                <button type="button" class="btn-outline btn-sm" id="tv-radio-btn" aria-pressed="false" title="Distraction-free audio listening mode">Radio</button>
                 <button type="button" class="btn-outline btn-sm" id="tv-theater-btn" aria-pressed="false" title="Toggle theater width">Theater</button>
+                <button type="button" class="btn-outline btn-sm" id="tv-note-btn" title="Save a timestamped study note for this video">+ Note</button>
+                <button type="button" class="btn-outline btn-sm" id="tv-watched-btn" aria-pressed="false" title="Mark this broadcast watched">&#10003; Watched</button>
               </div>
             </div>
+
+            <!-- Inline Timestamped Video Note Composer -->
+            <form class="tv-note-composer" id="tv-note-composer" hidden>
+              <div class="tv-note-composer-head">
+                <span class="mono-tag" id="tv-note-time-badge">AT 0:00</span>
+                <span class="tv-note-composer-hint">Saved locally &amp; synced to your Personal Research Desk</span>
+              </div>
+              <div class="tv-note-composer-row">
+                <input
+                  type="text"
+                  id="tv-note-input"
+                  class="tv-note-input"
+                  placeholder="Capture a quote, insight, or mental model from this moment..."
+                  aria-label="Timestamped video note"
+                  autocomplete="off"
+                />
+                <button type="submit" class="btn-primary btn-sm">Save Note</button>
+                <button type="button" class="btn-outline btn-sm" id="tv-note-cancel-btn">Cancel</button>
+              </div>
+            </form>
           </div>
 
           <!-- Right: Up Next Broadcast Queue -->
           <div class="tv-queue-col">
             <div class="tv-queue-header">
               <span class="tv-queue-title">Broadcast Queue</span>
-              <span class="mono-tag" id="tv-queue-count">0 videos &middot; &infin; loop</span>
+              <div class="tv-queue-header-right">
+                <button type="button" class="tv-unwatched-pill" id="tv-unwatched-toggle" aria-pressed="false" title="Show only unwatched videos">Unwatched</button>
+                <span class="mono-tag" id="tv-queue-count">0 videos &middot; &infin; loop</span>
+              </div>
             </div>
+
+            <button type="button" class="tv-continue-banner" id="tv-continue-banner" hidden>
+              <span class="tv-continue-label">CONTINUE WATCHING</span>
+              <span class="tv-continue-title" id="tv-continue-title"></span>
+              <span class="mono-tag" id="tv-continue-time">0:00</span>
+            </button>
+
             <div class="tv-queue-search-wrap">
               <input
                 type="search"
@@ -181,6 +229,34 @@
               <button type="button" class="tv-queue-clear-btn" id="tv-queue-clear" aria-label="Clear queue filter" hidden>&times;</button>
             </div>
             <div class="tv-queue-list" id="tv-queue-list" role="list"></div>
+          </div>
+        </div>
+
+        <!-- Curated Video Marathons (Themed Box Sets) -->
+        <div class="tv-marathons-bar" aria-label="Curated Buffett TV Box Sets">
+          <div class="tv-marathons-head">
+            <span class="mono-tag">CURATED BOX SETS</span>
+            <span class="tv-marathons-sub" id="tv-marathon-status">Binge themed playlists without leaving Buffett TV</span>
+            <button type="button" class="btn-link btn-xs" id="tv-marathon-exit-btn" hidden>Exit Box Set &times;</button>
+          </div>
+          <div class="tv-marathons-strip" id="tv-marathons-strip"></div>
+        </div>
+
+        <!-- Contextual Companion Reading & Saved Timestamp Notes for Active Broadcast -->
+        <div class="tv-study-dock" id="tv-study-dock">
+          <div class="tv-study-panel">
+            <div class="tv-study-panel-head">
+              <span class="mono-tag">COMPANION READING</span>
+              <span class="tv-study-panel-sub">Auto-matched primary letters, case studies &amp; macro eras</span>
+            </div>
+            <div class="tv-companions-grid" id="tv-companions-grid"></div>
+          </div>
+          <div class="tv-study-panel">
+            <div class="tv-study-panel-head">
+              <span class="mono-tag">TIMESTAMPED NOTES</span>
+              <span class="tv-study-panel-sub" id="tv-video-notes-count">0 notes on this broadcast</span>
+            </div>
+            <div class="tv-video-notes-list" id="tv-video-notes-list"></div>
           </div>
         </div>
 
@@ -1026,6 +1102,14 @@
         placeholder="Jot down takeaways from Berkshire letters, mental models, valuation notes, or questions to revisit..."
       ></textarea>
 
+      <div class="desk-video-notes-box" id="desk-video-notes-wrap" hidden>
+        <div class="desk-notes-label">
+          <span>Timestamped Video Notes</span>
+          <span class="mono-tag" id="desk-video-notes-count">0 pinned</span>
+        </div>
+        <div class="desk-video-notes-list" id="desk-video-notes-list"></div>
+      </div>
+
       <div class="desk-backup-box">
         <h3 class="desk-backup-title">Export, Print &amp; Portable Backup</h3>
         <p class="desk-backup-desc">
@@ -1092,6 +1176,7 @@
   <script src="data/empire.js"></script>
   <script src="data/dossiers.js"></script>
   <script src="data/regimes.js"></script>
+  <script src="data/marathons.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
