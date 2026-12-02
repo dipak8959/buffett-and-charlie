@@ -22,12 +22,14 @@
   const FLOAT_HISTORY = window.ARCHIVE_FLOAT_HISTORY || [];
   const SEGMENTS_2025 = window.ARCHIVE_SEGMENTS_2025 || [];
   const SUBSIDIARIES = window.ARCHIVE_SUBSIDIARIES || [];
+  const DOSSIERS = window.ARCHIVE_DOSSIERS || [];
 
   const STORAGE_BOOKMARKS = "bm_archive_bookmarks_v1";
   const STORAGE_THEME = "bm_archive_theme_v1";
   const STORAGE_STUDY = "bm_archive_study_v1";
   const STORAGE_NOTES = "bm_archive_notes_v1";
   const STORAGE_CHECKLIST = "bm_archive_checklist_v1";
+  const STORAGE_MASTERY = "bm_archive_mastery_v1";
 
   // Build quick lookup maps
   const yearMetaMap = new Map(YEARS.map((y) => [y.year, y]));
@@ -68,9 +70,10 @@
     drawerTab: "saved", // "saved" | "notebook"
     studyNotes: loadStudyNotes(),
 
-    // Study Paths, Case Studies & 25 Misjudgments
+    // Study Paths, Thematic Dossiers, Case Studies & 25 Misjudgments
     activeStudyTrackId: STUDY_PATHS[0]?.id || null,
     completedStudySteps: loadStudyProgress(),
+    activeDossierId: DOSSIERS[0]?.id || null,
     caseArchetypeFilter: "all",
     biasCategoryFilter: "all",
     biasSearchQuery: "",
@@ -85,6 +88,16 @@
     empireScale: "linear", // "linear" | "log"
     empireMetric: "earnings", // "earnings" | "revenue"
     empireSearchQuery: "",
+    fcDeck: "all", // "all" | "bias" | "glossary" | "case" | "maxim"
+    fcMode: "cards", // "cards" | "quiz"
+    fcUnmasteredOnly: false,
+    fcOrder: [],
+    fcIdx: 0,
+    fcFlipped: false,
+    fcQuizAnswered: null,
+    fcQuizChoices: [],
+    fcQuizScore: { correct: 0, total: 0, streak: 0 },
+    masteredCards: loadMasteryProgress(),
     concordanceMode: "maxims",
     spotlightMaximIdx: 0,
     maximAuthorFilter: "all",
@@ -183,11 +196,14 @@
     catalogPagination: document.getElementById("catalog-pagination"),
     loadMoreBtn: document.getElementById("load-more-btn"),
 
-    // Study Paths, Case Studies & 25 Tendencies
+    // Study Paths, Thematic Dossiers, Case Studies & 25 Tendencies
     studyOverallPill: document.getElementById("study-overall-pill"),
     printSyllabusBtn: document.getElementById("print-syllabus-btn"),
     studyTrackTabs: document.getElementById("study-track-tabs"),
     studyStage: document.getElementById("study-stage"),
+    dossiersYearNote: document.getElementById("dossiers-year-note"),
+    dossiersSelector: document.getElementById("dossiers-selector"),
+    dossierStage: document.getElementById("dossier-stage"),
     caseFilterTabs: document.getElementById("case-filter-tabs"),
     casesGrid: document.getElementById("cases-grid"),
     biasCategoryTabs: document.getElementById("bias-category-tabs"),
@@ -201,6 +217,7 @@
     toolChecklist: document.getElementById("tool-checklist"),
     toolTrackRecord: document.getElementById("tool-track-record"),
     toolEmpire: document.getElementById("tool-empire"),
+    toolFlashcards: document.getElementById("tool-flashcards"),
     trEraPills: document.getElementById("tr-era-pills"),
     trScaleToggle: document.getElementById("tr-scale-toggle"),
     trStakeToggle: document.getElementById("tr-stake-toggle"),
@@ -212,6 +229,11 @@
     empireSubsCount: document.getElementById("empire-subs-count"),
     empireSearch: document.getElementById("empire-search"),
     empireSubsGrid: document.getElementById("empire-subs-grid"),
+    fcDeckPills: document.getElementById("fc-deck-pills"),
+    fcModeToggle: document.getElementById("fc-mode-toggle"),
+    fcUnmasteredBtn: document.getElementById("fc-unmastered-btn"),
+    fcShuffleBtn: document.getElementById("fc-shuffle-btn"),
+    flashcardsStage: document.getElementById("flashcards-stage"),
     oeNetIncome: document.getElementById("oe-net-income"),
     oeDa: document.getElementById("oe-da"),
     oeCapex: document.getElementById("oe-capex"),
@@ -361,6 +383,23 @@
   function saveChecklistAnswers() {
     try {
       localStorage.setItem(STORAGE_CHECKLIST, JSON.stringify(state.checklistAnswers || {}));
+    } catch {
+      // Ignore storage quota errors
+    }
+  }
+
+  function loadMasteryProgress() {
+    try {
+      const raw = localStorage.getItem(STORAGE_MASTERY);
+      return raw ? new Set(JSON.parse(raw)) : new Set();
+    } catch {
+      return new Set();
+    }
+  }
+
+  function saveMasteryProgress() {
+    try {
+      localStorage.setItem(STORAGE_MASTERY, JSON.stringify(Array.from(state.masteredCards)));
     } catch {
       // Ignore storage quota errors
     }
@@ -528,10 +567,18 @@
     }
 
     const toolParam = params.get("tool");
-    if (toolParam && ["owner-earnings", "compounding", "checklist", "track-record", "empire"].includes(toolParam)) {
+    if (toolParam && ["owner-earnings", "compounding", "checklist", "track-record", "empire", "flashcards"].includes(toolParam)) {
       setWorkshopTool(toolParam);
       const ws = document.getElementById("workshop");
       if (ws) ws.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    const dossierParam = params.get("dossier");
+    if (dossierParam && DOSSIERS.some((d) => d.id === dossierParam)) {
+      state.activeDossierId = dossierParam;
+      renderDossiers();
+      const td = document.getElementById("topic-dossiers");
+      if (td) td.scrollIntoView({ behavior: "smooth", block: "start" });
     }
 
     const discipleParam = params.get("disciple");
@@ -585,6 +632,7 @@
     renderYearBanner();
     rebuildTvQueue(true);
     renderCatalog();
+    renderDossiers();
     renderTrackRecord();
     renderBerkshireEmpire();
     renderCaseStudies();
@@ -1259,6 +1307,7 @@
     saveBookmarks();
     updateBookmarkUi();
     renderCatalog();
+    renderDossiers();
     renderBooksShelf();
     renderDisciples();
   }
@@ -1295,6 +1344,7 @@
     if (els.deskSummary) {
       const scoredCount = Object.values(state.checklistAnswers || {}).filter(Boolean).length;
       const totalSessions = STUDY_PATHS.reduce((sum, t) => sum + t.steps.length, 0);
+      const totalCards = FLASHCARD_BANK.length || (MISJUDGMENT_25.length + GLOSSARY.length + CASE_STUDIES.length + MAXIMS.length);
       els.deskSummary.innerHTML = `
         <div class="desk-stat">
           <span class="desk-stat-num">${state.bookmarks.size}</span>
@@ -1303,6 +1353,10 @@
         <div class="desk-stat">
           <span class="desk-stat-num">${state.completedStudySteps.size}/${totalSessions}</span>
           <span class="desk-stat-lbl">Study Sessions</span>
+        </div>
+        <div class="desk-stat">
+          <span class="desk-stat-num">${state.masteredCards.size}/${totalCards}</span>
+          <span class="desk-stat-lbl">Cards Mastered</span>
         </div>
         <div class="desk-stat">
           <span class="desk-stat-num">${scoredCount}/${CHECKLIST_ITEMS.length}</span>
@@ -1333,11 +1387,13 @@
 
   function exportMarkdownStudyPack() {
     const dateStr = new Date().toISOString().slice(0, 10);
+    const totalCards = FLASHCARD_BANK.length;
     const lines = [
       `# The Buffett & Munger Archive — Personal Study Notebook`,
       ``,
       `Exported: ${dateStr}`,
       `Archive URL: https://dipak8959.github.io/buffett-and-charlie/`,
+      `Mastery Flashcards Completed: ${state.masteredCards.size} / ${totalCards}`,
       ``,
       `## Personal Study Notes`,
       ``,
@@ -1389,10 +1445,11 @@
     const dateStr = new Date().toISOString().slice(0, 10);
     const payload = {
       app: "buffett-and-munger-archive",
-      version: 1,
+      version: 2,
       exportedAt: new Date().toISOString(),
       bookmarks: Array.from(state.bookmarks),
       completedStudySteps: Array.from(state.completedStudySteps),
+      masteredCards: Array.from(state.masteredCards),
       checklistAnswers: state.checklistAnswers || {},
       studyNotes: state.studyNotes || ""
     };
@@ -1423,6 +1480,13 @@
         saveStudyProgress();
       }
 
+      if (Array.isArray(data.masteredCards)) {
+        const validCardIds = new Set(FLASHCARD_BANK.map((c) => c.id));
+        const restoredMastery = data.masteredCards.filter((id) => typeof id === "string" && validCardIds.has(id));
+        state.masteredCards = new Set(restoredMastery);
+        saveMasteryProgress();
+      }
+
       if (data.checklistAnswers && typeof data.checklistAnswers === "object" && !Array.isArray(data.checklistAnswers)) {
         const cleaned = {};
         const allowedVals = new Set(["pass", "unsure", "fail", ""]);
@@ -1440,13 +1504,15 @@
 
       updateBookmarkUi();
       renderCatalog();
+      renderDossiers();
       renderBooksShelf();
       renderDisciples();
       renderStudyPaths();
       renderChecklist();
+      renderFlashcards();
       renderNotebookPanel();
       showDeskStatus(
-        `Restored ${state.bookmarks.size} bookmarks, ${state.completedStudySteps.size} study sessions & notes.`
+        `Restored ${state.bookmarks.size} bookmarks, ${state.completedStudySteps.size} study sessions, ${state.masteredCards.size} mastered cards & notes.`
       );
     } catch {
       showDeskStatus("Could not restore JSON backup—please select a valid archive backup file.", true);
@@ -1687,6 +1753,157 @@
   }
 
   /* ========================================================================
+     Cross-Archive Thematic Research Dossiers (10 Enduring Omaha Themes)
+     ======================================================================== */
+  function renderDossiers() {
+    if (!els.dossiersSelector || !els.dossierStage || DOSSIERS.length === 0) return;
+
+    const matchingDossiers =
+      state.selectedYear !== null
+        ? DOSSIERS.filter(
+            (d) =>
+              d.landmarkYears.includes(state.selectedYear) ||
+              d.readings.some((r) => {
+                const it = allItemsById.get(r.itemId);
+                return it && it.year === state.selectedYear;
+              })
+          )
+        : [];
+
+    if (els.dossiersYearNote) {
+      if (state.selectedYear !== null) {
+        els.dossiersYearNote.textContent =
+          matchingDossiers.length > 0
+            ? `Highlighting ${matchingDossiers.length} thematic ${
+                matchingDossiers.length === 1 ? "dossier" : "dossiers"
+              } featuring landmark ${state.selectedYear} works.`
+            : `Showing all 10 thematic dossiers (no landmark dossier reading dated strictly ${state.selectedYear}).`;
+      } else {
+        els.dossiersYearNote.textContent =
+          "Synthesizing seven decades of letters, speeches, essays, and official broadcasts by enduring principle.";
+      }
+    }
+
+    const matchingIds = new Set(matchingDossiers.map((d) => d.id));
+
+    els.dossiersSelector.innerHTML = DOSSIERS.map((d) => {
+      const isActive = d.id === state.activeDossierId;
+      const isYearMatch = matchingIds.has(d.id);
+      return `
+        <button
+          type="button"
+          class="dossier-tab-btn ${isActive ? "active" : ""} ${isYearMatch ? "year-match" : ""}"
+          data-dossier-id="${escapeHtml(d.id)}"
+          role="tab"
+          aria-selected="${isActive}"
+        >
+          <span class="dossier-tab-top">
+            <span class="study-track-code">${escapeHtml(d.code)}</span>
+            <span class="mono-tag">${escapeHtml(d.span)}</span>
+          </span>
+          <span class="dossier-tab-title">${escapeHtml(d.title)}</span>
+          <span class="dossier-tab-cat">${escapeHtml(d.category)}</span>
+        </button>
+      `;
+    }).join("");
+
+    els.dossiersSelector.querySelectorAll("[data-dossier-id]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.activeDossierId = btn.dataset.dossierId;
+        renderDossiers();
+      });
+    });
+
+    const active = DOSSIERS.find((d) => d.id === state.activeDossierId) || DOSSIERS[0];
+    if (!active) return;
+
+    const savedInDossier = active.readings.filter((r) => state.bookmarks.has(r.itemId)).length;
+
+    const yearsHtml = active.landmarkYears
+      .map((yr) => {
+        const isMatch = state.selectedYear === yr;
+        return `
+          <button type="button" class="empire-float-chip ${isMatch ? "year-match" : ""}" data-dossier-year="${yr}" title="Jump Right-Side Year Scroller to ${yr}">
+            ${yr} &#8599;
+          </button>
+        `;
+      })
+      .join("");
+
+    const readingsHtml = active.readings
+      .map((r, idx) => {
+        const item = allItemsById.get(r.itemId);
+        if (!item) return "";
+        const isSaved = state.bookmarks.has(item.id);
+        const isYearMatch = state.selectedYear !== null && item.year === state.selectedYear;
+        const actionHtml = item.youtubeId
+          ? `<button type="button" class="card-action" data-dossier-play="${escapeHtml(item.id)}">Play on Buffett TV &#9654;</button>`
+          : `<a href="${escapeHtml(item.sourceUrl)}" target="_blank" rel="noopener noreferrer" class="card-action">Open Official Source &#8599;</a>`;
+
+        return `
+          <article class="dossier-reading-row ${isYearMatch ? "year-match" : ""}">
+            <span class="dossier-reading-num">0${idx + 1}</span>
+            <div class="dossier-reading-body">
+              <div class="dossier-reading-badges">
+                <button type="button" class="case-year-btn" data-dossier-year="${item.year}" title="Jump Rail to ${item.year}">
+                  ${item.year}
+                </button>
+                <span class="type-pill" data-type="${escapeHtml(item.type)}">${escapeHtml(item.type)}</span>
+                <span class="dossier-reading-author">${escapeHtml(item.author)}</span>
+              </div>
+              <h4 class="dossier-reading-title">${escapeHtml(item.title)}</h4>
+              <p class="dossier-reading-angle">${escapeHtml(r.angle)}</p>
+            </div>
+            <div class="dossier-reading-actions">
+              <button type="button" class="bookmark-btn ${isSaved ? "saved" : ""}" data-dossier-bookmark="${escapeHtml(item.id)}" aria-label="Save work to Reading List" title="${isSaved ? "Saved in Research Desk" : "Save to Research Desk"}">
+                ${bookmarkSvg(isSaved)}
+              </button>
+              ${actionHtml}
+            </div>
+          </article>
+        `;
+      })
+      .join("");
+
+    els.dossierStage.innerHTML = `
+      <div class="dossier-stage-head">
+        <div class="dossier-stage-meta">
+          <span class="study-track-code">${escapeHtml(active.code)} &middot; ${escapeHtml(active.category)} &middot; ${escapeHtml(active.span)}</span>
+          <h3 class="study-stage-title">${escapeHtml(active.title)}</h3>
+          <p class="dossier-principle">${escapeHtml(active.corePrinciple)}</p>
+          <p class="dossier-rule"><strong>Omaha Rule of Thumb:</strong> ${escapeHtml(active.keyRule)}</p>
+        </div>
+        <div class="dossier-meta-aside">
+          <span class="dossier-saved-pill">${savedInDossier} / ${active.readings.length} saved to Desk</span>
+          <div class="dossier-years-wrap">
+            <span class="dossier-years-lbl">Landmark Years (Jump Rail):</span>
+            <div class="empire-float-chips" style="margin-top:6px;">${yearsHtml}</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="dossier-readings-list">
+        ${readingsHtml}
+      </div>
+    `;
+
+    els.dossierStage.querySelectorAll("[data-dossier-year]").forEach((btn) => {
+      btn.addEventListener("click", () => jumpToYearFromCard(Number(btn.dataset.dossierYear)));
+    });
+
+    els.dossierStage.querySelectorAll("[data-dossier-play]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const item = allItemsById.get(btn.dataset.dossierPlay);
+        if (item) playSpecificVideoOnTv(item);
+      });
+    });
+
+    els.dossierStage.querySelectorAll("[data-dossier-bookmark]").forEach((btn) => {
+      btn.addEventListener("click", () => toggleBookmark(btn.dataset.dossierBookmark));
+    });
+  }
+
+  /* ========================================================================
      Iconic Berkshire Hathaway Investment Case Studies
      ======================================================================== */
   function renderCaseStudies() {
@@ -1820,6 +2037,7 @@
     if (els.toolChecklist) els.toolChecklist.hidden = toolName !== "checklist";
     if (els.toolTrackRecord) els.toolTrackRecord.hidden = toolName !== "track-record";
     if (els.toolEmpire) els.toolEmpire.hidden = toolName !== "empire";
+    if (els.toolFlashcards) els.toolFlashcards.hidden = toolName !== "flashcards";
     if (els.workshopTabs) {
       els.workshopTabs.querySelectorAll(".filter-tab").forEach((btn) => {
         const active = btn.dataset.tool === toolName;
@@ -2645,6 +2863,430 @@
   }
 
   /* ========================================================================
+     Workshop Tab 6: Mental Models & Omaha Mastery Trainer (101 Cards & Quiz)
+     ======================================================================== */
+  let FLASHCARD_BANK = [];
+  let FLASHCARD_MAP = new Map();
+
+  function buildFlashcardBank() {
+    const cards = [];
+
+    // 25 Munger Misjudgment Tendencies
+    MISJUDGMENT_25.forEach((b) => {
+      const numStr = String(b.num).padStart(2, "0");
+      cards.push({
+        id: `fc-bias-${b.num}`,
+        deck: "bias",
+        deckLabel: "25 Misjudgments",
+        kicker: `TENDENCY #${numStr} · ${b.categoryLabel.toUpperCase()}`,
+        promptLead: "Which Charlie Munger tendency of human misjudgment matches this description?",
+        promptBody: b.definition,
+        answerTitle: `#${numStr} ${b.name}`,
+        quizLabel: b.name,
+        answerDetail: `<strong>Investing Trap:</strong> ${escapeHtml(b.investingTrap)}<br/><strong>Antidote:</strong> ${escapeHtml(b.antidote)}`,
+        sourceLabel: "Talk Eleven (Stripe Press)",
+        sourceUrl: "https://www.stripe.press/poor-charlies-almanack/talk-eleven"
+      });
+    });
+
+    // 24 Berkshire & Munger Glossary Terms
+    GLOSSARY.forEach((g) => {
+      cards.push({
+        id: `fc-glossary-${g.id}`,
+        deck: "glossary",
+        deckLabel: "Berkshire Glossary",
+        kicker: `GLOSSARY · ${g.category.toUpperCase()} · ${g.year}`,
+        promptLead: "Identify this canonical Buffett & Munger concept:",
+        promptBody: g.definition,
+        answerTitle: g.term,
+        quizLabel: g.term,
+        answerDetail: `<strong>Origin:</strong> ${escapeHtml(g.coinedBy)}<br/><strong>In Practice:</strong> ${escapeHtml(g.example)}`,
+        sourceLabel: g.sourceLabel,
+        sourceUrl: g.sourceUrl
+      });
+    });
+
+    // 16 Landmark Berkshire Case Studies
+    CASE_STUDIES.forEach((cs) => {
+      cards.push({
+        id: `fc-case-${cs.id}`,
+        deck: "case",
+        deckLabel: "Case Studies",
+        kicker: `CASE STUDY · ${cs.archetypeLabel.toUpperCase()} · ${cs.year}`,
+        promptLead: `Which landmark Berkshire investment (${cs.year}) taught this enduring lesson?`,
+        promptBody: cs.lesson,
+        answerTitle: `${cs.company} (${cs.year})`,
+        quizLabel: `${cs.company} (${cs.year})`,
+        answerDetail: `<strong>Capital Context:</strong> ${escapeHtml(cs.capitalContext)}<br/><strong>Economics:</strong> ${escapeHtml(cs.economics)}`,
+        sourceLabel: cs.sourceLabel,
+        sourceUrl: cs.sourceUrl
+      });
+    });
+
+    // 36 Verified Timeless Maxims
+    MAXIMS.forEach((m) => {
+      cards.push({
+        id: `fc-maxim-${m.id}`,
+        deck: "maxim",
+        deckLabel: "Timeless Maxims",
+        kicker: `VERIFIED MAXIM · ${m.year}`,
+        promptLead: "Who voiced this maxim and what enduring Omaha principle does it anchor?",
+        promptBody: `“${m.quote}”`,
+        answerTitle: `${m.author} — ${m.theme} (${m.year})`,
+        quizLabel: `${m.author} — ${m.theme} (${m.year})`,
+        answerDetail: `<strong>Context:</strong> ${escapeHtml(m.context)}`,
+        sourceLabel: m.sourceName,
+        sourceUrl: m.sourceUrl
+      });
+    });
+
+    FLASHCARD_BANK = cards;
+    FLASHCARD_MAP = new Map(cards.map((c) => [c.id, c]));
+  }
+
+  function shuffleArrayInPlace(arr) {
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+  }
+
+  function getFilteredFlashcards() {
+    return FLASHCARD_BANK.filter((c) => {
+      if (state.fcDeck !== "all" && c.deck !== state.fcDeck) return false;
+      if (state.fcUnmasteredOnly && state.masteredCards.has(c.id)) return false;
+      return true;
+    });
+  }
+
+  function rebuildFlashcardOrder(doShuffle = false) {
+    const filtered = getFilteredFlashcards().map((c) => c.id);
+    if (doShuffle) shuffleArrayInPlace(filtered);
+    state.fcOrder = filtered;
+    state.fcIdx = 0;
+    state.fcFlipped = false;
+    state.fcQuizAnswered = null;
+    prepareQuizChoicesForCurrent();
+  }
+
+  function prepareQuizChoicesForCurrent() {
+    const cardId = state.fcOrder[state.fcIdx];
+    const card = FLASHCARD_MAP.get(cardId);
+    if (!card) {
+      state.fcQuizChoices = [];
+      return;
+    }
+
+    // Draw 3 distinct distractors from the SAME deck so choices are plausible and educational
+    const sameDeckPool = FLASHCARD_BANK.filter(
+      (c) => c.deck === card.deck && c.id !== card.id && c.quizLabel !== card.quizLabel
+    );
+    shuffleArrayInPlace(sameDeckPool);
+
+    const distractors = [];
+    const seenLabels = new Set([card.quizLabel]);
+    for (let i = 0; i < sameDeckPool.length && distractors.length < 3; i++) {
+      if (!seenLabels.has(sameDeckPool[i].quizLabel)) {
+        seenLabels.add(sameDeckPool[i].quizLabel);
+        distractors.push({
+          id: sameDeckPool[i].id,
+          label: sameDeckPool[i].quizLabel,
+          isCorrect: false
+        });
+      }
+    }
+
+    const choices = [
+      { id: card.id, label: card.quizLabel, isCorrect: true },
+      ...distractors
+    ];
+    shuffleArrayInPlace(choices);
+    state.fcQuizChoices = choices;
+  }
+
+  function stepFlashcard(delta) {
+    if (state.fcOrder.length === 0) return;
+    state.fcIdx = (state.fcIdx + delta + state.fcOrder.length) % state.fcOrder.length;
+    state.fcFlipped = false;
+    state.fcQuizAnswered = null;
+    prepareQuizChoicesForCurrent();
+    renderFlashcards();
+  }
+
+  function markCardMastery(cardId, mastered) {
+    if (mastered) {
+      state.masteredCards.add(cardId);
+    } else {
+      state.masteredCards.delete(cardId);
+    }
+    saveMasteryProgress();
+    renderNotebookPanel();
+
+    if (state.fcUnmasteredOnly && mastered) {
+      state.fcOrder = state.fcOrder.filter((id) => id !== cardId);
+      if (state.fcIdx >= state.fcOrder.length) state.fcIdx = 0;
+      state.fcFlipped = false;
+      state.fcQuizAnswered = null;
+      prepareQuizChoicesForCurrent();
+    } else if (state.fcOrder.length > 1) {
+      state.fcIdx = (state.fcIdx + 1) % state.fcOrder.length;
+      state.fcFlipped = false;
+      state.fcQuizAnswered = null;
+      prepareQuizChoicesForCurrent();
+    }
+    renderFlashcards();
+  }
+
+  function renderFlashcards() {
+    if (!els.flashcardsStage || FLASHCARD_BANK.length === 0) return;
+
+    const totalAll = FLASHCARD_BANK.length;
+    const masteredAll = state.masteredCards.size;
+    const masteredPct = totalAll > 0 ? Math.round((masteredAll / totalAll) * 100) : 0;
+
+    const deckPool =
+      state.fcDeck === "all"
+        ? FLASHCARD_BANK
+        : FLASHCARD_BANK.filter((c) => c.deck === state.fcDeck);
+    const masteredInDeck = deckPool.filter((c) => state.masteredCards.has(c.id)).length;
+
+    const quizPct =
+      state.fcQuizScore.total > 0
+        ? Math.round((state.fcQuizScore.correct / state.fcQuizScore.total) * 100)
+        : 0;
+
+    const progressHeaderHtml = `
+      <div class="fc-stats-bar">
+        <div class="fc-progress-wrap">
+          <div class="fc-progress-top">
+            <span class="fc-progress-label">Overall Mastery: <strong>${masteredAll} / ${totalAll}</strong> (${masteredPct}%) &middot; Current Deck: <strong>${masteredInDeck} / ${deckPool.length}</strong></span>
+            ${
+              masteredAll > 0
+                ? `<button type="button" class="link-btn" id="fc-reset-mastery-btn">Reset Mastery</button>`
+                : ""
+            }
+          </div>
+          <div class="study-progress-bar" style="width:100%;" aria-hidden="true">
+            <div class="study-progress-fill" style="width:${masteredPct}%"></div>
+          </div>
+        </div>
+        ${
+          state.fcMode === "quiz"
+            ? `<div class="fc-quiz-score-pill">Session: <strong>${state.fcQuizScore.correct}/${state.fcQuizScore.total}</strong> (${quizPct}%) &middot; Streak: <strong>${state.fcQuizScore.streak}</strong></div>`
+            : ""
+        }
+      </div>
+    `;
+
+    if (state.fcOrder.length === 0) {
+      els.flashcardsStage.innerHTML = `
+        ${progressHeaderHtml}
+        <div class="fc-empty-complete">
+          <h3>Every card in this deck is mastered!</h3>
+          <p>Switch off <strong>Unmastered Only</strong> to review any card again, or choose another deck above.</p>
+          <button type="button" class="btn-primary btn-sm" id="fc-show-all-btn">Show All Cards in Deck</button>
+        </div>
+      `;
+      bindFlashcardStageButtons();
+      return;
+    }
+
+    if (state.fcIdx >= state.fcOrder.length) state.fcIdx = 0;
+    const card = FLASHCARD_MAP.get(state.fcOrder[state.fcIdx]);
+    if (!card) return;
+
+    const isMastered = state.masteredCards.has(card.id);
+    const cardNum = state.fcIdx + 1;
+    const cardTotal = state.fcOrder.length;
+
+    let bodyHtml = "";
+
+    if (state.fcMode === "cards") {
+      bodyHtml = `
+        <div class="fc-card ${state.fcFlipped ? "is-flipped" : ""}">
+          <div class="fc-card-top">
+            <span class="fc-card-kicker">${escapeHtml(card.kicker)}</span>
+            <div class="fc-card-meta">
+              ${isMastered ? `<span class="fc-mastered-pill">Mastered &#10003;</span>` : ""}
+              <span class="mono-tag">Card ${cardNum} of ${cardTotal}</span>
+            </div>
+          </div>
+
+          <p class="fc-prompt-lead">${escapeHtml(card.promptLead)}</p>
+          <div class="fc-prompt-body">${escapeHtml(card.promptBody)}</div>
+
+          ${
+            !state.fcFlipped
+              ? `
+            <div class="fc-reveal-wrap">
+              <button type="button" class="btn-primary" id="fc-reveal-btn">Reveal Answer</button>
+            </div>
+          `
+              : `
+            <div class="fc-answer-panel">
+              <span class="fc-answer-label">VERIFIED ANSWER</span>
+              <h3 class="fc-answer-title">${escapeHtml(card.answerTitle)}</h3>
+              <p class="fc-answer-detail">${card.answerDetail}</p>
+              <div class="fc-answer-footer">
+                <a href="${escapeHtml(card.sourceUrl)}" target="_blank" rel="noopener noreferrer" class="card-action">
+                  ${escapeHtml(card.sourceLabel)} &#8599;
+                </a>
+                <div class="fc-grade-btns">
+                  <button type="button" class="btn-outline btn-sm" id="fc-review-btn">Need Review</button>
+                  <button type="button" class="btn-primary btn-sm" id="fc-mastered-btn">Mark Mastered &#10003;</button>
+                </div>
+              </div>
+            </div>
+          `
+          }
+
+          <div class="fc-nav-row">
+            <button type="button" class="btn-outline btn-sm" id="fc-prev-btn">&larr; Previous</button>
+            <span class="tr-card-sub">Self-grade cards to track mastery locally in your Personal Research Desk</span>
+            <button type="button" class="btn-outline btn-sm" id="fc-next-btn">Next &rarr;</button>
+          </div>
+        </div>
+      `;
+    } else {
+      // Quiz Mode (4-option active recall)
+      if (state.fcQuizChoices.length === 0) prepareQuizChoicesForCurrent();
+      const letters = ["A", "B", "C", "D"];
+      const answered = state.fcQuizAnswered !== null;
+
+      const choicesHtml = state.fcQuizChoices
+        .map((ch, idx) => {
+          let cls = "fc-quiz-option";
+          if (answered) {
+            if (ch.isCorrect) cls += " is-correct";
+            else if (idx === state.fcQuizAnswered) cls += " is-wrong";
+          }
+          return `
+            <button type="button" class="${cls}" data-quiz-choice="${idx}" ${answered ? "disabled" : ""}>
+              <span class="fc-quiz-letter">${letters[idx]}</span>
+              <span class="fc-quiz-text">${escapeHtml(ch.label)}</span>
+            </button>
+          `;
+        })
+        .join("");
+
+      const selectedChoice = answered ? state.fcQuizChoices[state.fcQuizAnswered] : null;
+      const verdictHtml = answered
+        ? `
+          <div class="fc-answer-panel">
+            <span class="fc-answer-label ${selectedChoice?.isCorrect ? "is-correct-lbl" : "is-wrong-lbl"}">
+              ${selectedChoice?.isCorrect ? "CORRECT · MARKED MASTERED ✓" : "INCORRECT · REVIEW EXPLANATION"}
+            </span>
+            <h3 class="fc-answer-title">${escapeHtml(card.answerTitle)}</h3>
+            <p class="fc-answer-detail">${card.answerDetail}</p>
+            <div class="fc-answer-footer">
+              <a href="${escapeHtml(card.sourceUrl)}" target="_blank" rel="noopener noreferrer" class="card-action">
+                ${escapeHtml(card.sourceLabel)} &#8599;
+              </a>
+              <button type="button" class="btn-primary btn-sm" id="fc-quiz-next-btn">Next Question &rarr;</button>
+            </div>
+          </div>
+        `
+        : "";
+
+      bodyHtml = `
+        <div class="fc-card">
+          <div class="fc-card-top">
+            <span class="fc-card-kicker">${escapeHtml(card.kicker)}</span>
+            <div class="fc-card-meta">
+              ${isMastered ? `<span class="fc-mastered-pill">Mastered &#10003;</span>` : ""}
+              <span class="mono-tag">Question ${cardNum} of ${cardTotal}</span>
+            </div>
+          </div>
+
+          <p class="fc-prompt-lead">${escapeHtml(card.promptLead)}</p>
+          <div class="fc-prompt-body">${escapeHtml(card.promptBody)}</div>
+
+          <div class="fc-quiz-grid">${choicesHtml}</div>
+          ${verdictHtml}
+        </div>
+      `;
+    }
+
+    els.flashcardsStage.innerHTML = `${progressHeaderHtml}${bodyHtml}`;
+    bindFlashcardStageButtons(card);
+  }
+
+  function bindFlashcardStageButtons(card) {
+    const resetBtn = document.getElementById("fc-reset-mastery-btn");
+    if (resetBtn) {
+      resetBtn.addEventListener("click", () => {
+        state.masteredCards.clear();
+        saveMasteryProgress();
+        state.fcQuizScore = { correct: 0, total: 0, streak: 0 };
+        rebuildFlashcardOrder(false);
+        renderFlashcards();
+        renderNotebookPanel();
+      });
+    }
+
+    const showAllBtn = document.getElementById("fc-show-all-btn");
+    if (showAllBtn) {
+      showAllBtn.addEventListener("click", () => {
+        state.fcUnmasteredOnly = false;
+        if (els.fcUnmasteredBtn) {
+          els.fcUnmasteredBtn.setAttribute("aria-pressed", "false");
+          els.fcUnmasteredBtn.classList.remove("active-toggle");
+        }
+        rebuildFlashcardOrder(false);
+        renderFlashcards();
+      });
+    }
+
+    const revealBtn = document.getElementById("fc-reveal-btn");
+    if (revealBtn) {
+      revealBtn.addEventListener("click", () => {
+        state.fcFlipped = true;
+        renderFlashcards();
+      });
+    }
+
+    const reviewBtn = document.getElementById("fc-review-btn");
+    if (reviewBtn && card) {
+      reviewBtn.addEventListener("click", () => markCardMastery(card.id, false));
+    }
+
+    const masteredBtn = document.getElementById("fc-mastered-btn");
+    if (masteredBtn && card) {
+      masteredBtn.addEventListener("click", () => markCardMastery(card.id, true));
+    }
+
+    const prevBtn = document.getElementById("fc-prev-btn");
+    if (prevBtn) prevBtn.addEventListener("click", () => stepFlashcard(-1));
+
+    const nextBtn = document.getElementById("fc-next-btn");
+    if (nextBtn) nextBtn.addEventListener("click", () => stepFlashcard(1));
+
+    const quizNextBtn = document.getElementById("fc-quiz-next-btn");
+    if (quizNextBtn) quizNextBtn.addEventListener("click", () => stepFlashcard(1));
+
+    els.flashcardsStage.querySelectorAll("[data-quiz-choice]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        if (state.fcQuizAnswered !== null || !card) return;
+        const pickIdx = Number(btn.dataset.quizChoice);
+        state.fcQuizAnswered = pickIdx;
+        const chosen = state.fcQuizChoices[pickIdx];
+        state.fcQuizScore.total += 1;
+        if (chosen && chosen.isCorrect) {
+          state.fcQuizScore.correct += 1;
+          state.fcQuizScore.streak += 1;
+          state.masteredCards.add(card.id);
+          saveMasteryProgress();
+          renderNotebookPanel();
+        } else {
+          state.fcQuizScore.streak = 0;
+        }
+        renderFlashcards();
+      });
+    });
+  }
+
+  /* ========================================================================
      Global Universal Command Palette (Cmd/Ctrl + K)
      ======================================================================== */
   let UNIVERSAL_INDEX = [];
@@ -2693,7 +3335,7 @@
         subtitle: `${item.author} · ${item.sourceName}`,
         keywords: `${item.summary || ""} ${(item.topics || []).join(" ")} ${item.year} ${item.type} ${item.author}`,
         year: item.year,
-        featured: ["letter-1986", "letter-2025", "vid-brk-agm-1998", "speech-munger-11-misjudgment"].includes(item.id),
+        featured: ["brk-letter-1986", "brk-letter-2025", "vid-brk-agm-1998", "speech-munger-psychology-1995"].includes(item.id),
         action: () => jumpToCatalogItem(item)
       });
     });
@@ -2949,12 +3591,31 @@
       });
     });
 
+    DOSSIERS.forEach((d) => {
+      idx.push({
+        id: `dossier:${d.id}`,
+        scope: "case",
+        badge: `${d.code} · ${d.span}`,
+        title: d.title,
+        subtitle: `${d.category} · ${d.corePrinciple}`,
+        keywords: `${d.title} ${d.category} ${d.corePrinciple} ${d.keyRule} ${d.landmarkYears.join(" ")} dossier theme`,
+        featured: ["dossier-inflation", "dossier-moats"].includes(d.id),
+        action: () => {
+          state.activeDossierId = d.id;
+          renderDossiers();
+          const sec = document.getElementById("topic-dossiers");
+          if (sec) sec.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+      });
+    });
+
     const workshopTools = [
       { id: "owner-earnings", title: "Owner Earnings & Intrinsic Value Estimator", sub: "1986 Appendix equation + See's, Coke & Textiles archetypes" },
       { id: "compounding", title: "Compounding & Gotrocks Fee Drag Visualizer", sub: "Dual-curve SVG comparing 0.05% ownership vs Wall Street fee drag" },
       { id: "checklist", title: "4-Filter Buffett & Munger Business Checklist", sub: "12 interactive checks yielding Fat Pitch, Watchlist, or Too Hard verdict" },
       { id: "track-record", title: "Official 61-Year Berkshire vs. S&P 500 Track Record", sub: "1965–2025 annual returns (19.7% vs 10.5% CAGR) + Core Four equities" },
-      { id: "empire", title: "Berkshire Empire: Insurance Float & 36 Subsidiaries", sub: "$19M → $176B float compounding, FY 2025 segments & operating atlas" }
+      { id: "empire", title: "Berkshire Empire: Insurance Float & 36 Subsidiaries", sub: "$19M → $176B float compounding, FY 2025 segments & operating atlas" },
+      { id: "flashcards", title: "Mental Models & Omaha Mastery Flashcards (101 Cards)", sub: "Interactive flashcards & 4-option active-recall quiz across biases, glossary, cases & maxims" }
     ];
     workshopTools.forEach((tool) => {
       idx.push({
@@ -2963,8 +3624,8 @@
         badge: "WORKSHOP TOOL",
         title: tool.title,
         subtitle: tool.sub,
-        keywords: `${tool.title} ${tool.sub} calculator workshop tool`,
-        featured: ["track-record", "empire"].includes(tool.id),
+        keywords: `${tool.title} ${tool.sub} calculator workshop tool quiz flashcards`,
+        featured: ["track-record", "empire", "flashcards"].includes(tool.id),
         action: () => {
           setWorkshopTool(tool.id);
           const sec = document.getElementById("workshop");
@@ -3280,7 +3941,7 @@
     const transcripts = CATALOG.filter((i) => i.type === "transcript").length;
     const books = CATALOG.filter((i) => i.type === "book").length;
 
-    els.heroStats.textContent = `${CATALOG.length} Primary Entries · ${letters} Letters · ${transcripts} Transcripts · ${videos} Official Videos · ${books} Books · ${DISCIPLES.length} Disciples · ${STUDY_PATHS.length} Study Tracks · ${CASE_STUDIES.length} Case Studies · 5 Workshop Tools (${PERFORMANCE.length}-Yr Record & ${SUBSIDIARIES.length} Subsidiaries) · ${MAXIMS.length} Maxims · ${GLOSSARY.length} Glossary Terms · ⌘K Search`;
+    els.heroStats.textContent = `${CATALOG.length} Primary Entries · ${letters} Letters · ${transcripts} Transcripts · ${videos} Official Videos · ${books} Books · ${DISCIPLES.length} Disciples · ${STUDY_PATHS.length} Study Tracks · ${DOSSIERS.length} Thematic Dossiers · 6 Workshop Tools (${PERFORMANCE.length}-Yr Record, ${SUBSIDIARIES.length} Subsidiaries & ${FLASHCARD_BANK.length || 101} Flashcards) · ⌘K Search`;
   }
 
   function registerServiceWorker() {
@@ -3556,6 +4217,52 @@
       });
     }
 
+    // Mastery Flashcards & Active-Recall Quiz Controls (Workshop Tab 6)
+    if (els.fcDeckPills) {
+      els.fcDeckPills.querySelectorAll("[data-fc-deck]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.fcDeck = btn.dataset.fcDeck;
+          els.fcDeckPills.querySelectorAll("[data-fc-deck]").forEach((b) => {
+            b.classList.toggle("active", b === btn);
+          });
+          rebuildFlashcardOrder(false);
+          renderFlashcards();
+        });
+      });
+    }
+
+    if (els.fcModeToggle) {
+      els.fcModeToggle.querySelectorAll("[data-fc-mode]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.fcMode = btn.dataset.fcMode;
+          els.fcModeToggle.querySelectorAll("[data-fc-mode]").forEach((b) => {
+            b.classList.toggle("active", b === btn);
+          });
+          state.fcFlipped = false;
+          state.fcQuizAnswered = null;
+          prepareQuizChoicesForCurrent();
+          renderFlashcards();
+        });
+      });
+    }
+
+    if (els.fcUnmasteredBtn) {
+      els.fcUnmasteredBtn.addEventListener("click", () => {
+        state.fcUnmasteredOnly = !state.fcUnmasteredOnly;
+        els.fcUnmasteredBtn.setAttribute("aria-pressed", String(state.fcUnmasteredOnly));
+        els.fcUnmasteredBtn.classList.toggle("active-toggle", state.fcUnmasteredOnly);
+        rebuildFlashcardOrder(false);
+        renderFlashcards();
+      });
+    }
+
+    if (els.fcShuffleBtn) {
+      els.fcShuffleBtn.addEventListener("click", () => {
+        rebuildFlashcardOrder(true);
+        renderFlashcards();
+      });
+    }
+
     // Print Study Syllabus button
     if (els.printSyllabusBtn) {
       els.printSyllabusBtn.addEventListener("click", () => window.print());
@@ -3746,6 +4453,7 @@
       saveBookmarks();
       updateBookmarkUi();
       renderCatalog();
+      renderDossiers();
       renderBooksShelf();
       renderDisciples();
     });
@@ -3780,7 +4488,7 @@
       });
     }
 
-    // React to hash navigation changes (e.g. #year=1988 or #tool=empire)
+    // React to hash navigation changes (e.g. #year=1988 or #tool=flashcards or #dossier=dossier-moats)
     window.addEventListener("hashchange", applyUrlHashState);
 
     // Global Keyboard Shortcuts
@@ -3830,16 +4538,20 @@
      ======================================================================== */
   function init() {
     initTheme();
+    buildFlashcardBank();
+    rebuildFlashcardOrder(false);
     renderHeroStats();
     renderYearScrollers();
     rebuildTvQueue(false);
     renderCatalog();
     renderStudyPaths();
+    renderDossiers();
     renderOwnerEarnings();
     renderCompoundingChart();
     renderChecklist();
     renderTrackRecord();
     renderBerkshireEmpire();
+    renderFlashcards();
     renderCaseStudies();
     renderMisjudgmentAtlas();
     renderAlmanacSpotlight();

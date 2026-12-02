@@ -28,6 +28,7 @@
         <a href="#buffett-tv" class="nav-link">Buffett TV</a>
         <a href="#archive-catalog" class="nav-link">Archive</a>
         <a href="#study-paths" class="nav-link">Study</a>
+        <a href="#topic-dossiers" class="nav-link">Dossiers</a>
         <a href="#workshop" class="nav-link">Workshop</a>
         <a href="#case-studies" class="nav-link">Cases</a>
         <a href="#concordance" class="nav-link">Wisdom</a>
@@ -296,6 +297,22 @@
       </div>
     </section>
 
+    <!-- 4B. Cross-Archive Thematic Research Dossiers (10 Enduring Omaha Themes · 50 Verified Primary Works) -->
+    <section class="section dossiers-section" id="topic-dossiers">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <p class="section-kicker">THEMATIC READING MATRIX &middot; 10 CANONICAL OMAHA DOSSIERS &middot; 50 PRIMARY SOURCES</p>
+            <h2 class="section-title">Thematic Research Dossiers</h2>
+          </div>
+          <p class="section-note" id="dossiers-year-note">Synthesizing seven decades of letters, speeches, essays, and official broadcasts by enduring principle.</p>
+        </div>
+
+        <div class="dossiers-selector" id="dossiers-selector" role="tablist" aria-label="Select a thematic research dossier"></div>
+        <div class="dossier-stage" id="dossier-stage" aria-live="polite"></div>
+      </div>
+    </section>
+
     <!-- 5. The Buffett & Munger Analytical Workshop (Pure Client-Side Calculators & Checklist) -->
     <section class="section workshop-section" id="workshop">
       <div class="container">
@@ -310,6 +327,7 @@
             <button type="button" class="filter-tab" data-tool="checklist" role="tab" aria-selected="false">4-Filter Checklist</button>
             <button type="button" class="filter-tab" data-tool="track-record" role="tab" aria-selected="false">61-Yr Berkshire Record</button>
             <button type="button" class="filter-tab" data-tool="empire" role="tab" aria-selected="false">Berkshire Empire &amp; Float</button>
+            <button type="button" class="filter-tab" data-tool="flashcards" role="tab" aria-selected="false">Mastery Flashcards</button>
           </div>
         </div>
 
@@ -496,6 +514,29 @@
               />
             </div>
             <div class="empire-subs-grid" id="empire-subs-grid"></div>
+          </div>
+
+          <!-- Panel 6: Mental Models & Omaha Mastery Trainer (101 Interactive Flashcards & Active-Recall Quiz) -->
+          <div class="workshop-panel" id="tool-flashcards" hidden>
+            <div class="track-toolbar">
+              <div class="workshop-presets" id="fc-deck-pills" style="margin-bottom:0;">
+                <span class="topic-label">Deck:</span>
+                <button type="button" class="topic-chip active" data-fc-deck="all">All 101 Cards</button>
+                <button type="button" class="topic-chip" data-fc-deck="bias">25 Misjudgments</button>
+                <button type="button" class="topic-chip" data-fc-deck="glossary">24 Glossary</button>
+                <button type="button" class="topic-chip" data-fc-deck="case">16 Case Studies</button>
+                <button type="button" class="topic-chip" data-fc-deck="maxim">36 Maxims</button>
+              </div>
+              <div class="track-control-group">
+                <div class="speaker-toggle" id="fc-mode-toggle" role="group" aria-label="Study mode">
+                  <button type="button" class="seg-btn active" data-fc-mode="cards">Flashcards</button>
+                  <button type="button" class="seg-btn" data-fc-mode="quiz">Quiz Mode</button>
+                </div>
+                <button type="button" class="btn-outline btn-sm" id="fc-unmastered-btn" aria-pressed="false" title="Show only cards not yet mastered">Unmastered Only</button>
+                <button type="button" class="btn-outline btn-sm" id="fc-shuffle-btn" title="Shuffle current deck">Shuffle &#8635;</button>
+              </div>
+            </div>
+            <div id="flashcards-stage"></div>
           </div>
         </div>
       </div>
@@ -885,6 +926,7 @@
   <script src="data/encyclopedia.js"></script>
   <script src="data/performance.js"></script>
   <script src="data/empire.js"></script>
+  <script src="data/dossiers.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
