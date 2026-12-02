@@ -988,10 +988,11 @@
             <p class="section-kicker">SOURCE-CITED PRINCIPLES, OMAHA DICTIONARY &amp; TALK ELEVEN ATLAS</p>
             <h2 class="section-title">Wisdom, Glossary &amp; Munger's 25 Biases</h2>
           </div>
-          <div class="type-tabs" id="concordance-mode-tabs" role="tablist" aria-label="Switch between Maxims, Glossary, and 25 Misjudgments">
+          <div class="type-tabs" id="concordance-mode-tabs" role="tablist" aria-label="Switch between Maxims, Glossary, 25 Misjudgments, and Latticework Map">
             <button type="button" class="filter-tab active" data-mode="maxims" role="tab" aria-selected="true">Timeless Maxims (50)</button>
             <button type="button" class="filter-tab" data-mode="glossary" role="tab" aria-selected="false">Berkshire Glossary (36)</button>
             <button type="button" class="filter-tab" data-mode="biases" role="tab" aria-selected="false">25 Misjudgments</button>
+            <button type="button" class="filter-tab" data-mode="lattice" role="tab" aria-selected="false">Latticework Map</button>
           </div>
         </div>
 
@@ -1068,6 +1069,33 @@
           </div>
 
           <div class="bias-grid" id="bias-grid"></div>
+        </div>
+
+        <!-- Mode D: Interactive Latticework of Mental Models Visual Explorer -->
+        <div id="concordance-lattice-panel" hidden>
+          <div class="biases-subhead">
+            <p class="section-note" style="margin:0;">
+              Charlie Munger's multidisciplinary latticework: click any Pillar, Munger Tendency, or Berkshire Case Study to illuminate its connections and inspect linked primary letters, dossiers, and broadcasts.
+            </p>
+            <span class="mono-tag">ZERO-DEPENDENCY SVG CONSTELLATION</span>
+          </div>
+
+          <div class="lattice-theme-bar" id="lattice-theme-tabs" role="tablist" aria-label="Filter Latticework by investing theme"></div>
+
+          <div class="lattice-workspace">
+            <div class="lattice-canvas-card">
+              <div class="lattice-legend">
+                <span><i class="lat-dot lat-pillar"></i>Core Pillar</span>
+                <span><i class="lat-dot lat-bias"></i>Munger Mental Model</span>
+                <span><i class="lat-dot lat-case"></i>Berkshire Evidence</span>
+                <span class="lattice-legend-tip">Click or Tab + Enter any node</span>
+              </div>
+              <div class="lattice-svg-wrap" id="lattice-svg-wrap"></div>
+              <div class="lattice-mobile-nodes" id="lattice-mobile-nodes"></div>
+            </div>
+
+            <aside class="lattice-inspector" id="lattice-inspector" aria-live="polite"></aside>
+          </div>
         </div>
       </div>
     </section>

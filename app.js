@@ -129,6 +129,8 @@
     maximSearchQuery: "",
     glossaryCatFilter: "all",
     glossarySearchQuery: "",
+    latticeTheme: "all",
+    latticeSelectedId: "pillar:moats",
 
     // Global Command Palette
     cmdOpen: false,
@@ -385,6 +387,11 @@
     concordanceMaximsPanel: document.getElementById("concordance-maxims-panel"),
     concordanceGlossaryPanel: document.getElementById("concordance-glossary-panel"),
     concordanceBiasesPanel: document.getElementById("concordance-biases-panel"),
+    concordanceLatticePanel: document.getElementById("concordance-lattice-panel"),
+    latticeThemeTabs: document.getElementById("lattice-theme-tabs"),
+    latticeSvgWrap: document.getElementById("lattice-svg-wrap"),
+    latticeMobileNodes: document.getElementById("lattice-mobile-nodes"),
+    latticeInspector: document.getElementById("lattice-inspector"),
     almanacSpotlight: document.getElementById("almanac-spotlight"),
     maximAuthorToggle: document.getElementById("maxim-author-toggle"),
     maximSearch: document.getElementById("maxim-search"),
@@ -795,6 +802,8 @@
     concordance: "wisdom",
     biases: "wisdom",
     "misjudgment-atlas": "wisdom",
+    lattice: "wisdom",
+    latticework: "wisdom",
     books: "books",
     "books-shelf": "books",
     disciples: "disciples",
@@ -840,7 +849,7 @@
   }
 
   function setConcordanceMode(mode) {
-    const normalized = ["maxims", "glossary", "biases"].includes(mode) ? mode : "maxims";
+    const normalized = ["maxims", "glossary", "biases", "lattice"].includes(mode) ? mode : "maxims";
     state.concordanceMode = normalized;
 
     if (els.concordanceModeTabs) {
@@ -858,6 +867,9 @@
     }
     if (els.concordanceBiasesPanel) {
       els.concordanceBiasesPanel.hidden = normalized !== "biases";
+    }
+    if (els.concordanceLatticePanel) {
+      els.concordanceLatticePanel.hidden = normalized !== "lattice";
     }
   }
 
@@ -891,7 +903,7 @@
     const key = SECTION_ALIASES[rawKey] || (VALID_SECTIONS.has(rawKey) ? rawKey : "buffett-tv");
     state.activeSection = key;
 
-    // Handle sub-tab hints from alias hashes (#regimes / #simulator / #biases)
+    // Handle sub-tab hints from alias hashes (#regimes / #simulator / #biases / #lattice)
     if (rawKey === "regimes" || rawKey === "regime-explorer") {
       state.dossiersSubTab = "regimes";
     } else if (rawKey === "topic-dossiers") {
@@ -902,6 +914,8 @@
       state.casesSubTab = "cases";
     } else if (rawKey === "biases" || rawKey === "misjudgment-atlas") {
       setConcordanceMode("biases");
+    } else if (rawKey === "lattice" || rawKey === "latticework") {
+      setConcordanceMode("lattice");
     }
 
     // Toggle all single-section views cleanly
@@ -6379,6 +6393,21 @@
       });
     }
 
+    idx.push({
+      id: "wisdom:lattice",
+      scope: "wisdom",
+      badge: "VISUAL MAP · LATTICEWORK",
+      title: "Interactive Latticework of Mental Models Explorer",
+      subtitle: "Click Pillars, Munger's 25 Tendencies & Berkshire Case Studies to explore connected letters & videos",
+      keywords: "latticework mental models graph map svg munger pillars connections visual explorer",
+      featured: true,
+      action: () => {
+        setConcordanceMode("lattice");
+        setActiveSection("wisdom");
+        renderLatticework();
+      }
+    });
+
     STUDY_PATHS.forEach((tr) => {
       idx.push({
         id: `track:${tr.id}`,
@@ -6811,6 +6840,614 @@
 
     els.glossaryGrid.querySelectorAll("[data-jump-year]").forEach((btn) => {
       btn.addEventListener("click", () => jumpToYearFromCard(Number(btn.dataset.jumpYear)));
+    });
+  }
+
+  /* ========================================================================
+     Wisdom Mode D: Interactive "Latticework of Mental Models" Visual Explorer
+     ======================================================================== */
+  const LATTICE_PILLARS = [
+    {
+      id: "pillar:allocation",
+      key: "allocation",
+      label: "Capital Allocation",
+      shortLabel: "Capital Allocation",
+      summary: "Directing retained earnings, share repurchases, and acquisitions strictly toward the highest risk-adjusted return on incremental capital.",
+      biasNums: [1, 5, 16, 24],
+      caseIds: ["case-sees-candies", "case-dexter", "case-bnsf", "case-apple"],
+      dossierIds: ["dossier-buybacks", "dossier-accounting"],
+      topics: ["Capital Allocation", "Valuation", "Accounting"]
+    },
+    {
+      id: "pillar:moats",
+      key: "moats",
+      label: "Economic Moats",
+      shortLabel: "Economic Moats",
+      summary: "Durable structural castles—pricing power, brand trust, low-cost scale, and customer lock-in—that defend high returns on tangible capital for decades.",
+      biasNums: [10, 16, 24, 25],
+      caseIds: ["case-coca-cola", "case-sees-candies", "case-amex", "case-apple"],
+      dossierIds: ["dossier-moats", "dossier-inflation"],
+      topics: ["Moats", "Business Quality"]
+    },
+    {
+      id: "pillar:psychology",
+      key: "psychology",
+      label: "Market Psychology",
+      shortLabel: "Market Psychology",
+      summary: "Treating Mr. Market as a manic-depressive servant rather than a teacher—buying fear with dry powder when crowds extrapolate panic.",
+      biasNums: [14, 15, 18, 25],
+      caseIds: ["case-wapo", "case-geico", "case-goldman-gfc", "case-bofa"],
+      dossierIds: ["dossier-crises", "dossier-psychology"],
+      topics: ["Mr. Market", "Panics", "Psychology"]
+    },
+    {
+      id: "pillar:misjudgment",
+      key: "misjudgment",
+      label: "Misjudgment & Inversion",
+      shortLabel: "Inversion & Biases",
+      summary: "Charlie Munger's Talk Eleven discipline: invert every thesis, spot Lollapalooza bias collisions early, and eliminate foolish mistakes before chasing brilliance.",
+      biasNums: [1, 4, 8, 12, 25],
+      caseIds: ["case-dexter", "case-textiles", "case-salomon", "case-genre"],
+      dossierIds: ["dossier-psychology", "dossier-mistakes"],
+      topics: ["Psychology", "Mistakes", "Mental Models"]
+    },
+    {
+      id: "pillar:circle",
+      key: "circle",
+      label: "Circle of Competence",
+      shortLabel: "Circle of Competence",
+      summary: "Knowing the exact perimeter of what you truly understand—and cheerfully throwing everything else into the 'Too Hard' pile.",
+      biasNums: [6, 11, 12, 13],
+      caseIds: ["case-apple", "case-byd", "case-japan-five", "case-wells-fargo"],
+      dossierIds: ["dossier-mistakes", "dossier-accounting"],
+      topics: ["Circle of Competence", "Value Investing"]
+    },
+    {
+      id: "pillar:float",
+      key: "float",
+      label: "Compounding & Float",
+      shortLabel: "Compounding & Float",
+      summary: "Long-duration, low-cost (or negative-cost) insurance float paired with patient tax-deferred compounding inside a fortress balance sheet.",
+      biasNums: [1, 19, 24, 25],
+      caseIds: ["case-national-indemnity", "case-geico", "case-alleghany-oxy", "case-coca-cola"],
+      dossierIds: ["dossier-float", "dossier-legacy"],
+      topics: ["Insurance", "Float", "Compounding"]
+    },
+    {
+      id: "pillar:ethics",
+      key: "ethics",
+      label: "Ethics & Temperament",
+      shortLabel: "Ethics & Trust",
+      summary: "Reputation takes 20 years to build and 5 minutes to ruin—partnering exclusively with candid, high-integrity, owner-oriented managers.",
+      biasNums: [7, 9, 22, 23],
+      caseIds: ["case-salomon", "case-nfm", "case-capcities", "case-bhe"],
+      dossierIds: ["dossier-governance", "dossier-legacy"],
+      topics: ["Ethics", "Governance", "Life Wisdom"]
+    }
+  ];
+
+  function buildLatticeGraph(themeKey) {
+    const activePillars =
+      themeKey === "all" ? LATTICE_PILLARS : LATTICE_PILLARS.filter((p) => p.key === themeKey);
+
+    // Collect connected Munger biases & Landmark Case Studies
+    const biasFreq = new Map();
+    const caseFreq = new Map();
+    const edges = [];
+
+    activePillars.forEach((p) => {
+      p.biasNums.forEach((num) => {
+        biasFreq.set(num, (biasFreq.get(num) || 0) + 1);
+      });
+      p.caseIds.forEach((cid) => {
+        caseFreq.set(cid, (caseFreq.get(cid) || 0) + 1);
+      });
+    });
+
+    const maxBiases = themeKey === "all" ? 8 : 6;
+    const maxCases = themeKey === "all" ? 8 : 6;
+
+    const selectedBiasNums = Array.from(biasFreq.entries())
+      .sort((a, b) => b[1] - a[1] || a[0] - b[0])
+      .slice(0, maxBiases)
+      .map(([num]) => num);
+    const biasSet = new Set(selectedBiasNums);
+
+    const selectedCaseIds = Array.from(caseFreq.entries())
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, maxCases)
+      .map(([cid]) => cid)
+      .filter((cid) => CASE_STUDIES.some((c) => c.id === cid));
+    const caseSet = new Set(selectedCaseIds);
+
+    const nodes = [];
+    const colY = (idx, count, top = 46, bottom = 404) =>
+      count <= 1 ? (top + bottom) / 2 : top + (idx / (count - 1)) * (bottom - top);
+
+    activePillars.forEach((p, idx) => {
+      nodes.push({
+        id: p.id,
+        kind: "pillar",
+        label: p.shortLabel,
+        fullLabel: p.label,
+        x: 112,
+        y: colY(idx, activePillars.length, 52, 396),
+        data: p
+      });
+    });
+
+    selectedBiasNums.forEach((num, idx) => {
+      const b = MISJUDGMENT_25.find((x) => x.num === num);
+      if (!b) return;
+      const cleanName = b.name.replace(/ Tendency$/i, "");
+      const short = cleanName.length > 22 ? `${cleanName.slice(0, 20)}…` : cleanName;
+      nodes.push({
+        id: `bias:${b.num}`,
+        kind: "bias",
+        label: `#${String(b.num).padStart(2, "0")} ${short}`,
+        fullLabel: `#${String(b.num).padStart(2, "0")} ${b.name}`,
+        x: 380,
+        y: colY(idx, selectedBiasNums.length, 44, 404),
+        data: b
+      });
+    });
+
+    selectedCaseIds.forEach((cid, idx) => {
+      const cs = CASE_STUDIES.find((c) => c.id === cid);
+      if (!cs) return;
+      const short = cs.company.length > 22 ? `${cs.company.slice(0, 20)}…` : cs.company;
+      nodes.push({
+        id: `case:${cs.id}`,
+        kind: "case",
+        label: `${cs.year} · ${short}`,
+        fullLabel: `${cs.company} (${cs.year})`,
+        x: 648,
+        y: colY(idx, selectedCaseIds.length, 44, 404),
+        data: cs
+      });
+    });
+
+    const edgeKeys = new Set();
+    const pushEdge = (from, to, kind) => {
+      const ek = `${from}__${to}`;
+      if (edgeKeys.has(ek)) return;
+      edgeKeys.add(ek);
+      edges.push({ from, to, kind });
+    };
+
+    activePillars.forEach((p) => {
+      p.biasNums.forEach((num) => {
+        if (biasSet.has(num)) {
+          pushEdge(p.id, `bias:${num}`, "pillar-bias");
+        }
+      });
+      p.caseIds.forEach((cid) => {
+        if (caseSet.has(cid)) {
+          // Connect bias -> case through shared pillar so the 3 columns weave cleanly
+          const linkedBiases = p.biasNums.filter((n) => biasSet.has(n));
+          if (linkedBiases.length > 0) {
+            linkedBiases.slice(0, 2).forEach((num) => {
+              pushEdge(`bias:${num}`, `case:${cid}`, "bias-case");
+            });
+          } else {
+            pushEdge(p.id, `case:${cid}`, "pillar-case");
+          }
+        }
+      });
+    });
+
+    return { nodes, edges, activePillars };
+  }
+
+  function renderLatticework() {
+    if (!els.latticeThemeTabs || !els.latticeSvgWrap || !els.latticeInspector) return;
+
+    // 1. Render Theme Filter Pills
+    const themeChips = [
+      { key: "all", label: "Full Latticework (7 Pillars)" },
+      ...LATTICE_PILLARS.map((p) => ({ key: p.key, label: p.label }))
+    ];
+    els.latticeThemeTabs.innerHTML = themeChips
+      .map(
+        (t) => `
+          <button
+            type="button"
+            class="filter-tab ${state.latticeTheme === t.key ? "active" : ""}"
+            data-lattice-theme="${escapeHtml(t.key)}"
+            role="tab"
+            aria-selected="${state.latticeTheme === t.key}"
+          >
+            ${escapeHtml(t.label)}
+          </button>
+        `
+      )
+      .join("");
+
+    els.latticeThemeTabs.querySelectorAll("[data-lattice-theme]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.latticeTheme = btn.dataset.latticeTheme;
+        if (state.latticeTheme !== "all") {
+          state.latticeSelectedId = `pillar:${state.latticeTheme}`;
+        }
+        renderLatticework();
+      });
+    });
+
+    // 2. Build Graph & Ensure Selected Node Exists
+    const graph = buildLatticeGraph(state.latticeTheme);
+    const nodeMap = new Map(graph.nodes.map((n) => [n.id, n]));
+    if (!nodeMap.has(state.latticeSelectedId)) {
+      state.latticeSelectedId = graph.nodes[0]?.id || "pillar:moats";
+    }
+    const selectedNode = nodeMap.get(state.latticeSelectedId);
+
+    // Compute 1-hop & 2-hop neighborhood of selected node
+    const directNeighbors = new Set([selectedNode.id]);
+    graph.edges.forEach((e) => {
+      if (e.from === selectedNode.id) directNeighbors.add(e.to);
+      if (e.to === selectedNode.id) directNeighbors.add(e.from);
+    });
+    const highlightedIds = new Set(directNeighbors);
+    if (selectedNode.kind === "pillar") {
+      // Also illuminate case studies bridged via this pillar's biases
+      const pCaseIds = new Set((selectedNode.data.caseIds || []).map((cid) => `case:${cid}`));
+      graph.edges.forEach((e) => {
+        if (directNeighbors.has(e.from) && pCaseIds.has(e.to)) highlightedIds.add(e.to);
+      });
+    } else if (selectedNode.kind === "case") {
+      // Also illuminate parent pillars connected through its biases
+      graph.edges.forEach((e) => {
+        if (directNeighbors.has(e.to) && e.kind === "pillar-bias") {
+          const pNode = nodeMap.get(e.from);
+          if (pNode && (pNode.data.caseIds || []).includes(selectedNode.data.id)) {
+            highlightedIds.add(e.from);
+          }
+        }
+      });
+    }
+
+    // 3. Render Zero-Dependency Interactive Inline SVG
+    const W = 760;
+    const H = 446;
+    const pillW = { pillar: 184, bias: 196, case: 192 };
+    const pillH = 30;
+
+    const edgesSvg = graph.edges
+      .map((e) => {
+        const a = nodeMap.get(e.from);
+        const b = nodeMap.get(e.to);
+        if (!a || !b) return "";
+        const x1 = a.x + pillW[a.kind] / 2;
+        const y1 = a.y;
+        const x2 = b.x - pillW[b.kind] / 2;
+        const y2 = b.y;
+        const cx = (x1 + x2) / 2;
+        const isLit =
+          e.from === selectedNode.id ||
+          e.to === selectedNode.id ||
+          (highlightedIds.has(e.from) && highlightedIds.has(e.to));
+        const isPrimary = e.from === selectedNode.id || e.to === selectedNode.id;
+        return `<path d="M${x1},${y1} C${cx},${y1} ${cx},${y2} ${x2},${y2}" class="lat-edge ${isPrimary ? "is-primary" : isLit ? "is-lit" : "is-dim"}" />`;
+      })
+      .join("");
+
+    const nodesSvg = graph.nodes
+      .map((n) => {
+        const w = pillW[n.kind];
+        const x = n.x - w / 2;
+        const y = n.y - pillH / 2;
+        const isSel = n.id === selectedNode.id;
+        const isLit = highlightedIds.has(n.id);
+        return `
+          <g
+            class="lat-node lat-kind-${n.kind} ${isSel ? "is-selected" : isLit ? "is-connected" : "is-dim"}"
+            data-lat-node="${escapeHtml(n.id)}"
+            role="button"
+            tabindex="0"
+            aria-label="${escapeHtml(n.fullLabel)}"
+            aria-pressed="${isSel}"
+          >
+            <rect x="${x}" y="${y}" width="${w}" height="${pillH}" rx="15" ry="15" />
+            <text x="${n.x}" y="${n.y + 4}" text-anchor="middle">${escapeHtml(n.label)}</text>
+          </g>
+        `;
+      })
+      .join("");
+
+    els.latticeSvgWrap.innerHTML = `
+      <svg class="lattice-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Interactive Latticework of Mental Models connecting core investing pillars, Munger's 25 tendencies, and Berkshire case studies">
+        <text x="112" y="20" text-anchor="middle" class="lat-col-head">CORE PILLARS</text>
+        <text x="380" y="20" text-anchor="middle" class="lat-col-head">MUNGER MENTAL MODELS</text>
+        <text x="648" y="20" text-anchor="middle" class="lat-col-head">BERKSHIRE EVIDENCE</text>
+        <g class="lat-edges-layer">${edgesSvg}</g>
+        <g class="lat-nodes-layer">${nodesSvg}</g>
+      </svg>
+    `;
+
+    // 4. Render Mobile Card-Graph Fallback (< 720px)
+    if (els.latticeMobileNodes) {
+      const renderGroup = (title, kind) => {
+        const items = graph.nodes.filter((n) => n.kind === kind);
+        return `
+          <div class="lat-mob-group">
+            <span class="mono-tag">${title}</span>
+            <div class="lat-mob-chips">
+              ${items
+                .map(
+                  (n) => `
+                <button
+                  type="button"
+                  class="lat-mob-chip lat-kind-${n.kind} ${n.id === selectedNode.id ? "is-selected" : highlightedIds.has(n.id) ? "is-connected" : ""}"
+                  data-lat-node="${escapeHtml(n.id)}"
+                >
+                  ${escapeHtml(n.label)}
+                </button>
+              `
+                )
+                .join("")}
+            </div>
+          </div>
+        `;
+      };
+      els.latticeMobileNodes.innerHTML =
+        renderGroup("CORE PILLARS", "pillar") +
+        renderGroup("MUNGER MENTAL MODELS", "bias") +
+        renderGroup("BERKSHIRE CASE STUDIES", "case");
+    }
+
+    // Bind click & keyboard Enter/Space on both SVG nodes and mobile chips
+    const selectLatNode = (id) => {
+      if (!id || id === state.latticeSelectedId) return;
+      state.latticeSelectedId = id;
+      renderLatticework();
+    };
+
+    els.latticeSvgWrap.querySelectorAll("[data-lat-node]").forEach((el) => {
+      el.addEventListener("click", () => selectLatNode(el.dataset.latNode));
+      el.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          selectLatNode(el.dataset.latNode);
+        }
+      });
+    });
+
+    if (els.latticeMobileNodes) {
+      els.latticeMobileNodes.querySelectorAll("[data-lat-node]").forEach((el) => {
+        el.addEventListener("click", () => selectLatNode(el.dataset.latNode));
+      });
+    }
+
+    // 5. Render Connected Evidence Inspector
+    renderLatticeInspector(selectedNode);
+  }
+
+  function renderLatticeInspector(node) {
+    if (!els.latticeInspector || !node) return;
+
+    let kicker = "";
+    let title = node.fullLabel;
+    let body = "";
+    let extraNote = "";
+    let linkedPillars = [];
+    let linkedBiases = [];
+    let linkedCases = [];
+    let linkedDossiers = [];
+    let topicHints = [];
+
+    if (node.kind === "pillar") {
+      const p = node.data;
+      kicker = "CORE INVESTING PILLAR";
+      body = p.summary;
+      linkedBiases = p.biasNums.map((n) => MISJUDGMENT_25.find((b) => b.num === n)).filter(Boolean);
+      linkedCases = p.caseIds.map((id) => CASE_STUDIES.find((c) => c.id === id)).filter(Boolean);
+      linkedDossiers = p.dossierIds.map((id) => DOSSIERS.find((d) => d.id === id)).filter(Boolean);
+      topicHints = p.topics || [];
+    } else if (node.kind === "bias") {
+      const b = node.data;
+      kicker = `MUNGER TENDENCY #${String(b.num).padStart(2, "0")} · ${b.categoryLabel.toUpperCase()}`;
+      body = b.definition;
+      extraNote = `<p class="lat-insp-antidote"><strong>Omaha Antidote:</strong> ${escapeHtml(b.antidote)}</p>`;
+      linkedPillars = LATTICE_PILLARS.filter((p) => p.biasNums.includes(b.num));
+      const caseIds = new Set();
+      const dossierIds = new Set();
+      linkedPillars.forEach((p) => {
+        p.caseIds.forEach((cid) => caseIds.add(cid));
+        p.dossierIds.forEach((did) => dossierIds.add(did));
+        (p.topics || []).forEach((t) => topicHints.push(t));
+      });
+      linkedCases = Array.from(caseIds)
+        .map((id) => CASE_STUDIES.find((c) => c.id === id))
+        .filter(Boolean)
+        .slice(0, 4);
+      linkedDossiers = Array.from(dossierIds)
+        .map((id) => DOSSIERS.find((d) => d.id === id))
+        .filter(Boolean)
+        .slice(0, 2);
+    } else if (node.kind === "case") {
+      const cs = node.data;
+      kicker = `BERKSHIRE CASE STUDY · ${cs.year} · ${(cs.archetypeLabel || "LANDMARK DEAL").toUpperCase()}`;
+      body = cs.economics || cs.capitalContext || "";
+      extraNote = `${cs.capitalContext ? `<p class="lat-insp-antidote"><strong>Capital Context:</strong> ${escapeHtml(cs.capitalContext)}</p>` : ""}${cs.lesson ? `<p class="lat-insp-antidote"><strong>Enduring Lesson:</strong> ${escapeHtml(cs.lesson)}</p>` : ""}`;
+      linkedPillars = LATTICE_PILLARS.filter((p) => p.caseIds.includes(cs.id));
+      const biasNums = new Set();
+      const dossierIds = new Set();
+      linkedPillars.forEach((p) => {
+        p.biasNums.forEach((n) => biasNums.add(n));
+        p.dossierIds.forEach((did) => dossierIds.add(did));
+        (p.topics || []).forEach((t) => topicHints.push(t));
+      });
+      linkedBiases = Array.from(biasNums)
+        .map((n) => MISJUDGMENT_25.find((b) => b.num === n))
+        .filter(Boolean)
+        .slice(0, 4);
+      linkedDossiers = Array.from(dossierIds)
+        .map((id) => DOSSIERS.find((d) => d.id === id))
+        .filter(Boolean)
+        .slice(0, 2);
+    }
+
+    // Match 2 playable Buffett TV videos dynamically by topic / keyword / year
+    const videosPool = CATALOG.filter((item) => item.youtubeId);
+    const topicLower = topicHints.map((t) => t.toLowerCase());
+    const keywordMatch = (node.fullLabel || "").toLowerCase().split(/\s+/).filter((w) => w.length > 4);
+    const matchedVideos = videosPool
+      .map((v) => {
+        let score = 0;
+        const hay = `${v.title} ${v.summary || ""} ${(v.topics || []).join(" ")}`.toLowerCase();
+        topicLower.forEach((t) => {
+          if (hay.includes(t)) score += 3;
+        });
+        keywordMatch.forEach((w) => {
+          if (hay.includes(w)) score += 2;
+        });
+        if (node.kind === "case" && Math.abs(v.year - node.data.year) <= 2) score += 2;
+        if (node.kind === "bias" && (v.author === "Charlie Munger" || hay.includes("munger"))) score += 3;
+        return { v, score };
+      })
+      .sort((a, b) => b.score - a.score || b.v.year - a.v.year)
+      .slice(0, 2)
+      .map((x) => x.v);
+
+    els.latticeInspector.innerHTML = `
+      <div class="lat-insp-head">
+        <span class="mono-tag">${escapeHtml(kicker)}</span>
+        <h3 class="lat-insp-title">${escapeHtml(title)}</h3>
+        <p class="lat-insp-body">${escapeHtml(body)}</p>
+        ${extraNote}
+      </div>
+
+      ${
+        linkedBiases.length > 0
+          ? `
+        <div class="lat-insp-section">
+          <span class="mono-tag">LINKED MUNGER TENDENCIES</span>
+          <div class="lat-insp-pills">
+            ${linkedBiases
+              .map(
+                (b) => `
+              <button type="button" class="lat-insp-chip" data-lat-jump-bias="${b.num}">
+                #${String(b.num).padStart(2, "0")} ${escapeHtml(b.name)} &rarr;
+              </button>
+            `
+              )
+              .join("")}
+          </div>
+        </div>
+      `
+          : ""
+      }
+
+      ${
+        linkedCases.length > 0
+          ? `
+        <div class="lat-insp-section">
+          <span class="mono-tag">LINKED BERKSHIRE CASE STUDIES</span>
+          <div class="lat-insp-pills">
+            ${linkedCases
+              .map(
+                (c) => `
+              <button type="button" class="lat-insp-chip" data-lat-jump-case="${escapeHtml(c.id)}">
+                ${c.year} &middot; ${escapeHtml(c.company)} &rarr;
+              </button>
+            `
+              )
+              .join("")}
+          </div>
+        </div>
+      `
+          : ""
+      }
+
+      ${
+        linkedDossiers.length > 0
+          ? `
+        <div class="lat-insp-section">
+          <span class="mono-tag">THEMATIC RESEARCH DOSSIERS</span>
+          <div class="lat-insp-pills">
+            ${linkedDossiers
+              .map(
+                (d) => `
+              <button type="button" class="lat-insp-chip" data-lat-jump-dossier="${escapeHtml(d.id)}">
+                ${escapeHtml(d.code)}: ${escapeHtml(d.title)} &rarr;
+              </button>
+            `
+              )
+              .join("")}
+          </div>
+        </div>
+      `
+          : ""
+      }
+
+      ${
+        matchedVideos.length > 0
+          ? `
+        <div class="lat-insp-section">
+          <span class="mono-tag">PLAYABLE BUFFETT TV EVIDENCE</span>
+          <div class="lat-insp-videos">
+            ${matchedVideos
+              .map(
+                (v) => `
+              <button type="button" class="lat-insp-video-btn" data-lat-watch="${escapeHtml(v.id)}">
+                <span class="lat-play-icon">&#9654;</span>
+                <span class="lat-vid-text">
+                  <strong>${v.year} &middot; ${escapeHtml(v.title)}</strong>
+                  <span>${escapeHtml(v.author)} &middot; Watch on Buffett TV</span>
+                </span>
+              </button>
+            `
+              )
+              .join("")}
+          </div>
+        </div>
+      `
+          : ""
+      }
+    `;
+
+    // Wire Inspector Jump Links
+    els.latticeInspector.querySelectorAll("[data-lat-jump-bias]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const b = MISJUDGMENT_25.find((x) => x.num === Number(btn.dataset.latJumpBias));
+        state.biasCategoryFilter = "all";
+        state.biasSearchQuery = b ? b.name : "";
+        if (els.biasSearch) els.biasSearch.value = state.biasSearchQuery;
+        renderMisjudgmentAtlas();
+        setConcordanceMode("biases");
+      });
+    });
+
+    els.latticeInspector.querySelectorAll("[data-lat-jump-case]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const cs = CASE_STUDIES.find((c) => c.id === btn.dataset.latJumpCase);
+        if (cs) {
+          state.caseArchetypeFilter = "all";
+          setSelectedYear(cs.year);
+          renderCaseStudies();
+          setCasesSubTab("cases");
+          setActiveSection("cases");
+        }
+      });
+    });
+
+    els.latticeInspector.querySelectorAll("[data-lat-jump-dossier]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.activeDossierId = btn.dataset.latJumpDossier;
+        setDossiersSubTab("dossiers");
+        setActiveSection("dossiers");
+        renderDossiers();
+      });
+    });
+
+    els.latticeInspector.querySelectorAll("[data-lat-watch]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const vid = allItemsById.get(btn.dataset.latWatch);
+        if (vid && vid.youtubeId) {
+          selectVideoOnTv(vid, { autoPlay: true });
+          setActiveSection("buffett-tv");
+        }
+      });
     });
   }
 
@@ -7731,6 +8368,7 @@
     renderAlmanacSpotlight();
     renderMaxims();
     renderGlossary();
+    renderLatticework();
     renderBooksShelf();
     renderDisciples();
     buildUniversalIndex();
