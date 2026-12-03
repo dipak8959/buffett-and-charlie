@@ -44,6 +44,7 @@ window.ARCHIVE_MARATHONS = [
       "vid-uw-gates-1998",
       "vid-unl-gates-2005",
       "vid-gates-pledge-press-2006",
+      "vid-charlie-rose-gates-jun-2006",
       "vid-buffett-gates-columbia-2009-full",
       "vid-foxbiz-trio-may-2012",
       "vid-cnbc-netjets-gates-may-2013",

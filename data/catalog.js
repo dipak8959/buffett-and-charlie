@@ -210,7 +210,7 @@
 
   const coreItems = [
     // =========================================================================
-    // 1. VERIFIED OFFICIAL YOUTUBE BROADCASTS — BUFFETT TV (188 VIDEOS)
+    // 1. VERIFIED OFFICIAL YOUTUBE BROADCASTS — BUFFETT TV (190 VIDEOS)
     // =========================================================================
     {
       id: "vid-buffett-cnbc-may-2026",
@@ -2735,6 +2735,36 @@
       featured: false
     },
     {
+      id: "vid-charlie-rose-jul-2006-pt3",
+      title: "Warren Buffett on Charlie Rose (Part 3) — Philanthropy, Tap Dancing to Work & Berkshire Shareholders (July 12, 2006)",
+      author: "Warren Buffett",
+      type: "video",
+      year: 2006,
+      topics: ["Life & Ethics","Compounding","Capital Allocation"],
+      summary: "Completing Charlie Rose's landmark July 2006 trilogy—Buffett reflects on why he still tap dances to work in Omaha, how Berkshire treats shareholders as partners, and deploying capital for maximum societal impact.",
+      sourceName: "Charlie Rose Archive (YouTube)",
+      sourceUrl: "https://www.youtube.com/watch?v=opOYc5S1zwM",
+      youtubeId: "opOYc5S1zwM",
+      tvChannel: "interviews",
+      duration: "Full Broadcast",
+      featured: false
+    },
+    {
+      id: "vid-charlie-rose-gates-jun-2006",
+      title: "Warren Buffett, Bill & Melinda Gates on Charlie Rose — The Historic Gates Foundation Gift (June 26, 2006)",
+      author: "Warren Buffett",
+      type: "video",
+      year: 2006,
+      topics: ["Life & Ethics","Compounding"],
+      summary: "Same-evening Charlie Rose sit-down with Warren Buffett, Bill Gates, and Melinda Gates immediately after Buffett announced his $30.7B philanthropic commitment—explaining why he backed the Gates Foundation as a 'capital allocation' decision.",
+      sourceName: "Charlie Rose Archive (YouTube)",
+      sourceUrl: "https://www.youtube.com/watch?v=9xP7iM5dbH0",
+      youtubeId: "9xP7iM5dbH0",
+      tvChannel: "interviews",
+      duration: "Full Broadcast",
+      featured: true
+    },
+    {
       id: "vid-pbs-adam-smith-1985",
       title: "Warren Buffett's First National TV Interview — Adam Smith's Money World on PBS (1985, Remastered)",
       author: "Warren Buffett",
@@ -3769,6 +3799,188 @@
       sourceName: "Open Library / Tap Dancing to Work",
       sourceUrl: "https://openlibrary.org/search?q=Tap+Dancing+to+Work+Carol+Loomis",
       featured: true
+    },
+
+    // Rare Historical Letters, Op-Eds, Forewords & Pre-1977 Compilations
+    {
+      id: "letter-bpl-complete-1957-1970",
+      title: "Complete Buffett Partnership, Ltd. Annual Letters Compilation (1957–1970)",
+      author: "Warren Buffett",
+      type: "letter",
+      year: 1957,
+      topics: ["Compounding", "Capital Allocation", "Circle of Competence"],
+      summary: "Full chronological compilation of Buffett's 1957–1970 Omaha partnership letters detailing his Ground Rules, Generals/Workouts/Controls framework, Dempster Mill, Sanborn Map, American Express, and the 1969 orderly wind-down.",
+      sourceName: "12mv2 Compendium (p. 7)",
+      sourceUrl: "https://12mv2.com/wp-content/uploads/2023/05/web_v31.pdf#page=7",
+      featured: true
+    },
+    {
+      id: "art-barrons-real-estate-1962",
+      title: "Letter to the Editor: Real Estate Acquisitions & Leverage Math (Barron's, Dec. 24, 1962)",
+      author: "Warren Buffett",
+      type: "article",
+      year: 1962,
+      topics: ["Capital Allocation", "Market Psychology"],
+      summary: "Rare 1962 Barron's letter in which a 32-year-old Warren Buffett dissects promotional real estate syndication accounting, depreciation illusions, and true cash-on-cash economics.",
+      sourceName: "12mv2 Compendium (p. 4440)",
+      sourceUrl: "https://12mv2.com/wp-content/uploads/2023/05/web_v31.pdf#page=4440",
+      featured: false
+    },
+    {
+      id: "letter-brk-unpublished-1969-1976",
+      title: "Unpublished Early Berkshire Hathaway Shareholder Letters (1969–1976)",
+      author: "Warren Buffett",
+      type: "letter",
+      year: 1969,
+      topics: ["Capital Allocation", "Economic Moats", "Compounding"],
+      summary: "The rare pre-1977 Berkshire letters not hosted on berkshirehathaway.com—chronicling the pivot from textiles into National Indemnity insurance float, Illinois National Bank, Blue Chip Stamps, and See's Candies.",
+      sourceName: "12mv2 Compendium (p. 161)",
+      sourceUrl: "https://12mv2.com/wp-content/uploads/2023/05/web_v31.pdf#page=161",
+      featured: true
+    },
+    {
+      id: "letter-walter-schloss-1975",
+      title: "Rare Letters on Superinvestor Walter Schloss (Hilton Head & Lantana Groups, 1975 & 1994)",
+      author: "Warren Buffett",
+      type: "letter",
+      year: 1975,
+      topics: ["Circle of Competence", "Life & Ethics", "Compounding"],
+      summary: "Buffett's candid tributes praising Graham-Newman colleague Walter Schloss's ultra-frugal, diversified cigar-butt discipline, unwavering integrity, and four-decade outperformance without Wall Street overhead.",
+      sourceName: "Fordham Gabelli Center (PDF)",
+      sourceUrl: "https://www.fordhamgabellicenter.org/wp-content/uploads/2021/12/Walter-Schloss.pdf",
+      featured: false
+    },
+    {
+      id: "art-phil-fisher-forbes-1987",
+      title: "What We Can Learn From Philip Fisher (Forbes, Oct. 19, 1987)",
+      author: "Warren Buffett",
+      type: "article",
+      year: 1987,
+      topics: ["Economic Moats", "Circle of Competence"],
+      summary: "Published on Black Monday 1987—Buffett explains how Philip Fisher's qualitative 'scuttlebutt' research and focus on extraordinary management complemented Benjamin Graham's quantitative margin of safety.",
+      sourceName: "12mv2 Compendium (p. 4456)",
+      sourceUrl: "https://12mv2.com/wp-content/uploads/2023/05/web_v31.pdf#page=4456",
+      featured: true
+    },
+    {
+      id: "letter-john-dingell-index-futures-1987",
+      title: "Letter to Rep. John Dingell: Early Fears About Index Futures (1982 / Fortune, Dec. 7, 1987)",
+      author: "Warren Buffett",
+      type: "letter",
+      year: 1987,
+      topics: ["Market Psychology", "Psychology of Misjudgment"],
+      summary: "Buffett's prescient March 1982 warning to Congress—republished by Fortune right after the 1987 crash—arguing that leveraged index futures and derivatives invite casino speculation and systemic instability.",
+      sourceName: "12mv2 Compendium (p. 4457)",
+      sourceUrl: "https://12mv2.com/wp-content/uploads/2023/05/web_v31.pdf#page=4457",
+      featured: false
+    },
+    {
+      id: "letter-jeff-raikes-microsoft-1997",
+      title: "\"Go Huskers!\" — Email Exchange with Microsoft's Jeff Raikes (Aug. 1997, Public Court Exhibit)",
+      author: "Warren Buffett",
+      type: "letter",
+      year: 1997,
+      topics: ["Circle of Competence", "Economic Moats"],
+      summary: "Famous unsealed antitrust court exhibit in which Microsoft executive Jeff Raikes pitches Buffett on buying MSFT—and Buffett brilliantly explains why Microsoft's moat is extraordinary yet outside his circle of competence.",
+      sourceName: "TechEmails (Public Exhibit)",
+      sourceUrl: "https://www.techemails.com/p/warren-buffett-emails-microsoft-exec-jeff-raikes",
+      featured: true
+    },
+    {
+      id: "art-bill-warren-show-fortune-1998",
+      title: "The Bill and Warren Show: Joint Dialogue on Tech, Moats & Life (Fortune, July 20, 1998)",
+      author: "Warren Buffett",
+      type: "article",
+      year: 1998,
+      topics: ["Circle of Competence", "Life & Ethics", "Compounding"],
+      summary: "Classic Fortune feature capturing Warren Buffett and Bill Gates trading perspectives on capitalism, why Buffett passes on rapidly changing technology, and how they think about luck, work, and giving wealth back.",
+      sourceName: "12mv2 Compendium (p. 4460)",
+      sourceUrl: "https://12mv2.com/wp-content/uploads/2023/05/web_v31.pdf#page=4460",
+      featured: false
+    },
+    {
+      id: "art-learned-business-school-2001",
+      title: "What I Learned in Business School — The \"10% of a Classmate\" Parable (2001)",
+      author: "Warren Buffett",
+      type: "article",
+      year: 2001,
+      topics: ["Life & Ethics", "Psychology of Misjudgment"],
+      summary: "Buffett's enduring character exercise: if you could buy 10% of one classmate's lifetime earnings (and short 10% of another), you wouldn't pick the highest IQ—you'd pick generosity, integrity, and habits.",
+      sourceName: "12mv2 Compendium (p. 4481)",
+      sourceUrl: "https://12mv2.com/wp-content/uploads/2023/05/web_v31.pdf#page=4481",
+      featured: false
+    },
+    {
+      id: "art-foreword-poor-charlies-2005",
+      title: "Foreword to Poor Charlie's Almanack: \"Advice on the Choice of a Partner\" (2005)",
+      author: "Both",
+      type: "article",
+      year: 2005,
+      topics: ["Life & Ethics", "Psychology of Misjudgment"],
+      summary: "Warren Buffett's witty, heartfelt foreword to Charlie Munger's Almanack—recounting how Charlie pushed him beyond Benjamin Graham's cigar butts and why finding a smarter, wiser partner changes everything.",
+      sourceName: "Stripe Press (Free Official)",
+      sourceUrl: "https://www.stripe.press/poor-charlies-almanack/forewords",
+      featured: true
+    },
+    {
+      id: "letter-leon-cooperman-2007",
+      title: "Letters to Leon Cooperman on Henry Singleton, Loews & Omega Advisors (2007 & 2018)",
+      author: "Warren Buffett",
+      type: "letter",
+      year: 2007,
+      topics: ["Capital Allocation", "Life & Ethics"],
+      summary: "Buffett's candid private correspondence praising Teledyne CEO Henry Singleton's unmatched capital-allocation record alongside his warm 2018 note upon Cooperman's conversion of Omega to a family office.",
+      sourceName: "Business Insider Archive",
+      sourceUrl: "https://www.businessinsider.com/warren-buffett-letter-to-leon-cooperman-2015-7",
+      featured: false
+    },
+    {
+      id: "art-foreword-security-analysis-2008",
+      title: "Foreword to Benjamin Graham & David Dodd's Security Analysis, 6th Edition (2008)",
+      author: "Warren Buffett",
+      type: "article",
+      year: 2008,
+      topics: ["Compounding", "Circle of Competence", "Market Psychology"],
+      summary: "Buffett's 2008 tribute to the 1940 'Bible' of value investing that shaped his mind at Columbia—explaining why its four enduring chapters on intrinsic value and Mr. Market never go out of date.",
+      sourceName: "Open Library",
+      sourceUrl: "https://openlibrary.org/search?q=Security+Analysis+Sixth+Edition+Benjamin+Graham+Warren+Buffett",
+      featured: false
+    },
+    {
+      id: "letter-hank-paulson-crisis-2008",
+      title: "Private Financial Crisis Letter to U.S. Treasury Secretary Hank Paulson (Oct. 6, 2008)",
+      author: "Warren Buffett",
+      type: "letter",
+      year: 2008,
+      topics: ["Market Psychology", "Capital Allocation"],
+      summary: "Rare scanned Berkshire letterhead memorandum sent at the peak of the 2008 panic—proposing practical ways to stabilize money-market funds, align bank incentives, and restore confidence without moral hazard.",
+      sourceName: "12mv2 Compendium (p. 4547)",
+      sourceUrl: "https://12mv2.com/wp-content/uploads/2023/05/web_v31.pdf#page=4547",
+      featured: true
+    },
+    {
+      id: "art-50-billion-decision-2012",
+      title: "The $50 Billion Decision — Turning Down Graham-Newman to Start in Omaha (Spring 2012)",
+      author: "Warren Buffett",
+      type: "article",
+      year: 2012,
+      topics: ["Life & Ethics", "Compounding", "Circle of Competence"],
+      summary: "Buffett recalls Benjamin Graham's 1956 offer to hand him the reins of Graham-Newman on Wall Street—and why choosing independence back home in Omaha proved the defining decision of his life.",
+      sourceName: "12mv2 Compendium (p. 4507)",
+      sourceUrl: "https://12mv2.com/wp-content/uploads/2023/05/web_v31.pdf#page=4507",
+      featured: false
+    },
+    {
+      id: "art-genius-of-america-2018",
+      title: "The Genius of America — \"The Optimists\" Essay (Jan. 15, 2018)",
+      author: "Warren Buffett",
+      type: "article",
+      year: 2018,
+      topics: ["Compounding", "Life & Ethics"],
+      summary: "Written for the 2018 'The Optimists' collection—Buffett traces 240 years of American productivity compounding and explains why long-term optimism rooted in human ingenuity beats perpetual doom.",
+      sourceName: "12mv2 Compendium (p. 4509)",
+      sourceUrl: "https://12mv2.com/wp-content/uploads/2023/05/web_v31.pdf#page=4509",
+      featured: false
     },
 
     // =========================================================================
