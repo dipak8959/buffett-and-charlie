@@ -168,7 +168,10 @@
     tvErrorStreak: 0,
     tvProgress: loadTvProgress(),
     tvNotes: loadTvNotes(),
-    tvNoteDraftSec: 0
+    tvNoteDraftSec: 0,
+    agmVaultDecade: "all",
+    agmVaultSort: "desc",
+    agmVaultQuery: ""
   };
 
   // YouTube IFrame Player API references
@@ -244,6 +247,15 @@
     tvMarathonsStrip: document.getElementById("tv-marathons-strip"),
     tvMarathonStatus: document.getElementById("tv-marathon-status"),
     tvMarathonExitBtn: document.getElementById("tv-marathon-exit-btn"),
+    tvAgmJumpBtn: document.getElementById("tv-agm-jump-btn"),
+    tvAgmVault: document.getElementById("tv-agm-vault"),
+    tvAgmProgressPill: document.getElementById("tv-agm-progress-pill"),
+    tvAgmTotalVideos: document.getElementById("tv-agm-total-videos"),
+    tvAgmPlayAllBtn: document.getElementById("tv-agm-play-all-btn"),
+    tvAgmSortBtn: document.getElementById("tv-agm-sort-btn"),
+    tvAgmDecades: document.getElementById("tv-agm-decades"),
+    tvAgmSearch: document.getElementById("tv-agm-search"),
+    tvAgmVaultGrid: document.getElementById("tv-agm-vault-grid"),
     tvCompanionsGrid: document.getElementById("tv-companions-grid"),
     tvVideoNotesCount: document.getElementById("tv-video-notes-count"),
     tvVideoNotesList: document.getElementById("tv-video-notes-list"),
@@ -1038,6 +1050,13 @@
         openDailyBriefing();
         return;
       }
+      if (raw === "agm-vault" || raw === "agms") {
+        setActiveSection("buffett-tv", { skipHash: true, skipScroll: true, skipNavScroll: true });
+        if (els.tvAgmVault) {
+          els.tvAgmVault.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+        return;
+      }
       if (SECTION_ALIASES[raw] || VALID_SECTIONS.has(raw)) {
         setActiveSection(raw, { skipHash: true });
       }
@@ -1199,6 +1218,7 @@
 
     renderYearBanner();
     rebuildTvQueue(true);
+    renderAgmVault();
     renderCatalog();
     renderDossiers();
     renderRegimes();
@@ -1307,8 +1327,9 @@
       }
     }
     const prev = state.tvProgress[item.id] || {};
+    const prevWatched = Boolean(prev.watched);
     const autoWatched = duration > 30 && time / duration >= 0.85;
-    const watched = forceWatched === true ? true : forceWatched === false ? false : Boolean(prev.watched || autoWatched);
+    const watched = forceWatched === true ? true : forceWatched === false ? false : Boolean(prevWatched || autoWatched);
     state.tvProgress[item.id] = {
       time: watched && forceWatched === true ? duration || prev.duration || time : time || prev.time || 0,
       duration: duration || prev.duration || 0,
@@ -1317,6 +1338,9 @@
     };
     saveTvProgress();
     renderContinueWatchingBanner();
+    if (watched !== prevWatched) {
+      renderAgmVault();
+    }
   }
 
   function startYtProgressPolling() {
@@ -1413,14 +1437,20 @@
 
   function renderMarathons() {
     if (!els.tvMarathonsStrip) return;
+    const isAgmBinge = state.tvMarathonId === "all-agms-chronological";
     const activeM = MARATHONS.find((m) => m.id === state.tvMarathonId);
     if (els.tvMarathonStatus) {
-      els.tvMarathonStatus.textContent = activeM
-        ? `Playing Box Set: ${activeM.title} (${activeM.videoIds.length} broadcasts)`
-        : "Binge themed playlists without leaving Buffett TV";
+      if (isAgmBinge) {
+        const bingeList = getChronologicalAgmPlaylist();
+        els.tvMarathonStatus.textContent = `Playing Chronological AGM Vault: 1994 → 2026 (33 Years · ${bingeList.length} Full Sessions)`;
+      } else {
+        els.tvMarathonStatus.textContent = activeM
+          ? `Playing Box Set: ${activeM.title} (${activeM.videoIds.length} broadcasts)`
+          : "Binge themed playlists without leaving Buffett TV";
+      }
     }
     if (els.tvMarathonExitBtn) {
-      els.tvMarathonExitBtn.hidden = !activeM;
+      els.tvMarathonExitBtn.hidden = !activeM && !isAgmBinge;
     }
 
     els.tvMarathonsStrip.innerHTML = MARATHONS.map((m) => {
@@ -1463,6 +1493,7 @@
     }
     rebuildTvQueue(false);
     renderMarathons();
+    renderAgmVault();
     if (opts.autoPlay) {
       tuneInAndPlay();
     }
@@ -1479,6 +1510,280 @@
     }
     rebuildTvQueue(false);
     renderMarathons();
+    renderAgmVault();
+  }
+
+  /* ========================================================================
+     Complete Berkshire Hathaway Annual Meeting Video Vault (1994–2026)
+     ======================================================================== */
+  function classifyAgmSession(v) {
+    const id = v.id || "";
+    const t = (v.title || "").toLowerCase();
+    if (id === "vid-brk-agm-2023-full" || id.endsWith("-morning") || t.includes("morning session")) {
+      return { rank: 1, label: "Morning", isFullPart: true };
+    }
+    if (
+      id.endsWith("-full") ||
+      /^vid-brk-agm-(1997|1998|1999)$/.test(id) ||
+      t.includes("full version") ||
+      t.includes("full session") ||
+      t.includes("virtual pandemic")
+    ) {
+      return { rank: 0, label: "Full Meeting", isFullPart: true };
+    }
+    if (id.endsWith("-afternoon") || id.endsWith("-pm") || t.includes("afternoon")) {
+      return { rank: 2, label: "Afternoon", isFullPart: true };
+    }
+    if (id.includes("homage")) return { rank: 3, label: "Buffett Homage", isFullPart: false };
+    if (id.includes("tribute")) return { rank: 3, label: "Munger Tribute", isFullPart: false };
+    if (id.includes("open")) return { rank: 3, label: "Opening", isFullPart: false };
+    if (id.includes("ackman")) return { rank: 3, label: "Ackman Q&A", isFullPart: false };
+    if (id.includes("100yr")) return { rank: 3, label: "100-Yr Vision", isFullPart: false };
+    if (id.includes("critical")) return { rank: 4, label: "Patience Clip", isFullPart: false };
+    if (id.includes("fiscal")) return { rank: 4, label: "Fiscal Clip", isFullPart: false };
+    return { rank: 5, label: "Highlight", isFullPart: false };
+  }
+
+  function getAgmVenueBadge(year) {
+    if (year === 2026) return "Greg Abel · Omaha";
+    if (year === 2025) return "Buffett's 60th & Final AGM as CEO";
+    if (year === 2024) return "Buffett, Abel & Jain · Omaha";
+    if (year === 2023) return "Munger's Final Joint AGM";
+    if (year === 2022) return "Return to Omaha";
+    if (year === 2021) return "Los Angeles Broadcast";
+    if (year === 2020) return "Virtual Pandemic AGM";
+    if (year === 2015) return "50th Anniversary · Omaha";
+    if (year === 2008 || year === 2009) return "Financial Crisis · Omaha";
+    if (year === 2000) return "Dot-Com Peak · Omaha";
+    if (year === 1994) return "Earliest Filmed AGM";
+    return "Buffett & Munger · Omaha";
+  }
+
+  function getAgmVaultData() {
+    const agmVideos = CATALOG.filter(
+      (item) => item.type === "video" && item.youtubeId && item.tvChannel === "agm"
+    );
+    const byYear = new Map();
+    agmVideos.forEach((v) => {
+      if (!byYear.has(v.year)) byYear.set(v.year, []);
+      byYear.get(v.year).push(v);
+    });
+
+    const years = Array.from(byYear.keys()).sort((a, b) => b - a);
+    const rows = years.map((yr) => {
+      const sessions = byYear
+        .get(yr)
+        .map((v) => ({ video: v, meta: classifyAgmSession(v) }))
+        .sort((a, b) => a.meta.rank - b.meta.rank);
+
+      const transcript =
+        allItemsById.get(`cnbc-agm-transcript-${yr}`) ||
+        CATALOG.find((c) => c.type === "transcript" && c.year === yr);
+      const letter =
+        allItemsById.get(`brk-letter-${yr}`) ||
+        CATALOG.find((c) => c.type === "letter" && c.year === yr);
+      const yMeta = yearMetaMap.get(yr);
+
+      return {
+        year: yr,
+        venue: getAgmVenueBadge(yr),
+        milestone: yMeta ? yMeta.milestone : sessions[0].video.summary,
+        sessions,
+        primary: sessions[0].video,
+        transcript,
+        letter
+      };
+    });
+
+    return { rows, totalVideos: agmVideos.length };
+  }
+
+  function getChronologicalAgmPlaylist() {
+    const { rows } = getAgmVaultData();
+    const asc = [...rows].sort((a, b) => a.year - b.year);
+    const playlist = [];
+    asc.forEach((row) => {
+      const fullSingle = row.sessions.find((s) => s.meta.rank === 0);
+      if (fullSingle) {
+        playlist.push(fullSingle.video);
+      } else {
+        // Split-only years (2021, 2022, 2023): queue Morning then Afternoon so zero hours are skipped
+        const parts = row.sessions.filter((s) => s.meta.rank === 1 || s.meta.rank === 2);
+        if (parts.length > 0) {
+          parts.forEach((p) => playlist.push(p.video));
+        } else if (row.primary) {
+          playlist.push(row.primary);
+        }
+      }
+    });
+    return playlist;
+  }
+
+  function startAllAgmsChronological() {
+    state.tvMarathonId = "all-agms-chronological";
+    state.tvCustomVideo = null;
+    if (els.tvChannels) {
+      els.tvChannels.querySelectorAll(".channel-btn").forEach((b) => {
+        b.classList.remove("active");
+        b.setAttribute("aria-selected", "false");
+      });
+    }
+    rebuildTvQueue(false);
+    renderMarathons();
+    renderAgmVault();
+    tuneInAndPlay();
+    if (els.tvSection) {
+      els.tvSection.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }
+
+  function renderAgmVault() {
+    if (!els.tvAgmVaultGrid) return;
+    const { rows, totalVideos } = getAgmVaultData();
+    const active = getActiveTvItem();
+
+    if (els.tvAgmTotalVideos) {
+      els.tvAgmTotalVideos.textContent = String(totalVideos);
+    }
+
+    const watchedYearsCount = rows.filter((row) =>
+      row.sessions.some((s) => isTvItemWatched(s.video.id))
+    ).length;
+
+    if (els.tvAgmProgressPill) {
+      els.tvAgmProgressPill.textContent = `${watchedYearsCount} / ${rows.length} Years Watched`;
+      els.tvAgmProgressPill.classList.toggle("is-complete", watchedYearsCount === rows.length && rows.length > 0);
+    }
+
+    if (els.tvAgmSortBtn) {
+      els.tvAgmSortBtn.textContent =
+        state.agmVaultSort === "asc" ? "Order: 1994 → 2026" : "Order: 2026 → 1994";
+    }
+
+    if (els.tvAgmPlayAllBtn) {
+      const bingeActive = state.tvMarathonId === "all-agms-chronological";
+      els.tvAgmPlayAllBtn.textContent = bingeActive
+        ? "● Binging 1994 → 2026 (Active)"
+        : "▶ Binge All 33 (1994 → 2026)";
+      els.tvAgmPlayAllBtn.setAttribute("aria-pressed", String(bingeActive));
+    }
+
+    const q = (state.agmVaultQuery || "").trim().toLowerCase();
+    let filtered = rows.filter((row) => {
+      if (state.agmVaultDecade === "2020s" && row.year < 2020) return false;
+      if (state.agmVaultDecade === "2010s" && (row.year < 2010 || row.year > 2019)) return false;
+      if (state.agmVaultDecade === "2000s" && (row.year < 2000 || row.year > 2009)) return false;
+      if (state.agmVaultDecade === "1990s" && row.year > 1999) return false;
+      if (!q) return true;
+      const hay = [
+        String(row.year),
+        row.venue,
+        row.milestone,
+        ...row.sessions.map((s) => `${s.video.title} ${s.video.summary || ""} ${(s.video.topics || []).join(" ")}`)
+      ]
+        .join(" ")
+        .toLowerCase();
+      return hay.includes(q);
+    });
+
+    if (state.agmVaultSort === "asc") {
+      filtered = [...filtered].sort((a, b) => a.year - b.year);
+    }
+
+    if (filtered.length === 0) {
+      els.tvAgmVaultGrid.innerHTML = `
+        <div class="tv-agm-empty">
+          No Berkshire annual meetings match &ldquo;${escapeHtml(state.agmVaultQuery.trim())}&rdquo; in this decade range.
+        </div>
+      `;
+      return;
+    }
+
+    els.tvAgmVaultGrid.innerHTML = filtered
+      .map((row) => {
+        const isYearWatched = row.sessions.some((s) => isTvItemWatched(s.video.id));
+        const isYearPlaying = Boolean(active && row.sessions.some((s) => s.video.id === active.id));
+        const isYearSelected = state.selectedYear !== null && state.selectedYear === row.year;
+        const primarySession = row.sessions[0];
+        const extraSessions = row.sessions.slice(1);
+
+        const statusBadge = isYearPlaying
+          ? `<span class="tv-agm-status is-playing">● On Air</span>`
+          : isYearWatched
+          ? `<span class="tv-agm-status is-watched">&#10003; Watched</span>`
+          : `<span class="tv-agm-status">${row.sessions.length > 1 ? `${row.sessions.length} videos` : escapeHtml(primarySession.video.duration || "Full")}</span>`;
+
+        const primaryBtnLabel =
+          primarySession.meta.label === "Morning" ? "Morning Session" : primarySession.meta.label;
+        const durStr = primarySession.video.duration || "";
+        const showDur =
+          durStr &&
+          !durStr.toLowerCase().includes(primarySession.meta.label.toLowerCase()) &&
+          durStr.toLowerCase() !== primaryBtnLabel.toLowerCase();
+        const primaryDur = showDur ? ` · ${escapeHtml(durStr)}` : "";
+
+        const extraBtnsHtml =
+          extraSessions.length > 0
+            ? `<div class="tv-agm-extra-sessions">
+                ${extraSessions
+                  .map((s) => {
+                    const isSubActive = active && active.id === s.video.id;
+                    const isSubWatched = isTvItemWatched(s.video.id);
+                    return `<button type="button" class="tv-agm-session-pill ${isSubActive ? "is-active" : ""} ${isSubWatched ? "is-watched" : ""}" data-agm-vid="${escapeHtml(s.video.id)}" title="${escapeHtml(s.video.title)}">${isSubWatched ? "&#10003; " : "&#9654; "}${escapeHtml(s.meta.label)}</button>`;
+                  })
+                  .join("")}
+              </div>`
+            : "";
+
+        const transcriptLink = row.transcript
+          ? `<a href="${escapeHtml(row.transcript.sourceUrl)}" target="_blank" rel="noopener noreferrer" class="tv-agm-ext-link" title="Read official CNBC searchable transcript for ${row.year}">Transcript &#8599;</a>`
+          : "";
+        const letterTarget =
+          row.year === 2026
+            ? allItemsById.get("letter-thanksgiving-2026") || row.letter
+            : row.letter;
+        const letterLabel = row.year === 2026 ? "2026 Final Letter" : `${row.year} Letter`;
+        const letterLink = letterTarget
+          ? `<a href="${escapeHtml(letterTarget.sourceUrl)}" target="_blank" rel="noopener noreferrer" class="tv-agm-ext-link" title="${escapeHtml(letterTarget.title)}">${escapeHtml(letterLabel)} &#8599;</a>`
+          : "";
+        const ytLink = `<a href="${escapeHtml(primarySession.video.sourceUrl)}" target="_blank" rel="noopener noreferrer" class="tv-agm-ext-link" title="Open primary ${row.year} video on YouTube">YouTube &#8599;</a>`;
+
+        return `
+          <article class="tv-agm-card ${isYearPlaying ? "is-playing" : ""} ${isYearWatched ? "is-watched" : ""} ${isYearSelected ? "is-selected-year" : ""}" data-agm-year="${row.year}">
+            <div class="tv-agm-card-top">
+              <div class="tv-agm-year-group">
+                <span class="tv-agm-year-num">${row.year}</span>
+                <span class="tv-agm-venue">${escapeHtml(row.venue)}</span>
+              </div>
+              ${statusBadge}
+            </div>
+            <p class="tv-agm-milestone">${escapeHtml(row.milestone)}</p>
+            <div class="tv-agm-play-row">
+              <button type="button" class="tv-agm-play-btn ${active && active.id === primarySession.video.id ? "is-active" : ""}" data-agm-vid="${escapeHtml(primarySession.video.id)}" title="${escapeHtml(primarySession.video.title)}">
+                &#9654; Watch ${escapeHtml(primaryBtnLabel)}${primaryDur}
+              </button>
+              ${extraBtnsHtml}
+            </div>
+            <div class="tv-agm-card-foot">
+              ${transcriptLink}
+              ${letterLink}
+              ${ytLink}
+            </div>
+          </article>
+        `;
+      })
+      .join("");
+
+    els.tvAgmVaultGrid.querySelectorAll("[data-agm-vid]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const vid = allItemsById.get(btn.dataset.agmVid);
+        if (!vid || !vid.youtubeId) return;
+        selectVideoOnTv(vid, { autoPlay: true });
+        if (els.tvSection) {
+          els.tvSection.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+      });
+    });
   }
 
   function renderTvCompanions(item) {
@@ -1721,13 +2026,16 @@
     recordCurrentPlaybackProgress(!currentlyWatched);
     updateTvNowPlayingUi();
     renderMarathons();
+    renderAgmVault();
   }
 
   function rebuildTvQueue(syncToYear) {
     const allVideos = CATALOG.filter((item) => item.type === "video" && item.youtubeId);
     let pool = [];
 
-    if (state.tvMarathonId) {
+    if (state.tvMarathonId === "all-agms-chronological") {
+      pool = getChronologicalAgmPlaylist();
+    } else if (state.tvMarathonId) {
       const m = MARATHONS.find((x) => x.id === state.tvMarathonId);
       if (m) {
         pool = m.videoIds.map((id) => allItemsById.get(id)).filter((v) => v && v.youtubeId);
@@ -1893,6 +2201,7 @@
     renderTvQueue();
     renderTvCompanions(item);
     renderTvVideoNotes(item);
+    renderAgmVault();
   }
 
   function loadYouTubeApi() {
@@ -6890,6 +7199,22 @@
     }
 
     idx.push({
+      id: "tv:agm-vault",
+      scope: "catalog",
+      badge: "BUFFETT TV · 33 YEARS (1994–2026)",
+      title: "Complete Berkshire Hathaway Annual Meeting Video Vault (Every Filmed AGM)",
+      subtitle: "All 33 consecutive filmed annual meetings (1994–2026 · 49 playable broadcasts) + CNBC transcripts & letters",
+      keywords: "agm annual meeting shareholder meeting every video 1994 2026 complete vault binge chronological omaha buffett munger greg abel",
+      featured: true,
+      action: () => {
+        setActiveSection("buffett-tv", { skipScroll: true });
+        if (els.tvAgmVault) {
+          els.tvAgmVault.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+      }
+    });
+
+    idx.push({
       id: "daily:briefing",
       scope: "case",
       badge: "DAILY RITUAL · 5 MIN",
@@ -8447,6 +8772,52 @@
       els.tvMarathonExitBtn.addEventListener("click", exitMarathon);
     }
 
+    if (els.tvAgmJumpBtn) {
+      els.tvAgmJumpBtn.addEventListener("click", () => {
+        if (els.tvAgmVault) {
+          els.tvAgmVault.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+      });
+    }
+
+    if (els.tvAgmPlayAllBtn) {
+      els.tvAgmPlayAllBtn.addEventListener("click", () => {
+        if (state.tvMarathonId === "all-agms-chronological") {
+          exitMarathon();
+        } else {
+          startAllAgmsChronological();
+        }
+      });
+    }
+
+    if (els.tvAgmSortBtn) {
+      els.tvAgmSortBtn.addEventListener("click", () => {
+        state.agmVaultSort = state.agmVaultSort === "desc" ? "asc" : "desc";
+        renderAgmVault();
+      });
+    }
+
+    if (els.tvAgmDecades) {
+      els.tvAgmDecades.querySelectorAll("[data-agm-decade]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.agmVaultDecade = btn.dataset.agmDecade || "all";
+          els.tvAgmDecades.querySelectorAll("[data-agm-decade]").forEach((b) => {
+            const active = b.dataset.agmDecade === state.agmVaultDecade;
+            b.classList.toggle("active", active);
+            b.setAttribute("aria-selected", String(active));
+          });
+          renderAgmVault();
+        });
+      });
+    }
+
+    if (els.tvAgmSearch) {
+      els.tvAgmSearch.addEventListener("input", (e) => {
+        state.agmVaultQuery = e.target.value || "";
+        renderAgmVault();
+      });
+    }
+
     els.tvTuneInBtn.addEventListener("click", () => tuneInAndPlay());
     els.tvPrevBtn.addEventListener("click", () => advanceTv(-1));
     els.tvNextBtn.addEventListener("click", () => advanceTv(1));
@@ -9233,6 +9604,7 @@
     runSafe("renderYearScrollers", renderYearScrollers);
     runSafe("rebuildTvQueue", () => rebuildTvQueue(false));
     runSafe("renderMarathons", renderMarathons);
+    runSafe("renderAgmVault", renderAgmVault);
 
     // Bind navigation, modals, search & controls EARLY so menu clicks are always live
     runSafe("bindEvents", bindEvents);

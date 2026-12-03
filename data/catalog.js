@@ -210,7 +210,7 @@
 
   const coreItems = [
     // =========================================================================
-    // 1. VERIFIED OFFICIAL YOUTUBE BROADCASTS — BUFFETT TV (194 VIDEOS)
+    // 1. VERIFIED OFFICIAL YOUTUBE BROADCASTS — BUFFETT TV (203 VIDEOS)
     // =========================================================================
     {
       id: "vid-buffett-cnbc-may-2026",
@@ -318,6 +318,51 @@
       featured: true
     },
     {
+      id: "vid-brk-agm-2026-full",
+      title: "2026 Berkshire Hathaway Annual Shareholder Meeting — Full Session (Greg Abel's Inaugural AGM)",
+      author: "Warren Buffett",
+      type: "video",
+      year: 2026,
+      topics: ["Capital Allocation", "Life & Ethics", "Compounding"],
+      summary: "Complete CNBC Television broadcast of CEO Greg Abel presiding over Berkshire Hathaway's 2026 annual shareholder meeting in Omaha alongside Ajit Jain—continuing Buffett and Munger's decentralized culture and fortress capital discipline.",
+      sourceName: "CNBC Television (Official YouTube)",
+      sourceUrl: "https://www.youtube.com/watch?v=mGbVNMchrmQ",
+      youtubeId: "mGbVNMchrmQ",
+      tvChannel: "agm",
+      duration: "Full Meeting",
+      featured: true
+    },
+    {
+      id: "vid-brk-agm-2026-morning",
+      title: "2026 Berkshire Hathaway Annual Shareholder Meeting — Full Morning Session",
+      author: "Warren Buffett",
+      type: "video",
+      year: 2026,
+      topics: ["Capital Allocation", "Economic Moats"],
+      summary: "Full official CNBC morning session of the 2026 Berkshire Hathaway Annual Meeting in Omaha, opening with Q1 operating results and shareholder Q&A.",
+      sourceName: "CNBC Television (Official YouTube)",
+      sourceUrl: "https://www.youtube.com/watch?v=4VwLwtiuxVQ",
+      youtubeId: "4VwLwtiuxVQ",
+      tvChannel: "agm",
+      duration: "Morning Session",
+      featured: false
+    },
+    {
+      id: "vid-brk-agm-2026-afternoon",
+      title: "2026 Berkshire Hathaway Annual Shareholder Meeting — Full Afternoon Session",
+      author: "Warren Buffett",
+      type: "video",
+      year: 2026,
+      topics: ["Capital Allocation", "Life & Ethics"],
+      summary: "Full official CNBC afternoon Q&A session of the 2026 Berkshire Hathaway Annual Meeting covering capital deployment, energy, rail, and insurance underwriting.",
+      sourceName: "CNBC Television (Official YouTube)",
+      sourceUrl: "https://www.youtube.com/watch?v=D0kpoZZM1ug",
+      youtubeId: "D0kpoZZM1ug",
+      tvChannel: "agm",
+      duration: "Afternoon Session",
+      featured: false
+    },
+    {
       id: "vid-brk-agm-2026-homage",
       title: "2026 Berkshire Hathaway Annual Meeting: Homage to Warren Buffett",
       author: "Warren Buffett",
@@ -330,7 +375,7 @@
       youtubeId: "peptdhCXzKs",
       tvChannel: "agm",
       duration: "14:42",
-      featured: true
+      featured: false
     },
     {
       id: "vid-buffett-partners-2026",
@@ -378,6 +423,51 @@
       featured: false
     },
     {
+      id: "vid-brk-agm-2025-full",
+      title: "2025 Berkshire Hathaway Annual Shareholder Meeting — Full Session (Buffett's 60th & Final AGM as CEO)",
+      author: "Warren Buffett",
+      type: "video",
+      year: 2025,
+      topics: ["Capital Allocation", "Life & Ethics", "Market Psychology"],
+      summary: "Complete CNBC Television broadcast of Warren Buffett's historic 60th Berkshire Hathaway Annual Meeting in Omaha (May 3, 2025), concluding with his announcement recommending Greg Abel as Berkshire's next CEO.",
+      sourceName: "CNBC Television (Official YouTube)",
+      sourceUrl: "https://www.youtube.com/watch?v=1LWBphTImy4",
+      youtubeId: "1LWBphTImy4",
+      tvChannel: "agm",
+      duration: "Full Meeting",
+      featured: true
+    },
+    {
+      id: "vid-brk-agm-2025-morning",
+      title: "2025 Berkshire Hathaway Annual Shareholder Meeting — Full Morning Session",
+      author: "Warren Buffett",
+      type: "video",
+      year: 2025,
+      topics: ["Capital Allocation", "Market Psychology"],
+      summary: "Complete official CNBC morning session of the 2025 Omaha meeting featuring Warren Buffett, Greg Abel, and Ajit Jain on trade, Berkshire's $347B Treasury fortress, and Japanese trading houses.",
+      sourceName: "CNBC Television (Official YouTube)",
+      sourceUrl: "https://www.youtube.com/watch?v=or0rgxnkOfE",
+      youtubeId: "or0rgxnkOfE",
+      tvChannel: "agm",
+      duration: "Morning Session",
+      featured: false
+    },
+    {
+      id: "vid-brk-agm-2025-afternoon",
+      title: "2025 Berkshire Hathaway Annual Shareholder Meeting — Full Afternoon Session",
+      author: "Warren Buffett",
+      type: "video",
+      year: 2025,
+      topics: ["Life & Ethics", "Capital Allocation"],
+      summary: "Complete official CNBC afternoon session of the 2025 Berkshire Hathaway Annual Meeting, ending with Buffett's historic succession announcement and standing ovation.",
+      sourceName: "CNBC Television (Official YouTube)",
+      sourceUrl: "https://www.youtube.com/watch?v=1Nvte97VM6Y",
+      youtubeId: "1Nvte97VM6Y",
+      tvChannel: "agm",
+      duration: "Afternoon Session",
+      featured: false
+    },
+    {
       id: "vid-brk-agm-2025-critical",
       title: "2025 Berkshire Annual Meeting: Buffett on Critical Thinking & Patience",
       author: "Warren Buffett",
@@ -390,7 +480,7 @@
       youtubeId: "nK4rGPpxdeI",
       tvChannel: "agm",
       duration: "7:12",
-      featured: true
+      featured: false
     },
     {
       id: "vid-brk-agm-2025-fiscal",
@@ -484,17 +574,32 @@
     },
     {
       id: "vid-brk-agm-2023-full",
-      title: "2023 Berkshire Hathaway Annual Shareholder Meeting — Buffett & Munger",
+      title: "2023 Berkshire Hathaway Annual Shareholder Meeting — Full Morning Session (Buffett & Munger)",
       author: "Both",
       type: "video",
       year: 2023,
       topics: ["Capital Allocation", "Economic Moats", "Market Psychology"],
-      summary: "Warren Buffett and Charlie Munger's final joint Berkshire Hathaway annual meeting—covering U.S. banking, AI, Japanese trading houses, and value investing fundamentals.",
+      summary: "Complete CNBC morning session of Warren Buffett and Charlie Munger's final joint Berkshire Hathaway annual meeting—covering U.S. banking, AI, Japanese trading houses, and value investing fundamentals.",
       sourceName: "CNBC Television (Official YouTube)",
       sourceUrl: "https://www.youtube.com/watch?v=kfzp_IgA6YQ",
       youtubeId: "kfzp_IgA6YQ",
       tvChannel: "agm",
       duration: "2:58:10",
+      featured: true
+    },
+    {
+      id: "vid-brk-agm-2023-afternoon",
+      title: "2023 Berkshire Hathaway Annual Shareholder Meeting — Full Afternoon Session (Buffett & Munger)",
+      author: "Both",
+      type: "video",
+      year: 2023,
+      topics: ["Capital Allocation", "Life & Ethics", "Market Psychology"],
+      summary: "Complete CNBC afternoon Q&A of Warren Buffett and Charlie Munger's final Omaha annual meeting together—covering succession, Apple, BYD, commercial real estate, and living a good life.",
+      sourceName: "CNBC Television (Official YouTube)",
+      sourceUrl: "https://www.youtube.com/watch?v=5QBkn42PSxk",
+      youtubeId: "5QBkn42PSxk",
+      tvChannel: "agm",
+      duration: "Afternoon Session",
       featured: true
     },
     {
@@ -543,6 +648,21 @@
       featured: false
     },
     {
+      id: "vid-brk-agm-2022-morning",
+      title: "2022 Berkshire Hathaway Annual Shareholder Meeting — Morning Session (Return to Omaha)",
+      author: "Both",
+      type: "video",
+      year: 2022,
+      topics: ["Market Psychology", "Capital Allocation", "Economic Moats"],
+      summary: "Complete morning session of Warren Buffett and Charlie Munger's return to Omaha (April 30, 2022)—covering Berkshire's $51B buying spree, Activision arbitrage, Alleghany, inflation, and casino-like markets.",
+      sourceName: "Buffett Online Archive (YouTube)",
+      sourceUrl: "https://www.youtube.com/watch?v=lg7MYJj8GiE",
+      youtubeId: "lg7MYJj8GiE",
+      tvChannel: "agm",
+      duration: "Morning Session",
+      featured: true
+    },
+    {
       id: "vid-brk-agm-2022-open",
       title: "2022 Berkshire Hathaway Annual Meeting: Buffett & Munger Return to Omaha",
       author: "Both",
@@ -586,6 +706,21 @@
       tvChannel: "charlie",
       duration: "2:04:10",
       featured: false
+    },
+    {
+      id: "vid-brk-agm-2021-morning",
+      title: "2021 Berkshire Hathaway Annual Shareholder Meeting — Morning Session (Los Angeles)",
+      author: "Both",
+      type: "video",
+      year: 2021,
+      topics: ["Capital Allocation", "Market Psychology", "Economic Moats"],
+      summary: "Complete morning session of the 2021 Berkshire Hathaway Annual Meeting broadcast from Los Angeles—with Buffett, Munger, Abel, and Jain discussing SPAC euphoria, airlines, Apple, and inflation.",
+      sourceName: "Buffett Online Archive (YouTube)",
+      sourceUrl: "https://www.youtube.com/watch?v=QlXRbeZGnOM",
+      youtubeId: "QlXRbeZGnOM",
+      tvChannel: "agm",
+      duration: "Morning Session",
+      featured: true
     },
     {
       id: "vid-brk-agm-2021-pm",

@@ -7483,6 +7483,353 @@ button {
   }
 }
 
+/* ==========================================================================
+   Complete Berkshire Hathaway Annual Meeting Video Vault (1994–2026)
+   ========================================================================== */
+.tv-agm-jump-pill {
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 500;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--accent-primary);
+  background: var(--accent-soft);
+  color: var(--accent-primary);
+  cursor: pointer;
+  transition: background-color var(--transition), color var(--transition), transform var(--transition);
+}
 
+.tv-agm-jump-pill:hover {
+  background: var(--accent-primary);
+  color: #ffffff;
+}
 
+.tv-agm-vault {
+  margin-top: 18px;
+  scroll-margin-top: 84px;
+  padding: 20px;
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+}
 
+.tv-agm-vault .mono-tag {
+  white-space: normal;
+  max-width: 100%;
+}
+
+.tv-agm-vault-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+.tv-agm-vault-title-wrap {
+  flex: 1 1 420px;
+  min-width: 0;
+}
+
+.tv-agm-vault-kicker-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 6px;
+}
+
+.tv-agm-progress-pill {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 500;
+  padding: 2px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--border-hairline);
+  background: var(--bg-canvas);
+  color: var(--ink-secondary);
+}
+
+.tv-agm-progress-pill.is-complete {
+  border-color: var(--accent-primary);
+  background: var(--accent-soft);
+  color: var(--accent-primary);
+}
+
+.tv-agm-vault-title {
+  font-family: var(--font-serif);
+  font-size: 1.42rem;
+  font-weight: 500;
+  line-height: 1.24;
+  margin: 0 0 6px;
+  color: var(--ink-primary);
+}
+
+.tv-agm-vault-sub {
+  font-size: 0.86rem;
+  line-height: 1.5;
+  color: var(--ink-secondary);
+  margin: 0;
+  max-width: 78ch;
+}
+
+.tv-agm-vault-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.tv-agm-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding-bottom: 14px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid var(--border-hairline);
+}
+
+.tv-agm-decades {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.tv-agm-search-wrap {
+  flex: 1 1 240px;
+  max-width: 360px;
+  min-width: 0;
+}
+
+.tv-agm-search-input {
+  width: 100%;
+  padding: 7px 11px;
+  font-size: 0.82rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-hairline);
+  background: var(--bg-canvas);
+  color: var(--ink-primary);
+  font-family: var(--font-sans);
+}
+
+.tv-agm-search-input:focus {
+  outline: none;
+  border-color: var(--accent-primary);
+}
+
+.tv-agm-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.tv-agm-card {
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-sm);
+  background: var(--bg-canvas);
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  transition: border-color var(--transition), transform var(--transition), background-color var(--transition);
+}
+
+.tv-agm-card:hover {
+  border-color: var(--accent-primary);
+  transform: translateY(-1px);
+}
+
+.tv-agm-card.is-playing {
+  border-color: var(--accent-primary);
+  background: var(--accent-soft);
+  box-shadow: 0 0 0 1px var(--accent-primary);
+}
+
+.tv-agm-card.is-selected-year:not(.is-playing) {
+  border-color: var(--accent-brass);
+  box-shadow: 0 0 0 1px var(--accent-brass);
+}
+
+.tv-agm-card-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.tv-agm-year-group {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.tv-agm-year-num {
+  font-family: var(--font-serif);
+  font-size: 1.48rem;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--ink-primary);
+  letter-spacing: -0.02em;
+}
+
+.tv-agm-venue {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  color: var(--accent-brass);
+  letter-spacing: 0.02em;
+  line-height: 1.3;
+}
+
+.tv-agm-status {
+  flex-shrink: 0;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  padding: 2px 7px;
+  border-radius: 999px;
+  border: 1px solid var(--border-hairline);
+  background: var(--bg-surface);
+  color: var(--ink-muted);
+}
+
+.tv-agm-status.is-playing {
+  border-color: var(--accent-primary);
+  background: var(--accent-primary);
+  color: #ffffff;
+}
+
+.tv-agm-status.is-watched {
+  border-color: var(--accent-primary);
+  background: var(--accent-soft);
+  color: var(--accent-primary);
+}
+
+.tv-agm-milestone {
+  font-size: 0.8rem;
+  line-height: 1.44;
+  color: var(--ink-secondary);
+  margin: 0;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  flex: 1 1 auto;
+}
+
+.tv-agm-play-row {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.tv-agm-play-btn {
+  width: 100%;
+  text-align: left;
+  padding: 7px 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--accent-primary);
+  background: var(--accent-primary);
+  color: #ffffff;
+  font-family: var(--font-sans);
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity var(--transition), transform var(--transition);
+}
+
+.tv-agm-play-btn:hover {
+  opacity: 0.92;
+}
+
+.tv-agm-play-btn.is-active {
+  background: var(--accent-brass);
+  border-color: var(--accent-brass);
+}
+
+.tv-agm-extra-sessions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.tv-agm-session-pill {
+  font-family: var(--font-mono);
+  font-size: 0.69rem;
+  padding: 3px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--border-hairline);
+  background: var(--bg-surface);
+  color: var(--ink-primary);
+  cursor: pointer;
+  transition: border-color var(--transition), background-color var(--transition);
+}
+
+.tv-agm-session-pill:hover,
+.tv-agm-session-pill.is-active {
+  border-color: var(--accent-primary);
+  background: var(--accent-soft);
+  color: var(--accent-primary);
+}
+
+.tv-agm-card-foot {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding-top: 8px;
+  border-top: 1px solid var(--border-hairline);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+}
+
+.tv-agm-ext-link {
+  color: var(--accent-primary);
+  text-decoration: none;
+  font-weight: 500;
+}
+
+.tv-agm-ext-link:hover {
+  text-decoration: underline;
+}
+
+.tv-agm-ext-muted {
+  color: var(--ink-muted);
+}
+
+.tv-agm-empty {
+  grid-column: 1 / -1;
+  padding: 24px 16px;
+  text-align: center;
+  color: var(--ink-muted);
+  font-size: 0.88rem;
+  border: 1px dashed var(--border-hairline);
+  border-radius: var(--radius-sm);
+}
+
+@media (max-width: 1024px) {
+  .tv-agm-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 680px) {
+  .tv-agm-vault {
+    padding: 15px 13px;
+  }
+  .tv-agm-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .tv-agm-jump-pill {
+    margin-left: 0;
+  }
+  .tv-agm-search-wrap {
+    max-width: 100%;
+    flex-basis: 100%;
+  }
+}

@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=19" />
+  <link rel="stylesheet" href="styles.css?v=20" />
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to content</a>
@@ -134,7 +134,7 @@
                   <span class="tv-status-pill" id="tv-facade-channel">CH 01 &middot; INFINITE BROADCAST</span>
                   <h2 class="tv-facade-title" id="tv-facade-title">Ready to Tune In</h2>
                   <p class="tv-facade-desc" id="tv-facade-desc">
-                    Press Tune In to begin an uninterrupted, infinitely looping broadcast of 194 official Warren Buffett &amp; Charlie Munger YouTube interviews, annual meetings, lectures, and portraits. Playback keeps running in the mini-player while you explore other sections.
+                    Press Tune In to begin an uninterrupted, infinitely looping broadcast of 203 official Warren Buffett &amp; Charlie Munger YouTube interviews, every filmed annual meeting (1994&ndash;2026), lectures, and portraits. Playback keeps running in the mini-player while you explore other sections.
                   </p>
                   <button type="button" class="btn-primary btn-lg" id="tv-tune-in-btn">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg>
@@ -238,6 +238,7 @@
             <span class="mono-tag">CURATED BOX SETS</span>
             <span class="tv-marathons-sub" id="tv-marathon-status">Binge themed playlists without leaving Buffett TV</span>
             <button type="button" class="btn-link btn-xs" id="tv-marathon-exit-btn" hidden>Exit Box Set &times;</button>
+            <button type="button" class="tv-agm-jump-pill" id="tv-agm-jump-btn" title="Jump to the complete 1994–2026 Berkshire Annual Meeting video vault">All 33 Berkshire AGMs (1994&ndash;2026) &darr;</button>
           </div>
           <div class="tv-marathons-strip" id="tv-marathons-strip"></div>
         </div>
@@ -260,6 +261,52 @@
           </div>
         </div>
 
+        <!-- Complete Berkshire Hathaway Annual Meeting Video Vault (1994–2026 · All 33 Filmed Meetings) -->
+        <div class="tv-agm-vault" id="tv-agm-vault" aria-label="Complete Berkshire Hathaway Annual Meeting Video Directory 1994 to 2026">
+          <div class="tv-agm-vault-head">
+            <div class="tv-agm-vault-title-wrap">
+              <div class="tv-agm-vault-kicker-row">
+                <span class="mono-tag">COMPLETE ANNUAL MEETING VAULT &middot; 1994 &ndash; 2026</span>
+                <span class="tv-agm-progress-pill" id="tv-agm-progress-pill">0 / 33 Years Watched</span>
+              </div>
+              <h2 class="tv-agm-vault-title">Every Filmed Berkshire Hathaway Annual Meeting (33 Consecutive Years)</h2>
+              <p class="tv-agm-vault-sub">
+                Berkshire Hathaway first began filming its annual shareholder meetings in 1994. Every filmed meeting from 1994 through 2026 (<span id="tv-agm-total-videos">49</span> official &amp; archival YouTube broadcasts) is playable directly on Buffett TV, paired with CNBC&rsquo;s searchable transcripts and Berkshire&rsquo;s annual letters.
+              </p>
+            </div>
+            <div class="tv-agm-vault-actions">
+              <button type="button" class="btn-primary btn-sm" id="tv-agm-play-all-btn" title="Queue all 33 annual meetings in chronological order from 1994 to 2026">
+                &#9654; Binge All 33 (1994 &rarr; 2026)
+              </button>
+              <button type="button" class="btn-outline btn-sm" id="tv-agm-sort-btn" title="Toggle chronological sort order">
+                Order: 2026 &rarr; 1994
+              </button>
+            </div>
+          </div>
+
+          <div class="tv-agm-toolbar">
+            <div class="tv-agm-decades" id="tv-agm-decades" role="tablist" aria-label="Filter annual meetings by decade">
+              <button type="button" class="filter-tab active" data-agm-decade="all" role="tab" aria-selected="true">All 33 Years</button>
+              <button type="button" class="filter-tab" data-agm-decade="2020s" role="tab" aria-selected="false">2020&ndash;2026 (7)</button>
+              <button type="button" class="filter-tab" data-agm-decade="2010s" role="tab" aria-selected="false">2010&ndash;2019 (10)</button>
+              <button type="button" class="filter-tab" data-agm-decade="2000s" role="tab" aria-selected="false">2000&ndash;2009 (10)</button>
+              <button type="button" class="filter-tab" data-agm-decade="1990s" role="tab" aria-selected="false">1994&ndash;1999 (6)</button>
+            </div>
+            <div class="tv-agm-search-wrap">
+              <input
+                type="search"
+                id="tv-agm-search"
+                class="tv-agm-search-input"
+                placeholder="Filter 33 meetings: 2008, Charlie, Greg Abel, AI, Dot-Com..."
+                aria-label="Filter Berkshire annual meetings"
+                autocomplete="off"
+              />
+            </div>
+          </div>
+
+          <div class="tv-agm-grid" id="tv-agm-vault-grid"></div>
+        </div>
+
         <!-- Subtle Archival Quick-Jump Strip beneath Buffett TV -->
         <div class="tv-explore-strip" aria-label="Explore other archive sections">
           <div class="tv-explore-meta">
@@ -271,7 +318,7 @@
             <span class="tv-explore-note">Buffett TV continues playing in the floating mini-player whenever you switch tabs.</span>
           </div>
           <div class="tv-explore-links">
-            <button type="button" class="topic-chip" id="tv-explore-archive-chip" data-section-target="archive">Archive (414 Works)</button>
+            <button type="button" class="topic-chip" id="tv-explore-archive-chip" data-section-target="archive">Archive (423 Works)</button>
             <button type="button" class="topic-chip" data-section-target="study">8 Study Tracks</button>
             <button type="button" class="topic-chip" data-section-target="dossiers">Dossiers, Regimes &amp; Evolution</button>
             <button type="button" class="topic-chip" data-section-target="workshop">9 Workshop Tools</button>
@@ -1463,8 +1510,8 @@
         if (hadController) {
           navigator.serviceWorker.addEventListener("controllerchange", function () {
             try {
-              if (!sessionStorage.getItem("bm_sw_reloaded_v19")) {
-                sessionStorage.setItem("bm_sw_reloaded_v19", "1");
+              if (!sessionStorage.getItem("bm_sw_reloaded_v20")) {
+                sessionStorage.setItem("bm_sw_reloaded_v20", "1");
                 window.location.reload();
               }
             } catch (e) {}
@@ -1475,18 +1522,18 @@
   </script>
 
   <!-- Data & Application Scripts (version-locked to prevent mixed HTML/JS caches) -->
-  <script src="data/years.js?v=19"></script>
-  <script src="data/catalog.js?v=19"></script>
-  <script src="data/disciples.js?v=19"></script>
-  <script src="data/study.js?v=19"></script>
-  <script src="data/encyclopedia.js?v=19"></script>
-  <script src="data/performance.js?v=19"></script>
-  <script src="data/empire.js?v=19"></script>
-  <script src="data/dossiers.js?v=19"></script>
-  <script src="data/regimes.js?v=19"></script>
-  <script src="data/marathons.js?v=19"></script>
-  <script src="data/simulator.js?v=19"></script>
-  <script src="data/evolution.js?v=19"></script>
-  <script src="app.js?v=19"></script>
+  <script src="data/years.js?v=20"></script>
+  <script src="data/catalog.js?v=20"></script>
+  <script src="data/disciples.js?v=20"></script>
+  <script src="data/study.js?v=20"></script>
+  <script src="data/encyclopedia.js?v=20"></script>
+  <script src="data/performance.js?v=20"></script>
+  <script src="data/empire.js?v=20"></script>
+  <script src="data/dossiers.js?v=20"></script>
+  <script src="data/regimes.js?v=20"></script>
+  <script src="data/marathons.js?v=20"></script>
+  <script src="data/simulator.js?v=20"></script>
+  <script src="data/evolution.js?v=20"></script>
+  <script src="app.js?v=20"></script>
 </body>
 </html>
