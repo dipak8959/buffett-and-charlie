@@ -1579,6 +1579,223 @@ window.ARCHIVE_DISCIPLES = [
         sourceUrl: "https://www.gurufocus.com/news/316840/manual-of-ideas-interview-with-allan-mecham"
       }
     ]
+  },
+  {
+    id: "rick-guerin",
+    name: "Rick Guerin",
+    initials: "RG",
+    firm: "Pacific Partners, Ltd.",
+    role: "Co-Architect of Blue Chip Stamps & #1 1984 Superinvestor (32.9% CAGR)",
+    group: "superinvestors",
+    connection: "Warren Buffett and Charlie Munger's close Los Angeles third partner throughout the 1960s and 1970s—helped source Blue Chip Stamps and See's Candies, and posted the #1 highest 19-year record (32.9% CAGR vs. 7.8% S&P 500) in Buffett's 1984 'Superinvestors' essay.",
+    bio: "A brilliant deep-value investor who served as vice chairman of New America Fund alongside Munger, Rick Guerin also became Buffett's most famous cautionary lesson against margin leverage after 1973–1974 margin calls forced him to sell his Berkshire shares to Buffett at $40.",
+    works: [
+      {
+        id: "disc-guerin-superinvestors",
+        title: "The Superinvestors of Graham-and-Doddsville: Pacific Partners 19-Year Record (32.9% CAGR)",
+        type: "article",
+        year: 1984,
+        summary: "Buffett's audited 1965–1983 benchmark table showing Rick Guerin compounding capital +22,200% vs. +316% for the S&P 500.",
+        sourceName: "Columbia Business School",
+        sourceUrl: "https://www8.gsb.columbia.edu/articles/columbia-business/superinvestors"
+      },
+      {
+        id: "disc-guerin-leverage-lesson",
+        title: "Why Rick Guerin Disappeared from the Buffett-Munger Trio: The Leverage Lesson",
+        type: "article",
+        year: 2018,
+        summary: "Recounts Buffett's famous explanation to Mohnish Pabrai: 'Charlie and I always knew we would become incredibly wealthy—we were not in a hurry. Rick was in a hurry.'",
+        sourceName: "Safal Niveshak",
+        sourceUrl: "https://www.safalniveshak.com/dont-be-a-rick/"
+      }
+    ]
+  },
+  {
+    id: "stan-perlmeter",
+    name: "Stan Perlmeter",
+    initials: "SP",
+    firm: "Perlmeter Investments",
+    role: "Omaha Superinvestor (#3 in 1984 Essay · 23.0% CAGR)",
+    group: "superinvestors",
+    connection: "Omaha neighbor and longtime friend of Warren Buffett who left advertising to manage a Graham-and-Dodd partnership—featured #3 in Buffett's 1984 Columbia essay after compounding at 23.0% annually over 18.2 years (+4,277% vs. +240% Dow).",
+    bio: "Beginning from Omaha with zero Wall Street pedigree, Stan Perlmeter bought deeply undervalued businesses trading far below private-market value, proving Buffett's thesis that value investing requires discipline and arithmetic rather than a Manhattan zip code.",
+    works: [
+      {
+        id: "disc-perlmeter-1984",
+        title: "The Superinvestors of Graham-and-Doddsville: Perlmeter Investments Audited Record (1965–1983)",
+        type: "article",
+        year: 1984,
+        summary: "Primary Columbia Business School table documenting Stan Perlmeter's 23.0% gross annual compounding across 18.2 years from Omaha.",
+        sourceName: "Columbia Business School",
+        sourceUrl: "https://www8.gsb.columbia.edu/articles/columbia-business/superinvestors"
+      },
+      {
+        id: "disc-perlmeter-cnbc",
+        title: "CNBC Warren Buffett Archive: Buffett's Reflections on Omaha Value Peers",
+        type: "transcript",
+        year: 1994,
+        summary: "Searchable Berkshire annual meeting archive indexing Buffett's discussions of the Graham-and-Doddsville village and independent thinking.",
+        sourceName: "buffett.cnbc.com",
+        sourceUrl: "https://buffett.cnbc.com/warren-buffett-archive"
+      }
+    ]
+  },
+  {
+    id: "shelby-cullom-davis",
+    name: "Shelby Cullom Davis",
+    initials: "SD",
+    firm: "Shelby Cullom Davis & Co. (Davis Dynasty)",
+    role: "Insurance-Compounding Pioneer & Patriarch of Davis Selected Advisers",
+    group: "superinvestors",
+    connection: "Turned $50,000 into $900 million (23.2% CAGR over 47 years) specializing in insurance float and underwriting compounding—inspiring Berkshire's own insurance lens and founding the dynasty whose grandson Chris Davis serves on Berkshire Hathaway's Board of Directors.",
+    bio: "Starting at age 38 after serving as New York's Deputy Superintendent of Insurance, Shelby Cullom Davis invented the 'Davis Double Play'—buying high-ROIC insurers at low multiples to benefit simultaneously from earnings growth and P/E expansion.",
+    works: [
+      {
+        id: "disc-davis-dynasty-book",
+        title: "The Davis Dynasty: Fifty Years of Successful Investing on Wall Street (John Rothchild)",
+        type: "book",
+        year: 2001,
+        summary: "Definitive chronicle of Shelby Cullom Davis's 47-year insurance compounding masterpiece and the three-generation Davis value lineage.",
+        sourceName: "Open Library",
+        sourceUrl: "https://openlibrary.org/works/OL2755208W/The_Davis_Dynasty"
+      },
+      {
+        id: "disc-shelby-davis-waterford",
+        title: "Shelby M.C. Davis Talk at Waterford Assembly: Compounding, Habits & Philanthropy",
+        type: "video",
+        year: 2018,
+        summary: "Second-generation Davis Dynasty steward Shelby M.C. Davis shares timeless investing habits, long-term compounding discipline, and philanthropic stewardship.",
+        sourceName: "Waterford Kamhlaba (Official YouTube)",
+        sourceUrl: "https://www.youtube.com/watch?v=dtTmV9PrQNA",
+        youtubeId: "dtTmV9PrQNA",
+        duration: "Full Talk"
+      },
+      {
+        id: "disc-shelby-davis-qa",
+        title: "Shelby M.C. Davis Extended Q&A Session: Lessons from Three Generations on Wall Street",
+        type: "video",
+        year: 2018,
+        summary: "Candid Q&A exploring the Davis Double Play, surviving bear markets without panic, and cultivating lifelong reliability.",
+        sourceName: "Waterford Kamhlaba (Official YouTube)",
+        sourceUrl: "https://www.youtube.com/watch?v=dAbaIZrN9r0",
+        youtubeId: "dAbaIZrN9r0",
+        duration: "Q&A Session"
+      }
+    ]
+  },
+  {
+    id: "christopher-browne",
+    name: "Christopher H. Browne",
+    initials: "CB",
+    firm: "Tweedy, Browne Company",
+    role: "Managing Director & Author of 'The Little Book of Value Investing'",
+    group: "superinvestors",
+    connection: "Steward of Tweedy, Browne—the historic Wall Street brokerage where Benjamin Graham placed trades and Warren Buffett purchased his original controlling stake in Berkshire Hathaway during 1962–1965.",
+    bio: "Over four decades at Tweedy, Browne, Christopher Browne proved empirical Graham-and-Dodd investing across global markets, co-authoring the classic empirical study 'What Has Worked in Investing' and distilling deep value into 'The Little Book of Value Investing'.",
+    works: [
+      {
+        id: "disc-browne-little-book",
+        title: "The Little Book of Value Investing (Christopher H. Browne)",
+        type: "book",
+        year: 2006,
+        summary: "Accessible, rigorous field manual applying Graham, Dodd, and Buffett's margin-of-safety valuation principles globally.",
+        sourceName: "Open Library",
+        sourceUrl: "https://openlibrary.org/works/OL8205366W"
+      },
+      {
+        id: "disc-browne-what-worked",
+        title: "Tweedy, Browne Empirical Value Research & Papers ('What Has Worked in Investing')",
+        type: "article",
+        year: 2020,
+        summary: "Official Tweedy, Browne research hub housing decades of empirical value investing papers proving low P/B, low P/E, high dividend, and insider-bought stocks systematically outperform.",
+        sourceName: "Tweedy, Browne Official",
+        sourceUrl: "https://www.tweedyfunds.com/commentary/?papers-perspectives"
+      },
+      {
+        id: "disc-browne-ivey-lecture",
+        title: "William H. Browne (Tweedy, Browne) Guest Lecture — Ivey Value Investing Class (2014)",
+        type: "video",
+        year: 2014,
+        summary: "Christopher Browne's brother and longtime Tweedy, Browne Managing Director teaches international margin-of-safety analysis, currency hedging, and Berkshire history.",
+        sourceName: "Ivey Value Investing Archive (YouTube)",
+        sourceUrl: "https://www.youtube.com/watch?v=1FFdeVDsGFs",
+        youtubeId: "1FFdeVDsGFs",
+        duration: "Full Lecture"
+      }
+    ]
+  },
+  {
+    id: "glenn-greenberg",
+    name: "Glenn Greenberg",
+    initials: "GG",
+    firm: "Chieftain Capital / Brave Warrior Advisors",
+    role: "Founder & Columbia Business School Value Investing Lecturer",
+    group: "compounders",
+    connection: "Legendary concentrated value investor who compounded Chieftain Capital at ~25% gross over 25 years using Buffett-Munger principles—holding 8–12 high-ROIC, predictable businesses and teaching applied value investing at Columbia Business School.",
+    bio: "Known for ruthless simplicity and a strict 20% minimum hurdle rate, Glenn Greenberg refuses over-diversification, avoids opaque capital-intensive industries, and famously warns that 'diversification is for people who don't know what they're doing.'",
+    works: [
+      {
+        id: "disc-greenberg-columbia",
+        title: "Columbia Business School Heilbrunn Center — Graham & Doddsville Archives",
+        type: "article",
+        year: 2024,
+        summary: "Home of Glenn Greenberg's Columbia value investing lectures and multiple in-depth Graham & Doddsville newsletter interviews on concentrated research.",
+        sourceName: "Columbia Business School",
+        sourceUrl: "https://business.columbia.edu/heilbrunn/resources/graham-and-doddsville-newsletter"
+      },
+      {
+        id: "disc-greenberg-dataroma",
+        title: "Brave Warrior Advisors Public Equity Portfolio Tracker (Dataroma)",
+        type: "article",
+        year: 2025,
+        summary: "Tracks Glenn Greenberg's ultra-concentrated 13F equity holdings alongside fellow Graham-Buffett superinvestors.",
+        sourceName: "dataroma.com",
+        sourceUrl: "https://www.dataroma.com/m/holdings.php?m=BWA"
+      }
+    ]
+  },
+  {
+    id: "jean-marie-eveillard",
+    name: "Jean-Marie Eveillard",
+    initials: "JE",
+    firm: "First Eagle Investment Management (SoGen International)",
+    role: "Senior Advisor & Morningstar Lifetime Achievement Value Dean",
+    group: "superinvestors",
+    connection: "French-born dean of global value investing who compounded SoGen / First Eagle Global for over 30 years—famously losing 70% of fund assets in 1998–1999 rather than buy dot-com stocks ('I would rather lose half our shareholders than half our shareholders' money'), mirroring Buffett's 1999 stand.",
+    bio: "Deeply shaped by Benjamin Graham and Warren Buffett, Jean-Marie Eveillard combined conservative balance-sheet protection, global bottom-up research across Japan and Europe, and stubborn independence during market manias.",
+    works: [
+      {
+        id: "disc-eveillard-grant",
+        title: "The Persistence of Value: Jim Grant Interviews Jean-Marie Eveillard (Real Vision)",
+        type: "video",
+        year: 2018,
+        summary: "Masterful long-form interview covering 55 years of global value investing, avoiding 1989 Tokyo and 1999 dot-com manias, and studying Buffett's transition to quality.",
+        sourceName: "Real Vision Presents (Official YouTube)",
+        sourceUrl: "https://www.youtube.com/watch?v=1WG2A9RS6NY",
+        youtubeId: "1WG2A9RS6NY",
+        duration: "Full Interview"
+      },
+      {
+        id: "disc-eveillard-wealthtrack",
+        title: "WealthTrack Full Interview: Jean-Marie Eveillard — Legendary Global Value Investor",
+        type: "video",
+        year: 2015,
+        summary: "Consuelo Mack sits down with Eveillard on margin of safety, patience, global valuation disparities, and protecting downside capital first.",
+        sourceName: "WEALTHTRACK (Official YouTube)",
+        sourceUrl: "https://www.youtube.com/watch?v=Nd9MIJasr8I",
+        youtubeId: "Nd9MIJasr8I",
+        duration: "Full Interview"
+      },
+      {
+        id: "disc-eveillard-book",
+        title: "Value Investing Makes Sense (Jean-Marie Eveillard — Columbia Heilbrunn Monograph)",
+        type: "article",
+        year: 2016,
+        summary: "Distills four decades of global Graham-Buffett portfolio management lessons from First Eagle and Columbia Business School lectures.",
+        sourceName: "Columbia Business School",
+        sourceUrl: "https://business.columbia.edu/heilbrunn"
+      }
+    ]
   }
 ];
 

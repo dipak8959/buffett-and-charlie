@@ -1,6 +1,6 @@
 /**
  * The Buffett & Munger Archive — "Sit in Buffett's Chair" Decision Simulator
- * 12 authentic historical turning points (1963–2020) presented strictly with
+ * 16 authentic historical turning points (1963–2020) presented strictly with
  * point-in-time facts—no hindsight—cross-linked to real letters, cases & videos.
  */
 window.ARCHIVE_SIMULATOR = [
@@ -591,5 +591,201 @@ window.ARCHIVE_SIMULATOR = [
     relatedCaseId: "case-japan-five",
     relatedLetterId: "brk-letter-2023",
     relatedVideoId: "vid-cnbc-tokyo-japan-2023"
+  },
+  {
+    id: "sim-1976-geico-rescue",
+    num: 13,
+    year: 1976,
+    dateLabel: "Summer 1976 · Washington, D.C. & Omaha",
+    title: "GEICO on the Brink of Bankruptcy",
+    pillar: "Margin of Safety",
+    setting:
+      "GEICO—the direct-mail auto insurer you first championed in 1951—has recklessly loosened underwriting standards, under-reserved claims, and lost $126M in 1975. Its stock has crashed from $61 to $2.12 per share. Regulators are hours from seizing the company, and Wall Street expects total wipeout. A tough new CEO, Jack Byrne, has just been hired.",
+    facts: [
+      "GEICO's direct-to-consumer expense ratio is still ~15 percentage points lower than traditional agency insurers—its structural cost moat is intact.",
+      "New CEO Jack Byrne meets you for a marathon evening session and lays out a blunt plan: slash unprofitable policies, hike rates sharply, and raise $75M of rescue convertible preferred equity.",
+      "Salomon Brothers needs an anchor buyer to underwrite the rescue offering; without it, GEICO enters receivership.",
+      "At $2.12/share, GEICO's market cap is a fraction of its normalized underwriting franchise value if solvency holds."
+    ],
+    prompt: "Wall Street treats GEICO as a dead insurer. Do you anchor the rescue financing?",
+    options: [
+      {
+        key: "A",
+        label: "Commit heavily to both the rescue convertible preferred and common stock once you trust Jack Byrne's turnaround plan",
+        summary: "Separate a solvable balance-sheet & pricing crisis from an intact structural low-cost franchise.",
+        points: 100,
+        feedback: "Classic Buffett courage! Trusting Byrne's underwriting reset and GEICO's unbeatable expense advantage turned ~$45.7M invested across 1976–1980 into a multi-billion-dollar pillar of Berkshire."
+      },
+      {
+        key: "B",
+        label: "Wait two years until GEICO posts consecutive GAAP underwriting profits before buying",
+        summary: "Avoid solvency risk until earnings recovery is fully visible on quarterly reports.",
+        points: 45,
+        feedback: "Waiting for certainty feels safe, but once Jack Byrne restored profitability, GEICO shares jumped 10×+ from the 1976 distressed rescue price."
+      },
+      {
+        key: "C",
+        label: "Pass permanently—an insurer that under-reserves claims once will always carry hidden reserve rot",
+        summary: "Assume past management mispricing permanently destroyed GEICO's business model.",
+        points: 10,
+        feedback: "Good caution in general, yet GEICO's structural direct-mail cost moat was untouched—only temporary management indiscipline needed replacing."
+      }
+    ],
+    bestKey: "A",
+    actualDecision:
+      "After an all-night meeting with Jack Byrne, Buffett anchored GEICO's rescue and built a 33% (later 50% via buybacks) stake for $45.7M before acquiring the remaining half for $2.3B in 1995.",
+    actualOutcome:
+      "Jack Byrne restored underwriting discipline rapidly; GEICO became Berkshire's crown-jewel consumer insurance engine, generating tens of billions in float and underwriting profits over the next 50 years.",
+    mentalModelNums: [10, 15, 18],
+    relatedCaseId: "case-geico-rescue-1976",
+    relatedLetterId: "brk-early-1976",
+    relatedVideoId: "vid-pbs-adam-smith-1985"
+  },
+  {
+    id: "sim-1998-genre",
+    num: 14,
+    year: 1998,
+    dateLabel: "June 1998 · Omaha",
+    title: "General Re: Paying $22B in Berkshire Stock",
+    pillar: "Capital Allocation",
+    setting:
+      "General Re—America's largest property-casualty reinsurer—is open to merging with Berkshire Hathaway for $22 billion, bringing $15B of fresh insurance float and global reach. Berkshire's own stock is trading at an elevated price-to-book multiple near dot-com highs, making a tax-free stock swap tempting. However, Gen Re also owns a sprawling derivatives dealing unit (General Re Securities) and its loss reserves haven't been audited line-by-line by you.",
+    facts: [
+      "Issuing $22B of Berkshire shares will dilute existing Berkshire shareholders by ~18.6%—giving away nearly one-fifth of See's, GEICO, Coca-Cola, and National Indemnity.",
+      "Gen Re holds over 23,000 complex over-the-counter derivative contracts across hundreds of counterparties.",
+      "Gen Re's underwriting culture has drifted toward market-share defense rather than National Indemnity's strict profitability hurdle.",
+      "Berkshire's stock is richly valued in 1998—making share currency look 'cheap' on paper."
+    ],
+    prompt: "How should you structure or decide on the $22 billion General Re acquisition?",
+    options: [
+      {
+        key: "A",
+        label: "Issue $22B in Berkshire shares immediately to grab $15B of float and trust Gen Re's legacy brand reputation",
+        summary: "Use high-multiple stock to double Berkshire's insurance float in one stroke.",
+        points: 15,
+        feedback: "This is what Buffett actually did—and later called issuing 272,200 Berkshire shares a 'terrible mistake' after Gen Re suffered massive hidden reserve shortfalls, 9/11 mispricing, and $400M+ in derivatives wind-down losses."
+      },
+      {
+        key: "B",
+        label: "Demand full cash/debt terms or require shutting down General Re Securities and auditing reserves before giving up 18.6% of Berkshire",
+        summary: "Never trade pieces of Berkshire's crown-jewel compounding empire for an unverified derivatives book and loose underwriting culture.",
+        points: 100,
+        feedback: "Peak Omaha inversion! Buffett later admitted his biggest error was giving away 18.6% of Berkshire's extraordinary businesses and failing to close Gen Re Securities immediately on Day 1."
+      },
+      {
+        key: "C",
+        label: "Acquire General Re and double down on General Re Securities to turn Berkshire into a Wall Street derivatives dealer",
+        summary: "Scale up derivatives trading fees alongside reinsurance float.",
+        points: 0,
+        feedback: "Directly violates Berkshire's survival rule—Buffett later warned in 2002 that opaque derivatives are 'financial weapons of mass destruction'."
+      }
+    ],
+    bestKey: "B",
+    actualDecision:
+      "Buffett issued $22B of Berkshire stock to buy General Re in 1998 without immediately winding down Gen Re Securities—then spent years cleaning up reserve deficits and shutting down the 23,218 derivative contracts at a ~$400M+ loss.",
+    actualOutcome:
+      "Under Joe Brandon and Tad Montross, Gen Re eventually became a disciplined, profitable reinsurer—but Buffett candidly noted that issuing 18.6% of Berkshire stock made the real long-term cost far higher than $22B.",
+    mentalModelNums: [1, 2, 12],
+    relatedCaseId: "case-genre",
+    relatedLetterId: "brk-letter-1998",
+    relatedVideoId: "vid-brk-agm-2002-full"
+  },
+  {
+    id: "sim-2002-petrochina",
+    num: 15,
+    year: 2002,
+    dateLabel: "2002–2003 · Omaha",
+    title: "PetroChina at 3× Earnings: Pure Annual-Report Conviction",
+    pillar: "Margin of Safety",
+    setting:
+      "Reading PetroChina's English-language annual report from your Omaha office, you discover China's largest oil & gas producer owns ~3% of global oil reserves, produces nearly as much crude as ExxonMobil, pays out 45% of net earnings in cash dividends, and carries low debt—yet its entire Hong Kong market capitalization is just $35 billion (~3× earnings), while your conservative sum-of-the-parts valuation is ~$100 billion.",
+    facts: [
+      "You have never visited PetroChina's headquarters in Beijing and never met its management team.",
+      "The company's 2002 annual report clearly discloses reserves, lifting costs, capex, and a transparent 45% dividend payout policy.",
+      "Oil is trading near ~$25–$30/barrel; even without oil rising, PetroChina yields ~15% cash dividends on purchase price.",
+      "Most U.S. institutions refuse to own Chinese state-owned enterprises due to geopolitical stigma."
+    ],
+    prompt: "The numbers scream ~$100B of value for $35B—purely from the annual report. What do you do?",
+    options: [
+      {
+        key: "A",
+        label: "Buy $488M of PetroChina H-shares (~1.3% of the company) and plan to sell purely when price approaches full intrinsic value",
+        summary: "When a $100B business sells for $35B with transparent 45% cash dividends, you don't need a Beijing field trip to spot the fat pitch.",
+        points: 100,
+        feedback: "Textbook Buffett valuation discipline! Buffett bought $488M purely from reading the annual report—and just as cleanly sold 100% of it in 2007 for $4.0B when its market cap hit ~$275B!"
+      },
+      {
+        key: "B",
+        label: "Pass because you haven't met the CEO in person and never invest outside U.S.-domiciled stocks",
+        summary: "Avoid foreign equities entirely regardless of a 65% discount to intrinsic value.",
+        points: 30,
+        feedback: "Respecting Circle of Competence is wise, yet crude oil reserves, cash dividends, and transparent financials are universal global economics."
+      },
+      {
+        key: "C",
+        label: "Buy $488M and pledge to hold it 'forever' even if oil surges and valuation reaches $275B",
+        summary: "Treat a cyclical commodity producer identically to Coca-Cola or See's Candies.",
+        points: 40,
+        feedback: "Unlike asset-light consumer franchises, capital-intensive commodity producers should be sold when market mania pushes price far above conservative intrinsic value."
+      }
+    ],
+    bestKey: "A",
+    actualDecision:
+      "Buffett invested $488M into PetroChina in 2002–2003 solely after reading its annual reports—and sold the entire stake in 2007 for ~$4.0B (~$3.5B pre-tax gain, >8× in 5 years) once valuation exceeded $275B.",
+    actualOutcome:
+      "Shortly after Buffett sold in 2007, PetroChina's market cap collapsed by over 70% during the 2008 crash—making it one of Buffett's cleanest buy-cheap, sell-fair textbook trades.",
+    mentalModelNums: [15, 16, 18],
+    relatedCaseId: "case-petrochina-2002",
+    relatedLetterId: "brk-letter-2007",
+    relatedVideoId: "vid-charlie-rose-2007-petrochina"
+  },
+  {
+    id: "sim-2020-covid-airlines",
+    num: 16,
+    year: 2020,
+    dateLabel: "April 2020 · Omaha (Lockdown)",
+    title: "COVID-19 Panic & The $6B Airlines Exit",
+    pillar: "Crisis Temperament",
+    setting:
+      "Global air travel has collapsed by 95% overnight as COVID-19 locks down the planet. Berkshire owns ~10% each of the four major U.S. airlines (Delta, American, United, Southwest — ~$7B–$8B cost) alongside $137B in cash and massive insurance & railroad liabilities. Airlines are burning billions monthly and taking massive government loans & equity dilution just to survive.",
+    facts: [
+      "The world has changed structurally for airlines: heavy fixed lease/fleet debt, multibillion-dollar bailout dilution, and multi-year uncertainty over business travel demand.",
+      "Unlike 2008, the Federal Reserve acted instantaneously in March 2020—eliminating distressed bespoke rescue deals for Berkshire's $137B cash pile.",
+      "Berkshire's own subsidiaries (Precision Castparts, NetJets, GEICO, BNSF) face an unprecedented real-world economic freeze requiring fortress balance-sheet protection.",
+      "Selling the airlines now locks in a ~$1.5B–$2B realized loss and guarantees Wall Street ridicule for 'selling at the bottom'."
+    ],
+    prompt: "Airlines are down ~50% and the market is terrified. What is your decision?",
+    options: [
+      {
+        key: "A",
+        label: "Double down on all four airlines immediately because 'be greedy when others are fearful'",
+        summary: "Buy more equity in leveraged airlines while passenger traffic is down 95% and dilution is looming.",
+        points: 15,
+        feedback: "Slogans never override changed economic facts: airlines took on massive survival debt and share dilution that impaired long-term per-share earnings power for years."
+      },
+      {
+        key: "B",
+        label: "Admit the thesis broke, exit 100% of all four airlines cleanly, and keep Berkshire's $137B fortress intact for asymmetric pitches like Japan & buybacks",
+        summary: "Destroy your own best-loved thesis when downside risk turns existential—never let sunk-cost pride trap capital.",
+        points: 100,
+        feedback: "Pure Munger & Buffett intellectual honesty! Buffett openly told shareholders at the May 2020 AGM: 'I made a mistake... the world has changed for the airlines,' exited cleanly, then deployed tens of billions into Berkshire buybacks and Japan's trading houses."
+      },
+      {
+        key: "C",
+        label: "Hold all four airlines untouched purely so you don't have to publicly admit an investing mistake at the AGM",
+        summary: "Avoid embarrassment and hope passenger demand returns before debt swallows equity value.",
+        points: 10,
+        feedback: "Inconsistency-avoidance (#5) and ego pride are deadly in capital allocation: cutting a broken thesis early frees both mental bandwidth and capital."
+      }
+    ],
+    bestKey: "B",
+    actualDecision:
+      "In April 2020, Buffett sold 100% of Berkshire's stakes in Delta, American, United, and Southwest, took personal responsibility at the virtual 2020 AGM, and redirected capital into $24.7B of Berkshire buybacks and Japan's five trading houses.",
+    actualOutcome:
+      "Most U.S. airline stocks lagged the S&P 500 dramatically over the next five years under heavy bailout debt—while Berkshire's 2020–2021 buybacks and Japanese trading houses created tens of billions in permanent shareholder wealth.",
+    mentalModelNums: [5, 11, 17],
+    relatedCaseId: "case-airlines-paramount-2020",
+    relatedLetterId: "brk-letter-2020",
+    relatedVideoId: "vid-brk-agm-2020-full"
   }
 ];

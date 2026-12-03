@@ -105,5 +105,60 @@ window.ARCHIVE_MARATHONS = [
       "vid-cnbc-buffett-dimon-2018",
       "vid-cbs-sunday-morning-2025"
     ]
+  },
+  {
+    id: "munger-daily-journal",
+    badge: "BOX SET 07",
+    title: "Charlie Munger Solo: Daily Journal & Fireside Era",
+    subtitle: "Every annual Daily Journal Q&A (2015–2023) plus Redlands 2020 & Todd Combs (2022).",
+    videoIds: [
+      "vid-djco-2015-munger",
+      "vid-djco-2016-munger",
+      "vid-djco-2017-munger",
+      "vid-djco-2018-munger",
+      "vid-djco-2019-munger",
+      "vid-munger-redlands-2020",
+      "vid-djco-2020-cnbc",
+      "vid-djco-2021-munger",
+      "vid-djco-2022-munger",
+      "vid-munger-todd-combs-2022",
+      "vid-djco-2023-munger"
+    ]
+  },
+  {
+    id: "campus-masterclasses",
+    badge: "BOX SET 08",
+    title: "Campus Masterclasses: Teaching Students (1992–2020)",
+    subtitle: "Omaha Press Club, UNC, Florida, UW, Georgia, UNL, Columbia, Georgetown & Redlands.",
+    videoIds: [
+      "vid-omaha-press-club-1992",
+      "vid-unc-mba-1996",
+      "vid-uf-1998-lecture",
+      "vid-uw-gates-1998",
+      "vid-uga-terry-2001",
+      "vid-buffett-gates-back-to-school",
+      "vid-buffett-gates-columbia-2009-full",
+      "vid-georgetown-2013",
+      "vid-columbia-2017-gates",
+      "vid-unl-gobiggrad-2020"
+    ]
+  },
+  {
+    id: "four-decades-tv",
+    badge: "BOX SET 09",
+    title: "Four Decades on PBS, Charlie Rose & CNBC (1985–2026)",
+    subtitle: "Follow Warren Buffett's voice across 41 years of American markets—from 1985 PBS to 2026 Omaha.",
+    videoIds: [
+      "vid-pbs-adam-smith-1985",
+      "vid-nbc-today-1991",
+      "vid-charlie-rose-2007-petrochina",
+      "vid-buffett-charlie-rose-2008",
+      "vid-charlie-rose-sep-2011",
+      "vid-charlie-rose-oct-2013",
+      "vid-cnbc-tax-pilot-2017",
+      "vid-cnbc-gatehouse-2019",
+      "vid-buffett-squawk-omaha-2026",
+      "vid-charlie-rose-tribute-2026"
+    ]
   }
 ];

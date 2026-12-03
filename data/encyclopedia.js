@@ -508,6 +508,256 @@ window.ARCHIVE_MAXIMS = [
     context: "When partners keep their word without armies of lawyers and bureaucracy, friction collapses and institutions endure for generations.",
     sourceName: "Talk Ten (Stripe Press)",
     sourceUrl: "https://www.stripe.press/poor-charlies-almanack/talk-ten"
+  },
+  {
+    id: "max-51",
+    quote: "Only when the tide goes out do you discover who's been swimming naked.",
+    author: "Warren Buffett",
+    year: 2001,
+    theme: "Risk & Solvency",
+    context: "Bull markets and benign credit cycles mask excessive leverage and sloppy underwriting until a sudden shock exposes fragile balance sheets.",
+    sourceName: "2001 Berkshire Letter",
+    sourceUrl: "https://www.berkshirehathaway.com/letters/2001pdf.pdf"
+  },
+  {
+    id: "max-52",
+    quote: "The big money is not in the buying and the selling, but in the waiting.",
+    author: "Charlie Munger",
+    year: 2000,
+    theme: "Compounding",
+    context: "Once you own a genuinely wonderful business, sitting quietly lets tax-deferred compounding work without frictional costs or reinvestment risk.",
+    sourceName: "2000 Wesco Annual Meeting",
+    sourceUrl: "https://worldlypartners.com/wp-content/uploads/2024/01/2000-wesco-annual-meeting-notes-of-charlie-mungers-remarks-whitney-tilson.pdf"
+  },
+  {
+    id: "max-53",
+    quote: "You don't have to swing at everything—you can wait for your pitch.",
+    author: "Warren Buffett",
+    year: 1997,
+    theme: "Temperament",
+    context: "Borrowing from Ted Williams' 77-cell strike zone: investing has no called strikes, so extreme selectivity is an everyday investor's greatest structural advantage.",
+    sourceName: "1997 Berkshire Letter",
+    sourceUrl: "https://www.berkshirehathaway.com/letters/1997.html"
+  },
+  {
+    id: "max-54",
+    quote: "All I want to know is where I'm going to die, so I'll never go there.",
+    author: "Charlie Munger",
+    year: 1994,
+    theme: "Mental Models",
+    context: "Munger's signature illustration of inversion: avoiding catastrophic errors (leverage, hubris, dishonesty) delivers better lifetime outcomes than chasing brilliance.",
+    sourceName: "Talk Two (Stripe Press)",
+    sourceUrl: "https://www.stripe.press/poor-charlies-almanack/talk-two"
+  },
+  {
+    id: "max-55",
+    quote: "When a management with a reputation for brilliance tackles a business with a reputation for bad economics, it is the reputation of the business that remains intact.",
+    author: "Warren Buffett",
+    year: 1985,
+    theme: "Economic Moats",
+    context: "Hard-won lesson from 20 years trying to revive Berkshire's original New England textile mills: industry structure dominates managerial heroics.",
+    sourceName: "1985 Berkshire Letter",
+    sourceUrl: "https://www.berkshirehathaway.com/letters/1985.html"
+  },
+  {
+    id: "max-56",
+    quote: "Spend each day trying to be a little wiser than you were when you woke up.",
+    author: "Charlie Munger",
+    year: 2007,
+    theme: "Character & Ethics",
+    context: "Compounding applies to knowledge even more powerfully than to money—lifelong reading turns ordinary starting talent into extraordinary judgment.",
+    sourceName: "Talk Ten (Stripe Press)",
+    sourceUrl: "https://www.stripe.press/poor-charlies-almanack/talk-ten"
+  },
+  {
+    id: "max-57",
+    quote: "Wide diversification is only required when investors do not understand what they are doing.",
+    author: "Warren Buffett",
+    year: 1993,
+    theme: "Capital Allocation",
+    context: "For know-nothing investors, a low-cost S&P 500 index is ideal; for knowledgeable business analysts, concentrating in 5–10 wonderful firms reduces true economic risk.",
+    sourceName: "1993 Berkshire Letter",
+    sourceUrl: "https://www.berkshirehathaway.com/letters/1993.html"
+  },
+  {
+    id: "max-58",
+    quote: "Acknowledging what you don't know is the dawning of wisdom.",
+    author: "Charlie Munger",
+    year: 1996,
+    theme: "Circle of Competence",
+    context: "Knowing the exact perimeter of your competence keeps you out of crowded arenas where specialists hold decisive informational edges.",
+    sourceName: "Talk Three (Stripe Press)",
+    sourceUrl: "https://www.stripe.press/poor-charlies-almanack/talk-three"
+  },
+  {
+    id: "max-59",
+    quote: "Risk comes from not knowing what you're doing.",
+    author: "Warren Buffett",
+    year: 1994,
+    theme: "Risk & Solvency",
+    context: "Refutes academic beta/volatility formulas: real risk is the probability of permanent capital loss caused by ignorance of business economics or balance-sheet fragility.",
+    sourceName: "1994 Berkshire AGM",
+    sourceUrl: "https://buffett.cnbc.com/1994-berkshire-hathaway-annual-meeting/"
+  },
+  {
+    id: "max-60",
+    quote: "It is remarkable how much long-term advantage people like us have gotten by trying to be consistently not stupid, instead of trying to be very intelligent.",
+    author: "Charlie Munger",
+    year: 1995,
+    theme: "Mental Models",
+    context: "Removing systematic blunders, cognitive traps, and ego-driven overreach beats trying to out-forecast Wall Street every quarter.",
+    sourceName: "Talk Eleven (Stripe Press)",
+    sourceUrl: "https://www.stripe.press/poor-charlies-almanack/talk-eleven"
+  },
+  {
+    id: "max-61",
+    quote: "The most important quality for an investor is temperament, not intellect.",
+    author: "Warren Buffett",
+    year: 1999,
+    theme: "Temperament",
+    context: "Once IQ clears a sensible threshold, emotional independence—neither thrilled with the crowd nor terrified against it—explains nearly all excess return.",
+    sourceName: "1999 Berkshire AGM",
+    sourceUrl: "https://buffett.cnbc.com/1999-berkshire-hathaway-annual-meeting/"
+  },
+  {
+    id: "max-62",
+    quote: "Envy is a really stupid sin because it's the only one you could never possibly have any fun at.",
+    author: "Charlie Munger",
+    year: 2003,
+    theme: "Psychology",
+    context: "Watching neighbors get rich faster in speculative bubbles drives more destructive financial decisions than greed itself.",
+    sourceName: "2003 Berkshire AGM",
+    sourceUrl: "https://buffett.cnbc.com/2003-berkshire-hathaway-annual-meeting/"
+  },
+  {
+    id: "max-63",
+    quote: "If a business does well, the stock eventually follows.",
+    author: "Warren Buffett",
+    year: 1987,
+    theme: "Compounding",
+    context: "Paraphrasing Ben Graham's voting machine vs. weighing machine: over 10+ years, stock prices track intrinsic per-share business progress almost identically.",
+    sourceName: "1987 Berkshire Letter",
+    sourceUrl: "https://www.berkshirehathaway.com/letters/1987.html"
+  },
+  {
+    id: "max-64",
+    quote: "The best thing a human being can do is to help another human being know more.",
+    author: "Charlie Munger",
+    year: 2007,
+    theme: "Character & Ethics",
+    context: "Explains why both Buffett and Munger spent six decades openly teaching shareholders, students, and everyday readers without ever charging a dime.",
+    sourceName: "Talk Ten (Stripe Press)",
+    sourceUrl: "https://www.stripe.press/poor-charlies-almanack/talk-ten"
+  },
+  {
+    id: "max-65",
+    quote: "Wall Street is the only place that people ride to in a Rolls-Royce to get advice from those who take the subway.",
+    author: "Warren Buffett",
+    year: 1982,
+    theme: "Temperament",
+    context: "Skeptical humor aimed at institutional brokerage incentives—where transaction commissions reward hyperactivity rather than patient ownership.",
+    sourceName: "1982 Berkshire Letter",
+    sourceUrl: "https://www.berkshirehathaway.com/letters/1982.html"
+  },
+  {
+    id: "max-66",
+    quote: "Take a simple idea and take it seriously.",
+    author: "Charlie Munger",
+    year: 1994,
+    theme: "Mental Models",
+    context: "Great investing rarely relies on arcane mathematics; it relies on executing elementary truths (margin of safety, moats, patience) with uncommon consistency.",
+    sourceName: "Talk Two (Stripe Press)",
+    sourceUrl: "https://www.stripe.press/poor-charlies-almanack/talk-two"
+  },
+  {
+    id: "max-67",
+    quote: "We enjoy the process far more than the proceeds.",
+    author: "Warren Buffett",
+    year: 1998,
+    theme: "Character & Ethics",
+    context: "True mastery emerges when analyzing businesses and partnering with people you admire is an intrinsic joy rather than a chore endured for status.",
+    sourceName: "1998 UF MBA Lecture",
+    sourceUrl: "https://www.youtube.com/watch?v=7Z6x-Ov1smU"
+  },
+  {
+    id: "max-68",
+    quote: "Mimicking the herd invites regression to the mean.",
+    author: "Charlie Munger",
+    year: 1998,
+    theme: "Temperament",
+    context: "Outperforming the market mathematically requires owning something different from the consensus portfolio—and enduring temporary periods of looking foolish.",
+    sourceName: "Talk Six (Stripe Press)",
+    sourceUrl: "https://www.stripe.press/poor-charlies-almanack/talk-six"
+  },
+  {
+    id: "max-69",
+    quote: "Never risk what you have and need for what you don't have and don't need.",
+    author: "Warren Buffett",
+    year: 2017,
+    theme: "Risk & Solvency",
+    context: "Buffett's iron warning against margin debt and tail-risk leverage—illustrated by Long-Term Capital Management and Rick Guerin's 1973–1974 margin calls.",
+    sourceName: "2017 Berkshire Letter",
+    sourceUrl: "https://www.berkshirehathaway.com/letters/2017ltr.pdf"
+  },
+  {
+    id: "max-70",
+    quote: "The first rule of compounding: Never interrupt it unnecessarily.",
+    author: "Charlie Munger",
+    year: 2005,
+    theme: "Compounding",
+    context: "Frequent market timing, taxable churn, and needless strategy switches sabotage exponential returns far more than short-term market drawdowns.",
+    sourceName: "Poor Charlie's Almanack (Stripe Press)",
+    sourceUrl: "https://www.stripe.press/poor-charlies-almanack"
+  },
+  {
+    id: "max-71",
+    quote: "Accounting is the language of business—you have to be as comfortable with it as you are with your own native language.",
+    author: "Warren Buffett",
+    year: 2002,
+    theme: "Capital Allocation",
+    context: "Reading footnotes, cash flow statements, and reserve tables directly lets you spot aggressive revenue recognition and hidden liabilities before the crowd.",
+    sourceName: "2002 NYT Essay",
+    sourceUrl: "https://www.nytimes.com/2002/07/24/opinion/who-really-cooks-the-books.html"
+  },
+  {
+    id: "max-72",
+    quote: "I never allow myself to have an opinion on anything that I don't know the other side's argument better than they do.",
+    author: "Charlie Munger",
+    year: 2007,
+    theme: "Psychology",
+    context: "Munger's 'iron prescription' for earning the right to hold conviction—eliminating ideological blind spots before committing real capital.",
+    sourceName: "Talk Ten (Stripe Press)",
+    sourceUrl: "https://www.stripe.press/poor-charlies-almanack/talk-ten"
+  },
+  {
+    id: "max-73",
+    quote: "In looking for people to hire, look for three qualities: integrity, intelligence, and energy. And if they don't have the first, the other two will kill you.",
+    author: "Warren Buffett",
+    year: 1998,
+    theme: "Character & Ethics",
+    context: "A brilliant, energetic executive lacking integrity is far more dangerous to an institution than a lazy or average one.",
+    sourceName: "1998 UF MBA Lecture",
+    sourceUrl: "https://www.youtube.com/watch?v=7Z6x-Ov1smU"
+  },
+  {
+    id: "max-74",
+    quote: "Opportunity comes to the prepared mind—and when it rains gold, put out the bucket, not the thimble.",
+    author: "Warren Buffett",
+    year: 2009,
+    theme: "Capital Allocation",
+    context: "From Buffett's 2009 letter reflecting on 2008: preparation plus liquid reserves let Berkshire swing decisively during historic market dislocations.",
+    sourceName: "2009 Berkshire Letter",
+    sourceUrl: "https://www.berkshirehathaway.com/letters/2009ltr.pdf"
+  },
+  {
+    id: "max-75",
+    quote: "To get what you want, you have to deserve what you want. The world is not yet a crazy enough place to reward a whole bunch of undeserving people.",
+    author: "Charlie Munger",
+    year: 2007,
+    theme: "Character & Ethics",
+    context: "Munger's foundational life rule for building partnerships, marriages, and businesses: reliability and fairness compound into lifelong trust.",
+    sourceName: "Talk Ten (Stripe Press)",
+    sourceUrl: "https://www.stripe.press/poor-charlies-almanack/talk-ten"
   }
 ];
 
@@ -907,6 +1157,182 @@ window.ARCHIVE_GLOSSARY = [
     example: "Shared with University of Florida MBA students in 1998 and honored in Carol Loomis's anthology 'Tap Dancing to Work'.",
     sourceLabel: "1998 UF MBA Lecture",
     sourceUrl: "https://www.youtube.com/watch?v=7Z6x-Ov1smU"
+  },
+  {
+    id: "gl-tax-deferred-loan",
+    term: "Tax-Deferred Compounding (Interest-Free Loan)",
+    coinedBy: "Warren Buffett",
+    year: 1989,
+    category: "Compounding",
+    definition: "Unrealized capital gains inside a long-term compounding stock create a de facto interest-free loan from the Treasury: because you do not pay capital gains tax until selling, the deferred tax liability keeps compounding for your benefit for decades.",
+    example: "Demonstrated in Buffett's 1989 letter math contrasting a 30-year buy-and-hold stock against an annually taxed portfolio.",
+    sourceLabel: "1989 Berkshire Letter",
+    sourceUrl: "https://www.berkshirehathaway.com/letters/1989.html"
+  },
+  {
+    id: "gl-ebitda-illusion",
+    term: "The EBITDA Illusion ('Tooth Fairy CapEx')",
+    coinedBy: "Warren Buffett & Charlie Munger",
+    year: 2002,
+    category: "Accounting & Finance",
+    definition: "EBITDA strips out depreciation and amortization—pretending the 'tooth fairy pays for capital expenditures.' Munger bluntly advised substituting 'bullshit earnings' whenever promoters pitch EBITDA in capital-intensive industries.",
+    example: "Dissected in Buffett's 2000 & 2002 letters and Munger's 2002 essay 'Optimism Has No Place in Accounting'.",
+    sourceLabel: "2002 Berkshire Letter",
+    sourceUrl: "https://www.berkshirehathaway.com/letters/2002pdf.pdf"
+  },
+  {
+    id: "gl-pricing-power",
+    term: "Unleveraged Pricing Power",
+    coinedBy: "Warren Buffett",
+    year: 2011,
+    category: "Business Quality",
+    definition: "Buffett's single most important indicator when evaluating a business: 'If you've got the power to raise prices without losing business to a competitor, you've got a very good business. If you have to have a prayer session before raising the price by 10%, you've got a terrible business.'",
+    example: "See's Candies raising box prices steadily for 50+ years while requiring minimal incremental capital.",
+    sourceLabel: "2010 FCIC Testimony",
+    sourceUrl: "https://www.youtube.com/watch?v=xr2xPBwRwJ8"
+  },
+  {
+    id: "gl-opportunity-cost",
+    term: "Opportunity Cost (Your Best Alternative)",
+    coinedBy: "Charlie Munger",
+    year: 1994,
+    category: "Capital Allocation",
+    definition: "Every new investment must beat your next-best available opportunity—not an abstract risk-free hurdle. Munger compared capital allocation to marriage: you pick the best option genuinely available to you, not a theoretical ideal.",
+    example: "Central filter in Munger's 1994 USC lecture and Berkshire's comparison of buybacks vs. acquisitions vs. T-bills.",
+    sourceLabel: "Talk Two (Stripe Press)",
+    sourceUrl: "https://www.stripe.press/poor-charlies-almanack/talk-two"
+  },
+  {
+    id: "gl-second-order",
+    term: "Second-Order Thinking ('And Then What?')",
+    coinedBy: "Charlie Munger & Howard Marks",
+    year: 1996,
+    category: "Psychology & Models",
+    definition: "Looking past the obvious first-level consequence of an economic or policy action to ask 'And then what?'—recognizing how competitors, customers, and incentives adapt after the initial move.",
+    example: "Explained in Buffett's 1985 textile analysis: when every mill installs faster looms, all productivity savings flow to customers rather than owners.",
+    sourceLabel: "1985 Berkshire Letter",
+    sourceUrl: "https://www.berkshirehathaway.com/letters/1985.html"
+  },
+  {
+    id: "gl-permanent-loss-vs-beta",
+    term: "Permanent Capital Loss vs. Volatility (Beta)",
+    coinedBy: "Warren Buffett",
+    year: 1993,
+    category: "Valuation",
+    definition: "Academic finance defines risk as price volatility (beta). Buffett rejects beta outright—insisting true risk is the probability of permanent purchasing-power loss over an investor's actual holding horizon.",
+    example: "When The Washington Post fell 50% in 1973–1974, its 'beta' rose—yet buying it at 20¢ on the dollar became dramatically LESS risky.",
+    sourceLabel: "1993 Berkshire Letter",
+    sourceUrl: "https://www.berkshirehathaway.com/letters/1993.html"
+  },
+  {
+    id: "gl-capital-light",
+    term: "Capital-Light Compounder",
+    coinedBy: "Warren Buffett",
+    year: 2007,
+    category: "Business Quality",
+    definition: "A franchise whose sales and earnings grow rapidly without requiring heavy reinvestment in inventory, plants, or receivables—leaving almost all incremental earnings free to distribute or redeploy elsewhere.",
+    example: "See's Candies grew pre-tax profits from $5M (1972) to $82M+ (2007) while requiring only ~$32M of incremental capital across 35 years.",
+    sourceLabel: "2007 Berkshire Letter",
+    sourceUrl: "https://www.berkshirehathaway.com/letters/2007ltr.pdf"
+  },
+  {
+    id: "gl-kelly-sizing",
+    term: "Asymmetric Bet Sizing (When Odds Are Overwhelming)",
+    coinedBy: "Charlie Munger & Warren Buffett",
+    year: 1994,
+    category: "Capital Allocation",
+    definition: "Inspired by Ed Thorp and the Kelly Criterion: rare, deeply understood mispricings with wide margins of safety deserve heavy, decisive allocation—not timid 1% token positions.",
+    example: "Buffett placing 40% of Buffett Partnership Ltd. into American Express (1963) and Berkshire building Apple into 40%+ of its equity portfolio.",
+    sourceLabel: "Talk Two (Stripe Press)",
+    sourceUrl: "https://www.stripe.press/poor-charlies-almanack/talk-two"
+  },
+  {
+    id: "gl-temperament-iq",
+    term: "Temperament Over IQ",
+    coinedBy: "Warren Buffett",
+    year: 1999,
+    category: "Psychology & Models",
+    definition: "Investing is not a game where the person with a 160 IQ automatically beats the person with a 130 IQ: once ordinary intelligence is met, emotional stability, patience, and immunity to crowd contagion decide everything.",
+    example: "Highlighted repeatedly after Long-Term Capital Management (1998)—where Nobel laureates blew up due to leverage and hubris.",
+    sourceLabel: "1998 UF MBA Lecture",
+    sourceUrl: "https://www.youtube.com/watch?v=7Z6x-Ov1smU"
+  },
+  {
+    id: "gl-owner-oriented",
+    term: "Owner-Oriented Management",
+    coinedBy: "Warren Buffett",
+    year: 1996,
+    category: "Character & Ethics",
+    definition: "Managers who treat shareholders as true business partners—reporting bad news candidly, refusing earnings smoothing, eating their own cooking with substantial personal stock ownership, and allocating capital rationally.",
+    example: "Codified in Principle #1 of Berkshire Hathaway's 'An Owner's Manual' (1996).",
+    sourceLabel: "An Owner's Manual (1996)",
+    sourceUrl: "https://www.berkshirehathaway.com/ownman.pdf"
+  },
+  {
+    id: "gl-dividend-fallacy",
+    term: "The Dividend vs. Homemade-Dividend Rule",
+    coinedBy: "Warren Buffett",
+    year: 2012,
+    category: "Capital Allocation",
+    definition: "When a company earns high returns on retained capital or trades above book value, retaining earnings (or buying back cheap stock) creates more shareholder wealth than paying taxable dividends; owners needing cash can simply sell 2%–3% of shares annually.",
+    example: "Illustrated mathematically in the celebrated 'Dividends' section of Buffett's 2012 Berkshire Letter.",
+    sourceLabel: "2012 Berkshire Letter",
+    sourceUrl: "https://www.berkshirehathaway.com/letters/2012ltr.pdf"
+  },
+  {
+    id: "gl-intrinsic-vs-price",
+    term: "Voting Machine vs. Weighing Machine",
+    coinedBy: "Benjamin Graham (cited by Buffett)",
+    year: 1987,
+    category: "Valuation",
+    definition: "In the short run, the stock market is a popularity voting machine driven by headlines, flows, and emotion; in the long run, it is a precision weighing machine measuring cumulative Owner Earnings per share.",
+    example: "Buffett's foundational contrast explaining why short-term price drops are gifts for net buyers of wonderful businesses.",
+    sourceLabel: "1987 Berkshire Letter",
+    sourceUrl: "https://www.berkshirehathaway.com/letters/1987.html"
+  },
+  {
+    id: "gl-institutional-risk",
+    term: "Career Risk vs. Investment Risk",
+    coinedBy: "John Maynard Keynes & Warren Buffett",
+    year: 1984,
+    category: "Psychology & Models",
+    definition: "Institutional fund managers face asymmetric career incentives: 'Worldly wisdom teaches that it is better for reputation to fail conventionally than to succeed unconventionally'—creating systemic mispricings for independent owners.",
+    example: "Explained in Buffett's 1975 Washington Post Pension Memo and 1984 'Superinvestors' address.",
+    sourceLabel: "1975 WaPo Pension Memo",
+    sourceUrl: "https://12mv2.com/wp-content/uploads/2023/05/web_v31.pdf#page=4379"
+  },
+  {
+    id: "gl-float-leverage",
+    term: "Non-Recourse Float Leverage",
+    coinedBy: "Warren Buffett",
+    year: 2013,
+    category: "Capital Allocation",
+    definition: "Unlike margin debt—which carries maturity dates, floating interest, and lethal margin calls—disciplined insurance float cannot be called during a market crash and costs zero or negative interest when underwriting is profitable.",
+    example: "AQR's landmark academic study ('Buffett's Alpha') proved Berkshire's low-cost float leverage paired with safe, quality equities powered decades of alpha.",
+    sourceLabel: "2013 Berkshire Letter",
+    sourceUrl: "https://www.berkshirehathaway.com/letters/2013ltr.pdf"
+  },
+  {
+    id: "gl-iron-prescription",
+    term: "Munger's 'Iron Prescription' (Earning an Opinion)",
+    coinedBy: "Charlie Munger",
+    year: 2007,
+    category: "Psychology & Models",
+    definition: "Charlie Munger's strict intellectual rule: never allow yourself to hold a strong conviction on any subject until you can articulate the opposing side's argument more clearly and persuasively than its best advocate.",
+    example: "Presented in Munger's 2007 USC Gould School of Law Commencement Address as an antidote to ideological tunnel vision.",
+    sourceLabel: "Talk Ten (Stripe Press)",
+    sourceUrl: "https://www.stripe.press/poor-charlies-almanack/talk-ten"
+  },
+  {
+    id: "gl-cigar-butt-vs-compounder",
+    term: "Cigar Butt vs. Wonderful Compounder",
+    coinedBy: "Warren Buffett & Charlie Munger",
+    year: 1989,
+    category: "Business Quality",
+    definition: "A 'cigar butt' offers one last free puff from statistical cheapness (below net-current-asset value) but erodes if held; a 'wonderful compounder' earns high ROIC inside an expanding moat so time works relentlessly in the owner's favor.",
+    example: "Buffett's evolution from Dempster Mill (1961) and Berkshire Textiles (1965) to See's Candies (1972), Coca-Cola (1988), and Apple (2016).",
+    sourceLabel: "1989 Berkshire Letter",
+    sourceUrl: "https://www.berkshirehathaway.com/letters/1989.html"
   }
 ];
 

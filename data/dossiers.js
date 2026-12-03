@@ -1,6 +1,6 @@
 /**
  * The Buffett & Munger Archive — Cross-Archive Thematic Research Dossiers
- * 10 Enduring Omaha Themes synthesizing 50 verified primary letters, essays, speeches,
+ * 12 Enduring Omaha Themes synthesizing 60 verified primary letters, essays, speeches,
  * transcripts, and official YouTube broadcasts across 1951–2026.
  * Every itemId references an exact verified entry in data/catalog.js.
  * Strictly non-commercial educational index.
@@ -334,6 +334,72 @@ window.ARCHIVE_DOSSIERS = [
       {
         itemId: "letter-buffett-tribute-2026",
         angle: "Berkshire Hathaway's official December 1, 2026 tribute honoring Warren Buffett's unmatched American legacy."
+      }
+    ]
+  },
+  {
+    id: "dossier-international",
+    code: "DOSSIER 11",
+    category: "Global Value",
+    title: "International Value & Global Compounding (ISCAR, PetroChina, BYD & Japan)",
+    span: "2002–2025",
+    landmarkYears: [2002, 2006, 2008, 2020, 2023],
+    corePrinciple:
+      "Great business economics transcend borders whenever accounting is trustworthy, governance is honest, and valuation offers an overwhelming margin of safety—whether in Israel's ISCAR, China's BYD & PetroChina, or Japan's five trading houses.",
+    keyRule: "Match-fund foreign equity purchases in local fixed-rate currency where possible (as with Berkshire's Yen bonds) so you bet purely on business compounding rather than exchange-rate guesses.",
+    readings: [
+      {
+        itemId: "vid-charlie-rose-2007-petrochina",
+        angle: "Buffett explains why Berkshire bought $488M of PetroChina from reading one annual report and exited for $4B."
+      },
+      {
+        itemId: "brk-letter-2006",
+        angle: "Welcoming Israel's ISCAR Metalworking—Berkshire's first major international wholly-owned operating acquisition."
+      },
+      {
+        itemId: "vid-munger-lilu-2018-pt1",
+        angle: "Charlie Munger and protégé Li Lu discuss BYD, Chinese industrial compounding, and global circle of competence."
+      },
+      {
+        itemId: "vid-cnbc-tokyo-japan-2023",
+        angle: "Inside Buffett and Greg Abel's 2023 Tokyo visit expanding Berkshire's stakes in Japan's five sogo shosha."
+      },
+      {
+        itemId: "brk-letter-2024",
+        angle: "Reaffirming Berkshire's permanent, Yen-funded partnership with Itochu, Marubeni, Mitsubishi, Mitsui, and Sumitomo."
+      }
+    ]
+  },
+  {
+    id: "dossier-valuation",
+    code: "DOSSIER 12",
+    category: "Valuation Craft",
+    title: "Intrinsic Value, Quality & The Shift from Cigar Butts to Compounding Machines",
+    span: "1951–2022",
+    landmarkYears: [1951, 1965, 1972, 1989, 1992],
+    corePrinciple:
+      "Intrinsic value is the discounted present value of all cash a business will generate between now and judgment day—making growth and value 'joined at the hip' and elevating high-ROIC compounders far above statistical cigar butts.",
+    keyRule: "Be approximately right rather than precisely wrong: insist on a durable moat, honest capital allocation, and an obvious margin of safety without needing a 50-tab spreadsheet.",
+    readings: [
+      {
+        itemId: "art-geico-1951",
+        angle: "Age-21 Warren Buffett's first published stock pitch—spotting GEICO's structural low-cost moat decades early."
+      },
+      {
+        itemId: "letter-sees-candies-1972",
+        angle: "The $25M acquisition that converted Buffett from pure Ben Graham cigar butts to paying up for wonderful brands."
+      },
+      {
+        itemId: "brk-letter-1989",
+        angle: "'Mistakes of the First Twenty-Five Years'—why time is the friend of the wonderful business and enemy of the mediocre."
+      },
+      {
+        itemId: "brk-letter-1992",
+        angle: "Dismantles the false 'value vs. growth' divide by grounding intrinsic value in John Burr Williams' cash-flow formula."
+      },
+      {
+        itemId: "vid-munger-redlands-2020",
+        angle: "Charlie Munger recounts being 'barely smart enough' to buy See's Candies and why quality beats cheap mediocrity."
       }
     ]
   }

@@ -3366,7 +3366,7 @@
             ? `Highlighting ${matchingDossiers.length} thematic ${
                 matchingDossiers.length === 1 ? "dossier" : "dossiers"
               } featuring landmark ${state.selectedYear} works.`
-            : `Showing all 10 thematic dossiers (no landmark dossier reading dated strictly ${state.selectedYear}).`;
+            : `Showing all ${DOSSIERS.length} thematic dossiers (no landmark dossier reading dated strictly ${state.selectedYear}).`;
       } else {
         els.dossiersYearNote.textContent =
           "Synthesizing seven decades of letters, speeches, essays, and official broadcasts by enduring principle.";
@@ -7094,9 +7094,9 @@
       idx.push({
         id: "sim:hub",
         scope: "case",
-        badge: "SIMULATOR · 12 DECISIONS",
+        badge: `SIMULATOR · ${SIMULATOR.length} DECISIONS`,
         title: "Sit in Buffett's Chair — Historical Capital Allocation Simulator",
-        subtitle: "1963–2020 zero-hindsight decisions · AmEx, See's, Coke, Salomon, Dexter, Goldman, Apple & Japan",
+        subtitle: "1963–2020 zero-hindsight decisions · AmEx, GEICO, See's, Coke, Gen Re, PetroChina, Goldman, Apple & Japan",
         keywords: "simulator sit in buffett chair capital allocation quiz decisions temperament scorecard",
         featured: true,
         action: () => {

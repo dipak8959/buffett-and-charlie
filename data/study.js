@@ -376,6 +376,98 @@ window.ARCHIVE_STUDY_PATHS = [
         takeaway: "Close the curriculum with the timeless discipline that defines Omaha: never swing until the fat pitch arrives."
       }
     ]
+  },
+  {
+    id: "mistakes-omissions",
+    code: "TRACK 09",
+    title: "Learning from Mistakes: Errors of Commission & Omission",
+    level: "Inversion & Humility",
+    estimatedTime: "7 Sessions",
+    summary:
+      "Study Buffett and Munger's brutal self-audits—from textile mills and Dexter Shoe to General Re, IBM, airlines, and $100B+ thumb-sucking omissions.",
+    steps: [
+      {
+        itemId: "brk-letter-1985",
+        label: "Step 1 · 1985 Letter: Closing Berkshire's Original Textile Mills",
+        takeaway: "When brilliant management tackles a business with structurally bad economics, the reputation of the business stays intact."
+      },
+      {
+        itemId: "brk-letter-1989",
+        label: "Step 2 · 1989 Letter: 'Mistakes of the First Twenty-Five Years'",
+        takeaway: "Audit Buffett's candid list of early blunders—and how Charlie Munger cured him of cigar-butt traps."
+      },
+      {
+        itemId: "brk-letter-1993",
+        label: "Step 3 · 1993 Letter: Dexter Shoe & The Hidden Cost of Issuing Stock",
+        takeaway: "Never trade shares of a compounding fortress to acquire a fragile business vulnerable to foreign low-cost rivals."
+      },
+      {
+        itemId: "brk-letter-2003",
+        label: "Step 4 · 2003 Letter: Thumb-Sucking & Errors of Omission",
+        takeaway: "Learn why hesitation on understood bargains (Walmart, Fannie Mae, Costco) never hits GAAP income yet costs billions."
+      },
+      {
+        itemId: "vid-buffett-dumbest-stock",
+        label: "Step 5 · Watch CNBC (2010): Buffett on 'The Dumbest Stock I Ever Bought'",
+        takeaway: "Hear Buffett recount how ego-driven anger over a 1/8-point tender price trapped capital in Berkshire textiles for 20 years."
+      },
+      {
+        itemId: "brk-letter-2020",
+        label: "Step 6 · 2020 Letter: The $11B Precision Castparts Writedown & Airlines Exit",
+        takeaway: "Study Buffett's plain-spoken accountability when overpaying for cyclical earnings collides with an unexpected shock."
+      },
+      {
+        itemId: "book-ten-commandments-keough",
+        label: "Step 7 · Don Keough's 'The Ten Commandments for Business Failure' (2008 Pick)",
+        takeaway: "Internalize Munger-style inversion: spot inflexibility, hubris, and reliance on consultants before they erode a moat."
+      }
+    ]
+  },
+  {
+    id: "partnership-ground-rules",
+    code: "TRACK 10",
+    title: "The Buffett Partnership Years (1956–1970): Ground Rules & Early Compounding",
+    level: "Historical Foundations",
+    estimatedTime: "7 Sessions",
+    summary:
+      "Trace the 13-year Omaha partnership that compounded at 29.5% gross annually with zero down years—establishing Buffett's Ground Rules, Workouts, and Controls.",
+    steps: [
+      {
+        itemId: "letter-bpl-1957",
+        label: "Step 1 · 1957 First Annual Partnership Letter (Age 26)",
+        takeaway: "Understand why relative outperformance during bear markets is the true hallmark of a conservative value portfolio."
+      },
+      {
+        itemId: "letter-partnership-sanborn-1960",
+        label: "Step 2 · 1960 Sanborn Map Control Workout",
+        takeaway: "See how Buffett unlocked hidden investment securities worth far more than the entire company's market value."
+      },
+      {
+        itemId: "letter-bpl-1961",
+        label: "Step 3 · 1961 Letter: Generals, Workouts & Controls (Dempster Mill)",
+        takeaway: "Master the three partnership strategies—and how market-uncorrelated workouts damped downside volatility."
+      },
+      {
+        itemId: "letter-partnership-ground-rules-1962",
+        label: "Step 4 · 1962 Letter: The Partnership Ground Rules",
+        takeaway: "Set explicit expectations with partners upfront: measure results over 3-to-5-year cycles, never quarter by quarter."
+      },
+      {
+        itemId: "letter-partnership-amex-1963",
+        label: "Step 5 · 1963–1964 American Express Salad Oil Bet",
+        takeaway: "Distinguish a one-time balance-sheet crisis from a permanent consumer moat—and size up when odds turn asymmetric."
+      },
+      {
+        itemId: "letter-bpl-1964",
+        label: "Step 6 · 1964 Letter: 'The Joys of Compounding' (Mona Lisa & Manhattan)",
+        takeaway: "Appreciate how modest percentage edges compounded uninterrupted over decades generate astronomical differences."
+      },
+      {
+        itemId: "letter-partnership-1969",
+        label: "Step 7 · May 1969 Letter: Stepping Off the Field at the Go-Go Peak",
+        takeaway: "Refuse to compromise standards during speculative mania—even if walking away means shutting down at the height of success."
+      }
+    ]
   }
 ];
 
@@ -508,6 +600,34 @@ window.ARCHIVE_CASE_STUDIES = [
     sourceUrl: "https://www.berkshirehathaway.com/letters/1985.html"
   },
   {
+    id: "case-geico-rescue-1976",
+    company: "GEICO (1976 Near-Bankruptcy Rescue)",
+    year: 1976,
+    archetype: "turnaround",
+    archetypeLabel: "Turnaround & Crisis Rescue",
+    capitalContext: "$45.7M invested between 1976 and 1980 (~33% stake, growing to 50% via buybacks) as shares collapsed from $61 to $2 amid severe loss-reserve mispricing.",
+    economics:
+      "Despite near-insolvency from underpricing non-government drivers, GEICO's direct-to-consumer expense advantage remained intact. After meeting new CEO Jack Byrne in Washington, Buffett backed a convertible preferred rescue and disciplined underwriting reset.",
+    lesson:
+      "A temporary underwriting crisis at a business with an unassailable low-cost moat—paired with an extraordinary turnaround CEO (Jack Byrne)—can deliver a 50× return before acquiring the entire company.",
+    sourceLabel: "1976 & 1995 Berkshire Letters",
+    sourceUrl: "https://www.berkshirehathaway.com/letters/1995.html"
+  },
+  {
+    id: "case-buffalo-news-1977",
+    company: "The Buffalo Evening News",
+    year: 1977,
+    archetype: "moat",
+    archetypeLabel: "Local Monopoly Battle",
+    capitalContext: "Purchased via Blue Chip Stamps for $32.5M in 1977; endured five years of heavy operating losses and antitrust litigation before emerging as Buffalo's sole daily newspaper in 1982.",
+    economics:
+      "Once the rival Courier-Express folded after a fierce Sunday-edition war, The Buffalo News earned ~$40M+ pre-tax annually on minimal tangible capital—before digital disruption decades later eroded print monopolies.",
+    lesson:
+      "Winner-take-all local network economics generate extraordinary returns on tangible equity—yet even the widest toll-bridge moats must be continuously re-evaluated against technological shifts.",
+    sourceLabel: "1983 & 1984 Berkshire Letters",
+    sourceUrl: "https://www.berkshirehathaway.com/letters/1984.html"
+  },
+  {
     id: "case-nfm",
     company: "Nebraska Furniture Mart",
     year: 1983,
@@ -565,6 +685,20 @@ window.ARCHIVE_CASE_STUDIES = [
     sourceUrl: "https://www.berkshirehathaway.com/letters/1988.html"
   },
   {
+    id: "case-gillette-1989",
+    company: "The Gillette Company",
+    year: 1989,
+    archetype: "moat",
+    archetypeLabel: "Razor-and-Blades Global Moat",
+    capitalContext: "$600M invested in 8.75% convertible preferred stock in July 1989 (converting to 96M shares, ~11% of Gillette), growing to ~$5.1B upon the 2005 Procter & Gamble merger.",
+    economics:
+      "High-margin replacement razor blades commanded dominant global market share with relentless recurring demand: Buffett joked it was pleasant going to bed each night knowing 2.5 billion men's beards were growing.",
+    lesson:
+      "Pair 'Inevitable' global repeat-purchase habits with downside-protected convertible structures to achieve asymmetric compounding.",
+    sourceLabel: "1989 & 1995 Berkshire Letters",
+    sourceUrl: "https://www.berkshirehathaway.com/letters/1989.html"
+  },
+  {
     id: "case-wells-fargo",
     company: "Wells Fargo",
     year: 1990,
@@ -591,6 +725,35 @@ window.ARCHIVE_CASE_STUDIES = [
       "Never issue undervalued shares of a wonderful business to acquire a questionable one—the true cost of a stock-for-stock deal is what you give up forever.",
     sourceLabel: "2007 & 2014 Berkshire Letters",
     sourceUrl: "https://www.berkshirehathaway.com/letters/2007ltr.pdf"
+  },
+  {
+    id: "case-flightsafety-netjets-1996",
+    company: "FlightSafety International & NetJets",
+    year: 1996,
+    secondaryYear: 1998,
+    archetype: "moat",
+    archetypeLabel: "Safety-Critical Aviation Moat",
+    capitalContext: "Acquired FlightSafety for $1.5B in 1996 from founder Al Ueltschi, followed by Executive Jet (NetJets) for $725M in 1998 after Buffett experienced fractional jet ownership firsthand.",
+    economics:
+      "FlightSafety operated the gold-standard global network of full-motion flight simulators where airlines and corporations refuse to bargain-hunt on pilot safety; NetJets built commanding scale in fractional private aviation.",
+    lesson:
+      "Mission-critical training and safety franchises—where customers never trade down on quality—paired with passionate founders create enduring operational moats.",
+    sourceLabel: "1996 & 1998 Berkshire Letters",
+    sourceUrl: "https://www.berkshirehathaway.com/letters/1996.html"
+  },
+  {
+    id: "case-silver-1997",
+    company: "129.7 Million Ounces of Silver Bullion",
+    year: 1997,
+    archetype: "value",
+    archetypeLabel: "Supply-Demand Commodity Arbitrage",
+    capitalContext: "Quietly accumulated 129.7M troy ounces of physical silver (~$650M, roughly 20% of global annual supply) between July 1997 and January 1998 at ~$5/oz.",
+    economics:
+      "Unlike speculative commodity chasing, Buffett studied multi-year physical inventories and saw annual photographic and industrial consumption running ~100M ounces above global mine and recycling supply, forcing equilibrium prices higher.",
+    lesson:
+      "Deep fundamental value isn't limited to equities: when verifiable physical supply-demand math guarantees an eventual repricing, patient capital captures low-risk arbitrage.",
+    sourceLabel: "1997 Berkshire Letter",
+    sourceUrl: "https://www.berkshirehathaway.com/letters/1997.html"
   },
   {
     id: "case-genre",
@@ -621,6 +784,50 @@ window.ARCHIVE_CASE_STUDIES = [
     sourceUrl: "https://www.berkshirehathaway.com/letters/2000pdf.pdf"
   },
   {
+    id: "case-petrochina-2002",
+    company: "PetroChina Co. Ltd.",
+    year: 2002,
+    secondaryYear: 2007,
+    archetype: "international",
+    archetypeLabel: "Global Deep-Value Valuation",
+    capitalContext: "Invested $488M in 2002–2003 for 1.3% of PetroChina (~$35B implied valuation vs. Buffett's ~$100B intrinsic estimate); exited in 2007 for $4.0B (~8× in five years).",
+    economics:
+      "Buffett read PetroChina's English annual report cover-to-cover from Omaha without visiting Beijing, spotting a 3%-of-global-oil-production giant priced at ~3× cash flow with an explicit 45% dividend payout commitment.",
+    lesson:
+      "When a business is priced at one-third of conservative intrinsic value in plain sight inside a public annual report, you do not need exotic research—just independent arithmetic and conviction.",
+    sourceLabel: "2007 Berkshire Letter",
+    sourceUrl: "https://www.berkshirehathaway.com/letters/2007ltr.pdf"
+  },
+  {
+    id: "case-clayton-homes-2003",
+    company: "Clayton Homes",
+    year: 2003,
+    archetype: "moat",
+    archetypeLabel: "Vertical-Integration Housing Moat",
+    capitalContext: "Acquired for $1.7B in 2003 after University of Tennessee students gifted Buffett founder Jim Clayton's autobiography 'First a Dream'—leading directly to a phone call with CEO Kevin Clayton.",
+    economics:
+      "While competitors collapsed during the 2000–2003 manufactured-housing credit bust, Clayton combined low-cost factory homebuilding with conservative, vertically integrated consumer financing backed by Berkshire's AAA balance sheet.",
+    lesson:
+      "Voracious reading and curiosity compound unpredictably—and funding a disciplined lender with Berkshire's fortress balance sheet unlocks enduring competitive advantage during industry busts.",
+    sourceLabel: "2003 Berkshire Letter",
+    sourceUrl: "https://www.berkshirehathaway.com/letters/2003ltr.pdf"
+  },
+  {
+    id: "case-iscar-2006",
+    company: "ISCAR Metalworking (IMC Group, Israel)",
+    year: 2006,
+    secondaryYear: 2013,
+    archetype: "international",
+    archetypeLabel: "Cross-Border Precision Franchise",
+    capitalContext: "Acquired 80% in 2006 for $4.0B (and the remaining 20% in 2013 for $2.05B) after Eitan Wertheimer sent Buffett a 1.5-page letter introducing the family-founded carbide cutting-tool powerhouse.",
+    economics:
+      "ISCAR's proprietary precision carbide cutting inserts represent a tiny fraction of a customer's manufacturing cost yet dramatically improve factory speed and yield—generating exceptional margins and sticky global B2B switching costs.",
+    lesson:
+      "Berkshire's reputation as a permanent, non-intrusive home makes world-class international founders seek Omaha out directly—requiring zero investment-bank auction.",
+    sourceLabel: "2006 Berkshire Letter",
+    sourceUrl: "https://www.berkshirehathaway.com/letters/2006ltr.pdf"
+  },
+  {
     id: "case-goldman-gfc",
     company: "Goldman Sachs & GE Preferreds",
     year: 2008,
@@ -632,6 +839,21 @@ window.ARCHIVE_CASE_STUDIES = [
     lesson:
       "Liquidity is an option on chaos: keep dry powder and unassailable integrity so when 'it rains gold,' you can put out the washtub.",
     sourceLabel: "2008 & 2009 Berkshire Letters",
+    sourceUrl: "https://www.berkshirehathaway.com/letters/2008ltr.pdf"
+  },
+  {
+    id: "case-wrigley-mars-2008",
+    company: "Mars–Wrigley ($6.5B) & Swiss Re Crisis Deals",
+    year: 2008,
+    secondaryYear: 2009,
+    archetype: "value",
+    archetypeLabel: "Crisis Financing & Brand Backing",
+    capitalContext: "Committed $6.5B ($4.4B subordinated debt at 11.45% + $2.1B preferred equity) to finance Mars' $23B buyout of Wrigley in April 2008, plus CHF 3B (12%) to Swiss Re in February 2009.",
+    economics:
+      "With Wall Street buyout banks frozen, Berkshire acted as sole lender of last resort behind beloved, recession-resistant confectionery franchises (Wrigley gum, M&M's, Snickers)—earning double-digit contractual coupons plus huge equity redemption gains.",
+    lesson:
+      "When credit markets lock up, coupling a fortress balance sheet with simple, durable consumer brands produces equity-like returns with senior-creditor protection.",
+    sourceLabel: "2008 Berkshire Letter",
     sourceUrl: "https://www.berkshirehathaway.com/letters/2008ltr.pdf"
   },
   {
