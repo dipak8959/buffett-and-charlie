@@ -7534,7 +7534,7 @@
     const transcripts = CATALOG.filter((i) => i.type === "transcript").length;
     const books = CATALOG.filter((i) => i.type === "book").length;
 
-    els.heroStats.textContent = `${CATALOG.length} Primary Entries · ${letters} Letters · ${transcripts} Transcripts · ${videos} Official Videos · ${books} Books · ${DISCIPLES.length} Lineage Investors · ${STUDY_PATHS.length} Study Tracks · ${DOSSIERS.length} Dossiers · ${REGIMES.length} Macro Regimes · 9 Workshop Tools (70-Yr Record, Memo Builder & ${FLASHCARD_BANK.length || 135} Flashcards) · ${SIMULATOR_DECISIONS.length} Simulator Decisions · ⌘K Search`;
+    els.heroStats.textContent = `${CATALOG.length} Primary Entries · ${letters} Letters · ${transcripts} Transcripts · ${videos} Official Videos · ${books} Books · ${DISCIPLES.length} Lineage Investors · ${STUDY_PATHS.length} Study Tracks · ${DOSSIERS.length} Dossiers · ${REGIMES.length} Macro Regimes · 9 Workshop Tools (70-Yr Record, Memo Builder & ${FLASHCARD_BANK.length || 135} Flashcards) · ${SIMULATOR.length} Simulator Decisions · ⌘K Search`;
 
     if (els.tvExploreArchiveChip) {
       els.tvExploreArchiveChip.textContent = `Archive (${CATALOG.length} Works)`;

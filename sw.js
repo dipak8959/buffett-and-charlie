@@ -1,11 +1,12 @@
 /**
  * The Buffett & Munger Archive — Service Worker (Offline-Ready Static Shell)
- * Caches strictly same-origin static files using stale-while-revalidate so the
- * entire catalog, workshop, encyclopedia, and study paths remain readable offline.
+ * Caches strictly same-origin static files using network-first with offline
+ * cache fallback so online visitors always receive fresh deployments immediately
+ * while the entire catalog, workshop, encyclopedia, and study paths stay offline-ready.
  * Never intercepts third-party hosts (YouTube, Google Fonts, external links).
  */
 
-const CACHE_NAME = "bm-archive-v16";
+const CACHE_NAME = "bm-archive-v17";
 const STATIC_ASSETS = [
   "./",
   "./index.html",
@@ -58,18 +59,14 @@ self.addEventListener("fetch", (event) => {
   if (url.origin !== self.location.origin) return;
 
   event.respondWith(
-    caches.match(req).then((cached) => {
-      const networkFetch = fetch(req)
-        .then((response) => {
-          if (response && response.status === 200 && response.type === "basic") {
-            const copy = response.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
-          }
-          return response;
-        })
-        .catch(() => cached);
-
-      return cached || networkFetch;
-    })
+    fetch(req)
+      .then((response) => {
+        if (response && response.status === 200 && response.type === "basic") {
+          const copy = response.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
+        }
+        return response;
+      })
+      .catch(() => caches.match(req))
   );
 });
