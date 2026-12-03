@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="styles.css?v=18" />
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to content</a>
@@ -1419,18 +1419,43 @@
     <div class="daily-body" id="daily-body" aria-live="polite"></div>
   </div>
 
-  <!-- Data & Application Scripts -->
-  <script src="data/years.js"></script>
-  <script src="data/catalog.js"></script>
-  <script src="data/disciples.js"></script>
-  <script src="data/study.js"></script>
-  <script src="data/encyclopedia.js"></script>
-  <script src="data/performance.js"></script>
-  <script src="data/empire.js"></script>
-  <script src="data/dossiers.js"></script>
-  <script src="data/regimes.js"></script>
-  <script src="data/marathons.js"></script>
-  <script src="data/simulator.js"></script>
-  <script src="app.js"></script>
+  <!-- Resilient Service Worker Self-Updater (runs independently of app.js so stale caches always self-heal) -->
+  <script>
+    (function () {
+      if ("serviceWorker" in navigator && window.location.protocol !== "file:") {
+        var hadController = Boolean(navigator.serviceWorker.controller);
+        navigator.serviceWorker
+          .register("./sw.js", { updateViaCache: "none" })
+          .then(function (reg) {
+            if (reg && typeof reg.update === "function") reg.update().catch(function () {});
+          })
+          .catch(function () {});
+        if (hadController) {
+          navigator.serviceWorker.addEventListener("controllerchange", function () {
+            try {
+              if (!sessionStorage.getItem("bm_sw_reloaded_v18")) {
+                sessionStorage.setItem("bm_sw_reloaded_v18", "1");
+                window.location.reload();
+              }
+            } catch (e) {}
+          });
+        }
+      }
+    })();
+  </script>
+
+  <!-- Data & Application Scripts (version-locked to prevent mixed HTML/JS caches) -->
+  <script src="data/years.js?v=18"></script>
+  <script src="data/catalog.js?v=18"></script>
+  <script src="data/disciples.js?v=18"></script>
+  <script src="data/study.js?v=18"></script>
+  <script src="data/encyclopedia.js?v=18"></script>
+  <script src="data/performance.js?v=18"></script>
+  <script src="data/empire.js?v=18"></script>
+  <script src="data/dossiers.js?v=18"></script>
+  <script src="data/regimes.js?v=18"></script>
+  <script src="data/marathons.js?v=18"></script>
+  <script src="data/simulator.js?v=18"></script>
+  <script src="app.js?v=18"></script>
 </body>
 </html>

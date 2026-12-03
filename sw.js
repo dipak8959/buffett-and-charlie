@@ -1,37 +1,52 @@
 /**
  * The Buffett & Munger Archive — Service Worker (Offline-Ready Static Shell)
- * Caches strictly same-origin static files using network-first with offline
- * cache fallback so online visitors always receive fresh deployments immediately
- * while the entire catalog, workshop, encyclopedia, and study paths stay offline-ready.
+ * Uses network-first with HTTP cache revalidation (`cache: "no-cache"`) so
+ * online visitors always get fresh GitHub Pages deployments immediately
+ * (never trapped by GitHub's 10-minute max-age=600 HTTP disk cache), while
+ * gracefully falling back to the cached shell when offline.
  * Never intercepts third-party hosts (YouTube, Google Fonts, external links).
  */
 
-const CACHE_NAME = "bm-archive-v17";
+const CACHE_NAME = "bm-archive-v18";
+const ASSET_VER = "18";
 const STATIC_ASSETS = [
   "./",
   "./index.html",
-  "./styles.css",
-  "./app.js",
+  `./styles.css?v=${ASSET_VER}`,
+  `./app.js?v=${ASSET_VER}`,
   "./icon.svg",
   "./manifest.webmanifest",
-  "./data/years.js",
-  "./data/catalog.js",
-  "./data/disciples.js",
-  "./data/study.js",
-  "./data/encyclopedia.js",
-  "./data/performance.js",
-  "./data/empire.js",
-  "./data/dossiers.js",
-  "./data/regimes.js",
-  "./data/marathons.js",
-  "./data/simulator.js"
+  `./data/years.js?v=${ASSET_VER}`,
+  `./data/catalog.js?v=${ASSET_VER}`,
+  `./data/disciples.js?v=${ASSET_VER}`,
+  `./data/study.js?v=${ASSET_VER}`,
+  `./data/encyclopedia.js?v=${ASSET_VER}`,
+  `./data/performance.js?v=${ASSET_VER}`,
+  `./data/empire.js?v=${ASSET_VER}`,
+  `./data/dossiers.js?v=${ASSET_VER}`,
+  `./data/regimes.js?v=${ASSET_VER}`,
+  `./data/marathons.js?v=${ASSET_VER}`,
+  `./data/simulator.js?v=${ASSET_VER}`
 ];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
     caches
       .open(CACHE_NAME)
-      .then((cache) => cache.addAll(STATIC_ASSETS))
+      .then((cache) =>
+        Promise.all(
+          STATIC_ASSETS.map((assetUrl) =>
+            fetch(new Request(assetUrl, { cache: "no-cache" }))
+              .then((res) => {
+                if (res && res.status === 200) {
+                  return cache.put(assetUrl, res.clone());
+                }
+                return null;
+              })
+              .catch(() => null)
+          )
+        )
+      )
       .then(() => self.skipWaiting())
   );
 });
@@ -58,8 +73,16 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
+  // Never serve sw.js from CacheStorage
+  if (url.pathname.endsWith("/sw.js")) return;
+
+  const networkReq =
+    req.mode === "navigate"
+      ? new Request(req.url, { cache: "no-cache" })
+      : new Request(req, { cache: "no-cache" });
+
   event.respondWith(
-    fetch(req)
+    fetch(networkReq)
       .then((response) => {
         if (response && response.status === 200 && response.type === "basic") {
           const copy = response.clone();
@@ -67,6 +90,12 @@ self.addEventListener("fetch", (event) => {
         }
         return response;
       })
-      .catch(() => caches.match(req))
+      .catch(() =>
+        caches.match(req).then((cached) => {
+          if (cached) return cached;
+          if (req.mode === "navigate") return caches.match("./index.html");
+          return Response.error();
+        })
+      )
   );
 });

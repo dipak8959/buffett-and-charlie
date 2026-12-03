@@ -1009,7 +1009,7 @@
     }
 
     if (!opts.skipScroll) {
-      window.scrollTo({ top: 0, behavior: "instant" });
+      window.scrollTo(0, 0);
     }
   }
 
@@ -7891,16 +7891,21 @@
   function registerServiceWorker() {
     if ("serviceWorker" in navigator && window.location.protocol !== "file:") {
       window.addEventListener("load", () => {
-        navigator.serviceWorker.register("./sw.js").catch(() => {
-          // Graceful no-op if SW registration is unavailable
-        });
+        navigator.serviceWorker
+          .register("./sw.js", { updateViaCache: "none" })
+          .then((reg) => {
+            if (reg && typeof reg.update === "function") reg.update().catch(() => {});
+          })
+          .catch(() => {
+            // Graceful no-op if SW registration is unavailable
+          });
       });
     }
   }
 
   function bindEvents() {
     // Theme toggle
-    els.themeToggleBtn.addEventListener("click", toggleTheme);
+    if (els.themeToggleBtn) els.themeToggleBtn.addEventListener("click", toggleTheme);
 
     // "Today from Omaha" Daily Briefing modal controls
     if (els.dailyBriefingBtn) {
@@ -7921,58 +7926,64 @@
     }
 
     // Masthead Universal Search button (Cmd/Ctrl + K)
-    els.quickSearchBtn.addEventListener("click", openCommandPalette);
+    if (els.quickSearchBtn) els.quickSearchBtn.addEventListener("click", openCommandPalette);
 
-    els.globalSearch.addEventListener("input", (e) => {
-      state.searchQuery = e.target.value;
-      state.visibleLimit = 18;
-      els.searchClearBtn.hidden = state.searchQuery.length === 0;
+    if (els.globalSearch) {
+      els.globalSearch.addEventListener("input", (e) => {
+        state.searchQuery = e.target.value;
+        state.visibleLimit = 18;
+        if (els.searchClearBtn) els.searchClearBtn.hidden = state.searchQuery.length === 0;
 
-      // Also auto-select a matching disciple if the search matches a disciple's name
-      const q = state.searchQuery.trim().toLowerCase();
-      if (q.length >= 2) {
-        const matchedDisciple = DISCIPLES.find((d) => d.name.toLowerCase().includes(q));
-        if (matchedDisciple) {
-          state.activeDiscipleId = matchedDisciple.id;
-          renderDisciples();
+        // Also auto-select a matching disciple if the search matches a disciple's name
+        const q = state.searchQuery.trim().toLowerCase();
+        if (q.length >= 2) {
+          const matchedDisciple = DISCIPLES.find((d) => d.name.toLowerCase().includes(q));
+          if (matchedDisciple) {
+            state.activeDiscipleId = matchedDisciple.id;
+            renderDisciples();
+          }
         }
-      }
 
-      renderCatalog();
-    });
+        renderCatalog();
+      });
+    }
 
-    els.searchClearBtn.addEventListener("click", () => {
-      state.searchQuery = "";
-      els.globalSearch.value = "";
-      els.searchClearBtn.hidden = true;
-      renderCatalog();
-      els.globalSearch.focus();
-    });
+    if (els.searchClearBtn) {
+      els.searchClearBtn.addEventListener("click", () => {
+        state.searchQuery = "";
+        if (els.globalSearch) els.globalSearch.value = "";
+        els.searchClearBtn.hidden = true;
+        renderCatalog();
+        if (els.globalSearch) els.globalSearch.focus();
+      });
+    }
 
     // Right-Side Year Scroller controls
-    els.yearRailAll.addEventListener("click", () => setSelectedYear(null));
-    els.yearResetBtn.addEventListener("click", () => setSelectedYear(null));
-    els.yearPrevBtn.addEventListener("click", () => stepSelectedYear(-1));
-    els.yearNextBtn.addEventListener("click", () => stepSelectedYear(1));
+    if (els.yearRailAll) els.yearRailAll.addEventListener("click", () => setSelectedYear(null));
+    if (els.yearResetBtn) els.yearResetBtn.addEventListener("click", () => setSelectedYear(null));
+    if (els.yearPrevBtn) els.yearPrevBtn.addEventListener("click", () => stepSelectedYear(-1));
+    if (els.yearNextBtn) els.yearNextBtn.addEventListener("click", () => stepSelectedYear(1));
     if (els.yearCopyBtn) {
       els.yearCopyBtn.addEventListener("click", copyYearShareLink);
     }
 
     // Buffett TV controls
-    els.tvChannels.querySelectorAll(".channel-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        state.tvMarathonId = null;
-        state.tvChannel = btn.dataset.channel;
-        state.tvCustomVideo = null;
-        els.tvChannels.querySelectorAll(".channel-btn").forEach((b) => {
-          const active = b === btn;
-          b.classList.toggle("active", active);
-          b.setAttribute("aria-selected", String(active));
+    if (els.tvChannels) {
+      els.tvChannels.querySelectorAll(".channel-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.tvMarathonId = null;
+          state.tvChannel = btn.dataset.channel;
+          state.tvCustomVideo = null;
+          els.tvChannels.querySelectorAll(".channel-btn").forEach((b) => {
+            const active = b === btn;
+            b.classList.toggle("active", active);
+            b.setAttribute("aria-selected", String(active));
+          });
+          renderMarathons();
+          rebuildTvQueue(false);
         });
-        renderMarathons();
-        rebuildTvQueue(false);
       });
-    });
+    }
 
     if (els.tvQueueSearch) {
       els.tvQueueSearch.addEventListener("input", (e) => {
@@ -8782,46 +8793,60 @@
   }
 
   /* ========================================================================
-     Initialize
+     Initialize (Error-Isolated & Early Event Binding)
      ======================================================================== */
+  function runSafe(label, fn) {
+    try {
+      fn();
+    } catch (err) {
+      if (typeof console !== "undefined" && typeof console.error === "function") {
+        console.error(`[Buffett & Munger Archive] ${label} error:`, err);
+      }
+    }
+  }
+
   function init() {
-    initTheme();
-    buildFlashcardBank();
-    rebuildFlashcardOrder(false);
-    renderHeroStats();
-    renderYearScrollers();
-    rebuildTvQueue(false);
-    renderMarathons();
-    renderCatalog();
-    renderStudyPaths();
-    renderDossiers();
-    renderRegimes();
-    renderOwnerEarnings();
-    renderCompoundingChart();
-    renderChecklist();
-    renderTrackRecord();
-    renderBerkshireEmpire();
-    renderFlashcards();
-    renderCompareLens();
-    renderBuybackLab();
-    renderMemoBuilder();
-    renderCaseStudies();
-    renderSimulator();
-    renderMisjudgmentAtlas();
-    renderAlmanacSpotlight();
-    renderMaxims();
-    renderGlossary();
-    renderLatticework();
-    renderBooksShelf();
-    renderDisciples();
-    buildUniversalIndex();
-    updateBookmarkUi();
-    updateDailyTriggerUi();
-    setDrawerTab("saved");
-    bindEvents();
-    applyUrlHashState();
-    setupMiniPlayerObserver();
-    registerServiceWorker();
+    runSafe("initTheme", initTheme);
+    runSafe("buildFlashcardBank", buildFlashcardBank);
+    runSafe("rebuildFlashcardOrder", () => rebuildFlashcardOrder(false));
+    runSafe("renderHeroStats", renderHeroStats);
+    runSafe("renderYearScrollers", renderYearScrollers);
+    runSafe("rebuildTvQueue", () => rebuildTvQueue(false));
+    runSafe("renderMarathons", renderMarathons);
+
+    // Bind navigation, modals, search & controls EARLY so menu clicks are always live
+    runSafe("bindEvents", bindEvents);
+    runSafe("setupMiniPlayerObserver", setupMiniPlayerObserver);
+    runSafe("registerServiceWorker", registerServiceWorker);
+
+    // Render all secondary views with per-module error isolation
+    runSafe("renderCatalog", renderCatalog);
+    runSafe("renderStudyPaths", renderStudyPaths);
+    runSafe("renderDossiers", renderDossiers);
+    runSafe("renderRegimes", renderRegimes);
+    runSafe("renderOwnerEarnings", renderOwnerEarnings);
+    runSafe("renderCompoundingChart", renderCompoundingChart);
+    runSafe("renderChecklist", renderChecklist);
+    runSafe("renderTrackRecord", renderTrackRecord);
+    runSafe("renderBerkshireEmpire", renderBerkshireEmpire);
+    runSafe("renderFlashcards", renderFlashcards);
+    runSafe("renderCompareLens", renderCompareLens);
+    runSafe("renderBuybackLab", renderBuybackLab);
+    runSafe("renderMemoBuilder", renderMemoBuilder);
+    runSafe("renderCaseStudies", renderCaseStudies);
+    runSafe("renderSimulator", renderSimulator);
+    runSafe("renderMisjudgmentAtlas", renderMisjudgmentAtlas);
+    runSafe("renderAlmanacSpotlight", renderAlmanacSpotlight);
+    runSafe("renderMaxims", renderMaxims);
+    runSafe("renderGlossary", renderGlossary);
+    runSafe("renderLatticework", renderLatticework);
+    runSafe("renderBooksShelf", renderBooksShelf);
+    runSafe("renderDisciples", renderDisciples);
+    runSafe("buildUniversalIndex", buildUniversalIndex);
+    runSafe("updateBookmarkUi", updateBookmarkUi);
+    runSafe("updateDailyTriggerUi", updateDailyTriggerUi);
+    runSafe("setDrawerTab", () => setDrawerTab("saved"));
+    runSafe("applyUrlHashState", applyUrlHashState);
   }
 
   init();
