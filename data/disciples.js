@@ -1581,3 +1581,102 @@ window.ARCHIVE_DISCIPLES = [
     ]
   }
 ];
+
+/**
+ * Audited Performance Table from Warren Buffett's May 17, 1984 Columbia Business School
+ * speech & Hermes essay, "The Superinvestors of Graham-and-Doddsville".
+ * Nine independently managed value portfolios sharing the same intellectual village—
+ * refuting the dogma that beating the market over decades is pure coin-flip luck.
+ */
+window.ARCHIVE_SUPERINVESTORS_1984 = [
+  {
+    id: "sup-guerin",
+    manager: "Rick Guerin (Pacific Partners, Ltd.)",
+    period: "1965–1983 (19 yrs)",
+    grossCagr: 32.9,
+    sp500Cagr: 7.8,
+    alpha: 25.1,
+    cumulative: "+22,200% vs. +316% S&P",
+    style: "Ultra-concentrated deep value & special situations alongside Munger in LA."
+  },
+  {
+    id: "sup-buffett",
+    manager: "Warren Buffett (Buffett Partnership, Ltd.)",
+    period: "1957–1969 (13 yrs)",
+    grossCagr: 29.5,
+    sp500Cagr: 7.4,
+    alpha: 22.1,
+    cumulative: "+2,794.9% vs. +152.6% Dow",
+    style: "Generals, Workouts & Controls with zero down years (23.8% net to LPs)."
+  },
+  {
+    id: "sup-perlmeter",
+    manager: "Stan Perlmeter (Perlmeter Investments)",
+    period: "1965–1983 (18.2 yrs)",
+    grossCagr: 23.0,
+    sp500Cagr: 7.0,
+    alpha: 16.0,
+    cumulative: "+4,277% vs. +240% Dow",
+    style: "Omaha value disciple buying businesses for far less than private-market value."
+  },
+  {
+    id: "sup-wapo-pension",
+    manager: "Washington Post Master Trust (Value Managers)",
+    period: "1978–1983 (5.5 yrs)",
+    grossCagr: 21.8,
+    sp500Cagr: 14.3,
+    alpha: 7.5,
+    cumulative: "Top-1% U.S. pension quartile",
+    style: "Pension assets shifted by Buffett's recommendation to Graham-and-Dodd managers."
+  },
+  {
+    id: "sup-schloss",
+    manager: "Walter J. Schloss (WJS Associates)",
+    period: "1956–1984 (28.2 yrs)",
+    grossCagr: 21.3,
+    sp500Cagr: 8.4,
+    alpha: 12.9,
+    cumulative: "+23,104% vs. +887% S&P",
+    style: "100+ diversified cigar-butt stocks bought below book value—no analyst team, no visits."
+  },
+  {
+    id: "sup-tweedy",
+    manager: "Tom Knapp & Ed Anderson (Tweedy, Browne)",
+    period: "1968–1983 (15.7 yrs)",
+    grossCagr: 20.0,
+    sp500Cagr: 7.0,
+    alpha: 13.0,
+    cumulative: "+1,661% vs. +238% S&P",
+    style: "Broadly diversified Graham net-nets and illiquid deep-value equities."
+  },
+  {
+    id: "sup-munger",
+    manager: "Charlie Munger (Wheeler, Munger & Co.)",
+    period: "1962–1975 (14 yrs)",
+    grossCagr: 19.8,
+    sp500Cagr: 5.0,
+    alpha: 14.8,
+    cumulative: "+1,156.7% vs. +96.2% Dow",
+    style: "Highly concentrated portfolio enduring volatile drawdowns for huge long-term gains."
+  },
+  {
+    id: "sup-sequoia",
+    manager: "Bill Ruane (Sequoia Fund)",
+    period: "1970–1984 (13.7 yrs)",
+    grossCagr: 18.2,
+    sp500Cagr: 10.0,
+    alpha: 8.2,
+    cumulative: "+775.3% vs. +270.0% S&P",
+    style: "Public mutual fund Buffett recommended to retiring BPL partners in 1969."
+  },
+  {
+    id: "sup-fmc-pension",
+    manager: "FMC Corporation Pension Fund (Value Shift)",
+    period: "1975–1983 (8 yrs)",
+    grossCagr: 17.1,
+    sp500Cagr: 12.6,
+    alpha: 4.5,
+    cumulative: "Top-decile corporate fund",
+    style: "Demonstrated even large institutional pension funds beat markets via value discipline."
+  }
+];

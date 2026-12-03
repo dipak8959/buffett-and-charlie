@@ -210,7 +210,7 @@
 
   const coreItems = [
     // =========================================================================
-    // 1. VERIFIED OFFICIAL YOUTUBE BROADCASTS — BUFFETT TV (190 VIDEOS)
+    // 1. VERIFIED OFFICIAL YOUTUBE BROADCASTS — BUFFETT TV (194 VIDEOS)
     // =========================================================================
     {
       id: "vid-buffett-cnbc-may-2026",
@@ -2780,6 +2780,66 @@
       featured: true
     },
     {
+      id: "vid-pbs-adam-smith-1988",
+      title: "RARE Second National TV Interview — Adam Smith's Money World on PBS (1988)",
+      author: "Warren Buffett",
+      type: "video",
+      year: 1988,
+      topics: ["Market Psychology","Capital Allocation","Circle of Competence"],
+      summary: "Rare 1988 post-Black Monday follow-up interview with George Goodman ('Adam Smith')—Buffett reflects on the 1987 crash, why daily stock quotes don't rattle him, and Berkshire's Omaha simplicity.",
+      sourceName: "PBS / Adam Smith Archive (YouTube)",
+      sourceUrl: "https://www.youtube.com/watch?v=jbUsgIY8Q-A",
+      youtubeId: "jbUsgIY8Q-A",
+      tvChannel: "interviews",
+      duration: "Full Broadcast",
+      featured: true
+    },
+    {
+      id: "vid-omaha-press-club-1992",
+      title: "Warren Buffett Lecture at the Omaha Press Club (1992)",
+      author: "Warren Buffett",
+      type: "video",
+      year: 1992,
+      topics: ["Life & Ethics","Capital Allocation","Compounding"],
+      summary: "Candid 1992 hometown address to the Omaha Press Club right after stabilizing Salomon Brothers—mixing sharp Nebraska humor with timeless lessons on reputation, integrity, and business stewardship.",
+      sourceName: "Omaha Press Club Archive (YouTube)",
+      sourceUrl: "https://www.youtube.com/watch?v=A6JUH_YF3gA",
+      youtubeId: "A6JUH_YF3gA",
+      tvChannel: "lectures",
+      duration: "Full Lecture",
+      featured: false
+    },
+    {
+      id: "vid-brk-agm-1994-afternoon",
+      title: "1994 Berkshire Hathaway Annual Meeting — Afternoon Q&A Session (April 25, 1994)",
+      author: "Both",
+      type: "video",
+      year: 1994,
+      topics: ["Capital Allocation","Economic Moats","Market Psychology"],
+      summary: "Earliest televised afternoon Q&A session from Omaha—Buffett and Munger warn of hidden reinsurance tail risks, critique derivatives ('ignorance and borrowed money'), and dissect Coca-Cola's moat.",
+      sourceName: "Berkshire AGM Archive (YouTube)",
+      sourceUrl: "https://www.youtube.com/watch?v=sIMTca9t-YA",
+      youtubeId: "sIMTca9t-YA",
+      tvChannel: "agm",
+      duration: "Full Session",
+      featured: false
+    },
+    {
+      id: "vid-brk-agm-1994-qa-ackman",
+      title: "1994 Berkshire Hathaway Annual Meeting — Classic Q&A with Buffett & Munger (Featuring Young Bill Ackman)",
+      author: "Both",
+      type: "video",
+      year: 1994,
+      topics: ["Capital Allocation","Circle of Competence","Psychology of Misjudgment"],
+      summary: "Complete 1994 Omaha Q&A featuring a young Bill Ackman questioning Buffett and Munger on capital allocation, intrinsic value, and long-term business compounding.",
+      sourceName: "Berkshire AGM Archive (YouTube)",
+      sourceUrl: "https://www.youtube.com/watch?v=fjXZbW8ALRA",
+      youtubeId: "fjXZbW8ALRA",
+      tvChannel: "agm",
+      duration: "Full Q&A",
+      featured: false
+    },
+    {
       id: "vid-econ-club-dc-2014",
       title: "The Economic Club of Washington, D.C.: David Rubenstein Interviews Warren Buffett (Full 52-Min Session, 2014)",
       author: "Warren Buffett",
@@ -3980,6 +4040,252 @@
       summary: "Written for the 2018 'The Optimists' collection—Buffett traces 240 years of American productivity compounding and explains why long-term optimism rooted in human ingenuity beats perpetual doom.",
       sourceName: "12mv2 Compendium (p. 4509)",
       sourceUrl: "https://12mv2.com/wp-content/uploads/2023/05/web_v31.pdf#page=4509",
+      featured: false
+    },
+
+    // Individual Unpublished Early Berkshire Hathaway Shareholder Letters (1969–1976)
+    {
+      id: "brk-early-1969",
+      title: "1969 Berkshire Hathaway Shareholder Letter (April 3, 1970 — Post-Partnership Transition)",
+      author: "Warren Buffett",
+      type: "letter",
+      year: 1969,
+      topics: ["Capital Allocation", "Compounding"],
+      summary: "Unpublished pre-1977 letter marking the transition from textiles into National Indemnity insurance and Illinois National Bank & Trust in Rockford.",
+      sourceName: "12mv2 Compendium (p. 161)",
+      sourceUrl: "https://12mv2.com/wp-content/uploads/2023/05/web_v31.pdf#page=161",
+      featured: false
+    },
+    {
+      id: "brk-early-1971",
+      title: "1971 Berkshire Hathaway Shareholder Letter (Insurance Expansion & Rockford Bank)",
+      author: "Warren Buffett",
+      type: "letter",
+      year: 1971,
+      topics: ["Capital Allocation", "Economic Moats"],
+      summary: "Details Berkshire's rapidly expanding reinsurance division under George Young alongside Illinois National Bank's industry-leading return on deposits.",
+      sourceName: "12mv2 Compendium (p. 163)",
+      sourceUrl: "https://12mv2.com/wp-content/uploads/2023/05/web_v31.pdf#page=163",
+      featured: false
+    },
+    {
+      id: "brk-early-1972",
+      title: "1972 Berkshire Hathaway Shareholder Letter (Home State Insurance & Float Growth)",
+      author: "Warren Buffett",
+      type: "letter",
+      year: 1972,
+      topics: ["Capital Allocation", "Compounding"],
+      summary: "Reports exceptional National Indemnity underwriting profits and the organic launch of Berkshire's regional 'Home State' insurance companies.",
+      sourceName: "12mv2 Compendium (p. 166)",
+      sourceUrl: "https://12mv2.com/wp-content/uploads/2023/05/web_v31.pdf#page=166",
+      featured: false
+    },
+    {
+      id: "brk-early-1973",
+      title: "1973 Berkshire Hathaway Shareholder Letter (Diversified Finance & Capital Discipline)",
+      author: "Warren Buffett",
+      type: "letter",
+      year: 1973,
+      topics: ["Capital Allocation", "Market Psychology"],
+      summary: "Written during the onset of the 1973–74 bear market as Buffett acquires Berkshire's landmark stake in The Washington Post Co. and guards underwriting margins.",
+      sourceName: "12mv2 Compendium (p. 170)",
+      sourceUrl: "https://12mv2.com/wp-content/uploads/2023/05/web_v31.pdf#page=170",
+      featured: false
+    },
+    {
+      id: "brk-early-1974",
+      title: "1974 Berkshire Hathaway Shareholder Letter (Navigating Inflation & Nifty Fifty Crash)",
+      author: "Warren Buffett",
+      type: "letter",
+      year: 1974,
+      topics: ["Market Psychology", "Capital Allocation"],
+      summary: "Candid review of unsatisfactory 1974 operating results during double-digit inflation—explaining why Berkshire kept liquidity ready for historic equity bargains.",
+      sourceName: "12mv2 Compendium (p. 174)",
+      sourceUrl: "https://12mv2.com/wp-content/uploads/2023/05/web_v31.pdf#page=174",
+      featured: false
+    },
+    {
+      id: "brk-early-1975",
+      title: "1975 Berkshire Hathaway Shareholder Letter (Waumbec Mills & Insurance Underwriting Reset)",
+      author: "Warren Buffett",
+      type: "letter",
+      year: 1975,
+      topics: ["Capital Allocation", "Economic Moats"],
+      summary: "Documents the Waumbec textile purchase (later acknowledged as a classic mistake) alongside underwriting resets at National Indemnity.",
+      sourceName: "12mv2 Compendium (p. 178)",
+      sourceUrl: "https://12mv2.com/wp-content/uploads/2023/05/web_v31.pdf#page=178",
+      featured: false
+    },
+    {
+      id: "brk-early-1976",
+      title: "1976 Berkshire Hathaway Shareholder Letter (GEICO Rescue & Operating Rebound)",
+      author: "Warren Buffett",
+      type: "letter",
+      year: 1976,
+      topics: ["Economic Moats", "Capital Allocation", "Compounding"],
+      summary: "The final pre-1977 unpublished letter—marking Berkshire's sharp rebound after two dismal years and the beginning of the legendary GEICO turnaround.",
+      sourceName: "12mv2 Compendium (p. 183)",
+      sourceUrl: "https://12mv2.com/wp-content/uploads/2023/05/web_v31.pdf#page=183",
+      featured: true
+    },
+
+    // Charlie Munger's Written Archive (Blue Chip Stamps, Wesco Financial, Daily Journal & 50th Essay)
+    {
+      id: "letter-munger-blue-chip-archive-1978",
+      title: "Charlie Munger's Blue Chip Stamps Annual Letters (1978–1982 Complete Archive)",
+      author: "Charlie Munger",
+      type: "letter",
+      year: 1978,
+      topics: ["Economic Moats", "Capital Allocation", "Psychology of Misjudgment"],
+      summary: "Charlie Munger's earliest public chairman letters detailing See's Candies' pricing power, Buffalo Evening News' survival battle, Wesco Financial, and goodwill accounting truth.",
+      sourceName: "HedgeFundAlpha Archive",
+      sourceUrl: "https://hedgefundalpha.com/investor-letters/archives-charlie-munger-blue-chip-stamps/",
+      featured: true
+    },
+    {
+      id: "letter-munger-wesco-1989",
+      title: "Wesco Financial Letter (1989): Savings & Loan Excesses & Resignation from the U.S. League",
+      author: "Charlie Munger",
+      type: "letter",
+      year: 1989,
+      topics: ["Life & Ethics", "Psychology of Misjudgment", "Capital Allocation"],
+      summary: "Includes Charlie Munger's blistering resignation letter withdrawing Mutual Savings from the U.S. League of Savings Institutions over reckless S&L lobbying and taxpayer bailouts.",
+      sourceName: "Wesco Letters Archive (PDF)",
+      sourceUrl: "https://rememberingtheobvious.files.wordpress.com/2012/08/wesco-charlie-munger-letters-1983-2009-collection.pdf",
+      featured: true
+    },
+    {
+      id: "letter-munger-wesco-1997",
+      title: "Wesco Financial Letter (1997): Insurance Discipline, Kansas Bankers & Intrinsic Value",
+      author: "Charlie Munger",
+      type: "letter",
+      year: 1997,
+      topics: ["Capital Allocation", "Economic Moats"],
+      summary: "Munger explains why Wesco holds concentrated stakes in Freddie Mac and Coca-Cola while building ultra-disciplined specialty insurance via Kansas Bankers Surety.",
+      sourceName: "Charlie Munger Archive (Worldly Partners)",
+      sourceUrl: "https://worldlypartners.com/charlie-munger-archive/",
+      featured: false
+    },
+    {
+      id: "letter-munger-wesco-2000",
+      title: "Wesco Financial Letter (2000): Dot-Com 'Wretched Excess' & CORT Acquisition",
+      author: "Charlie Munger",
+      type: "letter",
+      year: 2000,
+      topics: ["Market Psychology", "Psychology of Misjudgment", "Capital Allocation"],
+      summary: "Written at the height of the tech bubble—Munger dissects speculative mania, wealth-effect illusions, and Wesco's $467M cash acquisition of CORT Business Services.",
+      sourceName: "Charlie Munger Archive (Worldly Partners)",
+      sourceUrl: "https://worldlypartners.com/charlie-munger-archive/",
+      featured: true
+    },
+    {
+      id: "letter-munger-wesco-2003",
+      title: "Wesco Financial Letter (2003): Derivatives, Freddie Mac Exit & Accounting Honesty",
+      author: "Charlie Munger",
+      type: "letter",
+      year: 2003,
+      topics: ["Life & Ethics", "Capital Allocation", "Market Psychology"],
+      summary: "Explains why Wesco and Berkshire quietly exited Freddie Mac years before its collapse after spotting management chasing smooth quarterly EPS targets via risky accounting.",
+      sourceName: "Charlie Munger Archive (Worldly Partners)",
+      sourceUrl: "https://worldlypartners.com/charlie-munger-archive/",
+      featured: false
+    },
+    {
+      id: "letter-munger-wesco-2008",
+      title: "Wesco Financial Letters (2007–2009): The Global Financial Crisis & Market Confidence",
+      author: "Charlie Munger",
+      type: "letter",
+      year: 2008,
+      topics: ["Market Psychology", "Psychology of Misjudgment", "Capital Allocation"],
+      summary: "Munger's final Wesco chairman letters dissecting subprime leverage, Wall Street 'febezzlement', and why patient liquidity triumphs during systemic banking panics.",
+      sourceName: "Wesco Letters Archive (PDF)",
+      sourceUrl: "https://rememberingtheobvious.files.wordpress.com/2012/08/wesco-charlie-munger-letters-1983-2009-collection.pdf",
+      featured: true
+    },
+    {
+      id: "article-munger-best-1994-2011",
+      title: "The Best of Charlie Munger (1994–2011): Wesco Annual Meeting Notes & Essays",
+      author: "Charlie Munger",
+      type: "article",
+      year: 2011,
+      topics: ["Psychology of Misjudgment", "Life & Ethics", "Compounding"],
+      summary: "Curated compendium of Charlie Munger's sharpest Wesco annual-meeting Q&A remarks, inversion exercises, and multidisciplinary mental models from Pasadena.",
+      sourceName: "ValuePlays Archive (PDF)",
+      sourceUrl: "https://www.valueplays.net/wp-content/uploads/The-Best-of-Charlie-Munger-1994-2011.pdf",
+      featured: false
+    },
+    {
+      id: "letter-munger-50th-essay-2015",
+      title: "Vice Chairman's Thoughts — Past and Future (Charlie Munger's 50th Anniversary Essay, 2015)",
+      author: "Charlie Munger",
+      type: "letter",
+      year: 2015,
+      topics: ["Capital Allocation", "Economic Moats", "Life & Ethics"],
+      summary: "Charlie Munger's standalone official 50th-anniversary Berkshire Hathaway essay explaining 'The Berkshire System', why Warren was a better learner than anyone else, and Berkshire's permanence.",
+      sourceName: "berkshirehathaway.com (Official PDF)",
+      sourceUrl: "https://www.berkshirehathaway.com/SpecialLetters/CTM%20past%20present%20future%202014.pdf",
+      featured: true
+    },
+    {
+      id: "transcript-munger-djco-agms-2014-2023",
+      title: "Charlie Munger's Daily Journal Annual Meeting Transcripts & Archive (2014–2023)",
+      author: "Charlie Munger",
+      type: "transcript",
+      year: 2023,
+      topics: ["Psychology of Misjudgment", "Capital Allocation", "Life & Ethics"],
+      summary: "Ten years of unfiltered Charlie Munger solo Q&A transcripts from Los Angeles covering Costco, BYD, Wells Fargo, Bank of America, China, crypto, AI, and living a rational life.",
+      sourceName: "Charlie Munger Archive (Worldly Partners)",
+      sourceUrl: "https://worldlypartners.com/charlie-munger-archive/",
+      featured: true
+    },
+
+    // Classic Warren Buffett Speeches, University Lectures & Rare Op-Eds
+    {
+      id: "speech-buffett-notre-dame-1991",
+      title: "Three Lectures to University of Notre Dame Faculty, MBA & Undergrad Students (Spring 1991)",
+      author: "Warren Buffett",
+      type: "speech",
+      year: 1991,
+      topics: ["Circle of Competence", "Economic Moats", "Market Psychology"],
+      summary: "Legendary 39-page transcript introducing Buffett's 'Liquor & Leverage' warning, his 'I'm paying $32B for Coca-Cola because...' test, and his earliest recorded use of 'Circle of Competence'.",
+      sourceName: "Tilson Funds Transcript (PDF)",
+      sourceUrl: "https://tilsonfunds.com/BuffettNotreDame.pdf",
+      featured: true
+    },
+    {
+      id: "speech-buffett-brk-1994-morning",
+      title: "1994 Berkshire Hathaway Annual Meeting — Official Morning Session & Transcript (CNBC)",
+      author: "Both",
+      type: "speech",
+      year: 1994,
+      topics: ["Capital Allocation", "Market Psychology", "Life & Ethics"],
+      summary: "Opening session of the earliest recorded CNBC AGM archive—featuring Buffett's 'swimming naked when the tide goes out' warning and derivatives critique.",
+      sourceName: "buffett.cnbc.com (Official)",
+      sourceUrl: "https://buffett.cnbc.com/video/1994/04/25/morning-session---1994-berkshire-hathaway-annual-meeting.html",
+      featured: false
+    },
+    {
+      id: "speech-buffett-sun-valley-1999",
+      title: "Sun Valley Allen & Co. Conference Keynote Speech (July 1999): Why Market Returns Won't Repeat",
+      author: "Warren Buffett",
+      type: "speech",
+      year: 1999,
+      topics: ["Market Psychology", "Compounding"],
+      summary: "The famed dot-com-peak keynote (adapted by Carol Loomis for Fortune) using 2,000 defunct carmakers and 300 aircraft makers to prove transformative tech rarely equals easy investor profits.",
+      sourceName: "12mv2 Compendium (p. 4473)",
+      sourceUrl: "https://12mv2.com/wp-content/uploads/2023/05/web_v31.pdf#page=4473",
+      featured: true
+    },
+    {
+      id: "art-rating-agencies-2010",
+      title: "Rating Agencies Still Under the Spotlight (Summer 2010 — Post-FCIC Commentary)",
+      author: "Warren Buffett",
+      type: "article",
+      year: 2010,
+      topics: ["Market Psychology", "Psychology of Misjudgment"],
+      summary: "Follow-up commentary after Buffett's June 2010 Financial Crisis Inquiry Commission testimony examining Moody's incentives, housing-bubble blind spots, and systemic risk.",
+      sourceName: "12mv2 Compendium (p. 4505)",
+      sourceUrl: "https://12mv2.com/wp-content/uploads/2023/05/web_v31.pdf#page=4505",
       featured: false
     },
 

@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=18" />
+  <link rel="stylesheet" href="styles.css?v=19" />
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to content</a>
@@ -134,7 +134,7 @@
                   <span class="tv-status-pill" id="tv-facade-channel">CH 01 &middot; INFINITE BROADCAST</span>
                   <h2 class="tv-facade-title" id="tv-facade-title">Ready to Tune In</h2>
                   <p class="tv-facade-desc" id="tv-facade-desc">
-                    Press Tune In to begin an uninterrupted, infinitely looping broadcast of 190 official Warren Buffett &amp; Charlie Munger YouTube interviews, annual meetings, lectures, and portraits. Playback keeps running in the mini-player while you explore other sections.
+                    Press Tune In to begin an uninterrupted, infinitely looping broadcast of 194 official Warren Buffett &amp; Charlie Munger YouTube interviews, annual meetings, lectures, and portraits. Playback keeps running in the mini-player while you explore other sections.
                   </p>
                   <button type="button" class="btn-primary btn-lg" id="tv-tune-in-btn">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg>
@@ -271,11 +271,11 @@
             <span class="tv-explore-note">Buffett TV continues playing in the floating mini-player whenever you switch tabs.</span>
           </div>
           <div class="tv-explore-links">
-            <button type="button" class="topic-chip" id="tv-explore-archive-chip" data-section-target="archive">Archive (390 Works)</button>
+            <button type="button" class="topic-chip" id="tv-explore-archive-chip" data-section-target="archive">Archive (414 Works)</button>
             <button type="button" class="topic-chip" data-section-target="study">8 Study Tracks</button>
-            <button type="button" class="topic-chip" data-section-target="dossiers">Dossiers &amp; Regimes</button>
+            <button type="button" class="topic-chip" data-section-target="dossiers">Dossiers, Regimes &amp; Evolution</button>
             <button type="button" class="topic-chip" data-section-target="workshop">9 Workshop Tools</button>
-            <button type="button" class="topic-chip" data-section-target="cases">24 Cases &amp; Simulator</button>
+            <button type="button" class="topic-chip" data-section-target="cases">37 Cases &amp; Simulator</button>
             <button type="button" class="topic-chip" data-section-target="wisdom">Wisdom &amp; Latticework</button>
             <button type="button" class="topic-chip" data-section-target="books">42 Books</button>
             <button type="button" class="topic-chip" data-section-target="disciples">40 Disciples</button>
@@ -413,9 +413,10 @@
     <div class="subview-bar view-hidden" id="dossiers-subview-bar" data-page-view="dossiers">
       <div class="container subview-bar-inner">
         <span class="subview-bar-label">RESEARCH LENS</span>
-        <div class="type-tabs" id="dossiers-sub-tabs" role="tablist" aria-label="Switch between Thematic Dossiers and Macro Regimes">
+        <div class="type-tabs" id="dossiers-sub-tabs" role="tablist" aria-label="Switch between Thematic Dossiers, Macro Regimes, and Thinking Evolution">
           <button type="button" class="filter-tab active" data-dossiers-sub="dossiers" role="tab" aria-selected="true">Thematic Research Dossiers (10)</button>
           <button type="button" class="filter-tab" data-dossiers-sub="regimes" role="tab" aria-selected="false">Macro Regimes &amp; AGM Eras (7)</button>
+          <button type="button" class="filter-tab" data-dossiers-sub="evolution" role="tab" aria-selected="false">Thinking Evolution (12 Topics)</button>
         </div>
       </div>
     </div>
@@ -449,6 +450,24 @@
 
         <div class="regimes-strip" id="regimes-strip" role="tablist" aria-label="Select a historical market regime"></div>
         <div class="regime-stage" id="regime-stage" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- VIEW 4C: Cross-Decade Evolution of Buffett & Munger's Thinking (12 Enduring Debates · 1965–2026) -->
+    <section class="section regimes-section view-hidden" id="thinking-evolution" data-page-view="dossiers" data-dossiers-panel="evolution">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <p class="section-kicker">CROSS-DECADE Q&amp;A CONCORDANCE &middot; 12 ENDURING DEBATES &middot; 1965 &ndash; 2026</p>
+            <h2 class="section-title">How Buffett &amp; Munger's Thinking Evolved</h2>
+          </div>
+          <p class="section-note">Trace 60 years of letters and AGM Q&amp;As across technology, airlines, buybacks, gold &amp; crypto, Japan, AI, and succession—seeing what stayed constant and what changed.</p>
+        </div>
+
+        <div class="evolution-workspace">
+          <aside class="evolution-rail" id="evolution-rail" role="tablist" aria-label="Select an enduring Buffett & Munger topic"></aside>
+          <div class="evolution-stage" id="evolution-stage" aria-live="polite"></div>
+        </div>
       </div>
     </section>
 
@@ -629,7 +648,7 @@
             <div class="track-toolbar">
               <div class="workshop-presets" id="empire-sector-pills" style="margin-bottom:0;">
                 <span class="topic-label">Sector:</span>
-                <button type="button" class="topic-chip active" data-emp-sector="all">All 36 Subsidiaries</button>
+                <button type="button" class="topic-chip active" data-emp-sector="all">All 64 Subsidiaries</button>
                 <button type="button" class="topic-chip" data-emp-sector="Insurance">Insurance</button>
                 <button type="button" class="topic-chip" data-emp-sector="Rail & Energy">Rail &amp; Energy</button>
                 <button type="button" class="topic-chip" data-emp-sector="Manufacturing">Manufacturing</button>
@@ -651,13 +670,13 @@
             <div class="empire-subs-toolbar">
               <div>
                 <h3 class="tr-card-title">Wholly-Owned Operating Subsidiaries Atlas (1967&ndash;2026)</h3>
-                <span class="tr-card-sub" id="empire-subs-count">36 iconic operating businesses &middot; Click any year to jump rail</span>
+                <span class="tr-card-sub" id="empire-subs-count">64 iconic operating businesses &middot; Click any year to jump rail</span>
               </div>
               <input
                 type="search"
                 id="empire-search"
                 class="bias-search-input"
-                placeholder="Search subsidiaries (e.g. See's, GEICO, BNSF, OxyChem, Taylor Morrison)..."
+                placeholder="Search 64 subsidiaries (e.g. See's, GEICO, BNSF, USLI, CORT, Acme Brick, OxyChem)..."
                 aria-label="Search Berkshire operating subsidiaries"
               />
             </div>
@@ -669,10 +688,10 @@
             <div class="track-toolbar">
               <div class="workshop-presets" id="fc-deck-pills" style="margin-bottom:0;">
                 <span class="topic-label">Deck:</span>
-                <button type="button" class="topic-chip active" data-fc-deck="all">All 135 Cards</button>
+                <button type="button" class="topic-chip active" data-fc-deck="all">All 148 Cards</button>
                 <button type="button" class="topic-chip" data-fc-deck="bias">25 Misjudgments</button>
                 <button type="button" class="topic-chip" data-fc-deck="glossary">36 Glossary</button>
-                <button type="button" class="topic-chip" data-fc-deck="case">24 Case Studies</button>
+                <button type="button" class="topic-chip" data-fc-deck="case">37 Case Studies</button>
                 <button type="button" class="topic-chip" data-fc-deck="maxim">50 Maxims</button>
               </div>
               <div class="track-control-group">
@@ -935,26 +954,28 @@
       <div class="container subview-bar-inner">
         <span class="subview-bar-label">CASE LAB</span>
         <div class="type-tabs" id="cases-sub-tabs" role="tablist" aria-label="Switch between Case Studies and Decision Simulator">
-          <button type="button" class="filter-tab active" data-cases-sub="cases" role="tab" aria-selected="true">24 Landmark Case Studies</button>
+          <button type="button" class="filter-tab active" data-cases-sub="cases" role="tab" aria-selected="true">37 Case Studies &amp; Mistakes</button>
           <button type="button" class="filter-tab" data-cases-sub="simulator" role="tab" aria-selected="false">Sit in Buffett's Chair (12 Decisions)</button>
         </div>
       </div>
     </div>
 
-    <!-- VIEW 6A: Iconic Berkshire Hathaway Case Studies (1951–2026) -->
+    <!-- VIEW 6A: Iconic Berkshire Hathaway Case Studies & Wall of Mistakes (1951–2026) -->
     <section class="section cases-section view-hidden" id="case-studies" data-page-view="cases" data-cases-panel="cases">
       <div class="container">
         <div class="section-header">
           <div>
-            <p class="section-kicker">24 LANDMARK INVESTMENTS &middot; CLICK ANY YEAR TO JUMP THE TIME RAIL</p>
-            <h2 class="section-title">Berkshire Investment Case Studies</h2>
+            <p class="section-kicker">37 LANDMARK INVESTMENTS, MISTAKES &amp; OMISSIONS &middot; CLICK ANY YEAR TO JUMP RAIL</p>
+            <h2 class="section-title">Berkshire Investment Case Studies &amp; Mistakes</h2>
           </div>
           <div class="type-tabs" id="case-filter-tabs" role="tablist" aria-label="Filter case studies by archetype">
-            <button type="button" class="filter-tab active" data-archetype="all" role="tab" aria-selected="true">All 24 Deals</button>
+            <button type="button" class="filter-tab active" data-archetype="all" role="tab" aria-selected="true">All 37 Deals</button>
             <button type="button" class="filter-tab" data-archetype="moat" role="tab" aria-selected="false">Economic Moats</button>
             <button type="button" class="filter-tab" data-archetype="value" role="tab" aria-selected="false">Deep Value</button>
-            <button type="button" class="filter-tab" data-archetype="turnaround" role="tab" aria-selected="false">Turnarounds &amp; Lessons</button>
+            <button type="button" class="filter-tab" data-archetype="turnaround" role="tab" aria-selected="false">Turnarounds</button>
             <button type="button" class="filter-tab" data-archetype="international" role="tab" aria-selected="false">International</button>
+            <button type="button" class="filter-tab" data-archetype="mistake" role="tab" aria-selected="false">Mistakes (8)</button>
+            <button type="button" class="filter-tab" data-archetype="omission" role="tab" aria-selected="false">Omissions (5)</button>
           </div>
         </div>
         <div class="cases-grid" id="cases-grid"></div>
@@ -1133,6 +1154,9 @@
           <p class="section-note" id="disciples-year-note">Foundational mentors (Graham &amp; Fisher) plus books, annual letters, videos, and essays from investors shaped by Buffett &amp; Munger.</p>
         </div>
 
+        <!-- Audited 1984 Superinvestors of Graham-and-Doddsville Benchmark Table -->
+        <div id="superinvestors-stage"></div>
+
         <!-- Lineage Group Filter -->
         <div class="disciple-group-bar" id="disciple-group-tabs" role="tablist" aria-label="Filter disciples by lineage">
           <button type="button" class="filter-tab active" data-group="all" role="tab" aria-selected="true">All 40 Lineage</button>
@@ -1155,7 +1179,7 @@
       <div class="container">
         <div class="section-header">
           <div>
-            <p class="section-kicker">13 PRIMARY &amp; COMMUNITY OPEN ARCHIVES &middot; DIRECT OFFICIAL HUBS</p>
+            <p class="section-kicker">14 PRIMARY &amp; COMMUNITY OPEN ARCHIVES &middot; DIRECT OFFICIAL HUBS</p>
             <h2 class="section-title">Official Research Vaults</h2>
           </div>
           <p class="section-note">Bookmark these primary, free public vaults for raw SEC filings, synchronized transcripts, government inquiries, and complete annual report archives.</p>
@@ -1238,6 +1262,12 @@
             <h3>Buffett Through the Years (12mv2)</h3>
             <p>Non-commercial community anthology (v31, compiled by Kevin G) indexing 1957–1976 early letters, AGM notes, and rare op-eds.</p>
             <span class="card-action">12mv2.com &#8599;</span>
+          </a>
+          <a href="https://worldlypartners.com/charlie-munger-archive/" target="_blank" rel="noopener noreferrer" class="vault-card">
+            <span class="mono-tag">MUNGER COMPLETE</span>
+            <h3>Charlie Munger Archive</h3>
+            <p>Comprehensive public index of Munger's Blue Chip Stamps (1978–1982), Wesco (1983–2009), and Daily Journal AGM transcripts.</p>
+            <span class="card-action">worldlypartners.com &#8599;</span>
           </a>
         </div>
       </div>
@@ -1433,8 +1463,8 @@
         if (hadController) {
           navigator.serviceWorker.addEventListener("controllerchange", function () {
             try {
-              if (!sessionStorage.getItem("bm_sw_reloaded_v18")) {
-                sessionStorage.setItem("bm_sw_reloaded_v18", "1");
+              if (!sessionStorage.getItem("bm_sw_reloaded_v19")) {
+                sessionStorage.setItem("bm_sw_reloaded_v19", "1");
                 window.location.reload();
               }
             } catch (e) {}
@@ -1445,17 +1475,18 @@
   </script>
 
   <!-- Data & Application Scripts (version-locked to prevent mixed HTML/JS caches) -->
-  <script src="data/years.js?v=18"></script>
-  <script src="data/catalog.js?v=18"></script>
-  <script src="data/disciples.js?v=18"></script>
-  <script src="data/study.js?v=18"></script>
-  <script src="data/encyclopedia.js?v=18"></script>
-  <script src="data/performance.js?v=18"></script>
-  <script src="data/empire.js?v=18"></script>
-  <script src="data/dossiers.js?v=18"></script>
-  <script src="data/regimes.js?v=18"></script>
-  <script src="data/marathons.js?v=18"></script>
-  <script src="data/simulator.js?v=18"></script>
-  <script src="app.js?v=18"></script>
+  <script src="data/years.js?v=19"></script>
+  <script src="data/catalog.js?v=19"></script>
+  <script src="data/disciples.js?v=19"></script>
+  <script src="data/study.js?v=19"></script>
+  <script src="data/encyclopedia.js?v=19"></script>
+  <script src="data/performance.js?v=19"></script>
+  <script src="data/empire.js?v=19"></script>
+  <script src="data/dossiers.js?v=19"></script>
+  <script src="data/regimes.js?v=19"></script>
+  <script src="data/marathons.js?v=19"></script>
+  <script src="data/simulator.js?v=19"></script>
+  <script src="data/evolution.js?v=19"></script>
+  <script src="app.js?v=19"></script>
 </body>
 </html>

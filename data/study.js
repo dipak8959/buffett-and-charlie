@@ -718,6 +718,210 @@ window.ARCHIVE_CASE_STUDIES = [
       "Patient decades-long preparation lets Berkshire deploy tens of billions cleanly into understandable, cash-generative businesses whenever rational sellers appear.",
     sourceLabel: "2022 & 2025 Berkshire Letters",
     sourceUrl: "https://www.berkshirehathaway.com/letters/2025ltr.pdf"
+  },
+
+  // WALL OF MISTAKES (ERRORS OF COMMISSION · 8)
+  {
+    id: "case-hochschild-kohn",
+    company: "Hochschild, Kohn & Co. (Baltimore Dept. Store)",
+    year: 1966,
+    archetype: "mistake",
+    archetypeLabel: "Error of Commission",
+    costTag: "Break-even exit (1969) · Bias #12 Stress / Value Trap",
+    capitalContext: "Buffett, Munger & Sandy Gottesman paid $12M (below book value) for a second-tier Baltimore department store—selling it back roughly at cost 3 years later.",
+    economics:
+      "Despite honest managers and a cheap balance sheet, department stores faced relentless suburban retail competition and zero pricing power; every dollar reinvested earned dismal returns.",
+    lesson:
+      "A great management team and a discount to book value cannot overcome structurally brutal retail economics—the lesson that prepared Buffett & Munger to pay up for See's Candies in 1972.",
+    sourceLabel: "1989 Berkshire Letter",
+    sourceUrl: "https://www.berkshirehathaway.com/letters/1989.html"
+  },
+  {
+    id: "case-usair-1989",
+    company: "USAir Preferred Stock",
+    year: 1989,
+    archetype: "mistake",
+    archetypeLabel: "Error of Commission",
+    costTag: "Written down 75% (1994) · Rescued only by luck · Bias #9 Deprival",
+    capitalContext: "$358M invested in 9.25% convertible preferred stock; written down to $89.5M in 1994 before a cyclical rebound let Berkshire escape with a modest profit.",
+    economics:
+      "Deregulated commercial airlines combined massive fixed capital costs, unionized labor friction, and commodity seat pricing—meaning one desperate competitor could destroy industry profitability.",
+    lesson:
+      "Buffett joked he kept an 'Aeroholics Anonymous' 800-number on his desk: never mistake high revenue growth or preferred-dividend coupons for an economic moat.",
+    sourceLabel: "1994 & 1996 Berkshire Letters",
+    sourceUrl: "https://www.berkshirehathaway.com/letters/1994.html"
+  },
+  {
+    id: "case-conocophillips-2008",
+    company: "ConocoPhillips (Peak Oil Purchase)",
+    year: 2008,
+    archetype: "mistake",
+    archetypeLabel: "Error of Commission",
+    costTag: "~$1.5B–$2.6B realized loss · Bias #18 Availability / Overconfidence",
+    capitalContext: "Buffett spent ~$7B buying 85M shares near $145/barrel oil in mid-2008 without consulting Charlie Munger—right before crude collapsed below $40.",
+    economics:
+      "Buying a commodity producer at the very peak of its energy cycle left zero margin of safety when global demand contracted during the Great Recession.",
+    lesson:
+      "In his 2008 letter, Buffett called it 'a major mistake of commission'—reminding investors that buying cyclical commodities near cycle-peak earnings destroys capital even in well-run companies.",
+    sourceLabel: "2008 Berkshire Letter",
+    sourceUrl: "https://www.berkshirehathaway.com/letters/2008ltr.pdf"
+  },
+  {
+    id: "case-ibm-2011",
+    company: "IBM Corporation",
+    year: 2011,
+    secondaryYear: 2018,
+    archetype: "mistake",
+    archetypeLabel: "Error of Commission",
+    costTag: "7 years of dead money (~$11B+ tied up) · Bias #7 Inconsistency-Avoidance",
+    capitalContext: "Committed ~$10.7B at ~$170/share betting on IBM's enterprise IT stickiness and 5-year EPS roadmap; exited completely by 2018 below cost while tech peers soared.",
+    economics:
+      "Hyperscale cloud computing (AWS, Azure) eroded IBM's legacy enterprise IT moat far faster than Buffett anticipated, while financial engineering masked stagnating organic revenue.",
+    lesson:
+      "Willingness to admit a thesis broke—and redeploy capital into Apple—proved far more valuable than stubbornly anchoring to a 2011 purchase price.",
+    sourceLabel: "2011 & 2018 CNBC Archive",
+    sourceUrl: "https://buffett.cnbc.com/2018-berkshire-hathaway-annual-meeting/"
+  },
+  {
+    id: "case-tesco-2014",
+    company: "Tesco PLC (UK Grocer)",
+    year: 2014,
+    archetype: "mistake",
+    archetypeLabel: "Error of Commission",
+    costTag: "$444M after-tax loss · Bias #20 Twaddle / Thumb-Sucking Exit",
+    capitalContext: "Built a ~5% stake in Britain's leading grocer; Buffett soured on management in 2013 but sold leisurely—getting caught in Tesco's 2014 profit-overstatement scandal.",
+    economics:
+      "Hard discounters Aldi and Lidl structurally compressed UK grocery margins while management masked deteriorating store economics through aggressive supplier-rebate accounting.",
+    lesson:
+      "Buffett's classic kitchen-cockroach rule: 'In the world of business, bad news often surfaces serially: you see a cockroach in your kitchen; as the days go by, you meet his relatives.'",
+    sourceLabel: "2014 Berkshire Letter",
+    sourceUrl: "https://www.berkshirehathaway.com/letters/2014ltr.pdf"
+  },
+  {
+    id: "case-kraft-heinz-2015",
+    company: "The Kraft Heinz Company",
+    year: 2015,
+    secondaryYear: 2019,
+    archetype: "mistake",
+    archetypeLabel: "Error of Commission",
+    costTag: "$15.4B goodwill write-down (2019) · Bias #1 Incentive Over-Optimization",
+    capitalContext: "Partnered with 3G Capital to merge Kraft into Heinz; Buffett later acknowledged Berkshire 'overpaid for Kraft' as private-label brands and retailer power squeezed packaged food.",
+    economics:
+      "Zero-based budgeting cut short-term costs cleanly, but legacy supermarket brands lost shelf power against Costco's Kirkland, Amazon, and shifting consumer tastes.",
+    lesson:
+      "You can overpay even for household-name consumer brands—and cost-cutting alone cannot defend an aging moat when customer distribution channels consolidate.",
+    sourceLabel: "2019 CNBC Buffett Interview",
+    sourceUrl: "https://buffett.cnbc.com/2019-berkshire-hathaway-annual-meeting/"
+  },
+  {
+    id: "case-pcc-writedown-2016",
+    company: "Precision Castparts ($10B Write-Down)",
+    year: 2016,
+    secondaryYear: 2020,
+    archetype: "mistake",
+    archetypeLabel: "Error of Commission",
+    costTag: "$9.8B impairment charge (2020) · Bias #16 Over-Optimism",
+    capitalContext: "Paid ~$37B enterprise value in 2016 (Berkshire's largest industrial deal); took an ugly $9.8B goodwill write-down in 2020 when COVID froze global aerospace demand.",
+    economics:
+      "PCC remained a fine aerospace engineering franchise run by Mark Donegan, but Buffett candidly wrote in his 2020 letter: 'I paid too much for the company' by overestimating normalized average earnings.",
+    lesson:
+      "Even a wonderful industrial moat becomes a costly error when bought at peak aerospace-cycle earnings without a wide margin of safety for unforeseen macro shocks.",
+    sourceLabel: "2020 Berkshire Letter",
+    sourceUrl: "https://www.berkshirehathaway.com/letters/2020ltr.pdf"
+  },
+  {
+    id: "case-airlines-paramount-2020",
+    company: "Big 4 U.S. Airlines & Paramount Global",
+    year: 2020,
+    secondaryYear: 2024,
+    archetype: "mistake",
+    archetypeLabel: "Error of Commission",
+    costTag: "Multi-billion realized losses · Bias #11 Simple Pain-Avoidance",
+    capitalContext: "Committed ~$8B across Delta, American, United & Southwest (2016–2019) before exiting entirely at the May 2020 pandemic trough; repeated a candid loss on Paramount Global in 2024.",
+    economics:
+      "Both industries suffered brutal fixed-cost leverage and destructive streaming/fare competition—when COVID hit airlines (and streaming crushed linear TV), intrinsic values permanently impaired.",
+    lesson:
+      "When fundamental industry facts change permanently, cut cleanly without ego: Buffett took full personal responsibility at both the 2020 and 2024 AGMs.",
+    sourceLabel: "2020 & 2024 Berkshire AGMs",
+    sourceUrl: "https://buffett.cnbc.com/2024-berkshire-hathaway-annual-meeting/"
+  },
+
+  // WALL OF OMISSIONS ("THUMB-SUCKING" BILLIONS · 5)
+  {
+    id: "case-disney-omission-1967",
+    company: "Walt Disney Productions (Early 1967 Exit)",
+    year: 1967,
+    archetype: "omission",
+    archetypeLabel: "Error of Omission",
+    costTag: "Sold 5% stake for $6M (later worth $10B+) · Bias #22 Premature Profit-Taking",
+    capitalContext: "Buffett Partnership bought 5% of Disney for $4M in 1966 (less than the value of its rides + film library) and sold one year later for a quick 55% profit ($6M).",
+    economics:
+      "Disney's evergreen intellectual property (Snow White, Mary Poppins, Disneyland) could be re-released to every new generation at near-zero marginal cost—an oil well that refills itself.",
+    lesson:
+      "Selling a compounding cultural franchise for a quick 50% Graham-style gain was one of Buffett's earliest lessons in why 'our favorite holding period is forever.'",
+    sourceLabel: "1995 Berkshire Letter",
+    sourceUrl: "https://www.berkshirehathaway.com/letters/1995.html"
+  },
+  {
+    id: "case-walmart-omission-1990s",
+    company: "Walmart Stores (The 1/8th-Point Hesitation)",
+    year: 1995,
+    archetype: "omission",
+    archetypeLabel: "Error of Omission",
+    costTag: "~$10B+ opportunity cost · Bias #9 Price-Anchoring / Thumb-Sucking",
+    capitalContext: "Buffett set out to buy 100M shares of Walmart in the 1990s at ~$23, stopped buying when the stock ticked up 1/8th of a point, and watched it compound away forever.",
+    economics:
+      "Sam Walton's everyday-low-price scale flywheel and rural logistics network were completely inside Buffett's circle of competence and plainly visible across Nebraska.",
+    lesson:
+      "When you find a genuinely wonderful business inside your circle of competence, never let penny-pinching over a 1% price tick stop you from finishing the position.",
+    sourceLabel: "2003 & 2004 Berkshire Letters",
+    sourceUrl: "https://www.berkshirehathaway.com/letters/2003ltr.pdf"
+  },
+  {
+    id: "case-microsoft-omission-1997",
+    company: "Microsoft Corp. (The 1997 Jeff Raikes Email)",
+    year: 1997,
+    archetype: "omission",
+    archetypeLabel: "Error of Omission",
+    costTag: "Tens of billions foregone · Circle of Competence & Friendship",
+    capitalContext: "Despite close friendship with Bill Gates and a direct August 1997 email pitch from fellow Nebraskan Jeff Raikes, Buffett passed on buying Microsoft—citing both tech risk and conflict optics.",
+    economics:
+      "Windows and Office formed arguably the strongest enterprise software toll-bridge in capitalist history with ~80%+ gross margins and near-zero capital intensity.",
+    lesson:
+      "Strict adherence to Circle of Competence protects against catastrophic losses—but carries a real, acknowledged cost when software economics become enduring consumer monopolies.",
+    sourceLabel: "1997 Jeff Raikes Public Exhibit",
+    sourceUrl: "https://www.techemails.com/p/warren-buffett-emails-microsoft-exec-jeff-raikes"
+  },
+  {
+    id: "case-costco-omission-2000s",
+    company: "Costco Wholesale (Munger's Favorite Franchise)",
+    year: 2000,
+    secondaryYear: 2020,
+    archetype: "omission",
+    archetypeLabel: "Error of Omission",
+    costTag: "Multi-billion compounding foregone · Bias #7 Status Quo",
+    capitalContext: "Charlie Munger sat on Costco's board for 26 years and passionately urged Buffett to buy heavily; Berkshire held only a modest stake and sold it in 2020—which Buffett later called a mistake.",
+    economics:
+      "Costco's 'Scale Economies Shared' model caps merchandise gross margin near ~11%, passes all scale savings to members, and harvests ultra-sticky recurring membership fees.",
+    lesson:
+      "Munger's lifelong devotion to Costco proved that fanatical customer obsession + relentless cost sharing builds one of retail's most unassailable moats.",
+    sourceLabel: "2021 Berkshire AGM (CNBC)",
+    sourceUrl: "https://buffett.cnbc.com/2021-berkshire-hathaway-annual-meeting/"
+  },
+  {
+    id: "case-amazon-google-omission-2017",
+    company: "Amazon & Alphabet / Google ('I Blew It')",
+    year: 2017,
+    archetype: "omission",
+    archetypeLabel: "Error of Omission",
+    costTag: "GEICO was paying Google $10/click · Bias #7 Anchoring",
+    capitalContext: "At the 2017 & 2018 AGMs, Buffett and Munger confessed they watched GEICO pay Google ~$10 per click for near-zero-cost search ads—and admired Jeff Bezos—yet never pulled the trigger.",
+    economics:
+      "Google Search operated as a natural monopoly toll-bridge on global commercial intent, while Amazon built an unmatched logistics + AWS cloud flywheel—visible right inside Berkshire's own subsidiaries.",
+    lesson:
+      "Always mine proprietary operational clues from businesses you already know (like GEICO's ad spend): your best investment insights often sit right inside your own backyard.",
+    sourceLabel: "2017 & 2018 Berkshire AGMs",
+    sourceUrl: "https://buffett.cnbc.com/2017-berkshire-hathaway-annual-meeting/"
   }
 ];
 

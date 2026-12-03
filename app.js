@@ -23,12 +23,16 @@
   const PARTNERSHIP_BUCKETS = window.ARCHIVE_PARTNERSHIP_BUCKETS || [];
   const EMPIRE_META = window.ARCHIVE_EMPIRE_META || {};
   const FLOAT_HISTORY = window.ARCHIVE_FLOAT_HISTORY || [];
+  const CASH_BUYBACKS = window.ARCHIVE_CASH_BUYBACKS || [];
+  const PORTFOLIO_ERAS = window.ARCHIVE_PORTFOLIO_ERAS || [];
   const SEGMENTS_2025 = window.ARCHIVE_SEGMENTS_2025 || [];
   const SUBSIDIARIES = window.ARCHIVE_SUBSIDIARIES || [];
   const DOSSIERS = window.ARCHIVE_DOSSIERS || [];
   const REGIMES = window.ARCHIVE_REGIMES || [];
   const MARATHONS = window.ARCHIVE_MARATHONS || [];
   const SIMULATOR = window.ARCHIVE_SIMULATOR || [];
+  const SUPERINVESTORS_1984 = window.ARCHIVE_SUPERINVESTORS_1984 || [];
+  const EVOLUTION_TOPICS = window.ARCHIVE_EVOLUTION || [];
 
   const STORAGE_BOOKMARKS = "bm_archive_bookmarks_v1";
   const STORAGE_THEME = "bm_archive_theme_v1";
@@ -115,6 +119,8 @@
     empireScale: "linear", // "linear" | "log"
     empireMetric: "earnings", // "earnings" | "revenue"
     empireSearchQuery: "",
+    empirePortfolioYear: 2025,
+    activeEvolutionId: EVOLUTION_TOPICS[0]?.id || null,
     fcDeck: "all", // "all" | "bias" | "glossary" | "case" | "maxim"
     fcMode: "cards", // "cards" | "quiz"
     fcUnmasteredOnly: false,
@@ -831,6 +837,8 @@
     "topic-dossiers": "dossiers",
     regimes: "dossiers",
     "regime-explorer": "dossiers",
+    evolution: "dossiers",
+    "thinking-evolution": "dossiers",
     workshop: "workshop",
     cases: "cases",
     "case-studies": "cases",
@@ -850,7 +858,8 @@
   };
 
   function setDossiersSubTab(sub) {
-    const normalized = sub === "regimes" ? "regimes" : "dossiers";
+    const normalized =
+      sub === "regimes" ? "regimes" : sub === "evolution" ? "evolution" : "dossiers";
     state.dossiersSubTab = normalized;
 
     if (els.dossiersSubTabs) {
@@ -942,9 +951,11 @@
     const key = SECTION_ALIASES[rawKey] || (VALID_SECTIONS.has(rawKey) ? rawKey : "buffett-tv");
     state.activeSection = key;
 
-    // Handle sub-tab hints from alias hashes (#regimes / #simulator / #biases / #lattice)
+    // Handle sub-tab hints from alias hashes (#regimes / #evolution / #simulator / #biases / #lattice)
     if (rawKey === "regimes" || rawKey === "regime-explorer") {
       state.dossiersSubTab = "regimes";
+    } else if (rawKey === "evolution" || rawKey === "thinking-evolution") {
+      state.dossiersSubTab = "evolution";
     } else if (rawKey === "topic-dossiers") {
       state.dossiersSubTab = "dossiers";
     } else if (rawKey === "simulator" || rawKey === "case-simulator" || rawKey === "chair") {
@@ -1085,6 +1096,15 @@
       activatedSection = true;
     }
 
+    const evoParam = params.get("evo");
+    if (evoParam && EVOLUTION_TOPICS.some((t) => t.id === evoParam)) {
+      state.activeEvolutionId = evoParam;
+      setDossiersSubTab("evolution");
+      setActiveSection("dossiers", { skipHash: true, preserveParamHash: true });
+      renderEvolution();
+      activatedSection = true;
+    }
+
     const simParam = params.get("sim");
     if (simParam && SIMULATOR.some((s) => s.id === simParam)) {
       state.activeSimId = simParam;
@@ -1164,11 +1184,25 @@
       syncUrlYearHash(year);
     }
 
+    if (state.selectedYear !== null && PORTFOLIO_ERAS.length > 0) {
+      let nearest = PORTFOLIO_ERAS[0];
+      let bestDist = Math.abs(nearest.year - state.selectedYear);
+      PORTFOLIO_ERAS.forEach((e) => {
+        const d = Math.abs(e.year - state.selectedYear);
+        if (d < bestDist) {
+          bestDist = d;
+          nearest = e;
+        }
+      });
+      state.empirePortfolioYear = nearest.year;
+    }
+
     renderYearBanner();
     rebuildTvQueue(true);
     renderCatalog();
     renderDossiers();
     renderRegimes();
+    renderEvolution();
     renderTrackRecord();
     renderBerkshireEmpire();
     renderCaseStudies();
@@ -3453,6 +3487,91 @@
   }
 
   /* ========================================================================
+     Cross-Decade Evolution of Buffett & Munger's Thinking (12 Enduring Debates)
+     ======================================================================== */
+  function renderEvolution() {
+    const rail = document.getElementById("evolution-rail");
+    const stage = document.getElementById("evolution-stage");
+    if (!rail || !stage || EVOLUTION_TOPICS.length === 0) return;
+
+    const active =
+      EVOLUTION_TOPICS.find((t) => t.id === state.activeEvolutionId) || EVOLUTION_TOPICS[0];
+    state.activeEvolutionId = active.id;
+
+    rail.innerHTML = EVOLUTION_TOPICS.map(
+      (t) => `
+      <button type="button" class="evolution-topic-btn ${t.id === active.id ? "active" : ""}" data-evo-id="${escapeHtml(t.id)}" role="tab" aria-selected="${t.id === active.id}">
+        <span class="evo-btn-kicker">TOPIC ${escapeHtml(t.number)} &middot; ${escapeHtml(t.span)}</span>
+        <span class="evo-btn-title">${escapeHtml(t.title)}</span>
+      </button>
+    `
+    ).join("");
+
+    rail.querySelectorAll("[data-evo-id]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.activeEvolutionId = btn.dataset.evoId;
+        renderEvolution();
+      });
+    });
+
+    const stopsHtml = active.stops
+      .map((s) => {
+        const isYearMatch = state.selectedYear !== null && state.selectedYear === s.year;
+        const primaryItem = s.itemId ? allItemsById.get(s.itemId) : null;
+        const vidItem = s.videoId ? allItemsById.get(s.videoId) : null;
+        return `
+          <article class="evolution-stop ${isYearMatch ? "year-match" : ""}">
+            <div class="evolution-stop-head">
+              <button type="button" class="case-year-btn" data-evo-year="${s.year}" title="Jump Right-Side Year Scroller to ${s.year}">
+                ${s.year} &middot; Jump Rail &#8599;
+              </button>
+              <span class="evolution-stance-pill">${escapeHtml(s.stance)}</span>
+            </div>
+            <h4 class="evolution-stop-title">${escapeHtml(s.headline)}</h4>
+            <p class="evolution-stop-quote">${escapeHtml(s.insight)}</p>
+            <div class="evolution-stop-actions">
+              ${
+                primaryItem
+                  ? `<a href="${escapeHtml(primaryItem.sourceUrl)}" target="_blank" rel="noopener noreferrer" class="btn-outline btn-xs">Read Primary Source (${primaryItem.year}) &#8599;</a>`
+                  : ""
+              }
+              ${
+                vidItem && vidItem.youtubeId
+                  ? `<button type="button" class="btn-primary btn-xs" data-evo-play="${escapeHtml(vidItem.id)}">&#9654; Watch ${vidItem.year} Broadcast</button>`
+                  : ""
+              }
+            </div>
+          </article>
+        `;
+      })
+      .join("");
+
+    stage.innerHTML = `
+      <div class="tr-card-head">
+        <div>
+          <span class="mono-tag">TOPIC ${escapeHtml(active.number)} OF ${EVOLUTION_TOPICS.length} &middot; ${escapeHtml(active.span)}</span>
+          <h3 class="dossier-title" style="margin:4px 0 6px;">${escapeHtml(active.title)}</h3>
+        </div>
+      </div>
+      <p class="dossier-thesis">${escapeHtml(active.summary)}</p>
+      <div class="evolution-verdict-box">
+        <strong>Enduring Arc:</strong> ${escapeHtml(active.arc)}
+      </div>
+      <div class="evolution-timeline">${stopsHtml}</div>
+    `;
+
+    stage.querySelectorAll("[data-evo-year]").forEach((btn) => {
+      btn.addEventListener("click", () => jumpToYearFromCard(Number(btn.dataset.evoYear)));
+    });
+    stage.querySelectorAll("[data-evo-play]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const vid = allItemsById.get(btn.dataset.evoPlay);
+        if (vid) playSpecificVideoOnTv(vid);
+      });
+    });
+  }
+
+  /* ========================================================================
      Iconic Berkshire Hathaway Investment Case Studies
      ======================================================================== */
   function renderCaseStudies() {
@@ -3469,9 +3588,18 @@
           state.selectedYear !== null &&
           (cs.year === state.selectedYear || cs.secondaryYear === state.selectedYear);
         const yearDisplay = cs.secondaryYear ? `${cs.year} / ${cs.secondaryYear}` : String(cs.year);
+        const extraClass =
+          cs.archetype === "mistake"
+            ? "case-mistake"
+            : cs.archetype === "omission"
+              ? "case-omission"
+              : "";
+        const costBadge = cs.costTag
+          ? `<div class="case-cost-pill ${cs.archetype === "omission" ? "omission" : "mistake"}">${escapeHtml(cs.costTag)}</div>`
+          : "";
 
         return `
-          <article class="case-card ${isYearMatch ? "year-match" : ""}">
+          <article class="case-card ${extraClass} ${isYearMatch ? "year-match" : ""}">
             <div>
               <div class="case-top">
                 <button type="button" class="case-year-btn" data-jump-year="${cs.year}" title="Jump Right-Side Year Scroller to ${cs.year}">
@@ -3480,6 +3608,7 @@
                 <span class="case-archetype-tag">${escapeHtml(cs.archetypeLabel)}</span>
               </div>
               <h3 class="case-title">${escapeHtml(cs.company)}</h3>
+              ${costBadge}
               <p class="case-capital">${escapeHtml(cs.capitalContext)}</p>
               <div class="case-detail-block">
                 <p class="case-detail"><strong>Economics:</strong> ${escapeHtml(cs.economics)}</p>
@@ -3506,6 +3635,69 @@
         }
       });
     });
+  }
+
+  function renderSuperinvestors1984() {
+    const host = document.getElementById("superinvestors-stage");
+    if (!host || SUPERINVESTORS_1984.length === 0) return;
+
+    const rowsHtml = SUPERINVESTORS_1984.map((f) => {
+      const pctW = Math.min(100, Math.round((f.grossCagr / 35) * 100));
+      const benchW = Math.min(100, Math.round((f.sp500Cagr / 35) * 100));
+      return `
+        <tr>
+          <td>
+            <strong>${escapeHtml(f.manager)}</strong>
+            <div class="tr-card-sub">${escapeHtml(f.style)}</div>
+          </td>
+          <td class="num">${escapeHtml(f.period)}</td>
+          <td class="num">
+            <div class="super-cagr-bar">
+              <div class="super-cagr-track"><div class="super-cagr-fill" style="width:${pctW}%"></div></div>
+              <strong>${f.grossCagr.toFixed(1)}%</strong>
+            </div>
+          </td>
+          <td class="num">
+            <div class="super-cagr-bar">
+              <div class="super-cagr-track"><div class="super-cagr-fill benchmark" style="width:${benchW}%"></div></div>
+              <span>${f.sp500Cagr.toFixed(1)}%</span>
+            </div>
+          </td>
+          <td class="num"><strong style="color:var(--accent-primary);">+${f.alpha.toFixed(1)}%</strong></td>
+          <td class="num">${escapeHtml(f.cumulative)}</td>
+        </tr>
+      `;
+    }).join("");
+
+    host.innerHTML = `
+      <div class="superinvestors-card">
+        <div class="superinvestors-head">
+          <div>
+            <span class="mono-tag">MAY 17, 1984 &middot; COLUMBIA BUSINESS SCHOOL &middot; AUDITED 9-FUND PROOF</span>
+            <h3 class="superinvestors-title">The Superinvestors of Graham-and-Doddsville — Audited Track Record</h3>
+            <p class="superinvestors-sub">Nine independent value managers sharing the same intellectual village—proving decades-long outperformance is rooted in margin-of-safety discipline rather than coin-flip luck.</p>
+          </div>
+          <a href="https://www8.gsb.columbia.edu/articles/columbia-business/superinvestors" target="_blank" rel="noopener noreferrer" class="btn-outline btn-sm">
+            Read 1984 Essay &#8599;
+          </a>
+        </div>
+        <div class="empire-table-wrap">
+          <table class="empire-holdings-table">
+            <thead>
+              <tr>
+                <th>Superinvestor / Fund</th>
+                <th class="num">Period</th>
+                <th class="num">Annual CAGR</th>
+                <th class="num">S&amp;P / Dow</th>
+                <th class="num">Annual Alpha</th>
+                <th class="num">Cumulative Result</th>
+              </tr>
+            </thead>
+            <tbody>${rowsHtml}</tbody>
+          </table>
+        </div>
+      </div>
+    `;
   }
 
   /* ========================================================================
@@ -4914,6 +5106,8 @@
           <div class="empire-seg-list">${segmentsHtml}</div>
         </div>
       </div>
+
+      ${buildCashAndPortfolioHtml()}
     `;
 
     els.empireOverviewStage.querySelectorAll("[data-emp-year]").forEach((btn) => {
@@ -4922,6 +5116,174 @@
         if (yr) jumpToYearFromCard(yr);
       });
     });
+
+    els.empireOverviewStage.querySelectorAll("[data-port-era]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const yr = Number(btn.dataset.portEra);
+        if (yr) {
+          state.empirePortfolioYear = yr;
+          renderEmpireOverview();
+        }
+      });
+    });
+  }
+
+  function buildCashAndPortfolioHtml() {
+    if (CASH_BUYBACKS.length === 0 && PORTFOLIO_ERAS.length === 0) return "";
+
+    // 1. Cash & U.S. Treasury Hoard + Annual Share Buybacks SVG (1995–2025)
+    let cashHtml = "";
+    if (CASH_BUYBACKS.length > 0) {
+      const CW = 520;
+      const CH = 220;
+      const cPadL = 48;
+      const cPadR = 16;
+      const cPadT = 18;
+      const cPadB = 28;
+      const cPlotW = CW - cPadL - cPadR;
+      const cPlotH = CH - cPadT - cPadB;
+      const minY = CASH_BUYBACKS[0].year;
+      const maxY = CASH_BUYBACKS[CASH_BUYBACKS.length - 1].year;
+      const maxCash = 390; // $390B ceiling
+      const cToX = (yr) => cPadL + ((yr - minY) / Math.max(1, maxY - minY)) * cPlotW;
+      const cToY = (b) => cPadT + cPlotH - Math.min(1, b / maxCash) * cPlotH;
+      const cBase = (cPadT + cPlotH).toFixed(1);
+
+      const cashLine = CASH_BUYBACKS.map(
+        (d, i) => `${i === 0 ? "M" : "L"}${cToX(d.year).toFixed(1)},${cToY(d.cashBillions).toFixed(1)}`
+      ).join(" ");
+      const cashArea = `${cashLine} L${cToX(maxY).toFixed(1)},${cBase} L${cToX(minY).toFixed(1)},${cBase} Z`;
+
+      const yGrid = [0, 100, 200, 300, 370]
+        .map((v) => {
+          const yp = cToY(v).toFixed(1);
+          return `<line x1="${cPadL}" y1="${yp}" x2="${CW - cPadR}" y2="${yp}" stroke="var(--border-hairline)" stroke-dasharray="3 3" stroke-width="1" />
+            <text x="${cPadL - 6}" y="${(Number(yp) + 3.5).toFixed(1)}" text-anchor="end" font-size="9.5" fill="var(--ink-muted)" font-family="IBM Plex Mono, monospace">$${v}B</text>`;
+        })
+        .join("");
+
+      // Overlay gold buyback bars (scaled 4x for clear readability alongside cash reserve)
+      const buybackBars = CASH_BUYBACKS.filter((d) => d.buybacksBillions > 0)
+        .map((d) => {
+          const x = cToX(d.year) - 5;
+          const scaledH = Math.max(4, (d.buybacksBillions / 40) * (cPlotH * 0.65));
+          const y = cPadT + cPlotH - scaledH;
+          return `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="10" height="${scaledH.toFixed(1)}" rx="2" fill="var(--accent-brass)" opacity="0.88"><title>${d.year} Share Buybacks: $${d.buybacksBillions.toFixed(1)}B — ${escapeHtml(d.note)}</title></rect>`;
+        })
+        .join("");
+
+      const cashDots = CASH_BUYBACKS.map((d) => {
+        const cx = cToX(d.year).toFixed(1);
+        const cy = cToY(d.cashBillions).toFixed(1);
+        const isSel = state.selectedYear === d.year;
+        return `<circle cx="${cx}" cy="${cy}" r="${isSel ? 5 : 2.8}" fill="${isSel ? "var(--accent-brass)" : "var(--accent-primary)"}" stroke="var(--bg-surface)" stroke-width="1.2"><title>${d.year}: $${d.cashBillions}B cash (${d.cashPctAssets}% of assets)${d.buybacksBillions ? ` · $${d.buybacksBillions}B buybacks` : ""} — ${escapeHtml(d.note)}</title></circle>`;
+      }).join("");
+
+      const totalBuybacks = CASH_BUYBACKS.reduce((acc, d) => acc + (d.buybacksBillions || 0), 0);
+      const peakCash = CASH_BUYBACKS[CASH_BUYBACKS.length - 1];
+      const highlightRows = [2004, 2008, 2020, 2021, 2024, 2025]
+        .map((yr) => CASH_BUYBACKS.find((d) => d.year === yr))
+        .filter(Boolean)
+        .map(
+          (d) => `
+          <button type="button" class="empire-float-chip ${state.selectedYear === d.year ? "year-match" : ""}" data-emp-year="${d.year}" title="${escapeHtml(d.note)}">
+            <strong>${d.year}</strong> &middot; $${d.cashBillions}B${d.buybacksBillions ? ` (Buyback $${d.buybacksBillions}B)` : ` (${d.cashPctAssets}%)`}
+          </button>`
+        )
+        .join("");
+
+      cashHtml = `
+        <div class="tr-chart-card">
+          <div class="tr-card-head">
+            <h3 class="tr-card-title">Cash &amp; U.S. Treasury Hoard + Buybacks (1995&ndash;2025)</h3>
+            <span class="tr-card-sub">$${peakCash.cashBillions}B liquidity (${peakCash.cashPctAssets}% of assets) &middot; $${totalBuybacks.toFixed(1)}B repurchased</span>
+          </div>
+          <div class="empire-cash-legend">
+            <span><span class="legend-swatch" style="background:var(--accent-primary);"></span>Cash &amp; T-Bills ($B)</span>
+            <span><span class="legend-swatch" style="background:var(--accent-brass);"></span>Annual Buybacks ($79.3B total, 2012&ndash;2024)</span>
+          </div>
+          <svg class="tr-svg" viewBox="0 0 ${CW} ${CH}" role="img" aria-label="Berkshire Hathaway cash and U.S. Treasury reserves from $2.7B in 1995 to $370B in 2025 with annual share buybacks">
+            ${yGrid}
+            <line x1="${cPadL}" y1="${cBase}" x2="${CW - cPadR}" y2="${cBase}" stroke="var(--border-strong)" stroke-width="1" />
+            <path d="${cashArea}" fill="var(--accent-primary-soft)" />
+            <path d="${cashLine}" fill="none" stroke="var(--accent-primary)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+            ${buybackBars}
+            ${cashDots}
+            <text x="${cPadL}" y="${CH - 7}" font-size="10" fill="var(--ink-muted)" font-family="IBM Plex Mono, monospace">1995</text>
+            <text x="${cToX(2005).toFixed(1)}" y="${CH - 7}" text-anchor="middle" font-size="10" fill="var(--ink-muted)" font-family="IBM Plex Mono, monospace">2005</text>
+            <text x="${cToX(2015).toFixed(1)}" y="${CH - 7}" text-anchor="middle" font-size="10" fill="var(--ink-muted)" font-family="IBM Plex Mono, monospace">2015</text>
+            <text x="${CW - cPadR}" y="${CH - 7}" text-anchor="end" font-size="10" fill="var(--ink-muted)" font-family="IBM Plex Mono, monospace">2025</text>
+          </svg>
+          <div class="empire-float-chips">${highlightRows}</div>
+        </div>
+      `;
+    }
+
+    // 2. 50-Year Public Equity Portfolio Time Machine (1977–2025)
+    let portfolioHtml = "";
+    if (PORTFOLIO_ERAS.length > 0) {
+      let activeEra =
+        PORTFOLIO_ERAS.find((e) => e.year === state.empirePortfolioYear) ||
+        PORTFOLIO_ERAS[PORTFOLIO_ERAS.length - 1];
+      const pillsHtml = PORTFOLIO_ERAS.map(
+        (era) => `
+        <button type="button" class="empire-era-pill ${era.year === activeEra.year ? "active" : ""}" data-port-era="${era.year}">
+          ${era.year}
+        </button>`
+      ).join("");
+
+      const letterItem = activeEra.letterRef ? allItemsById.get(activeEra.letterRef) : null;
+      const rowsHtml = activeEra.holdings
+        .map((h) => {
+          const mult = h.costM > 0 ? (h.marketM / h.costM).toFixed(1) + "×" : "—";
+          const barW = Math.min(100, Math.round((h.pct / 42) * 100));
+          return `
+            <tr>
+              <td><strong>${escapeHtml(h.name)}</strong></td>
+              <td class="num">${fmtMillions(h.costM)}</td>
+              <td class="num"><strong>${fmtMillions(h.marketM)}</strong></td>
+              <td class="num">${mult}</td>
+              <td class="num"><span class="empire-pct-bar"><span class="empire-pct-fill" style="width:${barW}%"></span></span>${h.pct.toFixed(1)}%</td>
+            </tr>
+          `;
+        })
+        .join("");
+
+      portfolioHtml = `
+        <div class="tr-ledger-card empire-time-machine">
+          <div class="tr-card-head">
+            <h3 class="tr-card-title">50-Year Equity Portfolio Time Machine (1977&ndash;2025)</h3>
+            <span class="tr-card-sub">${escapeHtml(activeEra.label)} &middot; ~$${activeEra.totalMarketBillions}B equities</span>
+          </div>
+          <div class="empire-era-pills" role="tablist" aria-label="Select historical Berkshire portfolio snapshot">${pillsHtml}</div>
+          <p class="empire-era-thesis">${escapeHtml(activeEra.thesis)}</p>
+          <div class="empire-table-wrap">
+            <table class="empire-holdings-table">
+              <thead>
+                <tr>
+                  <th>Holding</th>
+                  <th class="num">Cost</th>
+                  <th class="num">Market</th>
+                  <th class="num">Multiple</th>
+                  <th class="num">% Port.</th>
+                </tr>
+              </thead>
+              <tbody>${rowsHtml}</tbody>
+            </table>
+          </div>
+          <div class="card-footer" style="margin-top:12px;">
+            <button type="button" class="case-year-btn" data-emp-year="${activeEra.year}">Jump Year Rail to ${activeEra.year} &#8599;</button>
+            ${
+              letterItem
+                ? `<a href="${escapeHtml(letterItem.sourceUrl)}" target="_blank" rel="noopener noreferrer" class="card-action">Read ${activeEra.year} Berkshire Letter &#8599;</a>`
+                : ""
+            }
+          </div>
+        </div>
+      `;
+    }
+
+    return `<div class="empire-analytics-split">${cashHtml}${portfolioHtml}</div>`;
   }
 
   function renderEmpireSubsidiaries() {
@@ -6468,6 +6830,64 @@
         renderLatticework();
       }
     });
+
+    if (EVOLUTION_TOPICS.length > 0) {
+      EVOLUTION_TOPICS.forEach((ev) => {
+        idx.push({
+          id: `evo:${ev.id}`,
+          scope: "case",
+          badge: `EVOLUTION ${ev.number} · ${ev.span}`,
+          title: `Thinking Evolution: ${ev.title}`,
+          subtitle: ev.summary,
+          keywords: `${ev.title} ${ev.summary} ${ev.arc} ${ev.stops.map((s) => `${s.year} ${s.headline}`).join(" ")} evolution timeline`,
+          featured: ev.id === "evo-tech" || ev.id === "evo-ai",
+          action: () => {
+            state.activeEvolutionId = ev.id;
+            setDossiersSubTab("evolution");
+            setActiveSection("dossiers");
+            renderEvolution();
+          }
+        });
+      });
+    }
+
+    if (PORTFOLIO_ERAS.length > 0) {
+      PORTFOLIO_ERAS.forEach((era) => {
+        idx.push({
+          id: `portfolio:${era.year}`,
+          scope: "subsidiary",
+          badge: `PORTFOLIO ERA · ${era.year}`,
+          title: `Berkshire Equity Portfolio (${era.label})`,
+          subtitle: `~$${era.totalMarketBillions}B equities · ${era.holdings.slice(0, 3).map((h) => h.name).join(", ")}`,
+          keywords: `${era.year} ${era.label} ${era.thesis} ${era.holdings.map((h) => h.name).join(" ")} 13f portfolio cash buybacks time machine`,
+          year: era.year,
+          featured: era.year === 1990 || era.year === 2025,
+          action: () => {
+            state.empirePortfolioYear = era.year;
+            setActiveSection("workshop");
+            setWorkshopTool("empire");
+            renderBerkshireEmpire();
+          }
+        });
+      });
+    }
+
+    if (SUPERINVESTORS_1984.length > 0) {
+      idx.push({
+        id: "disciple:superinvestors-1984",
+        scope: "disciple",
+        badge: "AUDITED PROOF · 1984",
+        title: "The Superinvestors of Graham-and-Doddsville — 9-Fund Audited Table",
+        subtitle: "Schloss (21.3%), Buffett (29.5%), Munger (19.8%), Guerin (32.9%), Sequoia (18.2%) vs. S&P 500",
+        keywords: "superinvestors graham doddsville 1984 columbia track record schloss guerin ruane perlmeter tweedy",
+        year: 1984,
+        featured: true,
+        action: () => {
+          setActiveSection("disciples");
+          renderSuperinvestors1984();
+        }
+      });
+    }
 
     idx.push({
       id: "daily:briefing",
@@ -8824,6 +9244,7 @@
     runSafe("renderStudyPaths", renderStudyPaths);
     runSafe("renderDossiers", renderDossiers);
     runSafe("renderRegimes", renderRegimes);
+    runSafe("renderEvolution", renderEvolution);
     runSafe("renderOwnerEarnings", renderOwnerEarnings);
     runSafe("renderCompoundingChart", renderCompoundingChart);
     runSafe("renderChecklist", renderChecklist);
@@ -8841,6 +9262,7 @@
     runSafe("renderGlossary", renderGlossary);
     runSafe("renderLatticework", renderLatticework);
     runSafe("renderBooksShelf", renderBooksShelf);
+    runSafe("renderSuperinvestors1984", renderSuperinvestors1984);
     runSafe("renderDisciples", renderDisciples);
     runSafe("buildUniversalIndex", buildUniversalIndex);
     runSafe("updateBookmarkUi", updateBookmarkUi);
