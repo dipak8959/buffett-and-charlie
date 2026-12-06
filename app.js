@@ -33,6 +33,9 @@
   const SIMULATOR = window.ARCHIVE_SIMULATOR || [];
   const SUPERINVESTORS_1984 = window.ARCHIVE_SUPERINVESTORS_1984 || [];
   const EVOLUTION_TOPICS = window.ARCHIVE_EVOLUTION || [];
+  const TEARDOWNS = window.ARCHIVE_TEARDOWNS || [];
+  const CIRCLE_SECTORS = window.ARCHIVE_CIRCLE_SECTORS || [];
+  const DOJO_TIERS = window.ARCHIVE_DOJO_TIERS || [];
 
   const STORAGE_BOOKMARKS = "bm_archive_bookmarks_v1";
   const STORAGE_THEME = "bm_archive_theme_v1";
@@ -45,6 +48,11 @@
   const STORAGE_SIM = "bm_archive_sim_v1";
   const STORAGE_MEMOS = "bm_archive_memos_v1";
   const STORAGE_DAILY = "bm_archive_daily_v1";
+  const STORAGE_SRS = "bm_archive_srs_v1";
+  const STORAGE_TEARDOWNS = "bm_archive_teardowns_v1";
+  const STORAGE_PUNCHCARD = "bm_archive_punchcard_v1";
+  const STORAGE_CIRCLE = "bm_archive_circle_v1";
+  const STORAGE_BACKUP_META = "bm_archive_backup_meta_v1";
   const TV_SPEEDS = [1, 1.25, 1.5, 1.75, 2];
 
   // Build quick lookup maps
@@ -86,7 +94,36 @@
     drawerTab: "saved", // "saved" | "notebook"
     studyNotes: loadStudyNotes(),
 
-    // Study Paths, Thematic Dossiers, Macro Regimes, Case Studies & 25 Misjudgments
+    // Apprentice's Dojo, Study Paths, Thematic Dossiers, Macro Regimes, Case Studies & 25 Misjudgments
+    dojoSubTab: "scorecard", // "scorecard" | "teardowns" | "punchcard" | "reviews" | "tracks"
+    tdMode: "blind", // "blind" | "scratchpad"
+    tdTierFilter: "all",
+    activeTdId: TEARDOWNS[0]?.id || null,
+    tdResults: loadTeardownResults(),
+    tdDraft: {},
+    tdScratch: {
+      company: "My 10-K Company",
+      ticker: "",
+      marketCap: 1000,
+      rows: [
+        { yr: "Yr 1", rev: 420, ni: 48, da: 16, capex: 18, wc: 5, equity: 210, shares: 52 },
+        { yr: "Yr 2", rev: 465, ni: 55, da: 17, capex: 19, wc: 4, equity: 235, shares: 51 },
+        { yr: "Yr 3", rev: 510, ni: 63, da: 18, capex: 20, wc: 6, equity: 262, shares: 50 },
+        { yr: "Yr 4", rev: 560, ni: 72, da: 19, capex: 21, wc: 5, equity: 290, shares: 49 },
+        { yr: "Yr 5", rev: 615, ni: 82, da: 20, capex: 22, wc: 4, equity: 320, shares: 48 }
+      ]
+    },
+    punchCard: loadPunchCard(),
+    pcComposerMode: null,
+    pcSelectedMemoId: null,
+    pcOpenAuditId: null,
+    circleMap: loadCircleMap(),
+    srsData: loadSrsData(),
+    srsFilter: "due",
+    srsFlipped: false,
+    srsActiveCardId: null,
+    backupMeta: loadBackupMeta(),
+    dailySrsFlipped: false,
     activeStudyTrackId: STUDY_PATHS[0]?.id || null,
     completedStudySteps: loadStudyProgress(),
     activeDossierId: DOSSIERS[0]?.id || null,
@@ -286,7 +323,30 @@
     catalogPagination: document.getElementById("catalog-pagination"),
     loadMoreBtn: document.getElementById("load-more-btn"),
 
-    // Study Paths, Thematic Dossiers, Case Studies & 25 Tendencies
+    // Apprentice's Dojo, Study Paths, Thematic Dossiers, Case Studies & 25 Tendencies
+    dojoSubTabs: document.getElementById("dojo-sub-tabs"),
+    dojoDueBadge: document.getElementById("dojo-due-badge"),
+    dojoScorecardStage: document.getElementById("dojo-scorecard-stage"),
+    dojoCircleStage: document.getElementById("dojo-circle-stage"),
+    dojoLaunchDailyBtn: document.getElementById("dojo-launch-daily-btn"),
+    dojoExportPartnerTopBtn: document.getElementById("dojo-export-partner-top-btn"),
+    tdProgressPill: document.getElementById("td-progress-pill"),
+    tdModeToggle: document.getElementById("td-mode-toggle"),
+    tdTierTabs: document.getElementById("td-tier-tabs"),
+    tdBlindPanel: document.getElementById("td-blind-panel"),
+    tdScratchpadPanel: document.getElementById("td-scratchpad-panel"),
+    tdRail: document.getElementById("td-rail"),
+    tdStage: document.getElementById("td-stage"),
+    pcRemainingPill: document.getElementById("pc-remaining-pill"),
+    pcExportLetterBtn: document.getElementById("pc-export-letter-btn"),
+    pcPrintLetterBtn: document.getElementById("pc-print-letter-btn"),
+    pcStage: document.getElementById("pc-stage"),
+    srsDuePill: document.getElementById("srs-due-pill"),
+    srsOpenQuizBtn: document.getElementById("srs-open-quiz-btn"),
+    srsStage: document.getElementById("srs-stage"),
+    memoSendPunchcardBtn: document.getElementById("memo-send-punchcard-btn"),
+    tvDojoRankBtn: document.getElementById("tv-dojo-rank-btn"),
+    tvDojoRankLabel: document.getElementById("tv-dojo-rank-label"),
     studyOverallPill: document.getElementById("study-overall-pill"),
     printSyllabusBtn: document.getElementById("print-syllabus-btn"),
     studyTrackTabs: document.getElementById("study-track-tabs"),
@@ -444,6 +504,8 @@
     deskSummary: document.getElementById("desk-summary"),
     studyNotesInput: document.getElementById("study-notes-input"),
     studyNotesStatus: document.getElementById("study-notes-status"),
+    deskBackupReminder: document.getElementById("desk-backup-reminder"),
+    exportPartnerLetterBtn: document.getElementById("export-partner-letter-btn"),
     exportMdBtn: document.getElementById("export-md-btn"),
     deskPrintBtn: document.getElementById("desk-print-btn"),
     exportJsonBtn: document.getElementById("export-json-btn"),
@@ -665,6 +727,107 @@
     }
   }
 
+  function loadTeardownResults() {
+    try {
+      const raw = localStorage.getItem(STORAGE_TEARDOWNS);
+      const parsed = raw ? JSON.parse(raw) : null;
+      return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : {};
+    } catch {
+      return {};
+    }
+  }
+
+  function saveTeardownResults() {
+    try {
+      localStorage.setItem(STORAGE_TEARDOWNS, JSON.stringify(state.tdResults || {}));
+    } catch {}
+  }
+
+  function loadPunchCard() {
+    try {
+      const raw = localStorage.getItem(STORAGE_PUNCHCARD);
+      const parsed = raw ? JSON.parse(raw) : null;
+      if (parsed && typeof parsed === "object") {
+        return {
+          punches: Array.isArray(parsed.punches) ? parsed.punches : [],
+          passes: Array.isArray(parsed.passes) ? parsed.passes : []
+        };
+      }
+    } catch {}
+    return { punches: [], passes: [] };
+  }
+
+  function savePunchCard() {
+    try {
+      localStorage.setItem(STORAGE_PUNCHCARD, JSON.stringify(state.punchCard || { punches: [], passes: [] }));
+    } catch {}
+  }
+
+  function loadCircleMap() {
+    try {
+      const raw = localStorage.getItem(STORAGE_CIRCLE);
+      const parsed = raw ? JSON.parse(raw) : null;
+      return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : {};
+    } catch {
+      return {};
+    }
+  }
+
+  function saveCircleMap() {
+    try {
+      localStorage.setItem(STORAGE_CIRCLE, JSON.stringify(state.circleMap || {}));
+    } catch {}
+  }
+
+  function loadSrsData() {
+    try {
+      const raw = localStorage.getItem(STORAGE_SRS);
+      const parsed = raw ? JSON.parse(raw) : null;
+      if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) return parsed;
+    } catch {}
+    return {};
+  }
+
+  function saveSrsData() {
+    try {
+      localStorage.setItem(STORAGE_SRS, JSON.stringify(state.srsData || {}));
+    } catch {}
+  }
+
+  function loadBackupMeta() {
+    try {
+      const raw = localStorage.getItem(STORAGE_BACKUP_META);
+      const parsed = raw ? JSON.parse(raw) : null;
+      if (parsed && typeof parsed === "object") {
+        return {
+          lastExportAt: Number(parsed.lastExportAt) || 0,
+          lastDecisionAt: Number(parsed.lastDecisionAt) || 0
+        };
+      }
+    } catch {}
+    return { lastExportAt: 0, lastDecisionAt: 0 };
+  }
+
+  function saveBackupMeta() {
+    try {
+      localStorage.setItem(STORAGE_BACKUP_META, JSON.stringify(state.backupMeta || { lastExportAt: 0, lastDecisionAt: 0 }));
+    } catch {}
+  }
+
+  function markDecisionLogged() {
+    state.backupMeta.lastDecisionAt = Date.now();
+    saveBackupMeta();
+    updateBackupReminderUi();
+  }
+
+  function updateBackupReminderUi() {
+    if (!els.deskBackupReminder) return;
+    const needsBackup =
+      state.backupMeta.lastDecisionAt > 0 &&
+      state.backupMeta.lastDecisionAt > state.backupMeta.lastExportAt;
+    els.deskBackupReminder.hidden = !needsBackup;
+  }
+
   function formatTimestamp(totalSeconds) {
     const s = Math.max(0, Math.floor(Number(totalSeconds) || 0));
     const hrs = Math.floor(s / 3600);
@@ -843,6 +1006,13 @@
     archive: "archive",
     "archive-catalog": "archive",
     "official-vaults": "archive",
+    dojo: "study",
+    scorecard: "study",
+    circle: "study",
+    teardowns: "study",
+    punchcard: "study",
+    reviews: "study",
+    tracks: "study",
     study: "study",
     "study-paths": "study",
     dossiers: "dossiers",
@@ -868,6 +1038,39 @@
     disciples: "disciples",
     "notable-disciples": "disciples"
   };
+
+  function setDojoSubTab(sub) {
+    const valid = new Set(["scorecard", "teardowns", "punchcard", "reviews", "tracks"]);
+    const normalized = valid.has(sub) ? sub : "scorecard";
+    state.dojoSubTab = normalized;
+
+    if (els.dojoSubTabs) {
+      els.dojoSubTabs.querySelectorAll("[data-dojo-sub]").forEach((btn) => {
+        const active = btn.dataset.dojoSub === normalized;
+        btn.classList.toggle("active", active);
+        btn.setAttribute("aria-selected", String(active));
+      });
+    }
+
+    if (state.activeSection === "study") {
+      document.querySelectorAll("[data-dojo-panel]").forEach((panel) => {
+        panel.classList.toggle("view-hidden", panel.dataset.dojoPanel !== normalized);
+      });
+    }
+
+    if (normalized === "scorecard") {
+      renderDojoScorecard();
+      renderCircleOfCompetence();
+    } else if (normalized === "teardowns") {
+      renderTeardownLab();
+    } else if (normalized === "punchcard") {
+      renderPunchCard();
+    } else if (normalized === "reviews") {
+      renderSrsQueue();
+    } else if (normalized === "tracks") {
+      renderStudyPaths();
+    }
+  }
 
   function setDossiersSubTab(sub) {
     const normalized =
@@ -963,8 +1166,18 @@
     const key = SECTION_ALIASES[rawKey] || (VALID_SECTIONS.has(rawKey) ? rawKey : "buffett-tv");
     state.activeSection = key;
 
-    // Handle sub-tab hints from alias hashes (#regimes / #evolution / #simulator / #biases / #lattice)
-    if (rawKey === "regimes" || rawKey === "regime-explorer") {
+    // Handle sub-tab hints from alias hashes (#dojo / #scorecard / #teardowns / #punchcard / #reviews / #tracks / #regimes / #evolution / #simulator / #biases / #lattice)
+    if (rawKey === "scorecard" || rawKey === "circle" || rawKey === "dojo") {
+      state.dojoSubTab = "scorecard";
+    } else if (rawKey === "teardowns") {
+      state.dojoSubTab = "teardowns";
+    } else if (rawKey === "punchcard") {
+      state.dojoSubTab = "punchcard";
+    } else if (rawKey === "reviews") {
+      state.dojoSubTab = "reviews";
+    } else if (rawKey === "study-paths" || rawKey === "tracks") {
+      state.dojoSubTab = "tracks";
+    } else if (rawKey === "regimes" || rawKey === "regime-explorer") {
       state.dossiersSubTab = "regimes";
     } else if (rawKey === "evolution" || rawKey === "thinking-evolution") {
       state.dossiersSubTab = "evolution";
@@ -985,7 +1198,10 @@
       const viewName = el.dataset.pageView;
       if (viewName === "buffett-tv") return; // managed by syncTvBackgroundDocking()
 
-      if (viewName === "dossiers" && el.dataset.dossiersPanel) {
+      if (viewName === "study" && el.dataset.dojoPanel) {
+        const show = key === "study" && el.dataset.dojoPanel === state.dojoSubTab;
+        el.classList.toggle("view-hidden", !show);
+      } else if (viewName === "dossiers" && el.dataset.dossiersPanel) {
         const show = key === "dossiers" && el.dataset.dossiersPanel === state.dossiersSubTab;
         el.classList.toggle("view-hidden", !show);
       } else if (viewName === "cases" && el.dataset.casesPanel) {
@@ -996,8 +1212,10 @@
       }
     });
 
-    // Keep sub-tabs synced when entering Dossiers or Cases
-    if (key === "dossiers") {
+    // Keep sub-tabs synced when entering Dojo, Dossiers or Cases
+    if (key === "study") {
+      setDojoSubTab(state.dojoSubTab);
+    } else if (key === "dossiers") {
       setDossiersSubTab(state.dossiersSubTab);
     } else if (key === "cases") {
       setCasesSubTab(state.casesSubTab);
@@ -1144,8 +1362,19 @@
     const trackParam = params.get("track");
     if (trackParam && STUDY_PATHS.some((t) => t.id === trackParam)) {
       state.activeStudyTrackId = trackParam;
+      state.dojoSubTab = "tracks";
       setActiveSection("study", { skipHash: true, preserveParamHash: true });
       renderStudyPaths();
+      activatedSection = true;
+    }
+
+    const tdParam = params.get("td");
+    if (tdParam && TEARDOWNS.some((t) => t.id === tdParam)) {
+      state.activeTdId = tdParam;
+      state.tdMode = "blind";
+      state.dojoSubTab = "teardowns";
+      setActiveSection("study", { skipHash: true, preserveParamHash: true });
+      renderTeardownLab();
       activatedSection = true;
     }
 
@@ -2027,6 +2256,8 @@
     updateTvNowPlayingUi();
     renderMarathons();
     renderAgmVault();
+    renderDojoScorecard();
+    updateDailyTriggerUi();
   }
 
   function rebuildTvQueue(syncToYear) {
@@ -2939,7 +3170,7 @@
     const dateStr = new Date().toISOString().slice(0, 10);
     const payload = {
       app: "buffett-and-munger-archive",
-      version: 6,
+      version: 7,
       exportedAt: new Date().toISOString(),
       bookmarks: Array.from(state.bookmarks),
       completedStudySteps: Array.from(state.completedStudySteps),
@@ -2950,14 +3181,21 @@
       tvNotes: state.tvNotes || [],
       simAnswers: state.simAnswers || {},
       memos: state.memos || [],
-      dailyBriefing: state.dailyBriefing || { completedDates: [], lastCompleted: null, bestStreak: 0 }
+      dailyBriefing: state.dailyBriefing || { completedDates: [], lastCompleted: null, bestStreak: 0 },
+      tdResults: state.tdResults || {},
+      punchCard: state.punchCard || { punches: [], passes: [] },
+      circleMap: state.circleMap || {},
+      srsData: state.srsData || {}
     };
+    state.backupMeta.lastExportAt = Date.now();
+    saveBackupMeta();
+    updateBackupReminderUi();
     triggerFileDownload(
       `buffett-munger-archive-backup-${dateStr}.json`,
       JSON.stringify(payload, null, 2),
       "application/json;charset=utf-8"
     );
-    showDeskStatus("Downloaded full local JSON backup.");
+    showDeskStatus("Downloaded full local v7 JSON backup (all Dojo reps & Punch Card included).");
   }
 
   function importJsonBackupText(rawText) {
@@ -3084,8 +3322,62 @@
         saveDailyBriefing();
       }
 
+      if (data.tdResults && typeof data.tdResults === "object" && !Array.isArray(data.tdResults)) {
+        const validTd = new Set(TEARDOWNS.map((t) => t.id));
+        const cleanedTd = {};
+        Object.entries(data.tdResults).forEach(([k, v]) => {
+          if (validTd.has(k) && v && typeof v === "object") cleanedTd[k] = v;
+        });
+        state.tdResults = cleanedTd;
+        saveTeardownResults();
+      }
+
+      if (data.punchCard && typeof data.punchCard === "object") {
+        state.punchCard = {
+          punches: Array.isArray(data.punchCard.punches) ? data.punchCard.punches.slice(0, 20) : [],
+          passes: Array.isArray(data.punchCard.passes) ? data.punchCard.passes : []
+        };
+        savePunchCard();
+      }
+
+      if (data.circleMap && typeof data.circleMap === "object" && !Array.isArray(data.circleMap)) {
+        const validSec = new Set(CIRCLE_SECTORS.map((s) => s.id));
+        const cleanedCircle = {};
+        Object.entries(data.circleMap).forEach(([k, v]) => {
+          if (validSec.has(k) && v && typeof v === "object") {
+            cleanedCircle[k] = {
+              zone: ["inside", "edge", "toohard"].includes(v.zone) ? v.zone : "toohard",
+              proof: String(v.proof || "")
+            };
+          }
+        });
+        state.circleMap = cleanedCircle;
+        saveCircleMap();
+      }
+
+      if (data.srsData && typeof data.srsData === "object" && !Array.isArray(data.srsData)) {
+        const validCardIds = new Set(FLASHCARD_BANK.map((c) => c.id));
+        const cleanedSrs = {};
+        Object.entries(data.srsData).forEach(([k, v]) => {
+          if (validCardIds.has(k) && v && typeof v === "object") {
+            cleanedSrs[k] = {
+              ease: Math.max(1.3, Number(v.ease) || 2.5),
+              interval: Math.max(0, Number(v.interval) || 1),
+              reps: Math.max(0, Number(v.reps) || 0),
+              lapses: Math.max(0, Number(v.lapses) || 0),
+              due: Number(v.due) || Date.now(),
+              lastReviewed: Number(v.lastReviewed) || Date.now()
+            };
+          }
+        });
+        state.srsData = cleanedSrs;
+        saveSrsData();
+      }
+      migrateLegacyMasteryToSrs();
+
       updateBookmarkUi();
       updateDailyTriggerUi();
+      updateBackupReminderUi();
       renderCatalog();
       renderDossiers();
       renderRegimes();
@@ -3097,11 +3389,16 @@
       renderMarathons();
       renderSimulator();
       renderMemoBuilder();
+      renderDojoScorecard();
+      renderCircleOfCompetence();
+      renderTeardownLab();
+      renderPunchCard();
+      renderSrsQueue();
       buildUniversalIndex();
       updateTvNowPlayingUi();
       renderNotebookPanel();
       showDeskStatus(
-        `Restored ${state.bookmarks.size} bookmarks, ${state.completedStudySteps.size} study sessions, ${state.masteredCards.size} mastered cards, ${Object.keys(state.simAnswers).length} simulator calls, ${state.memos.length} memos & ${state.tvNotes.length} video notes.`
+        `Restored ${state.bookmarks.size} bookmarks, ${Object.keys(state.tdResults).length} blind 10-Ks, ${state.punchCard.punches.length} punches, ${state.completedStudySteps.size} study sessions, ${state.masteredCards.size} mastered cards & ${state.memos.length} memos.`
       );
     } catch {
       showDeskStatus("Could not restore JSON backup—please select a valid archive backup file.", true);
@@ -3320,6 +3617,8 @@
         saveStudyProgress();
         renderStudyPaths();
         renderNotebookPanel();
+        renderDojoScorecard();
+        updateDailyTriggerUi();
       });
     });
 
@@ -3337,6 +3636,8 @@
         saveStudyProgress();
         renderStudyPaths();
         renderNotebookPanel();
+        renderDojoScorecard();
+        updateDailyTriggerUi();
       });
     }
   }
@@ -4301,6 +4602,8 @@
         saveSimAnswers();
         renderSimulator();
         renderNotebookPanel();
+        renderDojoScorecard();
+        updateDailyTriggerUi();
       });
     });
 
@@ -4311,6 +4614,8 @@
         saveSimAnswers();
         renderSimulator();
         renderNotebookPanel();
+        renderDojoScorecard();
+        updateDailyTriggerUi();
       });
     }
 
@@ -5932,18 +6237,16 @@
                 <a href="${escapeHtml(card.sourceUrl)}" target="_blank" rel="noopener noreferrer" class="card-action">
                   ${escapeHtml(card.sourceLabel)} &#8599;
                 </a>
-                <div class="fc-grade-btns">
-                  <button type="button" class="btn-outline btn-sm" id="fc-review-btn">Need Review</button>
-                  <button type="button" class="btn-primary btn-sm" id="fc-mastered-btn">Mark Mastered &#10003;</button>
-                </div>
+                <span class="mono-tag">${formatSrsCardStatus(card.id)}</span>
               </div>
+              ${renderSrsGradeButtonsHtml(card.id)}
             </div>
           `
           }
 
           <div class="fc-nav-row">
             <button type="button" class="btn-outline btn-sm" id="fc-prev-btn">&larr; Previous</button>
-            <span class="tr-card-sub">Self-grade cards to track mastery locally in your Personal Research Desk</span>
+            <span class="tr-card-sub">SM-2 intervals sync automatically with Dojo &rarr; SM-2 Reviews &amp; Daily Workout</span>
             <button type="button" class="btn-outline btn-sm" id="fc-next-btn">Next &rarr;</button>
           </div>
         </div>
@@ -5975,7 +6278,7 @@
         ? `
           <div class="fc-answer-panel">
             <span class="fc-answer-label ${selectedChoice?.isCorrect ? "is-correct-lbl" : "is-wrong-lbl"}">
-              ${selectedChoice?.isCorrect ? "CORRECT · MARKED MASTERED ✓" : "INCORRECT · REVIEW EXPLANATION"}
+              ${selectedChoice?.isCorrect ? "CORRECT · SM-2 INTERVAL EXTENDED ✓" : "INCORRECT · SCHEDULED FOR 1-DAY REVIEW"}
             </span>
             <h3 class="fc-answer-title">${escapeHtml(card.answerTitle)}</h3>
             <p class="fc-answer-detail">${card.answerDetail}</p>
@@ -5994,7 +6297,7 @@
           <div class="fc-card-top">
             <span class="fc-card-kicker">${escapeHtml(card.kicker)}</span>
             <div class="fc-card-meta">
-              ${isMastered ? `<span class="fc-mastered-pill">Mastered &#10003;</span>` : ""}
+              ${isMastered ? `<span class="fc-mastered-pill">Retained &#10003;</span>` : ""}
               <span class="mono-tag">Question ${cardNum} of ${cardTotal}</span>
             </div>
           </div>
@@ -6017,10 +6320,15 @@
     if (resetBtn) {
       resetBtn.addEventListener("click", () => {
         state.masteredCards.clear();
+        state.srsData = {};
         saveMasteryProgress();
+        saveSrsData();
         state.fcQuizScore = { correct: 0, total: 0, streak: 0 };
         rebuildFlashcardOrder(false);
         renderFlashcards();
+        renderSrsQueue();
+        renderDojoScorecard();
+        updateDailyTriggerUi();
         renderNotebookPanel();
       });
     }
@@ -6046,15 +6354,23 @@
       });
     }
 
-    const reviewBtn = document.getElementById("fc-review-btn");
-    if (reviewBtn && card) {
-      reviewBtn.addEventListener("click", () => markCardMastery(card.id, false));
-    }
-
-    const masteredBtn = document.getElementById("fc-mastered-btn");
-    if (masteredBtn && card) {
-      masteredBtn.addEventListener("click", () => markCardMastery(card.id, true));
-    }
+    els.flashcardsStage.querySelectorAll("[data-srs-grade]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        if (!card) return;
+        const quality = Number(btn.dataset.srsGrade);
+        gradeSrsCard(card.id, quality);
+        if (state.fcUnmasteredOnly && quality >= 3) {
+          state.fcOrder = state.fcOrder.filter((id) => id !== card.id);
+          if (state.fcIdx >= state.fcOrder.length) state.fcIdx = 0;
+        } else if (state.fcOrder.length > 1) {
+          state.fcIdx = (state.fcIdx + 1) % state.fcOrder.length;
+        }
+        state.fcFlipped = false;
+        state.fcQuizAnswered = null;
+        prepareQuizChoicesForCurrent();
+        renderFlashcards();
+      });
+    });
 
     const prevBtn = document.getElementById("fc-prev-btn");
     if (prevBtn) prevBtn.addEventListener("click", () => stepFlashcard(-1));
@@ -6075,11 +6391,10 @@
         if (chosen && chosen.isCorrect) {
           state.fcQuizScore.correct += 1;
           state.fcQuizScore.streak += 1;
-          state.masteredCards.add(card.id);
-          saveMasteryProgress();
-          renderNotebookPanel();
+          gradeSrsCard(card.id, 4);
         } else {
           state.fcQuizScore.streak = 0;
+          gradeSrsCard(card.id, 1);
         }
         renderFlashcards();
       });
@@ -6571,7 +6886,7 @@
   function getActiveMemo() {
     if (!Array.isArray(state.memos) || state.memos.length === 0) {
       state.memos = [createBlankMemo("See's Candies Practice Memo")];
-      Object.assign(state.memos[0], EXAMPLE_MEMOS.sees);
+      Object.assign(state.memos[0], EXAMPLE_MEMOS.sees, { isExample: true });
       saveMemos();
     }
     let found = state.memos.find((m) => m.id === state.activeMemoId);
@@ -6608,7 +6923,7 @@
   function loadExampleMemo(key) {
     const template = EXAMPLE_MEMOS[key];
     if (!template) return;
-    const fresh = { ...createBlankMemo(template.company), ...template, biasNums: [...template.biasNums], updatedAt: Date.now() };
+    const fresh = { ...createBlankMemo(template.company), ...template, isExample: true, biasNums: [...template.biasNums], updatedAt: Date.now() };
     state.memos.unshift(fresh);
     state.activeMemoId = fresh.id;
     saveMemos();
@@ -6648,9 +6963,12 @@
     memo.mos = mosPct;
     const summaryLine = `Imported from Workshop Labs: Owner Earnings = ${fmtMillions(oe)}/yr (NI $${ni}M + D&A $${da}M - CapEx $${capex}M - WC $${wc}M); 10-yr DCF IV = ${fmtMillions(ivTotal)} at ${(disc * 100).toFixed(1)}% hurdle; Target Buy Price (${mosPct}% MoS) = ${fmtMillions(buyPrice)}. Buyback check: $${bbPrice} vs $${bbIv} IV (${bbAccretive}).`;
     memo.valNotes = memo.valNotes ? `${summaryLine}\n\n${memo.valNotes}` : summaryLine;
+    memo.isExample = false;
     memo.updatedAt = Date.now();
     saveMemos();
     renderMemoBuilder();
+    renderDojoScorecard();
+    updateDailyTriggerUi();
     if (els.memoAutosaveStatus) {
       els.memoAutosaveStatus.textContent = "Imported Workshop Lab numbers · Saved";
     }
@@ -6673,8 +6991,11 @@
     memo.action = els.memoAction ? els.memoAction.value : memo.action;
     memo.mgmtNotes = els.memoMgmtNotes ? els.memoMgmtNotes.value : memo.mgmtNotes;
     memo.premortem = els.memoPremortem ? els.memoPremortem.value : memo.premortem;
+    memo.isExample = false;
     memo.updatedAt = Date.now();
     saveMemos();
+    renderDojoScorecard();
+    updateDailyTriggerUi();
 
     // Update dropdown label & verdict badge live without re-rendering focused input
     if (els.memoSelect) {
@@ -7217,14 +7538,103 @@
     idx.push({
       id: "daily:briefing",
       scope: "case",
-      badge: "DAILY RITUAL · 5 MIN",
-      title: "Today from Omaha — Daily Briefing & Mastery Streak",
-      subtitle: "1 Broadcast of the Day, 1 Case/Letter, 1 Munger Bias Watch & 1 Active-Recall Question",
-      keywords: "today from omaha daily briefing ritual streak morning study quiz",
+      badge: "DAILY DOJO · 10 MIN",
+      title: "Daily 10-Minute Omaha Dojo Workout & SM-2 Reviews",
+      subtitle: "SM-2 Spaced Repetition Recall, Blind Numbers Prompt, Broadcast of the Day & Munger Bias Watch",
+      keywords: "today from omaha daily dojo workout briefing ritual streak morning study quiz srs",
       featured: true,
       action: () => {
         openDailyBriefing();
       }
+    });
+
+    idx.push(
+      {
+        id: "dojo:scorecard",
+        scope: "case",
+        badge: "DOJO · INNER SCORECARD",
+        title: "Inner Scorecard Mastery Ladder & Circle of Competence Atlas",
+        subtitle: "6 authentic Omaha tiers earned from real reps + 18-sector Circle of Competence boundary map",
+        keywords: "dojo inner scorecard rank superinvestor omaha partner circle of competence sectors boundary too hard",
+        featured: true,
+        action: () => {
+          state.dojoSubTab = "scorecard";
+          setActiveSection("study");
+        }
+      },
+      {
+        id: "dojo:teardowns",
+        scope: "case",
+        badge: "DOJO · 15 BLIND 10-KS",
+        title: "Blind 10-K Financial Teardown Lab (Value-Before-Price)",
+        subtitle: "15 anonymized historical companies (10 compounders + 5 traps) + Real 10-K Scratchpad to Memo bridge",
+        keywords: "blind 10-k financial statement teardown owner earnings value before price scratchpad forensic accounting",
+        featured: true,
+        action: () => {
+          state.tdMode = "blind";
+          state.dojoSubTab = "teardowns";
+          setActiveSection("study");
+        }
+      },
+      {
+        id: "dojo:scratchpad",
+        scope: "case",
+        badge: "DOJO · REAL 10-K",
+        title: "Real 10-K Scratchpad → Investment Memo & Punch Card Bridge",
+        subtitle: "Enter 5-year numbers from any real company 10-K to compute Owner Earnings, ROIC & share count CAGR",
+        keywords: "real 10-k scratchpad custom company analysis owner earnings roic memo punch card",
+        featured: false,
+        action: () => {
+          state.tdMode = "scratchpad";
+          state.dojoSubTab = "teardowns";
+          setActiveSection("study");
+        }
+      },
+      {
+        id: "dojo:punchcard",
+        scope: "case",
+        badge: "DOJO · 20-SLOT PUNCH CARD",
+        title: "Buffett's 20-Slot Lifetime Punch Card & Decision Journal",
+        subtitle: "Pre-mortem gated lifetime slots, Too Hard pass log, Process-vs-Outcome audits & Annual Partner Letter",
+        keywords: "20 slot punch card decision journal pre-mortem post-mortem too hard pile omission annual partner letter",
+        featured: true,
+        action: () => {
+          state.dojoSubTab = "punchcard";
+          setActiveSection("study");
+        }
+      },
+      {
+        id: "dojo:reviews",
+        scope: "case",
+        badge: "DOJO · SM-2 SPACED REPETITION",
+        title: "SM-2 Spaced Repetition Queue (198+ Omaha Mental Models)",
+        subtitle: "Due Today queue with Again / Hard / Good / Easy intervals synced with Workshop Flashcards",
+        keywords: "sm2 sm-2 spaced repetition flashcards due today review queue retention mastery",
+        featured: true,
+        action: () => {
+          state.dojoSubTab = "reviews";
+          setActiveSection("study");
+        }
+      }
+    );
+
+    TEARDOWNS.forEach((td) => {
+      const solved = Boolean(state.tdResults && state.tdResults[td.id]);
+      idx.push({
+        id: `td:${td.id}`,
+        scope: "case",
+        badge: `${td.code} · BLIND 10-K`,
+        title: solved ? `${td.alias} (${td.reveal.company})` : td.alias,
+        subtitle: `${td.tierLabel} · ${td.eraHint} · Value-Before-Price Owner Earnings Teardown`,
+        keywords: `${td.code} ${td.alias} ${td.tierLabel} ${td.eraHint} blind 10-k teardown owner earnings ${solved ? td.reveal.company : ""}`,
+        featured: td.id === "td-01-sees",
+        action: () => {
+          state.activeTdId = td.id;
+          state.tdMode = "blind";
+          state.dojoSubTab = "teardowns";
+          setActiveSection("study");
+        }
+      });
     });
 
     STUDY_PATHS.forEach((tr) => {
@@ -7238,7 +7648,7 @@
         featured: tr.id === "starter",
         action: () => {
           state.activeStudyTrackId = tr.id;
-          renderStudyPaths();
+          state.dojoSubTab = "tracks";
           setActiveSection("study");
         }
       });
@@ -8333,13 +8743,18 @@
 
   function updateDailyTriggerUi() {
     const stats = computeDailyStreak(state.dailyBriefing);
+    const srsSummary = typeof getSrsSummary === "function" ? getSrsSummary() : { dueNow: 0, readyQueue: 0 };
+    const scorecard = typeof computeDojoScorecard === "function" ? computeDojoScorecard() : null;
+
     if (els.dailyTriggerStreak) {
       if (stats.completedToday) {
         els.dailyTriggerStreak.textContent = `✓ ${stats.currentStreak}-Day Streak`;
+      } else if (srsSummary.dueNow > 0) {
+        els.dailyTriggerStreak.textContent = `${srsSummary.dueNow} Due · 10-Min`;
       } else if (stats.currentStreak > 0) {
         els.dailyTriggerStreak.textContent = `${stats.currentStreak}-Day Streak`;
       } else {
-        els.dailyTriggerStreak.textContent = "5-Min Ritual";
+        els.dailyTriggerStreak.textContent = "10-Min Workout";
       }
     }
     if (els.dailyBriefingBtn) {
@@ -8351,6 +8766,14 @@
           ? `${stats.currentStreak}-Day Streak${stats.bestStreak > stats.currentStreak ? ` · Best ${stats.bestStreak}` : ""}`
           : "Start Your Streak";
       els.dailyStreakBadge.classList.toggle("is-lit", stats.currentStreak > 0);
+    }
+    if (els.dojoDueBadge) {
+      const dueBadgeCount = srsSummary.dueNow > 0 ? srsSummary.dueNow : srsSummary.readyQueue;
+      els.dojoDueBadge.textContent = String(dueBadgeCount);
+      els.dojoDueBadge.classList.toggle("is-zero", dueBadgeCount === 0);
+    }
+    if (els.tvDojoRankLabel && scorecard) {
+      els.tvDojoRankLabel.textContent = `TIER ${scorecard.tier.level} · ${scorecard.tier.title.toUpperCase()} (${scorecard.totalScore}%)`;
     }
   }
 
@@ -8557,8 +8980,8 @@
               answered
                 ? `
               <div class="daily-quiz-feedback ${isCorrect ? "is-correct" : "is-wrong"}">
-                <strong>${isCorrect ? "✓ Sharp Omaha Recall!" : `Answer: ${escapeHtml(dailyCard.answerTitle)}`}</strong>
-                <p>${escapeHtml(dailyCard.detail || "")}</p>
+                <strong>${isCorrect ? "✓ Sharp Omaha Recall · SM-2 Scheduled!" : `Answer: ${escapeHtml(dailyCard.answerTitle)} (Scheduled for 1-Day Review)`}</strong>
+                <p>${escapeHtml(dailyCard.answerDetail ? dailyCard.answerDetail.replace(/<[^>]+>/g, " ") : "")}</p>
               </div>
             `
                 : ""
@@ -8567,6 +8990,26 @@
         `
             : ""
         }
+
+        ${(() => {
+          const srsSum = getSrsSummary();
+          const unsolvedTd = TEARDOWNS.filter((t) => !state.tdResults[t.id]);
+          const tdPool = unsolvedTd.length > 0 ? unsolvedTd : TEARDOWNS;
+          const dailyTd = tdPool.length > 0 ? tdPool[(seed >>> 4) % tdPool.length] : null;
+          return `
+          <article class="daily-card">
+            <span class="mono-tag">05 &middot; DAILY DOJO REPS &middot; SM-2 &amp; BLIND 10-K</span>
+            <h3 class="daily-card-title">${srsSum.dueNow > 0 ? `${srsSum.dueNow} SM-2 Cards Due Today` : `${srsSum.readyQueue} Mental Models Ready`}</h3>
+            <p class="daily-card-body">
+              ${dailyTd ? `<strong>Today's Blind 10-K Drill:</strong> ${escapeHtml(dailyTd.code)} — ${escapeHtml(dailyTd.alias)} (${escapeHtml(dailyTd.tierLabel)}). Value the business before peeking at the ticker or price.` : "Keep sharpening your valuation & inversion edge inside the Apprentice's Dojo."}
+            </p>
+            <div class="daily-card-actions">
+              <button type="button" class="btn-primary btn-sm" id="daily-open-srs-btn">Open SM-2 Queue &rarr;</button>
+              ${dailyTd ? `<button type="button" class="btn-outline btn-sm" id="daily-open-td-btn" data-td-id="${escapeHtml(dailyTd.id)}">Run Blind 10-K &rarr;</button>` : ""}
+            </div>
+          </article>
+        `;
+        })()}
       </div>
     `;
 
@@ -8604,11 +9047,34 @@
       });
     }
 
+    const openSrsBtn = els.dailyBody.querySelector("#daily-open-srs-btn");
+    if (openSrsBtn) {
+      openSrsBtn.addEventListener("click", () => {
+        closeDailyBriefing();
+        state.dojoSubTab = "reviews";
+        setActiveSection("study");
+      });
+    }
+
+    const openTdBtn = els.dailyBody.querySelector("#daily-open-td-btn");
+    if (openTdBtn) {
+      openTdBtn.addEventListener("click", () => {
+        closeDailyBriefing();
+        state.activeTdId = openTdBtn.dataset.tdId || TEARDOWNS[0]?.id || null;
+        state.tdMode = "blind";
+        state.dojoSubTab = "teardowns";
+        setActiveSection("study");
+      });
+    }
+
     els.dailyBody.querySelectorAll("[data-daily-choice]").forEach((btn) => {
       btn.addEventListener("click", () => {
         if (state.dailyQuizChoice) return;
         state.dailyQuizChoice = btn.dataset.dailyChoice;
-        // Mark today's daily ritual complete and update streak when answering today's briefing
+        if (dailyCard) {
+          gradeSrsCard(dailyCard.id, btn.dataset.dailyChoice === dailyCard.answerTitle ? 4 : 1);
+        }
+        // Mark today's daily workout complete and update streak when answering today's briefing
         if (isToday) {
           const todayKey = getDateKeyOffset(0);
           const dates = Array.isArray(state.dailyBriefing?.completedDates)
@@ -8631,6 +9097,1718 @@
         renderDailyBriefing();
       });
     });
+  }
+
+  /* ========================================================================
+     THE APPRENTICE'S DOJO (v22)
+     Pillar 3: Authentic SM-2 Spaced Repetition Engine
+     Pillar 4: Inner Scorecard Mastery Ladder & Circle of Competence Atlas
+     Pillar 1: Blind "Company X" 10-K Teardown Lab + Real 10-K Scratchpad
+     Pillar 2: 20-Slot Lifetime Punch Card, Post-Mortems & Annual Partner Letter
+     ======================================================================== */
+  const SRS_DAY_MS = 86400000;
+
+  function migrateLegacyMasteryToSrs() {
+    let changed = false;
+    const now = Date.now();
+    // 1. Seed any previously mastered cards into SM-2 (14-day retained interval)
+    state.masteredCards.forEach((cardId) => {
+      if (FLASHCARD_MAP.has(cardId) && !state.srsData[cardId]) {
+        state.srsData[cardId] = {
+          ease: 2.5,
+          interval: 14,
+          reps: 2,
+          lapses: 0,
+          due: now + 14 * SRS_DAY_MS,
+          lastReviewed: now
+        };
+        changed = true;
+      }
+    });
+    // 2. Keep legacy masteredCards Set in sync with retained SM-2 cards
+    Object.entries(state.srsData).forEach(([cardId, rec]) => {
+      if (rec && rec.reps >= 1 && rec.interval >= 3) {
+        if (!state.masteredCards.has(cardId)) {
+          state.masteredCards.add(cardId);
+          changed = true;
+        }
+      }
+    });
+    if (changed) {
+      saveSrsData();
+      saveMasteryProgress();
+    }
+  }
+
+  function computeSrsNextState(entry, quality) {
+    const prevEase = entry ? Math.max(1.3, Number(entry.ease) || 2.5) : 2.5;
+    const prevInterval = entry ? Math.max(0, Number(entry.interval) || 0) : 0;
+    const prevReps = entry ? Math.max(0, Number(entry.reps) || 0) : 0;
+    const prevLapses = entry ? Math.max(0, Number(entry.lapses) || 0) : 0;
+
+    let nextEase = prevEase + (0.1 - (5 - quality) * (0.08 + (5 - quality) * 0.02));
+    nextEase = Math.max(1.3, Math.round(nextEase * 100) / 100);
+
+    let nextReps = prevReps;
+    let nextInterval = 1;
+    let nextLapses = prevLapses;
+
+    if (quality < 3) {
+      nextReps = 0;
+      nextInterval = 1;
+      nextLapses = prevLapses + 1;
+    } else {
+      if (prevReps === 0) {
+        nextInterval = quality === 5 ? 4 : quality === 4 ? 3 : 1;
+      } else if (prevReps === 1) {
+        nextInterval = quality === 5 ? 9 : quality === 4 ? 6 : 3;
+      } else {
+        const mult = quality === 3 ? 0.8 : quality === 5 ? 1.3 : 1.0;
+        nextInterval = Math.max(prevInterval + 1, Math.round(prevInterval * nextEase * mult));
+      }
+      nextReps = prevReps + 1;
+    }
+
+    return {
+      ease: nextEase,
+      interval: nextInterval,
+      reps: nextReps,
+      lapses: nextLapses,
+      due: Date.now() + nextInterval * SRS_DAY_MS,
+      lastReviewed: Date.now()
+    };
+  }
+
+  function formatSrsInterval(days) {
+    if (days <= 1) return "1d";
+    if (days < 30) return `${days}d`;
+    const mo = Math.round((days / 30) * 10) / 10;
+    return `${mo}mo`;
+  }
+
+  function formatSrsCardStatus(cardId) {
+    const rec = state.srsData[cardId];
+    if (!rec) return "New · Unreviewed";
+    const daysLeft = Math.ceil((rec.due - Date.now()) / SRS_DAY_MS);
+    if (daysLeft <= 0) return `Due Now · Ease ${rec.ease.toFixed(2)}`;
+    return `Next in ${formatSrsInterval(daysLeft)} · Ease ${rec.ease.toFixed(2)}`;
+  }
+
+  function renderSrsGradeButtonsHtml(cardId) {
+    const rec = state.srsData[cardId] || null;
+    const pAgain = computeSrsNextState(rec, 1);
+    const pHard = computeSrsNextState(rec, 3);
+    const pGood = computeSrsNextState(rec, 4);
+    const pEasy = computeSrsNextState(rec, 5);
+    return `
+      <div class="srs-grade-bar" role="group" aria-label="Grade recall difficulty using SM-2 spaced repetition">
+        <button type="button" class="srs-grade-btn g-again" data-srs-grade="1">
+          <strong>Again</strong>
+          <span>${formatSrsInterval(pAgain.interval)}</span>
+        </button>
+        <button type="button" class="srs-grade-btn g-hard" data-srs-grade="3">
+          <strong>Hard</strong>
+          <span>${formatSrsInterval(pHard.interval)}</span>
+        </button>
+        <button type="button" class="srs-grade-btn g-good" data-srs-grade="4">
+          <strong>Good</strong>
+          <span>${formatSrsInterval(pGood.interval)}</span>
+        </button>
+        <button type="button" class="srs-grade-btn g-easy" data-srs-grade="5">
+          <strong>Easy</strong>
+          <span>${formatSrsInterval(pEasy.interval)}</span>
+        </button>
+      </div>
+    `;
+  }
+
+  function gradeSrsCard(cardId, quality) {
+    if (!FLASHCARD_MAP.has(cardId)) return;
+    const next = computeSrsNextState(state.srsData[cardId] || null, quality);
+    state.srsData[cardId] = next;
+    saveSrsData();
+
+    if (quality >= 3 && next.interval >= 3) {
+      state.masteredCards.add(cardId);
+    } else if (quality < 3) {
+      state.masteredCards.delete(cardId);
+    }
+    saveMasteryProgress();
+    updateDailyTriggerUi();
+    renderDojoScorecard();
+    renderSrsQueue();
+    renderNotebookPanel();
+  }
+
+  function getSrsSummary() {
+    const now = Date.now();
+    const weekAhead = now + 7 * SRS_DAY_MS;
+    let dueNow = 0;
+    let retained = 0;
+    let next7Days = 0;
+    let easeSum = 0;
+    let reviewedCount = 0;
+    let newCount = 0;
+
+    FLASHCARD_BANK.forEach((c) => {
+      const rec = state.srsData[c.id];
+      if (!rec) {
+        newCount += 1;
+      } else {
+        reviewedCount += 1;
+        easeSum += Number(rec.ease) || 2.5;
+        if (rec.reps >= 1 && rec.interval >= 3) retained += 1;
+        if (rec.due <= now) dueNow += 1;
+        else if (rec.due <= weekAhead) next7Days += 1;
+      }
+    });
+
+    const readyQueue = dueNow + Math.min(10, newCount);
+    const avgEase = reviewedCount > 0 ? (easeSum / reviewedCount).toFixed(2) : "2.50";
+    return {
+      total: FLASHCARD_BANK.length,
+      dueNow,
+      newCount,
+      readyQueue,
+      retained,
+      reviewedCount,
+      next7Days,
+      avgEase
+    };
+  }
+
+  function getSrsQueuePool(filterKey) {
+    const now = Date.now();
+    const base =
+      ["bias", "glossary", "case", "maxim"].includes(filterKey)
+        ? FLASHCARD_BANK.filter((c) => c.deck === filterKey)
+        : FLASHCARD_BANK;
+
+    const overdue = base
+      .filter((c) => state.srsData[c.id] && state.srsData[c.id].due <= now)
+      .sort((a, b) => state.srsData[a.id].due - state.srsData[b.id].due);
+    const unseen = base.filter((c) => !state.srsData[c.id]);
+    const upcoming = base
+      .filter((c) => state.srsData[c.id] && state.srsData[c.id].due > now)
+      .sort((a, b) => state.srsData[a.id].due - state.srsData[b.id].due);
+
+    if (filterKey === "due") {
+      return [...overdue, ...unseen.slice(0, 15)];
+    }
+    return [...overdue, ...unseen, ...upcoming];
+  }
+
+  function renderSrsQueue() {
+    if (!els.srsStage || FLASHCARD_BANK.length === 0) return;
+    const sum = getSrsSummary();
+    if (els.srsDuePill) {
+      els.srsDuePill.textContent =
+        sum.dueNow > 0
+          ? `${sum.dueNow} due now · ${sum.newCount} new`
+          : `${sum.readyQueue} ready to learn · 0 overdue`;
+    }
+
+    const pool = getSrsQueuePool(state.srsFilter);
+    if (!state.srsActiveCardId || !pool.some((c) => c.id === state.srsActiveCardId)) {
+      state.srsActiveCardId = pool[0]?.id || null;
+      state.srsFlipped = false;
+    }
+    const activeCard = state.srsActiveCardId ? FLASHCARD_MAP.get(state.srsActiveCardId) : null;
+
+    const filterBtns = [
+      { key: "due", label: `Due & Ready (${sum.dueNow + Math.min(15, sum.newCount)})` },
+      { key: "all", label: `All ${sum.total}` },
+      { key: "bias", label: "25 Biases" },
+      { key: "glossary", label: "52 Glossary" },
+      { key: "case", label: "46 Cases" },
+      { key: "maxim", label: "75 Maxims" }
+    ];
+
+    els.srsStage.innerHTML = `
+      <div class="srs-telemetry-grid">
+        <div class="srs-kpi-card">
+          <span class="srs-kpi-val">${sum.dueNow}</span>
+          <span class="srs-kpi-lbl">Overdue / Due Now</span>
+        </div>
+        <div class="srs-kpi-card">
+          <span class="srs-kpi-val">${sum.retained} / ${sum.total}</span>
+          <span class="srs-kpi-lbl">Actively Retained</span>
+        </div>
+        <div class="srs-kpi-card">
+          <span class="srs-kpi-val">${sum.avgEase}</span>
+          <span class="srs-kpi-lbl">Avg SM-2 Ease</span>
+        </div>
+        <div class="srs-kpi-card">
+          <span class="srs-kpi-val">${sum.next7Days}</span>
+          <span class="srs-kpi-lbl">Due Next 7 Days</span>
+        </div>
+      </div>
+
+      <div class="type-tabs" style="margin-bottom:16px;" role="tablist" aria-label="Filter SM-2 spaced repetition queue">
+        ${filterBtns
+          .map(
+            (f) => `
+          <button type="button" class="filter-tab ${state.srsFilter === f.key ? "active" : ""}" data-srs-filter="${f.key}" role="tab" aria-selected="${state.srsFilter === f.key}">
+            ${escapeHtml(f.label)}
+          </button>
+        `
+          )
+          .join("")}
+      </div>
+
+      ${
+        !activeCard
+          ? `
+        <div class="fc-empty-complete">
+          <h3>You've cleared every due card in this queue!</h3>
+          <p>All active models are scheduled into future SM-2 intervals. Switch to <strong>All ${sum.total}</strong> to study ahead, or head to the <strong>Blind 10-K Lab</strong> for valuation reps.</p>
+          <button type="button" class="btn-primary btn-sm" id="srs-study-all-btn">Browse All ${sum.total} Models</button>
+        </div>
+      `
+          : `
+        <div class="fc-card ${state.srsFlipped ? "is-flipped" : ""}">
+          <div class="fc-card-top">
+            <span class="fc-card-kicker">${escapeHtml(activeCard.kicker)}</span>
+            <div class="fc-card-meta">
+              <span class="mono-tag">${escapeHtml(formatSrsCardStatus(activeCard.id))}</span>
+              <span class="mono-tag">${pool.length} in queue</span>
+            </div>
+          </div>
+
+          <p class="fc-prompt-lead">${escapeHtml(activeCard.promptLead)}</p>
+          <div class="fc-prompt-body">${escapeHtml(activeCard.promptBody)}</div>
+
+          ${
+            !state.srsFlipped
+              ? `
+            <div class="fc-reveal-wrap">
+              <button type="button" class="btn-primary" id="srs-reveal-btn">Reveal Answer &amp; Grade Recall</button>
+            </div>
+          `
+              : `
+            <div class="fc-answer-panel">
+              <span class="fc-answer-label">VERIFIED ANSWER</span>
+              <h3 class="fc-answer-title">${escapeHtml(activeCard.answerTitle)}</h3>
+              <p class="fc-answer-detail">${activeCard.answerDetail}</p>
+              <div class="fc-answer-footer">
+                <a href="${escapeHtml(activeCard.sourceUrl)}" target="_blank" rel="noopener noreferrer" class="card-action">
+                  ${escapeHtml(activeCard.sourceLabel)} &#8599;
+                </a>
+                <span class="mono-tag">Grade honestly to tune your SM-2 interval</span>
+              </div>
+              ${renderSrsGradeButtonsHtml(activeCard.id)}
+            </div>
+          `
+          }
+        </div>
+      `
+      }
+    `;
+
+    els.srsStage.querySelectorAll("[data-srs-filter]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.srsFilter = btn.dataset.srsFilter;
+        state.srsActiveCardId = null;
+        state.srsFlipped = false;
+        renderSrsQueue();
+      });
+    });
+
+    const studyAllBtn = els.srsStage.querySelector("#srs-study-all-btn");
+    if (studyAllBtn) {
+      studyAllBtn.addEventListener("click", () => {
+        state.srsFilter = "all";
+        state.srsActiveCardId = null;
+        state.srsFlipped = false;
+        renderSrsQueue();
+      });
+    }
+
+    const revealBtn = els.srsStage.querySelector("#srs-reveal-btn");
+    if (revealBtn) {
+      revealBtn.addEventListener("click", () => {
+        state.srsFlipped = true;
+        renderSrsQueue();
+      });
+    }
+
+    els.srsStage.querySelectorAll("[data-srs-grade]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        if (!activeCard) return;
+        const quality = Number(btn.dataset.srsGrade);
+        state.srsActiveCardId = null;
+        state.srsFlipped = false;
+        gradeSrsCard(activeCard.id, quality);
+        renderFlashcards();
+      });
+    });
+  }
+
+  /* --- Pillar 4: Inner Scorecard Mastery Ladder & Circle of Competence Atlas --- */
+  function countWatchedAgmYears() {
+    const yrs = new Set();
+    CATALOG.forEach((item) => {
+      if (item.tvChannel === "agm" && item.year >= 1994 && state.tvProgress[item.id]?.watched) {
+        yrs.add(item.year);
+      }
+    });
+    return yrs.size;
+  }
+
+  function computeDojoScorecard() {
+    // 1. Blind 10-K Teardowns (25 pts)
+    const tdEntries = Object.values(state.tdResults || {});
+    const tdSolved = tdEntries.length;
+    const tdAvg = tdSolved > 0 ? tdEntries.reduce((acc, r) => acc + (Number(r.totalScore) || 0), 0) / tdSolved : 0;
+    const tdPts = Math.min(25, Math.round((tdSolved / Math.max(1, TEARDOWNS.length)) * 25 * (0.4 + 0.6 * (tdAvg / 100))));
+
+    // 2. Decision Simulator (20 pts)
+    const simDone = Object.keys(state.simAnswers || {}).length;
+    let simEarned = 0;
+    SIMULATOR.forEach((sc) => {
+      const k = state.simAnswers[sc.id];
+      const opt = k ? sc.options.find((o) => o.key === k) : null;
+      if (opt) simEarned += Number(opt.points) || 0;
+    });
+    const simAvg = simDone > 0 ? simEarned / simDone : 0;
+    const simPts = Math.min(20, Math.round((simDone / Math.max(1, SIMULATOR.length)) * 20 * (0.4 + 0.6 * (simAvg / 100))));
+
+    // 3. SM-2 Retained Mental Models (15 pts — mastery target 100 retained cards)
+    const srsSum = getSrsSummary();
+    const srsPts = Math.min(15, Math.round((Math.min(100, srsSum.retained) / 100) * 15));
+
+    // 4. Guided Study Tracks (15 pts)
+    const totalStudySteps = STUDY_PATHS.reduce((acc, tr) => acc + tr.steps.length, 0) || 70;
+    const studyPts = Math.min(15, Math.round((state.completedStudySteps.size / totalStudySteps) * 15));
+
+    // 5. Berkshire AGM Years Watched (10 pts — 33 filmed meetings)
+    const agmYears = countWatchedAgmYears();
+    const agmPts = Math.min(10, Math.round((Math.min(33, agmYears) / 33) * 10));
+
+    // 6. Memos, Punch Card & Circle of Competence (15 pts)
+    const completedMemos = (state.memos || []).filter(
+      (m) => !m.isExample && (m.premortem || "").trim().length >= 25 && (m.biasNums || []).length >= 1
+    ).length;
+    const journalDecisions = (state.punchCard.punches || []).length + (state.punchCard.passes || []).length;
+    const classifiedSectors = Object.keys(state.circleMap || {}).length;
+    const disciplineRaw = Math.min(1, completedMemos / 3) * 5 + Math.min(1, journalDecisions / 3) * 5 + Math.min(1, classifiedSectors / 12) * 5;
+    const disciplinePts = Math.min(15, Math.round(disciplineRaw));
+
+    const totalScore = Math.min(100, tdPts + simPts + srsPts + studyPts + agmPts + disciplinePts);
+
+    let tier = DOJO_TIERS[0] || { level: 1, title: "Junior Analyst", minScore: 0, tagline: "", quote: "" };
+    let nextTier = null;
+    for (let i = 0; i < DOJO_TIERS.length; i++) {
+      if (totalScore >= DOJO_TIERS[i].minScore) {
+        tier = DOJO_TIERS[i];
+        nextTier = DOJO_TIERS[i + 1] || null;
+      }
+    }
+
+    return {
+      totalScore,
+      tier,
+      nextTier,
+      pillars: [
+        {
+          id: "td",
+          title: "Blind 10-K Teardowns",
+          pts: tdPts,
+          maxPts: 25,
+          stat: `${tdSolved} / ${TEARDOWNS.length} solved${tdSolved > 0 ? ` (${Math.round(tdAvg)}% avg)` : ""}`,
+          desc: "Value-before-price Owner Earnings arithmetic & forensic trap detection.",
+          cta: "Open Blind 10-K Lab →",
+          action: () => setDojoSubTab("teardowns")
+        },
+        {
+          id: "sim",
+          title: "Capital Allocation Simulator",
+          pts: simPts,
+          maxPts: 20,
+          stat: `${simDone} / ${SIMULATOR.length} calls${simDone > 0 ? ` (${Math.round(simAvg)} avg)` : ""}`,
+          desc: "Zero-hindsight crisis temperament across 16 Omaha turning points.",
+          cta: "Sit in Buffett's Chair →",
+          action: () => {
+            setCasesSubTab("simulator");
+            setActiveSection("cases");
+          }
+        },
+        {
+          id: "srs",
+          title: "SM-2 Retained Models",
+          pts: srsPts,
+          maxPts: 15,
+          stat: `${srsSum.retained} retained · ${srsSum.dueNow} due`,
+          desc: "Long-term spaced-repetition fluency across biases, glossary, cases & maxims.",
+          cta: "Review SM-2 Queue →",
+          action: () => setDojoSubTab("reviews")
+        },
+        {
+          id: "tracks",
+          title: "Guided Study Curricula",
+          pts: studyPts,
+          maxPts: 15,
+          stat: `${state.completedStudySteps.size} / ${totalStudySteps} sessions`,
+          desc: "Structured reading & viewing progression across all 10 tracks.",
+          cta: "Open 10 Study Tracks →",
+          action: () => setDojoSubTab("tracks")
+        },
+        {
+          id: "agm",
+          title: "Berkshire AGM Vault",
+          pts: agmPts,
+          maxPts: 10,
+          stat: `${agmYears} / 33 AGM years watched`,
+          desc: "Firsthand study of Warren & Charlie answering unscripted questions (1994–2026).",
+          cta: "Open 33-Year AGM Vault →",
+          action: () => {
+            setActiveSection("buffett-tv", { skipScroll: true });
+            if (els.tvAgmVault) els.tvAgmVault.scrollIntoView({ behavior: "smooth", block: "start" });
+          }
+        },
+        {
+          id: "discipline",
+          title: "Punch Card, Memos & Circle",
+          pts: disciplinePts,
+          maxPts: 15,
+          stat: `${state.punchCard.punches.length} punched · ${state.punchCard.passes.length} passed · ${classifiedSectors}/18 sectors`,
+          desc: "Written theses with Munger pre-mortems, 'Too Hard' passes & Circle discipline.",
+          cta: "Open 20-Slot Punch Card →",
+          action: () => setDojoSubTab("punchcard")
+        }
+      ]
+    };
+  }
+
+  function renderDojoScorecard() {
+    if (!els.dojoScorecardStage || DOJO_TIERS.length === 0) return;
+    const sc = computeDojoScorecard();
+    const dailyStats = computeDailyStreak(state.dailyBriefing);
+
+    els.dojoScorecardStage.innerHTML = `
+      <div class="dojo-hero-card">
+        <div>
+          <div class="dojo-rank-eyebrow">INNER SCORECARD &middot; TIER ${sc.tier.level} OF ${DOJO_TIERS.length}</div>
+          <h3 class="dojo-rank-title">${escapeHtml(sc.tier.title)}</h3>
+          <p class="dojo-rank-tagline">${escapeHtml(sc.tier.tagline)}</p>
+          <p class="dojo-rank-quote">&ldquo;${escapeHtml(sc.tier.quote)}&rdquo;</p>
+        </div>
+        <div class="dojo-score-meter">
+          <div class="dojo-score-top">
+            <span class="dojo-score-big">${sc.totalScore}<span style="font-size:1.1rem;color:var(--ink-muted);">/100</span></span>
+            <span class="dojo-score-sub">
+              ${sc.nextTier ? `${sc.nextTier.minScore - sc.totalScore} pts to ${escapeHtml(sc.nextTier.title)}` : "Highest Omaha Tier Reached"}
+            </span>
+          </div>
+          <div class="study-progress-bar" style="width:100%;" aria-hidden="true">
+            <div class="study-progress-fill" style="width:${sc.totalScore}%"></div>
+          </div>
+          <p class="dojo-pillar-desc" style="margin-top:10px;">
+            Daily Dojo Streak: <strong>${dailyStats.currentStreak} ${dailyStats.currentStreak === 1 ? "day" : "days"}</strong> (Best: ${dailyStats.bestStreak}) &middot; Zero vanity points—every point reflects verifiable primary-source reps.
+          </p>
+        </div>
+      </div>
+
+      <div class="dojo-tier-strip" aria-label="6 Omaha Inner Scorecard Mastery Tiers">
+        ${DOJO_TIERS.map((t) => {
+          const reached = sc.totalScore >= t.minScore;
+          const current = t.id === sc.tier.id;
+          return `
+            <div class="dojo-tier-node ${reached ? "is-reached" : ""} ${current ? "is-current" : ""}">
+              <span class="dojo-tier-num">TIER 0${t.level} &middot; ${t.minScore}+</span>
+              <span class="dojo-tier-name">${escapeHtml(t.title)}</span>
+            </div>
+          `;
+        }).join("")}
+      </div>
+
+      <div class="dojo-pillars-grid">
+        ${sc.pillars
+          .map(
+            (p) => `
+          <article class="dojo-pillar-card">
+            <div class="dojo-pillar-head">
+              <h4 class="dojo-pillar-title">${escapeHtml(p.title)}</h4>
+              <span class="dojo-pillar-val">${p.pts} / ${p.maxPts} pts</span>
+            </div>
+            <div class="study-progress-bar" style="width:100%;" aria-hidden="true">
+              <div class="study-progress-fill" style="width:${Math.round((p.pts / p.maxPts) * 100)}%"></div>
+            </div>
+            <span class="mono-tag">${escapeHtml(p.stat)}</span>
+            <p class="dojo-pillar-desc">${escapeHtml(p.desc)}</p>
+            <button type="button" class="btn-outline btn-xs dojo-pillar-cta" data-dojo-pillar-cta="${p.id}">
+              ${escapeHtml(p.cta)}
+            </button>
+          </article>
+        `
+          )
+          .join("")}
+      </div>
+    `;
+
+    els.dojoScorecardStage.querySelectorAll("[data-dojo-pillar-cta]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const found = sc.pillars.find((p) => p.id === btn.dataset.dojoPillarCta);
+        if (found && typeof found.action === "function") found.action();
+      });
+    });
+  }
+
+  function renderCircleOfCompetence() {
+    if (!els.dojoCircleStage || CIRCLE_SECTORS.length === 0) return;
+
+    let insideCount = 0;
+    let edgeCount = 0;
+    let tooHardCount = 0;
+    CIRCLE_SECTORS.forEach((s) => {
+      const zone = state.circleMap[s.id]?.zone || "toohard";
+      if (zone === "inside") insideCount += 1;
+      else if (zone === "edge") edgeCount += 1;
+      else tooHardCount += 1;
+    });
+
+    const coreRadius = Math.max(36, Math.min(76, 36 + insideCount * 5));
+    const edgeRadius = Math.max(coreRadius + 24, Math.min(112, coreRadius + 22 + edgeCount * 3));
+
+    els.dojoCircleStage.innerHTML = `
+      <div class="circle-layout">
+        <div class="circle-visual-card">
+          <svg class="circle-svg" viewBox="0 0 300 300" role="img" aria-label="Concentric Circle of Competence diagram">
+            <circle cx="150" cy="150" r="138" fill="rgba(163, 58, 58, 0.07)" stroke="rgba(163, 58, 58, 0.4)" stroke-width="1.5" stroke-dasharray="4 4" />
+            <circle cx="150" cy="150" r="${edgeRadius}" fill="rgba(156, 122, 60, 0.12)" stroke="rgba(156, 122, 60, 0.55)" stroke-width="1.5" />
+            <circle cx="150" cy="150" r="${coreRadius}" fill="rgba(31, 78, 61, 0.2)" stroke="#1F4E3D" stroke-width="2" />
+            <text x="150" y="28" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9.5" fill="currentColor" opacity="0.72">TOO HARD BOUNDARY (${tooHardCount})</text>
+            <text x="150" y="${150 - edgeRadius + 15}" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9" fill="currentColor" opacity="0.82">STUDYING / EDGE (${edgeCount})</text>
+            <text x="150" y="146" text-anchor="middle" font-family="Newsreader, Georgia, serif" font-size="15" font-weight="600" fill="currentColor">CORE</text>
+            <text x="150" y="164" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10.5" fill="currentColor">${insideCount} ${insideCount === 1 ? "Sector" : "Sectors"}</text>
+          </svg>
+          <div class="circle-legend-stats">
+            <div class="circle-stat-box">
+              <span class="circle-stat-num" style="color:var(--accent-primary);">${insideCount}</span>
+              <span class="circle-stat-lbl">Inside Core</span>
+            </div>
+            <div class="circle-stat-box">
+              <span class="circle-stat-num" style="color:var(--accent-brass);">${edgeCount}</span>
+              <span class="circle-stat-lbl">Edge / Study</span>
+            </div>
+            <div class="circle-stat-box">
+              <span class="circle-stat-num" style="color:#9B2C2C;">${tooHardCount}</span>
+              <span class="circle-stat-lbl">Too Hard</span>
+            </div>
+          </div>
+          <p class="dojo-pillar-desc" style="margin-top:12px;">
+            Be brutally honest: most great investors genuinely understand only <strong>2–5 sectors</strong> deeply enough to project 10-year cash flows. Everything else belongs proudly in <strong>Too Hard</strong>.
+          </p>
+        </div>
+
+        <div class="circle-sectors-grid">
+          ${CIRCLE_SECTORS.map((sec) => {
+            const entry = state.circleMap[sec.id] || { zone: "toohard", proof: "" };
+            return `
+              <article class="circle-sector-card zone-${entry.zone}">
+                <div class="circle-sector-top">
+                  <h4 class="circle-sector-name">${escapeHtml(sec.name)}</h4>
+                  <span class="mono-tag">${escapeHtml(sec.group)}</span>
+                </div>
+                <p class="circle-sector-lens">${escapeHtml(sec.buffettLens)}</p>
+                <p class="circle-sector-bench">Benchmarks: ${escapeHtml(sec.benchmark)}</p>
+                <div class="circle-zone-btns" role="group" aria-label="Classify ${escapeHtml(sec.name)}">
+                  <button type="button" class="circle-zone-btn ${entry.zone === "inside" ? "active-inside" : ""}" data-circle-sec="${sec.id}" data-circle-zone="inside">Inside Core</button>
+                  <button type="button" class="circle-zone-btn ${entry.zone === "edge" ? "active-edge" : ""}" data-circle-sec="${sec.id}" data-circle-zone="edge">Studying</button>
+                  <button type="button" class="circle-zone-btn ${entry.zone === "toohard" ? "active-toohard" : ""}" data-circle-sec="${sec.id}" data-circle-zone="toohard">Too Hard</button>
+                </div>
+                ${
+                  entry.zone !== "toohard"
+                    ? `
+                  <input
+                    type="text"
+                    class="circle-proof-input"
+                    data-circle-proof="${sec.id}"
+                    value="${escapeHtml(entry.proof || "")}"
+                    placeholder="${entry.zone === "inside" ? "Proof of edge: which 10-Ks, books, or direct experience?" : "What 10-Ks or unit economics are you studying?"}"
+                    aria-label="Proof of study for ${escapeHtml(sec.name)}"
+                  />
+                `
+                    : ""
+                }
+              </article>
+            `;
+          }).join("")}
+        </div>
+      </div>
+    `;
+
+    els.dojoCircleStage.querySelectorAll("[data-circle-sec]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const secId = btn.dataset.circleSec;
+        const zone = btn.dataset.circleZone;
+        const prevProof = state.circleMap[secId]?.proof || "";
+        state.circleMap[secId] = { zone, proof: prevProof };
+        saveCircleMap();
+        renderCircleOfCompetence();
+        renderDojoScorecard();
+        updateDailyTriggerUi();
+      });
+    });
+
+    els.dojoCircleStage.querySelectorAll("[data-circle-proof]").forEach((inp) => {
+      inp.addEventListener("input", () => {
+        const secId = inp.dataset.circleProof;
+        const zone = state.circleMap[secId]?.zone || "edge";
+        state.circleMap[secId] = { zone, proof: inp.value };
+        saveCircleMap();
+      });
+    });
+  }
+
+  /* --- Pillar 1: Blind "Company X" 10-K Teardown Lab + Real 10-K Scratchpad --- */
+  function renderTeardownLab() {
+    if (!els.tdRail || !els.tdStage || TEARDOWNS.length === 0) return;
+    const solvedCount = Object.keys(state.tdResults || {}).length;
+    if (els.tdProgressPill) {
+      els.tdProgressPill.textContent = `${solvedCount} / ${TEARDOWNS.length} casebooks solved`;
+    }
+
+    if (els.tdModeToggle) {
+      els.tdModeToggle.querySelectorAll("[data-td-mode]").forEach((b) => {
+        b.classList.toggle("active", b.dataset.tdMode === state.tdMode);
+      });
+    }
+    if (els.tdBlindPanel) els.tdBlindPanel.hidden = state.tdMode !== "blind";
+    if (els.tdScratchpadPanel) els.tdScratchpadPanel.hidden = state.tdMode !== "scratchpad";
+
+    if (state.tdMode === "scratchpad") {
+      renderTeardownScratchpad();
+      return;
+    }
+
+    const filtered =
+      state.tdTierFilter === "all"
+        ? TEARDOWNS
+        : TEARDOWNS.filter((t) => t.tier === state.tdTierFilter);
+
+    if (!filtered.some((t) => t.id === state.activeTdId)) {
+      state.activeTdId = filtered[0]?.id || TEARDOWNS[0]?.id || null;
+    }
+
+    els.tdRail.innerHTML = filtered
+      .map((td) => {
+        const res = state.tdResults[td.id];
+        const isActive = td.id === state.activeTdId;
+        const label = res ? td.reveal.company : td.alias.replace(/^Company [A-Z] — /, "");
+        return `
+          <button type="button" class="sim-rail-btn ${isActive ? "active" : ""} ${res ? "is-done" : ""}" data-td-select="${td.id}" role="tab" aria-selected="${isActive}">
+            <div class="sim-rail-top">
+              <span class="mono-tag">${escapeHtml(td.code)}</span>
+              ${res ? `<span class="sim-rail-score">${res.totalScore}/100</span>` : `<span class="mono-tag">Blind</span>`}
+            </div>
+            <div class="sim-rail-title">${escapeHtml(label)}</div>
+            <div class="sim-rail-meta">${escapeHtml(td.tierLabel)}</div>
+          </button>
+        `;
+      })
+      .join("");
+
+    els.tdRail.querySelectorAll("[data-td-select]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.activeTdId = btn.dataset.tdSelect;
+        renderTeardownLab();
+      });
+    });
+
+    const td = TEARDOWNS.find((t) => t.id === state.activeTdId) || filtered[0];
+    if (!td) return;
+
+    const result = state.tdResults[td.id] || null;
+    const draft = state.tdDraft[td.id] || { oeInput: "", signalPick: "", verdict: "fat-pitch", maxMult: 14 };
+    const isRevealed = Boolean(result);
+
+    const ledgerHtml = `
+      <div class="td-table-wrap">
+        <table class="td-ledger-table" aria-label="5-Year Blind Financial Ledger">
+          <thead>
+            <tr>
+              <th>Period (${escapeHtml(td.unitLabel)})</th>
+              <th>Revenue</th>
+              <th>Net Inc.</th>
+              <th>D&amp;A</th>
+              <th>CapEx</th>
+              <th>WC &Delta;</th>
+              <th>LT Debt</th>
+              <th>Tang. Eq.</th>
+              <th>Shares</th>
+              <th>ROIC</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${td.ledger
+              .map(
+                (r) => `
+              <tr>
+                <td>${escapeHtml(r.period)}</td>
+                <td>${r.revenue}</td>
+                <td>${r.netIncome}</td>
+                <td>${r.da}</td>
+                <td>${r.capex}</td>
+                <td>${r.wcDelta}</td>
+                <td>${r.debt}</td>
+                <td>${r.tangibleEquity}</td>
+                <td>${escapeHtml(String(r.shares))}</td>
+                <td>${escapeHtml(String(r.roic))}</td>
+              </tr>
+            `
+              )
+              .join("")}
+          </tbody>
+        </table>
+      </div>
+    `;
+
+    const footnotesHtml = `
+      <div class="td-footnotes">
+        <h4>Selected 10-K Annual Report Footnotes</h4>
+        <ul>
+          ${td.footnotes.map((fn) => `<li>${escapeHtml(fn)}</li>`).join("")}
+        </ul>
+      </div>
+    `;
+
+    let interactionHtml = "";
+    if (!isRevealed) {
+      interactionHtml = `
+        <div class="td-step-box">
+          <span class="td-step-label">STEP 01 &middot; OWNER EARNINGS ARITHMETIC</span>
+          <p class="td-step-prompt">${escapeHtml(td.ownerEarnings.prompt)}</p>
+          <div class="td-input-row">
+            <input type="number" step="any" id="td-oe-input" class="td-num-input" value="${escapeHtml(String(draft.oeInput))}" placeholder="e.g. ${td.ownerEarnings.exact > 0 ? "12.5" : "-2.0"}" aria-label="Your Owner Earnings estimate" />
+            <span class="mono-tag">${escapeHtml(td.ownerEarnings.unit)} (1986 Formula: NI + D&amp;A &minus; Maint. CapEx &minus; WC &Delta;)</span>
+          </div>
+        </div>
+
+        <div class="td-step-box">
+          <span class="td-step-label">STEP 02 &middot; ECONOMIC MOAT OR FORENSIC RED FLAG</span>
+          <p class="td-step-prompt">${escapeHtml(td.signal.prompt)}</p>
+          <div class="sim-options-list">
+            ${td.signal.options
+              .map(
+                (opt) => `
+              <button type="button" class="sim-option-card ${draft.signalPick === opt.key ? "selected" : ""}" data-td-signal="${opt.key}">
+                <span class="sim-option-key">${opt.key}</span>
+                <span class="sim-option-body">
+                  <span class="sim-option-label">${escapeHtml(opt.label)}</span>
+                </span>
+              </button>
+            `
+              )
+              .join("")}
+          </div>
+        </div>
+
+        <div class="td-step-box">
+          <span class="td-step-label">STEP 03 &middot; VALUE-BEFORE-PRICE VERDICT</span>
+          <p class="td-step-prompt">Before seeing the company name or market price: what is your call and maximum valuation multiple?</p>
+          <div class="td-verdict-row">
+            <button type="button" class="td-verdict-btn ${draft.verdict === "fat-pitch" ? "is-selected" : ""}" data-td-verdict="fat-pitch">Fat Pitch (Buy)</button>
+            <button type="button" class="td-verdict-btn ${draft.verdict === "watchlist" ? "is-selected" : ""}" data-td-verdict="watchlist">Watchlist (Wait)</button>
+            <button type="button" class="td-verdict-btn ${draft.verdict === "too-hard" ? "is-selected" : ""}" data-td-verdict="too-hard">Too Hard / Pass</button>
+          </div>
+          ${
+            draft.verdict !== "too-hard"
+              ? `
+            <div class="td-input-row">
+              <label for="td-mult-slider" class="mono-tag">Max Multiple Willing to Pay: <strong id="td-mult-val">${draft.maxMult}&times;</strong> ${escapeHtml(td.verdict.multipleUnit)}</label>
+              <input type="range" id="td-mult-slider" min="4" max="30" step="1" value="${draft.maxMult}" style="flex:1;min-width:160px;" />
+            </div>
+          `
+              : `<p class="dojo-pillar-desc">Passing preserves capital when economics are structurally flawed or outside your circle.</p>`
+          }
+        </div>
+
+        <div class="pc-actions-bar">
+          <button type="button" class="btn-primary" id="td-reveal-btn">Lock Analysis &amp; Pull Back the Curtain &rarr;</button>
+          <span class="dojo-pillar-desc" id="td-validation-msg"></span>
+        </div>
+      `;
+    } else {
+      const rev = td.reveal;
+      const relatedLetter = rev.relatedLetterId ? allItemsById.get(rev.relatedLetterId) : null;
+      const relatedVideo = rev.relatedVideoId ? allItemsById.get(rev.relatedVideoId) : null;
+      const nextUnsolved = TEARDOWNS.find((t) => t.id !== td.id && !state.tdResults[t.id]);
+      interactionHtml = `
+        <div class="td-reveal-card ${rev.isTrap ? "is-trap" : ""}">
+          <span class="mono-tag">${rev.isTrap ? "CURTAIN REVEAL · VALUE TRAP / CAUTIONARY LESSON" : "CURTAIN REVEAL · LANDMARK OMAHA FRANCHISE"} &middot; ${rev.year}</span>
+          <h3 class="td-reveal-title">${escapeHtml(rev.company)} (${rev.year})</h3>
+          <p class="sim-stage-sub" style="margin-bottom:10px;"><strong>Actual Historical Price Faced:</strong> ${escapeHtml(rev.actualPriceLabel)}</p>
+
+          <div class="td-grade-grid">
+            <div class="td-grade-pill ${result.oeScore >= 20 ? "is-hit" : "is-miss"}">
+              <span class="mono-tag">OWNER EARNINGS (${result.oeScore}/35)</span>
+              <strong>Yours: ${escapeHtml(String(result.oeInput))} ${escapeHtml(td.ownerEarnings.unit)} &middot; Exact: ${td.ownerEarnings.exact} ${escapeHtml(td.ownerEarnings.unit)}</strong>
+            </div>
+            <div class="td-grade-pill ${result.signalCorrect ? "is-hit" : "is-miss"}">
+              <span class="mono-tag">FORENSIC SIGNAL (${result.signalCorrect ? 35 : 0}/35)</span>
+              <strong>${result.signalCorrect ? "Nailed the Core Signal ✓" : `Missed (Picked ${escapeHtml(result.signalPick)})`}</strong>
+            </div>
+            <div class="td-grade-pill ${result.verdictScore >= 20 ? "is-hit" : "is-miss"}">
+              <span class="mono-tag">VERDICT &amp; PRICE (${result.verdictScore}/30)</span>
+              <strong>Total Teardown Score: ${result.totalScore} / 100</strong>
+            </div>
+          </div>
+
+          <p class="dojo-rank-tagline" style="font-size:0.88rem;"><strong>Owner Earnings Math:</strong> ${escapeHtml(td.ownerEarnings.walkthrough)}</p>
+          <p class="dojo-rank-tagline" style="font-size:0.88rem;"><strong>Key Signal:</strong> ${escapeHtml(td.signal.explanation)}</p>
+          <p class="dojo-rank-tagline" style="font-size:0.88rem;"><strong>What Buffett &amp; Munger Did:</strong> ${escapeHtml(rev.buffettAction)}</p>
+          <p class="dojo-rank-tagline" style="font-size:0.88rem;"><strong>Real-World Outcome:</strong> ${escapeHtml(rev.outcome)}</p>
+          <p class="dojo-rank-quote" style="margin-top:10px;"><strong>Enduring Lesson:</strong> ${escapeHtml(rev.coreLesson)}</p>
+
+          <div class="pc-actions-bar">
+            ${
+              rev.relatedCaseId
+                ? `<button type="button" class="btn-outline btn-sm" id="td-open-case-btn">Open Case Study &rarr;</button>`
+                : ""
+            }
+            ${
+              relatedLetter
+                ? `<a href="${escapeHtml(relatedLetter.sourceUrl)}" target="_blank" rel="noopener noreferrer" class="btn-outline btn-sm">Read Primary Letter &#8599;</a>`
+                : ""
+            }
+            ${
+              relatedVideo
+                ? `<button type="button" class="btn-outline btn-sm" id="td-open-vid-btn">&#9654; Watch on Buffett TV</button>`
+                : ""
+            }
+            ${
+              nextUnsolved
+                ? `<button type="button" class="btn-primary btn-sm" id="td-next-btn">Next Unsolved Casebook &rarr;</button>`
+                : ""
+            }
+            <button type="button" class="link-btn" id="td-retry-btn">Reset &amp; Retry Blind</button>
+          </div>
+        </div>
+      `;
+    }
+
+    els.tdStage.innerHTML = `
+      <div class="sim-stage-head">
+        <div>
+          <span class="mono-tag">${escapeHtml(td.code)} &middot; ${escapeHtml(td.tierLabel)} &middot; ${escapeHtml(td.eraHint)}</span>
+          <h3 class="sim-stage-title">${escapeHtml(isRevealed ? `${td.alias} → ${td.reveal.company}` : td.alias)}</h3>
+        </div>
+      </div>
+      ${ledgerHtml}
+      ${footnotesHtml}
+      ${interactionHtml}
+    `;
+
+    if (!isRevealed) {
+      const oeInp = els.tdStage.querySelector("#td-oe-input");
+      if (oeInp) {
+        oeInp.addEventListener("input", () => {
+          state.tdDraft[td.id] = { ...draft, oeInput: oeInp.value };
+        });
+      }
+      els.tdStage.querySelectorAll("[data-td-signal]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const cur = state.tdDraft[td.id] || draft;
+          state.tdDraft[td.id] = { ...cur, signalPick: btn.dataset.tdSignal };
+          renderTeardownLab();
+        });
+      });
+      els.tdStage.querySelectorAll("[data-td-verdict]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const cur = state.tdDraft[td.id] || draft;
+          state.tdDraft[td.id] = { ...cur, verdict: btn.dataset.tdVerdict };
+          renderTeardownLab();
+        });
+      });
+      const slider = els.tdStage.querySelector("#td-mult-slider");
+      if (slider) {
+        slider.addEventListener("input", () => {
+          const cur = state.tdDraft[td.id] || draft;
+          state.tdDraft[td.id] = { ...cur, maxMult: Number(slider.value) };
+          const valLbl = els.tdStage.querySelector("#td-mult-val");
+          if (valLbl) valLbl.textContent = `${slider.value}×`;
+        });
+      }
+      const revealBtn = els.tdStage.querySelector("#td-reveal-btn");
+      if (revealBtn) {
+        revealBtn.addEventListener("click", () => {
+          const cur = state.tdDraft[td.id] || draft;
+          const msgEl = els.tdStage.querySelector("#td-validation-msg");
+          const oeVal = parseFloat(cur.oeInput);
+          if (Number.isNaN(oeVal)) {
+            if (msgEl) msgEl.textContent = "Enter your numeric Owner Earnings estimate in Step 01 first.";
+            return;
+          }
+          if (!cur.signalPick) {
+            if (msgEl) msgEl.textContent = "Select the key economic or forensic signal in Step 02 first.";
+            return;
+          }
+          const exact = td.ownerEarnings.exact;
+          const baseMag = Math.max(1, Math.abs(exact));
+          const errPct = (Math.abs(oeVal - exact) / baseMag) * 100;
+          const oeScore = errPct <= td.ownerEarnings.tolerancePct ? 35 : errPct <= td.ownerEarnings.tolerancePct * 2 ? 20 : 0;
+          const correctOpt = td.signal.options.find((o) => o.correct);
+          const signalCorrect = Boolean(correctOpt && cur.signalPick === correctOpt.key);
+          const signalScore = signalCorrect ? 35 : 0;
+
+          let verdictScore = 0;
+          if (td.reveal.isTrap) {
+            verdictScore = cur.verdict === "too-hard" ? 30 : cur.verdict === "watchlist" ? 10 : 0;
+          } else {
+            if (cur.verdict === "fat-pitch") verdictScore += 20;
+            else if (cur.verdict === "watchlist") verdictScore += 10;
+            const [lo, hi] = td.verdict.acceptableRange || [8, 22];
+            if (cur.verdict !== "too-hard" && cur.maxMult >= lo && cur.maxMult <= hi) {
+              verdictScore += 10;
+            }
+          }
+
+          state.tdResults[td.id] = {
+            oeInput: oeVal,
+            oeScore,
+            signalPick: cur.signalPick,
+            signalCorrect,
+            verdict: cur.verdict,
+            maxMult: cur.maxMult,
+            verdictScore,
+            totalScore: oeScore + signalScore + verdictScore,
+            revealedAt: Date.now()
+          };
+          saveTeardownResults();
+          renderTeardownLab();
+          renderDojoScorecard();
+          updateDailyTriggerUi();
+          buildUniversalIndex();
+        });
+      }
+    } else {
+      const openCase = els.tdStage.querySelector("#td-open-case-btn");
+      if (openCase && td.reveal.relatedCaseId) {
+        openCase.addEventListener("click", () => {
+          const cs = CASE_STUDIES.find((c) => c.id === td.reveal.relatedCaseId);
+          if (cs) {
+            state.caseArchetypeFilter = "all";
+            setSelectedYear(cs.year);
+            renderCaseStudies();
+            setCasesSubTab("cases");
+            setActiveSection("cases");
+          }
+        });
+      }
+      const openVid = els.tdStage.querySelector("#td-open-vid-btn");
+      if (openVid && td.reveal.relatedVideoId) {
+        openVid.addEventListener("click", () => {
+          const v = allItemsById.get(td.reveal.relatedVideoId);
+          if (v) {
+            selectVideoOnTv(v, { autoPlay: true });
+            setActiveSection("buffett-tv");
+          }
+        });
+      }
+      const nextBtn = els.tdStage.querySelector("#td-next-btn");
+      if (nextBtn) {
+        nextBtn.addEventListener("click", () => {
+          const nextUnsolved = TEARDOWNS.find((t) => t.id !== td.id && !state.tdResults[t.id]);
+          if (nextUnsolved) {
+            state.activeTdId = nextUnsolved.id;
+            renderTeardownLab();
+          }
+        });
+      }
+      const retryBtn = els.tdStage.querySelector("#td-retry-btn");
+      if (retryBtn) {
+        retryBtn.addEventListener("click", () => {
+          delete state.tdResults[td.id];
+          delete state.tdDraft[td.id];
+          saveTeardownResults();
+          renderTeardownLab();
+          renderDojoScorecard();
+          updateDailyTriggerUi();
+        });
+      }
+    }
+  }
+
+  function computeScratchpadMetrics(sc) {
+    const rows = sc.rows || [];
+    const last = rows[rows.length - 1] || { ni: 0, da: 0, capex: 0, wc: 0, equity: 1, shares: 1 };
+    const first = rows[0] || last;
+    const yr5Oe = (Number(last.ni) || 0) + (Number(last.da) || 0) - (Number(last.capex) || 0) - (Number(last.wc) || 0);
+    const mcap = Math.max(1, Number(sc.marketCap) || 1);
+    const oeYield = (yr5Oe / mcap) * 100;
+    const avgRoic =
+      rows.length > 0
+        ? rows.reduce((acc, r) => acc + ((Number(r.ni) || 0) / Math.max(1, Number(r.equity) || 1)) * 100, 0) / rows.length
+        : 0;
+    const totCapex = rows.reduce((acc, r) => acc + (Number(r.capex) || 0), 0);
+    const totDa = Math.max(0.1, rows.reduce((acc, r) => acc + (Number(r.da) || 0), 0));
+    const capexToDa = totCapex / totDa;
+    const shareDeltaPct = first.shares > 0 ? (((Number(last.shares) || 0) - Number(first.shares)) / Number(first.shares)) * 100 : 0;
+    return { yr5Oe, oeYield, avgRoic, capexToDa, shareDeltaPct };
+  }
+
+  function renderTeardownScratchpad() {
+    if (!els.tdScratchpadPanel) return;
+    const sc = state.tdScratch;
+    const m = computeScratchpadMetrics(sc);
+
+    els.tdScratchpadPanel.innerHTML = `
+      <div class="td-scratch-card">
+        <span class="mono-tag">REAL 10-K SCRATCHPAD &middot; BRIDGE FROM STUDY TO REAL INVESTING</span>
+        <h3 class="sim-stage-title" style="margin:6px 0 6px;">Analyze Any Real Company's 5-Year 10-K Numbers</h3>
+        <p class="dojo-pillar-desc" style="margin-bottom:16px;">Enter 5 years of figures (in $ Millions) straight from SEC EDGAR 10-K filings. Owner Earnings, Tangible ROIC, Capital Intensity, and Share Buyback/Dilution update live—then push straight into your Investment Memo &amp; 20-Slot Punch Card.</p>
+
+        <div class="td-scratch-meta">
+          <label class="field-group">
+            <span class="field-label">Company Name</span>
+            <input type="text" id="sc-company" value="${escapeHtml(sc.company)}" />
+          </label>
+          <label class="field-group">
+            <span class="field-label">Ticker</span>
+            <input type="text" id="sc-ticker" value="${escapeHtml(sc.ticker)}" placeholder="e.g. BRK.B" />
+          </label>
+          <label class="field-group">
+            <span class="field-label">Current Market Cap ($M)</span>
+            <input type="number" id="sc-mcap" step="any" value="${sc.marketCap}" />
+          </label>
+        </div>
+
+        <div class="td-table-wrap">
+          <table class="td-ledger-table">
+            <thead>
+              <tr>
+                <th>Year ($M)</th>
+                <th>Revenue</th>
+                <th>Net Inc.</th>
+                <th>D&amp;A</th>
+                <th>CapEx</th>
+                <th>WC &Delta;</th>
+                <th>Tang. Eq.</th>
+                <th>Shares (M)</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${sc.rows
+                .map(
+                  (r, i) => `
+                <tr>
+                  <td>${escapeHtml(r.yr)}</td>
+                  <td><input type="number" step="any" class="td-scratch-input" data-sc-row="${i}" data-sc-col="rev" value="${r.rev}" aria-label="${r.yr} Revenue" /></td>
+                  <td><input type="number" step="any" class="td-scratch-input" data-sc-row="${i}" data-sc-col="ni" value="${r.ni}" aria-label="${r.yr} Net Income" /></td>
+                  <td><input type="number" step="any" class="td-scratch-input" data-sc-row="${i}" data-sc-col="da" value="${r.da}" aria-label="${r.yr} D&A" /></td>
+                  <td><input type="number" step="any" class="td-scratch-input" data-sc-row="${i}" data-sc-col="capex" value="${r.capex}" aria-label="${r.yr} CapEx" /></td>
+                  <td><input type="number" step="any" class="td-scratch-input" data-sc-row="${i}" data-sc-col="wc" value="${r.wc}" aria-label="${r.yr} WC Delta" /></td>
+                  <td><input type="number" step="any" class="td-scratch-input" data-sc-row="${i}" data-sc-col="equity" value="${r.equity}" aria-label="${r.yr} Tangible Equity" /></td>
+                  <td><input type="number" step="any" class="td-scratch-input" data-sc-row="${i}" data-sc-col="shares" value="${r.shares}" aria-label="${r.yr} Shares" /></td>
+                </tr>
+              `
+                )
+                .join("")}
+            </tbody>
+          </table>
+        </div>
+
+        <div class="td-scratch-kpis" id="sc-kpis">
+          <div class="srs-kpi-card"><span class="srs-kpi-val" id="sc-k-oe">$${m.yr5Oe.toFixed(1)}M</span><span class="srs-kpi-lbl">Yr 5 Owner Earnings</span></div>
+          <div class="srs-kpi-card"><span class="srs-kpi-val" id="sc-k-yield">${m.oeYield.toFixed(1)}%</span><span class="srs-kpi-lbl">Owner Earnings Yield</span></div>
+          <div class="srs-kpi-card"><span class="srs-kpi-val" id="sc-k-roic">${m.avgRoic.toFixed(1)}%</span><span class="srs-kpi-lbl">5-Yr Avg Tang. ROIC</span></div>
+          <div class="srs-kpi-card"><span class="srs-kpi-val" id="sc-k-cap">${m.capexToDa.toFixed(2)}&times;</span><span class="srs-kpi-lbl">CapEx / D&amp;A Ratio</span></div>
+          <div class="srs-kpi-card"><span class="srs-kpi-val" id="sc-k-sh">${m.shareDeltaPct >= 0 ? "+" : ""}${m.shareDeltaPct.toFixed(1)}%</span><span class="srs-kpi-lbl">5-Yr Share Count &Delta;</span></div>
+        </div>
+
+        <div class="pc-actions-bar">
+          <button type="button" class="btn-primary btn-sm" id="sc-push-memo-btn">Push 10-K Analysis to Investment Memo Builder &rarr;</button>
+          <a href="https://www.sec.gov/edgar/searchedgar/companysearch" target="_blank" rel="noopener noreferrer" class="btn-outline btn-sm">Open SEC EDGAR 10-K Search &#8599;</a>
+        </div>
+      </div>
+    `;
+
+    const refreshKpis = () => {
+      const nm = computeScratchpadMetrics(state.tdScratch);
+      const setTxt = (id, v) => {
+        const el = els.tdScratchpadPanel.querySelector(id);
+        if (el) el.textContent = v;
+      };
+      setTxt("#sc-k-oe", `$${nm.yr5Oe.toFixed(1)}M`);
+      setTxt("#sc-k-yield", `${nm.oeYield.toFixed(1)}%`);
+      setTxt("#sc-k-roic", `${nm.avgRoic.toFixed(1)}%`);
+      setTxt("#sc-k-cap", `${nm.capexToDa.toFixed(2)}×`);
+      setTxt("#sc-k-sh", `${nm.shareDeltaPct >= 0 ? "+" : ""}${nm.shareDeltaPct.toFixed(1)}%`);
+    };
+
+    const compInp = els.tdScratchpadPanel.querySelector("#sc-company");
+    if (compInp) compInp.addEventListener("input", () => { state.tdScratch.company = compInp.value; });
+    const tickInp = els.tdScratchpadPanel.querySelector("#sc-ticker");
+    if (tickInp) tickInp.addEventListener("input", () => { state.tdScratch.ticker = tickInp.value; });
+    const mcapInp = els.tdScratchpadPanel.querySelector("#sc-mcap");
+    if (mcapInp) mcapInp.addEventListener("input", () => { state.tdScratch.marketCap = parseFloat(mcapInp.value) || 0; refreshKpis(); });
+
+    els.tdScratchpadPanel.querySelectorAll("[data-sc-row]").forEach((inp) => {
+      inp.addEventListener("input", () => {
+        const rIdx = Number(inp.dataset.scRow);
+        const col = inp.dataset.scCol;
+        if (state.tdScratch.rows[rIdx]) {
+          state.tdScratch.rows[rIdx][col] = parseFloat(inp.value) || 0;
+          refreshKpis();
+        }
+      });
+    });
+
+    const pushBtn = els.tdScratchpadPanel.querySelector("#sc-push-memo-btn");
+    if (pushBtn) {
+      pushBtn.addEventListener("click", () => {
+        const nm = computeScratchpadMetrics(state.tdScratch);
+        const mult = nm.yr5Oe > 0 ? `${(state.tdScratch.marketCap / nm.yr5Oe).toFixed(1)}× Yr 5 OE` : "Negative OE";
+        const fresh = createBlankMemo((state.tdScratch.company || "My 10-K Company").trim());
+        fresh.ticker = (state.tdScratch.ticker || "").trim();
+        fresh.price = `$${state.tdScratch.marketCap}M Market Cap (${mult})`;
+        fresh.iv = `Est. Conservative IV at 12–15× OE: $${(nm.yr5Oe * 12).toFixed(0)}M–$${(nm.yr5Oe * 15).toFixed(0)}M`;
+        fresh.valNotes = `Imported from Real 10-K Scratchpad: Yr 5 Owner Earnings = $${nm.yr5Oe.toFixed(1)}M (${nm.oeYield.toFixed(1)}% yield on $${state.tdScratch.marketCap}M Market Cap). 5-Yr Avg Tangible ROIC = ${nm.avgRoic.toFixed(1)}%. CapEx/D&A = ${nm.capexToDa.toFixed(2)}×. 5-Yr Share Count Δ = ${nm.shareDeltaPct >= 0 ? "+" : ""}${nm.shareDeltaPct.toFixed(1)}% (${nm.shareDeltaPct < 0 ? "net cannibal" : "dilutive"}).`;
+        state.memos.unshift(fresh);
+        state.activeMemoId = fresh.id;
+        saveMemos();
+        markDecisionLogged();
+        renderMemoBuilder();
+        buildUniversalIndex();
+        setWorkshopTool("memo");
+        setActiveSection("workshop");
+      });
+    }
+  }
+
+  /* --- Pillar 2: Buffett's 20-Slot Lifetime Punch Card & Decision Journal --- */
+  const AUDIT_QUADRANTS = {
+    "good-good": { label: "Sound Process + Good Outcome", cls: "q-good-good" },
+    "good-bad": { label: "Sound Process + Unlucky Variance", cls: "q-good-bad" },
+    "bad-good": { label: "Flawed Process + Lucky Bailout (!)", cls: "q-bad-good" },
+    "bad-bad": { label: "Flawed Process + Permanent Loss", cls: "q-bad-bad" }
+  };
+
+  function evaluateMemoPunchGate(memo) {
+    if (!memo) return { ready: false, checks: [] };
+    const checks = [
+      { ok: (memo.company || "").trim().length >= 2 && (memo.model || "").trim().length >= 10, label: "Plain-English business model written (Section 01)" },
+      { ok: memo.circle === "inside", label: "Classified honestly as 'Inside My Circle' (Section 01)" },
+      { ok: (memo.price || "").trim().length >= 2 && (memo.iv || "").trim().length >= 2, label: "Current price & conservative Intrinsic Value recorded (Section 03)" },
+      { ok: (memo.biasNums || []).length >= 1 && (memo.premortem || "").trim().length >= 25, label: "Munger Inversion Pre-Mortem completed (≥1 bias + 10-yr bear case, Section 05)" }
+    ];
+    return { ready: checks.every((c) => c.ok), checks };
+  }
+
+  function renderPunchCard() {
+    if (!els.pcStage) return;
+    const punches = state.punchCard.punches || [];
+    const passes = state.punchCard.passes || [];
+    const remaining = Math.max(0, 20 - punches.length);
+
+    if (els.pcRemainingPill) {
+      els.pcRemainingPill.textContent = `${remaining} / 20 lifetime punches left`;
+    }
+
+    const holesHtml = Array.from({ length: 20 }, (_, idx) => {
+      const p = punches[idx];
+      const slotNum = String(idx + 1).padStart(2, "0");
+      if (p) {
+        const lastAudit = p.audits && p.audits.length > 0 ? p.audits[p.audits.length - 1] : null;
+        return `
+          <button type="button" class="pc-hole is-punched" data-pc-jump="${escapeHtml(p.id)}" title="Jump to Punch #${slotNum}: ${escapeHtml(p.company)}">
+            <span class="pc-hole-num">SLOT #${slotNum} &middot; ${escapeHtml(p.date || "")}</span>
+            <span class="pc-hole-ticker">${escapeHtml(p.ticker || p.company)}</span>
+            <span class="pc-hole-meta">${lastAudit ? escapeHtml(AUDIT_QUADRANTS[lastAudit.quadrant]?.label.split("+")[0] || "Audited") : escapeHtml(p.entryPrice || "Punched ✓")}</span>
+          </button>
+        `;
+      }
+      return `
+        <button type="button" class="pc-hole" data-pc-empty="${slotNum}" title="Open lifetime slot #${slotNum}">
+          <span class="pc-hole-num">SLOT #${slotNum}</span>
+          <span class="pc-hole-empty-dot" aria-hidden="true"></span>
+          <span class="mono-tag" style="text-align:center;">Open</span>
+        </button>
+      `;
+    }).join("");
+
+    let composerHtml = "";
+    if (state.pcComposerMode === "punch") {
+      const memos = state.memos || [];
+      const activeMemo = memos.find((m) => m.id === state.pcSelectedMemoId) || memos[0] || null;
+      const gate = evaluateMemoPunchGate(activeMemo);
+      const todayIso = new Date().toISOString().slice(0, 10);
+
+      composerHtml = `
+        <div class="pc-composer" id="pc-punch-composer">
+          <div class="pc-ticket-head">
+            <div>
+              <span class="mono-tag">BUFFETT SCARCITY GATE &middot; LIFETIME SLOT #${String(punches.length + 1).padStart(2, "0")}</span>
+              <h3 class="pc-ticket-title">Pre-Mortem Gate: Punch From Saved Investment Memo</h3>
+            </div>
+            <button type="button" class="btn-outline btn-xs" id="pc-cancel-composer">Cancel</button>
+          </div>
+          ${
+            memos.length === 0
+              ? `<p class="dojo-pillar-desc">No Investment Memos drafted yet. Write your thesis &amp; Munger Pre-Mortem in the Workshop first.</p>`
+              : `
+            <div class="memo-grid-3">
+              <label class="field-group">
+                <span class="field-label">Select Investment Memo</span>
+                <select id="pc-memo-select" class="cmp-select">
+                  ${memos.map((m) => `<option value="${escapeHtml(m.id)}" ${activeMemo && m.id === activeMemo.id ? "selected" : ""}>${escapeHtml(m.company || "Untitled")}${m.ticker ? ` (${escapeHtml(m.ticker)})` : ""}</option>`).join("")}
+                </select>
+              </label>
+              <label class="field-group">
+                <span class="field-label">Entry Date</span>
+                <input type="date" id="pc-entry-date" value="${todayIso}" />
+              </label>
+              <label class="field-group">
+                <span class="field-label">Locked Entry Price / Valuation</span>
+                <input type="text" id="pc-entry-price" value="${escapeHtml(activeMemo?.price || "")}" placeholder="e.g. $145/sh (13× OE)" />
+              </label>
+            </div>
+
+            <ul class="pc-gate-list">
+              ${gate.checks
+                .map((c) => `<li class="${c.ok ? "is-ok" : "is-block"}">${c.ok ? "&#10003;" : "&#10007;"} ${escapeHtml(c.label)}</li>`)
+                .join("")}
+            </ul>
+
+            <div class="pc-actions-bar">
+              ${
+                gate.ready && remaining > 0
+                  ? `<button type="button" class="btn-primary btn-sm" id="pc-confirm-punch-btn">Stamp Lifetime Punch #${String(punches.length + 1).padStart(2, "0")} &rarr;</button>`
+                  : `<button type="button" class="btn-outline btn-sm" id="pc-finish-memo-btn">Complete Gate in Investment Memo Builder &rarr;</button>`
+              }
+            </div>
+          `
+          }
+        </div>
+      `;
+    } else if (state.pcComposerMode === "pass") {
+      const todayIso = new Date().toISOString().slice(0, 10);
+      composerHtml = `
+        <div class="pc-composer" id="pc-pass-composer">
+          <div class="pc-ticket-head">
+            <div>
+              <span class="mono-tag">TOO HARD PILE &amp; OMISSION LOG</span>
+              <h3 class="pc-ticket-title">Log a Deliberate Pass (Track Errors of Omission Too)</h3>
+            </div>
+            <button type="button" class="btn-outline btn-xs" id="pc-cancel-composer">Cancel</button>
+          </div>
+          <div class="memo-grid-3">
+            <label class="field-group">
+              <span class="field-label">Company Name</span>
+              <input type="text" id="pc-pass-company" placeholder="e.g. Costco Wholesale" />
+            </label>
+            <label class="field-group">
+              <span class="field-label">Price Observed / Target Buy Price</span>
+              <input type="text" id="pc-pass-price" placeholder="e.g. 42× OE · Target 22×" />
+            </label>
+            <label class="field-group">
+              <span class="field-label">Primary Reason Passed</span>
+              <select id="pc-pass-reason" class="cmp-select">
+                <option value="Outside Circle of Competence">Outside Circle of Competence</option>
+                <option value="Price Too High (No Margin of Safety)">Price Too High (No Margin of Safety)</option>
+                <option value="Moat Unclear / Commodity Economics">Moat Unclear / Commodity Economics</option>
+                <option value="Management / Governance Red Flag">Management / Governance Red Flag</option>
+              </select>
+            </label>
+          </div>
+          <label class="field-group memo-field-full" style="margin-top:10px;">
+            <span class="field-label">Short Thesis Note (Date: ${todayIso})</span>
+            <textarea id="pc-pass-note" rows="2" placeholder="Why did you say no—and what price or evidence would make you reconsider?"></textarea>
+          </label>
+          <div class="pc-actions-bar">
+            <button type="button" class="btn-primary btn-sm" id="pc-confirm-pass-btn">Record in Too Hard / Watchlist Log</button>
+          </div>
+        </div>
+      `;
+    }
+
+    const journalHtml =
+      punches.length === 0
+        ? `<div class="pc-journal-card"><p class="dojo-pillar-desc">No lifetime punches stamped yet—exactly how Buffett recommends starting. Finish a full thesis + Munger Pre-Mortem in the <strong>Investment Memo Builder</strong> (or click <em>Example: See's 1972</em> to test the gate), then punch Slot #01.</p></div>`
+        : punches
+            .map((p, idx) => {
+              const audits = p.audits || [];
+              const showAuditForm = state.pcOpenAuditId === p.id;
+              return `
+                <article class="pc-journal-card" id="pc-card-${escapeHtml(p.id)}">
+                  <div class="pc-ticket-head" style="margin-bottom:10px;padding-bottom:10px;">
+                    <div>
+                      <span class="mono-tag">PUNCH #${String(idx + 1).padStart(2, "0")} &middot; LOCKED ${escapeHtml(p.date)}</span>
+                      <h4 class="circle-sector-name" style="font-size:1.1rem;margin-top:2px;">${escapeHtml(p.company)}${p.ticker ? ` (${escapeHtml(p.ticker)})` : ""}</h4>
+                    </div>
+                    <div class="study-header-actions">
+                      <button type="button" class="btn-outline btn-xs" data-pc-toggle-audit="${escapeHtml(p.id)}">${showAuditForm ? "Close Audit" : "+ Log Post-Mortem"}</button>
+                      <button type="button" class="link-btn" data-pc-remove-punch="${escapeHtml(p.id)}" title="Remove punch">Remove</button>
+                    </div>
+                  </div>
+                  <p class="dojo-pillar-desc" style="margin-bottom:6px;"><strong>Locked Entry:</strong> ${escapeHtml(p.entryPrice || "—")} &middot; <strong>Conservative IV:</strong> ${escapeHtml(p.iv || "—")} (${p.mos ?? 0}% MoS)</p>
+                  <p class="dojo-pillar-desc" style="margin-bottom:6px;"><strong>Locked Thesis:</strong> ${escapeHtml(p.model || "—")}</p>
+                  <p class="dojo-pillar-desc" style="margin-bottom:6px;"><strong>Locked Munger Pre-Mortem (${(p.biasNums || []).map((n) => `#${n}`).join(", ") || "None"}):</strong> ${escapeHtml(p.premortem || "—")}</p>
+
+                  ${
+                    audits.length > 0
+                      ? `
+                    <div style="margin-top:10px;display:flex;flex-direction:column;gap:8px;">
+                      ${audits
+                        .map((a) => {
+                          const q = AUDIT_QUADRANTS[a.quadrant] || AUDIT_QUADRANTS["good-good"];
+                          return `
+                          <div style="padding:9px 11px;border-radius:var(--radius-sm);background:var(--bg-surface-alt);border:1px solid var(--border-hairline);">
+                            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px;">
+                              <span class="mono-tag">${escapeHtml(a.horizon)} AUDIT &middot; ${escapeHtml(a.date)}</span>
+                              <span class="pc-audit-badge ${q.cls}">${escapeHtml(q.label)}</span>
+                              ${a.biasNum ? `<span class="mono-tag">Bias #${a.biasNum}</span>` : ""}
+                            </div>
+                            <p class="dojo-pillar-desc" style="color:var(--ink-primary);">${escapeHtml(a.note)}</p>
+                          </div>
+                        `;
+                        })
+                        .join("")}
+                    </div>
+                  `
+                      : ""
+                  }
+
+                  ${
+                    showAuditForm
+                      ? `
+                    <div class="pc-audit-form">
+                      <div class="memo-grid-3">
+                        <label class="field-group">
+                          <span class="field-label">Review Horizon</span>
+                          <select id="pc-audit-horizon" class="cmp-select">
+                            <option value="6-Month">6-Month Check-In</option>
+                            <option value="1-Year">1-Year Audit</option>
+                            <option value="3-Year">3-Year Audit</option>
+                            <option value="5-Year">5-Year Audit</option>
+                            <option value="Exit">Final Exit Post-Mortem</option>
+                          </select>
+                        </label>
+                        <label class="field-group">
+                          <span class="field-label">Process vs. Outcome</span>
+                          <select id="pc-audit-quadrant" class="cmp-select">
+                            <option value="good-good">Sound Process + Good Outcome</option>
+                            <option value="good-bad">Sound Process + Unlucky Variance</option>
+                            <option value="bad-good">Flawed Process + Lucky Bailout (!)</option>
+                            <option value="bad-bad">Flawed Process + Permanent Loss</option>
+                          </select>
+                        </label>
+                        <label class="field-group">
+                          <span class="field-label">Munger Bias Spotted (Optional)</span>
+                          <select id="pc-audit-bias" class="cmp-select">
+                            <option value="">None / Rational Process</option>
+                            ${MISJUDGMENT_25.map((b) => `<option value="${b.num}">#${b.num} ${escapeHtml(b.name)}</option>`).join("")}
+                          </select>
+                        </label>
+                      </div>
+                      <textarea id="pc-audit-note" rows="2" placeholder="Did unit economics match your original thesis? What disconfirming facts emerged?"></textarea>
+                      <button type="button" class="btn-primary btn-xs" style="align-self:flex-start;" data-pc-save-audit="${escapeHtml(p.id)}">Save Post-Mortem Audit</button>
+                    </div>
+                  `
+                      : ""
+                  }
+                </article>
+              `;
+            })
+            .join("");
+
+    const passesHtml =
+      passes.length === 0
+        ? `<div class="pc-pass-card"><p class="dojo-pillar-desc">No passes logged yet. Log companies you say <strong>No</strong> to so you can review potential Errors of Omission years later—just like Buffett did with Walmart and Costco.</p></div>`
+        : passes
+            .map(
+              (pa) => `
+            <article class="pc-pass-card">
+              <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:5px;">
+                <div>
+                  <span class="mono-tag">PASSED &middot; ${escapeHtml(pa.date)}</span>
+                  <h4 class="circle-sector-name">${escapeHtml(pa.company)}</h4>
+                </div>
+                <button type="button" class="link-btn" data-pc-remove-pass="${escapeHtml(pa.id)}">Remove</button>
+              </div>
+              <p class="dojo-pillar-desc"><strong>Reason:</strong> ${escapeHtml(pa.reason)} &middot; <strong>Price/Target:</strong> ${escapeHtml(pa.price || "—")}</p>
+              ${pa.note ? `<p class="dojo-pillar-desc" style="margin-top:4px;">${escapeHtml(pa.note)}</p>` : ""}
+            </article>
+          `
+            )
+            .join("");
+
+    els.pcStage.innerHTML = `
+      <div class="pc-ticket-card">
+        <div class="pc-ticket-head">
+          <div>
+            <span class="mono-tag">WARREN BUFFETT'S LIFETIME TICKET &middot; ${punches.length} USED / ${remaining} REMAINING</span>
+            <h3 class="pc-ticket-title">&ldquo;If you had a punch card with only 20 slots for a lifetime, you'd really think carefully.&rdquo;</h3>
+          </div>
+          <div class="study-header-actions">
+            <button type="button" class="btn-primary btn-sm" id="pc-open-punch-btn" ${remaining === 0 ? "disabled" : ""}>+ Punch Slot (From Memo)</button>
+            <button type="button" class="btn-outline btn-sm" id="pc-open-pass-btn">+ Log "Too Hard" Pass</button>
+            <button type="button" class="btn-outline btn-sm" id="pc-goto-memo-btn">Write Thesis Memo &rarr;</button>
+          </div>
+        </div>
+        <div class="pc-holes-grid">${holesHtml}</div>
+      </div>
+
+      ${composerHtml}
+
+      <div class="pc-split-grid">
+        <div>
+          <h3 class="section-title" style="font-size:1.25rem;margin-bottom:12px;">Punched Positions &amp; Process Audits (${punches.length})</h3>
+          ${journalHtml}
+        </div>
+        <div>
+          <h3 class="section-title" style="font-size:1.25rem;margin-bottom:12px;">"Too Hard" Pile &amp; Omission Log (${passes.length})</h3>
+          ${passesHtml}
+        </div>
+      </div>
+    `;
+
+    // Bind Punch Card events
+    const openPunch = els.pcStage.querySelector("#pc-open-punch-btn");
+    if (openPunch) {
+      openPunch.addEventListener("click", () => {
+        state.pcComposerMode = "punch";
+        state.pcSelectedMemoId = state.activeMemoId || state.memos[0]?.id || null;
+        renderPunchCard();
+      });
+    }
+    const openPass = els.pcStage.querySelector("#pc-open-pass-btn");
+    if (openPass) {
+      openPass.addEventListener("click", () => {
+        state.pcComposerMode = "pass";
+        renderPunchCard();
+      });
+    }
+    const gotoMemo = els.pcStage.querySelector("#pc-goto-memo-btn");
+    if (gotoMemo) {
+      gotoMemo.addEventListener("click", () => {
+        setWorkshopTool("memo");
+        setActiveSection("workshop");
+      });
+    }
+    const cancelComp = els.pcStage.querySelector("#pc-cancel-composer");
+    if (cancelComp) {
+      cancelComp.addEventListener("click", () => {
+        state.pcComposerMode = null;
+        renderPunchCard();
+      });
+    }
+    const memoSel = els.pcStage.querySelector("#pc-memo-select");
+    if (memoSel) {
+      memoSel.addEventListener("change", () => {
+        state.pcSelectedMemoId = memoSel.value;
+        renderPunchCard();
+      });
+    }
+    const finishMemoBtn = els.pcStage.querySelector("#pc-finish-memo-btn");
+    if (finishMemoBtn) {
+      finishMemoBtn.addEventListener("click", () => {
+        if (state.pcSelectedMemoId) state.activeMemoId = state.pcSelectedMemoId;
+        renderMemoBuilder();
+        setWorkshopTool("memo");
+        setActiveSection("workshop");
+      });
+    }
+    const confirmPunch = els.pcStage.querySelector("#pc-confirm-punch-btn");
+    if (confirmPunch) {
+      confirmPunch.addEventListener("click", () => {
+        const activeMemo = state.memos.find((m) => m.id === state.pcSelectedMemoId) || state.memos[0];
+        if (!activeMemo || punches.length >= 20) return;
+        const entryDate = els.pcStage.querySelector("#pc-entry-date")?.value || new Date().toISOString().slice(0, 10);
+        const entryPrice = els.pcStage.querySelector("#pc-entry-price")?.value || activeMemo.price || "";
+        state.punchCard.punches.push({
+          id: `punch-${Date.now()}`,
+          memoId: activeMemo.id,
+          company: activeMemo.company || "Untitled Company",
+          ticker: activeMemo.ticker || "",
+          date: entryDate,
+          entryPrice: entryPrice.trim(),
+          iv: activeMemo.iv || "",
+          mos: Number(activeMemo.mos) || 0,
+          model: activeMemo.model || "",
+          moatNotes: activeMemo.moatNotes || "",
+          biasNums: [...(activeMemo.biasNums || [])],
+          premortem: activeMemo.premortem || "",
+          audits: []
+        });
+        state.pcComposerMode = null;
+        savePunchCard();
+        markDecisionLogged();
+        renderPunchCard();
+        renderDojoScorecard();
+        updateDailyTriggerUi();
+      });
+    }
+    const confirmPass = els.pcStage.querySelector("#pc-confirm-pass-btn");
+    if (confirmPass) {
+      confirmPass.addEventListener("click", () => {
+        const company = (els.pcStage.querySelector("#pc-pass-company")?.value || "").trim();
+        if (!company) return;
+        const price = (els.pcStage.querySelector("#pc-pass-price")?.value || "").trim();
+        const reason = els.pcStage.querySelector("#pc-pass-reason")?.value || "Outside Circle of Competence";
+        const note = (els.pcStage.querySelector("#pc-pass-note")?.value || "").trim();
+        state.punchCard.passes.unshift({
+          id: `pass-${Date.now()}`,
+          company,
+          price,
+          reason,
+          note,
+          date: new Date().toISOString().slice(0, 10)
+        });
+        state.pcComposerMode = null;
+        savePunchCard();
+        markDecisionLogged();
+        renderPunchCard();
+        renderDojoScorecard();
+        updateDailyTriggerUi();
+      });
+    }
+    els.pcStage.querySelectorAll("[data-pc-empty]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.pcComposerMode = "punch";
+        state.pcSelectedMemoId = state.activeMemoId || state.memos[0]?.id || null;
+        renderPunchCard();
+      });
+    });
+    els.pcStage.querySelectorAll("[data-pc-jump]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const target = els.pcStage.querySelector(`#pc-card-${CSS.escape(btn.dataset.pcJump)}`);
+        if (target) target.scrollIntoView({ behavior: "smooth", block: "center" });
+      });
+    });
+    els.pcStage.querySelectorAll("[data-pc-toggle-audit]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const pid = btn.dataset.pcToggleAudit;
+        state.pcOpenAuditId = state.pcOpenAuditId === pid ? null : pid;
+        renderPunchCard();
+      });
+    });
+    els.pcStage.querySelectorAll("[data-pc-save-audit]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const pid = btn.dataset.pcSaveAudit;
+        const punch = state.punchCard.punches.find((p) => p.id === pid);
+        if (!punch) return;
+        const horizon = els.pcStage.querySelector("#pc-audit-horizon")?.value || "1-Year";
+        const quadrant = els.pcStage.querySelector("#pc-audit-quadrant")?.value || "good-good";
+        const biasNum = Number(els.pcStage.querySelector("#pc-audit-bias")?.value) || null;
+        const note = (els.pcStage.querySelector("#pc-audit-note")?.value || "").trim();
+        if (!note) return;
+        punch.audits = punch.audits || [];
+        punch.audits.push({
+          id: `audit-${Date.now()}`,
+          horizon,
+          quadrant,
+          biasNum,
+          note,
+          date: new Date().toISOString().slice(0, 10)
+        });
+        state.pcOpenAuditId = null;
+        savePunchCard();
+        markDecisionLogged();
+        renderPunchCard();
+      });
+    });
+    els.pcStage.querySelectorAll("[data-pc-remove-punch]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.punchCard.punches = state.punchCard.punches.filter((p) => p.id !== btn.dataset.pcRemovePunch);
+        savePunchCard();
+        renderPunchCard();
+        renderDojoScorecard();
+      });
+    });
+    els.pcStage.querySelectorAll("[data-pc-remove-pass]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.punchCard.passes = state.punchCard.passes.filter((p) => p.id !== btn.dataset.pcRemovePass);
+        savePunchCard();
+        renderPunchCard();
+        renderDojoScorecard();
+      });
+    });
+  }
+
+  function buildAnnualPartnerLetterMarkdown() {
+    const year = new Date().getFullYear();
+    const sc = computeDojoScorecard();
+    const srs = getSrsSummary();
+    const punches = state.punchCard.punches || [];
+    const passes = state.punchCard.passes || [];
+    const coreSectors = CIRCLE_SECTORS.filter((s) => state.circleMap[s.id]?.zone === "inside");
+    const edgeSectors = CIRCLE_SECTORS.filter((s) => state.circleMap[s.id]?.zone === "edge");
+    const tdSolved = Object.keys(state.tdResults || {}).length;
+
+    const lines = [
+      `# ${year} Annual Partner Letter — My Omaha Apprentice's Record`,
+      ``,
+      `*Generated ${new Date().toISOString().slice(0, 10)} from The Buffett & Munger Archive (Apprentice's Dojo)*`,
+      ``,
+      `---`,
+      ``,
+      `## I. The Inner Scorecard`,
+      `- **Current Standing:** Tier ${sc.tier.level} — **${sc.tier.title}** (${sc.totalScore} / 100)`,
+      `- **Blind 10-K Teardowns Completed:** ${tdSolved} / ${TEARDOWNS.length}`,
+      `- **Capital Allocation Simulator Calls:** ${Object.keys(state.simAnswers || {}).length} / ${SIMULATOR.length}`,
+      `- **SM-2 Mental Models Retained:** ${srs.retained} / ${srs.total} (Avg Ease: ${srs.avgEase})`,
+      `- **20-Slot Lifetime Punch Card:** ${punches.length} Punched · ${Math.max(0, 20 - punches.length)} Remaining`,
+      ``,
+      `## II. Circle of Competence Boundaries`,
+      `### Proven Core (${coreSectors.length} Sectors)`,
+      ...(coreSectors.length > 0
+        ? coreSectors.map((s) => `- **${s.name}** — ${state.circleMap[s.id]?.proof || "Proof note pending"}`)
+        : [`- *(No sectors formally claimed yet — discipline over overconfidence.)*`]),
+      ``,
+      `### Actively Studying (${edgeSectors.length} Sectors)`,
+      ...(edgeSectors.length > 0
+        ? edgeSectors.map((s) => `- **${s.name}** — ${state.circleMap[s.id]?.proof || "In research"}`)
+        : [`- *(None logged)*`]),
+      ``,
+      `## III. 20-Slot Lifetime Punch Card & Process-vs-Outcome Audits`,
+      ...(punches.length > 0
+        ? punches.flatMap((p, i) => [
+            `### Punch #${String(i + 1).padStart(2, "0")}: ${p.company}${p.ticker ? ` (${p.ticker})` : ""} — ${p.date}`,
+            `- **Locked Entry:** ${p.entryPrice || "—"} | **Conservative IV:** ${p.iv || "—"} (${p.mos ?? 0}% MoS)`,
+            `- **Business Model:** ${p.model || "—"}`,
+            `- **Original Munger Pre-Mortem (${(p.biasNums || []).map((n) => `#${n}`).join(", ") || "—"}):** ${p.premortem || "—"}`,
+            ...((p.audits || []).length > 0
+              ? (p.audits || []).map(
+                  (a) =>
+                    `  - **${a.horizon} Audit (${a.date}) [${AUDIT_QUADRANTS[a.quadrant]?.label || a.quadrant}]:** ${a.note}`
+                )
+              : [`  - *Pending first 6-month / 1-year process audit.*`]),
+            ``
+          ])
+        : [`- *Zero lifetime punches used this year — waiting patiently for a fat pitch inside the Circle of Competence.*`, ``]),
+      `## IV. "Too Hard" Pile & Errors of Omission Audit (${passes.length} Logged Passes)`,
+      ...(passes.length > 0
+        ? passes.map((pa) => `- **${pa.company}** (${pa.date}) — *${pa.reason}* · Price/Target: ${pa.price || "—"} ${pa.note ? `· Note: ${pa.note}` : ""}`)
+        : [`- *No passes logged yet.*`]),
+      ``,
+      `## V. Personal Study Reflections`,
+      state.studyNotes && state.studyNotes.trim() ? state.studyNotes.trim() : "*Add personal reflections in the Personal Research Desk notebook.*",
+      ``
+    ];
+    return lines.join("\n");
+  }
+
+  function exportAnnualPartnerLetter() {
+    const year = new Date().getFullYear();
+    const md = buildAnnualPartnerLetterMarkdown();
+    triggerFileDownload(`omaha-annual-partner-letter-${year}.md`, md, "text/markdown;charset=utf-8");
+    showDeskStatus(`Exported ${year} Annual Partner Letter (.md).`);
+  }
+
+  function printAnnualPartnerLetter() {
+    const md = buildAnnualPartnerLetterMarkdown();
+    const win = window.open("", "_blank", "noopener,noreferrer");
+    if (!win) {
+      exportAnnualPartnerLetter();
+      return;
+    }
+    const htmlBody = escapeHtml(md).replace(/\n/g, "<br/>");
+    win.document.write(
+      `<!DOCTYPE html><html><head><meta charset="utf-8"><title>Annual Partner Letter</title><style>body{font-family:Georgia,serif;max-width:760px;margin:36px auto;padding:0 24px;line-height:1.65;color:#1b1a17;}pre{white-space:pre-wrap;font-family:Georgia,serif;font-size:1rem;}</style></head><body><pre>${htmlBody}</pre><script>window.print();<\/script></body></html>`
+    );
+    win.document.close();
   }
 
   function registerServiceWorker() {
@@ -8899,13 +11077,86 @@
       });
     }
 
+    if (els.tvDojoRankBtn) {
+      els.tvDojoRankBtn.addEventListener("click", (e) => {
+        e.preventDefault();
+        setDojoSubTab("scorecard");
+        setActiveSection("study");
+      });
+    }
+
     document.querySelectorAll("[data-section-target]").forEach((el) => {
-      if (el === els.brandHome) return;
+      if (el === els.brandHome || el === els.tvDojoRankBtn) return;
       el.addEventListener("click", (e) => {
         e.preventDefault();
         setActiveSection(el.dataset.sectionTarget);
       });
     });
+
+    // Apprentice's Dojo sub-tabs & controls
+    if (els.dojoSubTabs) {
+      els.dojoSubTabs.querySelectorAll("[data-dojo-sub]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          setDojoSubTab(btn.dataset.dojoSub);
+        });
+      });
+    }
+
+    if (els.dojoLaunchDailyBtn) {
+      els.dojoLaunchDailyBtn.addEventListener("click", openDailyBriefing);
+    }
+
+    if (els.dojoExportPartnerTopBtn) {
+      els.dojoExportPartnerTopBtn.addEventListener("click", exportAnnualPartnerLetter);
+    }
+
+    if (els.tdModeToggle) {
+      els.tdModeToggle.querySelectorAll("[data-td-mode]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.tdMode = btn.dataset.tdMode === "scratchpad" ? "scratchpad" : "blind";
+          renderTeardownLab();
+        });
+      });
+    }
+
+    if (els.tdTierTabs) {
+      els.tdTierTabs.querySelectorAll("[data-td-tier]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.tdTierFilter = btn.dataset.tdTier || "all";
+          els.tdTierTabs.querySelectorAll("[data-td-tier]").forEach((b) => {
+            const active = b === btn;
+            b.classList.toggle("active", active);
+            b.setAttribute("aria-selected", String(active));
+          });
+          renderTeardownLab();
+        });
+      });
+    }
+
+    if (els.pcExportLetterBtn) {
+      els.pcExportLetterBtn.addEventListener("click", exportAnnualPartnerLetter);
+    }
+
+    if (els.pcPrintLetterBtn) {
+      els.pcPrintLetterBtn.addEventListener("click", printAnnualPartnerLetter);
+    }
+
+    if (els.srsOpenQuizBtn) {
+      els.srsOpenQuizBtn.addEventListener("click", () => {
+        state.fcMode = "quiz";
+        if (els.fcModeToggle) {
+          els.fcModeToggle.querySelectorAll("[data-fc-mode]").forEach((b) => {
+            b.classList.toggle("active", b.dataset.fcMode === "quiz");
+          });
+        }
+        state.fcFlipped = false;
+        state.fcQuizAnswered = null;
+        prepareQuizChoicesForCurrent();
+        renderFlashcards();
+        setWorkshopTool("flashcards");
+        setActiveSection("workshop");
+      });
+    }
 
     if (els.dossiersSubTabs) {
       els.dossiersSubTabs.querySelectorAll("[data-dossiers-sub]").forEach((btn) => {
@@ -8930,6 +11181,8 @@
         saveSimAnswers();
         renderSimulator();
         renderNotebookPanel();
+        renderDojoScorecard();
+        updateDailyTriggerUi();
       });
     }
 
@@ -9110,6 +11363,8 @@
         state.activeMemoId = draft.id;
         saveMemos();
         renderMemoBuilder();
+        renderPunchCard();
+        renderDojoScorecard();
         buildUniversalIndex();
         renderNotebookPanel();
         if (els.memoCompany) {
@@ -9119,10 +11374,16 @@
       });
     }
     if (els.memoLoadSeesBtn) {
-      els.memoLoadSeesBtn.addEventListener("click", () => loadExampleMemo("sees"));
+      els.memoLoadSeesBtn.addEventListener("click", () => {
+        loadExampleMemo("sees");
+        renderPunchCard();
+      });
     }
     if (els.memoLoadAppleBtn) {
-      els.memoLoadAppleBtn.addEventListener("click", () => loadExampleMemo("apple"));
+      els.memoLoadAppleBtn.addEventListener("click", () => {
+        loadExampleMemo("apple");
+        renderPunchCard();
+      });
     }
     if (els.memoDeleteBtn) {
       els.memoDeleteBtn.addEventListener("click", () => {
@@ -9134,6 +11395,8 @@
         state.activeMemoId = state.memos[0].id;
         saveMemos();
         renderMemoBuilder();
+        renderPunchCard();
+        renderDojoScorecard();
         buildUniversalIndex();
         renderNotebookPanel();
       });
@@ -9152,6 +11415,15 @@
     }
     if (els.memoPullLabsBtn) {
       els.memoPullLabsBtn.addEventListener("click", pullWorkshopLabsIntoMemo);
+    }
+    if (els.memoSendPunchcardBtn) {
+      els.memoSendPunchcardBtn.addEventListener("click", () => {
+        const activeMemo = getActiveMemo();
+        state.pcComposerMode = "punch";
+        state.pcSelectedMemoId = activeMemo ? activeMemo.id : "";
+        setDojoSubTab("punchcard");
+        setActiveSection("study");
+      });
     }
     const memoFieldIds = [
       "memoCompany",
@@ -9465,9 +11737,14 @@
       els.exportMdBtn.addEventListener("click", exportMarkdownStudyPack);
     }
 
+    if (els.exportPartnerLetterBtn) {
+      els.exportPartnerLetterBtn.addEventListener("click", exportAnnualPartnerLetter);
+    }
+
     if (els.deskPrintBtn) {
       els.deskPrintBtn.addEventListener("click", () => {
         closeDrawer();
+        setDojoSubTab("tracks");
         setActiveSection("study", { skipScroll: true });
         setTimeout(() => window.print(), 80);
       });
@@ -9533,7 +11810,7 @@
       });
     }
 
-    // React to hash navigation changes (e.g. #archive, #workshop, #year=1988, #tool=buybacks, #regime=regime-gfc)
+    // React to hash navigation changes (e.g. #archive, #dojo, #teardowns, #punchcard, #reviews, #year=1988, #tool=buybacks, #regime=regime-gfc)
     window.addEventListener("hashchange", applyUrlHashState);
 
     // Global Keyboard Shortcuts
@@ -9599,6 +11876,7 @@
   function init() {
     runSafe("initTheme", initTheme);
     runSafe("buildFlashcardBank", buildFlashcardBank);
+    runSafe("migrateLegacyMasteryToSrs", migrateLegacyMasteryToSrs);
     runSafe("rebuildFlashcardOrder", () => rebuildFlashcardOrder(false));
     runSafe("renderHeroStats", renderHeroStats);
     runSafe("renderYearScrollers", renderYearScrollers);
@@ -9613,6 +11891,11 @@
 
     // Render all secondary views with per-module error isolation
     runSafe("renderCatalog", renderCatalog);
+    runSafe("renderDojoScorecard", renderDojoScorecard);
+    runSafe("renderCircleOfCompetence", renderCircleOfCompetence);
+    runSafe("renderTeardownLab", renderTeardownLab);
+    runSafe("renderPunchCard", renderPunchCard);
+    runSafe("renderSrsQueue", renderSrsQueue);
     runSafe("renderStudyPaths", renderStudyPaths);
     runSafe("renderDossiers", renderDossiers);
     runSafe("renderRegimes", renderRegimes);
@@ -9638,6 +11921,7 @@
     runSafe("renderDisciples", renderDisciples);
     runSafe("buildUniversalIndex", buildUniversalIndex);
     runSafe("updateBookmarkUi", updateBookmarkUi);
+    runSafe("updateBackupReminderUi", updateBackupReminderUi);
     runSafe("updateDailyTriggerUi", updateDailyTriggerUi);
     runSafe("setDrawerTab", () => setDrawerTab("saved"));
     runSafe("applyUrlHashState", applyUrlHashState);

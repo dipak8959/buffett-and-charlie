@@ -7833,3 +7833,994 @@ button {
     flex-basis: 100%;
   }
 }
+
+/* ==========================================================================
+   The Apprentice's Dojo (v22) — Inner Scorecard, Circle of Competence,
+   Blind 10-K Teardown Lab, 20-Slot Punch Card & SM-2 Spaced Repetition
+   ========================================================================== */
+
+.dojo-rank-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--border-hairline);
+  background: var(--bg-surface);
+  color: var(--ink-primary);
+  cursor: pointer;
+  transition: border-color 0.16s ease, background 0.16s ease, transform 0.16s ease;
+}
+
+.dojo-rank-pill:hover {
+  border-color: var(--accent-primary);
+  transform: translateY(-1px);
+}
+
+.dojo-tab-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 19px;
+  height: 19px;
+  padding: 0 5px;
+  margin-left: 5px;
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 600;
+  background: var(--accent-brass);
+  color: #fff;
+}
+
+.dojo-tab-badge.is-zero {
+  background: var(--border-hairline);
+  color: var(--ink-muted);
+}
+
+.desk-backup-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.desk-backup-reminder {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(156, 122, 60, 0.18);
+  border: 1px solid rgba(156, 122, 60, 0.55);
+  color: var(--accent-brass);
+  font-weight: 600;
+}
+
+/* --- Pillar 4A: Inner Scorecard Hero & 6-Tier Ladder --- */
+.dojo-hero-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-lg);
+  padding: 24px 26px;
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: 24px;
+  align-items: center;
+}
+
+.dojo-rank-eyebrow {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--accent-brass);
+  margin-bottom: 6px;
+}
+
+.dojo-rank-title {
+  font-family: var(--font-serif);
+  font-size: clamp(1.7rem, 3vw, 2.2rem);
+  font-weight: 600;
+  color: var(--ink-primary);
+  margin: 0 0 8px;
+  line-height: 1.15;
+}
+
+.dojo-rank-tagline {
+  margin: 0 0 12px;
+  font-size: 0.96rem;
+  color: var(--ink-secondary);
+  line-height: 1.5;
+}
+
+.dojo-rank-quote {
+  margin: 0;
+  padding-left: 12px;
+  border-left: 2px solid var(--accent-primary);
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 0.92rem;
+  color: var(--ink-muted);
+}
+
+.dojo-score-meter {
+  background: var(--bg-surface-alt);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-md);
+  padding: 18px 20px;
+}
+
+.dojo-score-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.dojo-score-big {
+  font-family: var(--font-serif);
+  font-size: 2.3rem;
+  font-weight: 600;
+  color: var(--accent-primary);
+  line-height: 1;
+}
+
+.dojo-score-sub {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  color: var(--ink-muted);
+}
+
+.dojo-tier-strip {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.dojo-tier-node {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-sm);
+  padding: 10px 10px;
+  text-align: left;
+  transition: border-color 0.15s ease;
+}
+
+.dojo-tier-node.is-reached {
+  border-color: rgba(31, 78, 61, 0.45);
+  background: rgba(31, 78, 61, 0.06);
+}
+
+.dojo-tier-node.is-current {
+  border-color: var(--accent-primary);
+  box-shadow: 0 0 0 1px var(--accent-primary);
+}
+
+.dojo-tier-num {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  color: var(--ink-muted);
+  margin-bottom: 3px;
+}
+
+.dojo-tier-name {
+  display: block;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--ink-primary);
+  line-height: 1.25;
+}
+
+.dojo-pillars-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 18px;
+}
+
+.dojo-pillar-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-md);
+  padding: 15px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.dojo-pillar-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.dojo-pillar-title {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--ink-primary);
+  margin: 0;
+}
+
+.dojo-pillar-val {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--accent-primary);
+}
+
+.dojo-pillar-desc {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--ink-muted);
+  line-height: 1.4;
+}
+
+.dojo-pillar-cta {
+  align-self: flex-start;
+  margin-top: auto;
+}
+
+/* --- Pillar 4B: Circle of Competence Atlas --- */
+.circle-layout {
+  display: grid;
+  grid-template-columns: minmax(260px, 340px) minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.circle-visual-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-lg);
+  padding: 18px;
+  position: sticky;
+  top: 84px;
+}
+
+.circle-svg {
+  width: 100%;
+  max-width: 300px;
+  height: auto;
+  display: block;
+  margin: 0 auto 12px;
+}
+
+.circle-legend-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  text-align: center;
+}
+
+.circle-stat-box {
+  background: var(--bg-surface-alt);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-sm);
+  padding: 8px 6px;
+}
+
+.circle-stat-num {
+  display: block;
+  font-family: var(--font-serif);
+  font-size: 1.35rem;
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+.circle-stat-lbl {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  color: var(--ink-muted);
+  margin-top: 2px;
+}
+
+.circle-sectors-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.circle-sector-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-md);
+  padding: 14px 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.circle-sector-card.zone-inside {
+  border-color: rgba(31, 78, 61, 0.55);
+  background: rgba(31, 78, 61, 0.045);
+}
+
+.circle-sector-card.zone-edge {
+  border-color: rgba(156, 122, 60, 0.5);
+  background: rgba(156, 122, 60, 0.045);
+}
+
+.circle-sector-card.zone-toohard {
+  border-color: rgba(163, 58, 58, 0.35);
+}
+
+[data-theme="dark"] .circle-sector-card.zone-inside {
+  background: rgba(88, 179, 139, 0.08);
+}
+
+[data-theme="dark"] .circle-sector-card.zone-edge {
+  background: rgba(212, 175, 102, 0.08);
+}
+
+.circle-sector-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.circle-sector-name {
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--ink-primary);
+  margin: 0;
+  line-height: 1.3;
+}
+
+.circle-sector-lens {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--ink-secondary);
+  line-height: 1.45;
+}
+
+.circle-sector-bench {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--ink-muted);
+}
+
+.circle-zone-btns {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 5px;
+}
+
+.circle-zone-btn {
+  padding: 5px 6px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-hairline);
+  background: var(--bg-surface-alt);
+  color: var(--ink-secondary);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+
+.circle-zone-btn.active-inside {
+  background: var(--accent-primary);
+  border-color: var(--accent-primary);
+  color: #fff;
+}
+
+.circle-zone-btn.active-edge {
+  background: var(--accent-brass);
+  border-color: var(--accent-brass);
+  color: #fff;
+}
+
+.circle-zone-btn.active-toohard {
+  background: #8B2E2E;
+  border-color: #8B2E2E;
+  color: #fff;
+}
+
+.circle-proof-input {
+  width: 100%;
+  padding: 6px 9px;
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-sm);
+  background: var(--bg-paper);
+  color: var(--ink-primary);
+  font-size: 0.78rem;
+  font-family: var(--font-sans);
+}
+
+/* --- Pillar 1: Blind 10-K Financial Teardown Lab --- */
+.td-table-wrap {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface-alt);
+  margin: 14px 0;
+}
+
+.td-ledger-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  min-width: 580px;
+}
+
+.td-ledger-table th,
+.td-ledger-table td {
+  padding: 8px 10px;
+  text-align: right;
+  border-bottom: 1px solid var(--border-hairline);
+  white-space: nowrap;
+}
+
+.td-ledger-table th:first-child,
+.td-ledger-table td:first-child {
+  text-align: left;
+  font-weight: 600;
+  color: var(--ink-primary);
+}
+
+.td-ledger-table th {
+  background: var(--bg-surface);
+  color: var(--ink-muted);
+  font-size: 0.69rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.td-ledger-table tbody tr:last-child td {
+  border-bottom: none;
+  font-weight: 600;
+  background: rgba(31, 78, 61, 0.05);
+}
+
+[data-theme="dark"] .td-ledger-table tbody tr:last-child td {
+  background: rgba(88, 179, 139, 0.08);
+}
+
+.td-footnotes {
+  background: var(--bg-surface-alt);
+  border: 1px solid var(--border-hairline);
+  border-left: 3px solid var(--accent-brass);
+  border-radius: var(--radius-sm);
+  padding: 13px 15px;
+  margin-bottom: 18px;
+}
+
+.td-footnotes h4 {
+  margin: 0 0 8px;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent-brass);
+}
+
+.td-footnotes ul {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  font-size: 0.84rem;
+  line-height: 1.5;
+  color: var(--ink-secondary);
+}
+
+.td-step-box {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-md);
+  padding: 15px 17px;
+  margin-bottom: 14px;
+}
+
+.td-step-label {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--accent-primary);
+  margin-bottom: 6px;
+}
+
+.td-step-prompt {
+  margin: 0 0 10px;
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--ink-primary);
+}
+
+.td-input-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.td-num-input {
+  width: 150px;
+  padding: 8px 11px;
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-sm);
+  background: var(--bg-paper);
+  color: var(--ink-primary);
+  font-family: var(--font-mono);
+  font-size: 0.9rem;
+}
+
+.td-verdict-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.td-verdict-btn {
+  padding: 10px 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-hairline);
+  background: var(--bg-surface-alt);
+  color: var(--ink-primary);
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: center;
+  transition: all 0.14s ease;
+}
+
+.td-verdict-btn.is-selected {
+  background: var(--accent-primary);
+  border-color: var(--accent-primary);
+  color: #fff;
+}
+
+.td-reveal-card {
+  margin-top: 18px;
+  border-radius: var(--radius-md);
+  padding: 20px 22px;
+  border: 1px solid rgba(31, 78, 61, 0.45);
+  background: rgba(31, 78, 61, 0.06);
+}
+
+.td-reveal-card.is-trap {
+  border-color: rgba(163, 58, 58, 0.45);
+  background: rgba(163, 58, 58, 0.06);
+}
+
+[data-theme="dark"] .td-reveal-card {
+  background: rgba(88, 179, 139, 0.1);
+}
+
+[data-theme="dark"] .td-reveal-card.is-trap {
+  background: rgba(224, 108, 108, 0.1);
+}
+
+.td-reveal-title {
+  font-family: var(--font-serif);
+  font-size: 1.5rem;
+  margin: 6px 0 6px;
+  color: var(--ink-primary);
+}
+
+.td-grade-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin: 14px 0;
+}
+
+.td-grade-pill {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+}
+
+.td-grade-pill strong {
+  display: block;
+  font-size: 0.82rem;
+  margin-top: 3px;
+}
+
+.td-grade-pill.is-hit {
+  border-color: var(--accent-primary);
+}
+
+.td-grade-pill.is-miss {
+  border-color: #9B2C2C;
+}
+
+/* Real 10-K Scratchpad */
+.td-scratch-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-lg);
+  padding: 22px 24px;
+}
+
+.td-scratch-meta {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.td-scratch-input {
+  width: 78px;
+  padding: 5px 6px;
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-sm);
+  background: var(--bg-paper);
+  color: var(--ink-primary);
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  text-align: right;
+}
+
+.td-scratch-kpis {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+  margin: 16px 0;
+}
+
+/* --- Pillar 2: 20-Slot Lifetime Punch Card & Decision Journal --- */
+.pc-ticket-card {
+  background: var(--bg-surface);
+  border: 2px solid var(--accent-brass);
+  border-radius: var(--radius-lg);
+  padding: 22px 24px;
+  margin-bottom: 22px;
+  box-shadow: var(--shadow-soft);
+}
+
+.pc-ticket-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding-bottom: 14px;
+  margin-bottom: 16px;
+  border-bottom: 1px dashed var(--border-hairline);
+}
+
+.pc-ticket-title {
+  font-family: var(--font-serif);
+  font-size: 1.35rem;
+  margin: 2px 0 0;
+  color: var(--ink-primary);
+}
+
+.pc-holes-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.pc-hole {
+  border: 1px dashed var(--border-hairline);
+  border-radius: var(--radius-md);
+  padding: 12px 10px;
+  min-height: 82px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background: var(--bg-surface-alt);
+  text-align: left;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+.pc-hole:hover {
+  border-color: var(--accent-primary);
+}
+
+.pc-hole.is-punched {
+  border-style: solid;
+  border-color: var(--accent-primary);
+  background: rgba(31, 78, 61, 0.08);
+}
+
+[data-theme="dark"] .pc-hole.is-punched {
+  background: rgba(88, 179, 139, 0.12);
+}
+
+.pc-hole-num {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  color: var(--ink-muted);
+}
+
+.pc-hole-ticker {
+  font-family: var(--font-serif);
+  font-size: 0.96rem;
+  font-weight: 600;
+  color: var(--ink-primary);
+  line-height: 1.2;
+}
+
+.pc-hole-meta {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  color: var(--accent-primary);
+}
+
+.pc-hole-empty-dot {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 1.5px dashed var(--border-hairline);
+  margin: 4px auto;
+}
+
+.pc-actions-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 16px;
+}
+
+.pc-composer {
+  background: var(--bg-surface);
+  border: 1px solid var(--accent-primary);
+  border-radius: var(--radius-md);
+  padding: 20px;
+  margin-bottom: 22px;
+}
+
+.pc-gate-list {
+  list-style: none;
+  margin: 10px 0 14px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.84rem;
+}
+
+.pc-gate-list li.is-ok {
+  color: var(--accent-primary);
+}
+
+.pc-gate-list li.is-block {
+  color: #9B2C2C;
+}
+
+.pc-split-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+
+.pc-journal-card,
+.pc-pass-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-md);
+  padding: 16px 18px;
+  margin-bottom: 12px;
+}
+
+.pc-audit-badge {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-weight: 600;
+}
+
+.pc-audit-badge.q-good-good {
+  background: rgba(31, 78, 61, 0.14);
+  color: var(--accent-primary);
+}
+
+.pc-audit-badge.q-good-bad {
+  background: rgba(156, 122, 60, 0.18);
+  color: var(--accent-brass);
+}
+
+.pc-audit-badge.q-bad-good {
+  background: rgba(180, 95, 25, 0.16);
+  color: #b45f19;
+}
+
+.pc-audit-badge.q-bad-bad {
+  background: rgba(163, 58, 58, 0.15);
+  color: #9B2C2C;
+}
+
+.pc-audit-form {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--border-hairline);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* --- Pillar 3: SM-2 Spaced Repetition Controls --- */
+.srs-telemetry-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.srs-kpi-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-md);
+  padding: 14px 16px;
+}
+
+.srs-kpi-val {
+  display: block;
+  font-family: var(--font-serif);
+  font-size: 1.65rem;
+  font-weight: 600;
+  color: var(--ink-primary);
+  line-height: 1.1;
+}
+
+.srs-kpi-lbl {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 0.69rem;
+  color: var(--ink-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-top: 4px;
+}
+
+.srs-grade-bar {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  width: 100%;
+  margin-top: 12px;
+}
+
+.srs-grade-btn {
+  padding: 10px 8px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-hairline);
+  background: var(--bg-surface);
+  color: var(--ink-primary);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  transition: transform 0.12s ease, border-color 0.14s ease, background 0.14s ease;
+}
+
+.srs-grade-btn:hover {
+  transform: translateY(-1px);
+}
+
+.srs-grade-btn strong {
+  font-size: 0.84rem;
+}
+
+.srs-grade-btn span {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  color: var(--ink-muted);
+}
+
+.srs-grade-btn.g-again {
+  border-color: rgba(163, 58, 58, 0.45);
+}
+
+.srs-grade-btn.g-again:hover {
+  background: rgba(163, 58, 58, 0.1);
+}
+
+.srs-grade-btn.g-hard {
+  border-color: rgba(156, 122, 60, 0.5);
+}
+
+.srs-grade-btn.g-hard:hover {
+  background: rgba(156, 122, 60, 0.12);
+}
+
+.srs-grade-btn.g-good {
+  border-color: rgba(31, 78, 61, 0.55);
+  background: rgba(31, 78, 61, 0.08);
+}
+
+.srs-grade-btn.g-good:hover {
+  background: var(--accent-primary);
+  color: #fff;
+}
+
+.srs-grade-btn.g-good:hover span {
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.srs-grade-btn.g-easy {
+  border-color: rgba(31, 78, 61, 0.35);
+}
+
+.srs-grade-btn.g-easy:hover {
+  background: rgba(31, 78, 61, 0.14);
+}
+
+/* Responsive Safeguards — Guaranteed 0px horizontal overflow on Mobile (390px) */
+.dojo-section .mono-tag {
+  white-space: normal;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.dojo-section .td-scratch-card,
+.dojo-section .pc-composer,
+.dojo-section .pc-journal-card,
+.dojo-section .pc-pass-card,
+.dojo-section .sim-stage {
+  min-width: 0;
+  max-width: 100%;
+}
+
+@media (max-width: 1024px) {
+  .dojo-hero-card,
+  .circle-layout,
+  .pc-split-grid,
+  .dojo-section .sim-workspace {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .circle-visual-card {
+    position: static;
+  }
+  .dojo-tier-strip {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .dojo-pillars-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .td-scratch-kpis {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 680px) {
+  .dojo-hero-card,
+  .td-scratch-card,
+  .pc-ticket-card,
+  .pc-composer {
+    padding: 16px 14px;
+  }
+  .dojo-tier-strip,
+  .dojo-pillars-grid,
+  .circle-sectors-grid,
+  .td-grade-grid,
+  .td-verdict-row,
+  .td-scratch-meta {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .pc-holes-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .srs-telemetry-grid,
+  .srs-grade-bar,
+  .td-scratch-kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=21" />
+  <link rel="stylesheet" href="styles.css?v=22" />
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to content</a>
@@ -27,7 +27,7 @@
       <nav class="main-nav" id="main-nav" aria-label="Primary navigation">
         <a href="#buffett-tv" class="nav-link active" data-section="buffett-tv" aria-current="page">Buffett TV</a>
         <a href="#archive" class="nav-link" data-section="archive">Archive</a>
-        <a href="#study" class="nav-link" data-section="study">Study</a>
+        <a href="#dojo" class="nav-link" data-section="study">Dojo</a>
         <a href="#dossiers" class="nav-link" data-section="dossiers">Dossiers</a>
         <a href="#workshop" class="nav-link" data-section="workshop">Workshop</a>
         <a href="#cases" class="nav-link" data-section="cases">Cases</a>
@@ -310,16 +310,19 @@
         <!-- Subtle Archival Quick-Jump Strip beneath Buffett TV -->
         <div class="tv-explore-strip" aria-label="Explore other archive sections">
           <div class="tv-explore-meta">
-            <button type="button" class="daily-trigger-pill" id="daily-briefing-btn" title="Open your 5-minute daily Omaha study briefing">
+            <button type="button" class="daily-trigger-pill" id="daily-briefing-btn" title="Open your 10-minute Daily Dojo Workout & SM-2 reviews">
               <span class="daily-pulse-dot" aria-hidden="true"></span>
-              <span>Today from Omaha</span>
-              <span class="daily-pill-streak" id="daily-trigger-streak">5-Min Ritual</span>
+              <span>Daily Dojo</span>
+              <span class="daily-pill-streak" id="daily-trigger-streak">10-Min Workout</span>
+            </button>
+            <button type="button" class="dojo-rank-pill" id="tv-dojo-rank-btn" data-section-target="study" title="Open your Inner Scorecard & Circle of Competence Atlas">
+              <span class="mono-tag" id="tv-dojo-rank-label">TIER 1 · JUNIOR ANALYST</span>
             </button>
             <span class="tv-explore-note">Buffett TV continues playing in the floating mini-player whenever you switch tabs.</span>
           </div>
           <div class="tv-explore-links">
             <button type="button" class="topic-chip" id="tv-explore-archive-chip" data-section-target="archive">Archive (483 Works)</button>
-            <button type="button" class="topic-chip" data-section-target="study">10 Study Tracks</button>
+            <button type="button" class="topic-chip" data-section-target="study">Apprentice's Dojo</button>
             <button type="button" class="topic-chip" data-section-target="dossiers">Dossiers, Regimes &amp; Evolution</button>
             <button type="button" class="topic-chip" data-section-target="workshop">9 Workshop Tools</button>
             <button type="button" class="topic-chip" data-section-target="cases">46 Cases &amp; Simulator</button>
@@ -437,8 +440,122 @@
       </div>
     </section>
 
-    <!-- VIEW 3: Guided Study Paths (Curated Curricula with Local Progress Tracking) -->
-    <section class="section study-section view-hidden" id="study-paths" data-page-view="study">
+    <!-- VIEW 3: The Apprentice's Dojo Sub-View Switcher (5 Deliberate-Practice Modules) -->
+    <div class="subview-bar view-hidden" id="dojo-subview-bar" data-page-view="study">
+      <div class="container subview-bar-inner">
+        <span class="subview-bar-label">APPRENTICE'S DOJO</span>
+        <div class="type-tabs" id="dojo-sub-tabs" role="tablist" aria-label="Switch between Apprentice's Dojo modules">
+          <button type="button" class="filter-tab active" data-dojo-sub="scorecard" role="tab" aria-selected="true">Inner Scorecard &amp; Circle</button>
+          <button type="button" class="filter-tab" data-dojo-sub="teardowns" role="tab" aria-selected="false">Blind 10-K Lab (15)</button>
+          <button type="button" class="filter-tab" data-dojo-sub="punchcard" role="tab" aria-selected="false">20-Slot Punch Card</button>
+          <button type="button" class="filter-tab" data-dojo-sub="reviews" role="tab" aria-selected="false">SM-2 Reviews <span class="dojo-tab-badge" id="dojo-due-badge">0</span></button>
+          <button type="button" class="filter-tab" data-dojo-sub="tracks" role="tab" aria-selected="false">10 Study Tracks</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- VIEW 3A: Inner Scorecard Mastery Ladder & Interactive Circle of Competence Atlas -->
+    <section class="section dojo-section view-hidden" id="dojo-scorecard" data-page-view="study" data-dojo-panel="scorecard">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <p class="section-kicker">THE INNER SCORECARD &middot; 6 OMAHA TIERS &middot; EARNED STRICTLY FROM REAL REPS</p>
+            <h2 class="section-title">Inner Scorecard &amp; Circle of Competence</h2>
+          </div>
+          <div class="study-header-actions">
+            <button type="button" class="btn-primary btn-sm" id="dojo-launch-daily-btn">Start 10-Min Daily Workout</button>
+            <button type="button" class="btn-outline btn-sm" id="dojo-export-partner-top-btn">Annual Partner Letter (.md)</button>
+          </div>
+        </div>
+
+        <div id="dojo-scorecard-stage" aria-live="polite"></div>
+
+        <div class="dojo-circle-block" id="dojo-circle-block">
+          <div class="section-header" style="margin-top:36px;">
+            <div>
+              <p class="section-kicker">18 ECONOMIC SECTORS &middot; KNOW THE BOUNDARIES OF YOUR COMPETENCE</p>
+              <h3 class="section-title" style="font-size:1.55rem;">Interactive Circle of Competence Atlas</h3>
+            </div>
+            <p class="section-note">&ldquo;The size of your circle is not very important; knowing its boundaries is vital.&rdquo; Classify each sector honestly and record proof of study before moving it inside your core.</p>
+          </div>
+          <div id="dojo-circle-stage" aria-live="polite"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 3B: Blind "Company X" 10-K Financial Teardown Lab + Real 10-K Scratchpad -->
+    <section class="section dojo-section view-hidden" id="dojo-teardowns" data-page-view="study" data-dojo-panel="teardowns">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <p class="section-kicker">VALUE-BEFORE-PRICE TRAINING &middot; 15 BLIND HISTORICAL CASEBOOKS &middot; 10 WINS &amp; 5 TRAPS</p>
+            <h2 class="section-title">Blind 10-K Financial Teardown Lab</h2>
+          </div>
+          <div class="study-header-actions">
+            <span class="study-overall-pill" id="td-progress-pill">0 / 15 casebooks solved</span>
+            <div class="speaker-toggle" id="td-mode-toggle" role="group" aria-label="Switch between Blind Casebooks and Real 10-K Scratchpad">
+              <button type="button" class="seg-btn active" data-td-mode="blind">15 Blind Casebooks</button>
+              <button type="button" class="seg-btn" data-td-mode="scratchpad">Real 10-K Scratchpad</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Mode A: 15 Blind Historical Casebooks -->
+        <div id="td-blind-panel">
+          <div class="type-tabs" id="td-tier-tabs" role="tablist" aria-label="Filter blind casebooks by tier" style="margin-bottom:18px;">
+            <button type="button" class="filter-tab active" data-td-tier="all" role="tab" aria-selected="true">All 15 Casebooks</button>
+            <button type="button" class="filter-tab" data-td-tier="foundations" role="tab" aria-selected="false">Tier I: Foundations (5)</button>
+            <button type="button" class="filter-tab" data-td-tier="nuanced" role="tab" aria-selected="false">Tier II: Moats vs. Mirages (5)</button>
+            <button type="button" class="filter-tab" data-td-tier="forensic" role="tab" aria-selected="false">Tier III: Global &amp; Forensic (5)</button>
+          </div>
+          <div class="sim-workspace">
+            <aside class="sim-rail" id="td-rail" role="tablist" aria-label="Select one of 15 blind financial teardown casebooks"></aside>
+            <div class="sim-stage" id="td-stage" aria-live="polite"></div>
+          </div>
+        </div>
+
+        <!-- Mode B: Real 10-K Scratchpad (Analyze any real public company & push to Memo / Punch Card) -->
+        <div id="td-scratchpad-panel" hidden></div>
+      </div>
+    </section>
+
+    <!-- VIEW 3C: Buffett's 20-Slot Lifetime Punch Card & Thesis-vs-Outcome Decision Journal -->
+    <section class="section dojo-section view-hidden" id="dojo-punchcard" data-page-view="study" data-dojo-panel="punchcard">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <p class="section-kicker">LIFETIME SCARCITY DISCIPLINE &middot; PRE-MORTEM GATE &middot; PROCESS VS. OUTCOME AUDITS</p>
+            <h2 class="section-title">20-Slot Punch Card &amp; Decision Journal</h2>
+          </div>
+          <div class="study-header-actions">
+            <span class="study-overall-pill" id="pc-remaining-pill">20 / 20 lifetime punches left</span>
+            <button type="button" class="btn-primary btn-sm" id="pc-export-letter-btn">Annual Partner Letter (.md)</button>
+            <button type="button" class="btn-outline btn-sm" id="pc-print-letter-btn">Print Letter</button>
+          </div>
+        </div>
+        <div id="pc-stage" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- VIEW 3D: SM-2 Spaced Repetition Queue (Unified with Workshop Mastery Flashcards) -->
+    <section class="section dojo-section view-hidden" id="dojo-reviews" data-page-view="study" data-dojo-panel="reviews">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <p class="section-kicker">AUTHENTIC SM-2 SPACED REPETITION &middot; 198+ OMAHA MENTAL MODELS &middot; SHARED ENGINE</p>
+            <h2 class="section-title">Daily Spaced Repetition Queue</h2>
+          </div>
+          <div class="study-header-actions">
+            <span class="study-overall-pill" id="srs-due-pill">0 cards due today</span>
+            <button type="button" class="btn-outline btn-sm" id="srs-open-quiz-btn">Open 4-Option Quiz Mode &rarr;</button>
+          </div>
+        </div>
+        <div id="srs-stage" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- VIEW 3E: Guided Study Paths (Curated Curricula with Local Progress Tracking) -->
+    <section class="section study-section view-hidden" id="study-paths" data-page-view="study" data-dojo-panel="tracks">
       <div class="container">
         <div class="section-header">
           <div>
@@ -853,7 +970,8 @@
               </div>
               <div class="memo-export-actions">
                 <div class="memo-verdict-badge" id="memo-verdict-badge">DRAFTING THESIS</div>
-                <button type="button" class="btn-primary btn-sm" id="memo-export-btn">Export Memo (.md)</button>
+                <button type="button" class="btn-primary btn-sm" id="memo-send-punchcard-btn" title="Send this completed thesis to Buffett's 20-Slot Punch Card">Punch Slot &rarr;</button>
+                <button type="button" class="btn-outline btn-sm" id="memo-export-btn">Export Memo (.md)</button>
                 <button type="button" class="btn-outline btn-sm" id="memo-print-btn">Print 1-Page Memo</button>
               </div>
             </div>
@@ -1436,14 +1554,18 @@
       </div>
 
       <div class="desk-backup-box">
-        <h3 class="desk-backup-title">Export, Print &amp; Portable Backup</h3>
+        <div class="desk-backup-head">
+          <h3 class="desk-backup-title">Export, Print &amp; Portable Backup</h3>
+          <span class="desk-backup-reminder" id="desk-backup-reminder" hidden>Backup Recommended</span>
+        </div>
         <p class="desk-backup-desc">
-          Export a formatted Markdown study pack of your notes, completed curricula, and bookmarks, print an archival study sheet, or back up &amp; restore your full local state across devices.
+          Export your Annual Partner Letter or Markdown study pack, print an archival syllabus, or back up &amp; restore your full local Dojo state (v7 JSON — backward-compatible with v6) across devices.
         </p>
         <div class="desk-backup-actions">
-          <button type="button" class="btn-primary btn-sm" id="export-md-btn">Export Markdown (.md)</button>
+          <button type="button" class="btn-primary btn-sm" id="export-partner-letter-btn">Partner Letter (.md)</button>
+          <button type="button" class="btn-outline btn-sm" id="export-md-btn">Study Pack (.md)</button>
           <button type="button" class="btn-outline btn-sm" id="desk-print-btn">Print Syllabus</button>
-          <button type="button" class="btn-outline btn-sm" id="export-json-btn">Backup JSON (.json)</button>
+          <button type="button" class="btn-outline btn-sm" id="export-json-btn">Backup JSON (v7)</button>
           <button type="button" class="btn-outline btn-sm" id="import-json-btn">Restore JSON</button>
           <input type="file" id="import-json-input" accept="application/json,.json" hidden />
         </div>
@@ -1465,7 +1587,7 @@
         type="search"
         id="cmd-input"
         class="cmd-input"
-        placeholder="Jump anywhere: letters, videos, subsidiaries, disciples, years, maxims, biases..."
+        placeholder="Jump anywhere: letters, videos, blind 10-K casebooks, punch card, subsidiaries, disciples..."
         autocomplete="off"
         aria-label="Universal search across all archive collections"
       />
@@ -1480,7 +1602,7 @@
       <button type="button" class="cmd-scope-btn" data-cmd-scope="year" role="tab" aria-selected="false">Years</button>
       <button type="button" class="cmd-scope-btn" data-cmd-scope="wisdom" role="tab" aria-selected="false">Wisdom</button>
       <button type="button" class="cmd-scope-btn" data-cmd-scope="bias" role="tab" aria-selected="false">25 Biases</button>
-      <button type="button" class="cmd-scope-btn" data-cmd-scope="case" role="tab" aria-selected="false">Cases &amp; Study</button>
+      <button type="button" class="cmd-scope-btn" data-cmd-scope="case" role="tab" aria-selected="false">Dojo &amp; Cases</button>
     </div>
 
     <div class="cmd-results" id="cmd-results" role="listbox" aria-label="Search results"></div>
@@ -1491,18 +1613,18 @@
     </div>
   </div>
 
-  <!-- "Today from Omaha" Daily 5-Minute Study Briefing Modal -->
+  <!-- "Today from Omaha" Daily 10-Minute Dojo Workout Modal -->
   <div class="daily-backdrop" id="daily-backdrop" hidden></div>
-  <div class="daily-modal" id="daily-modal" role="dialog" aria-modal="true" aria-label="Today from Omaha Daily Study Briefing" hidden>
+  <div class="daily-modal" id="daily-modal" role="dialog" aria-modal="true" aria-label="Daily 10-Minute Omaha Dojo Workout" hidden>
     <div class="daily-header">
       <div>
-        <span class="mono-tag" id="daily-date-label">TODAY FROM OMAHA</span>
-        <h2 class="daily-title">Daily 5-Minute Omaha Briefing</h2>
+        <span class="mono-tag" id="daily-date-label">DAILY DOJO WORKOUT</span>
+        <h2 class="daily-title">Daily 10-Minute Omaha Dojo Workout</h2>
       </div>
       <div class="daily-header-right">
         <span class="daily-streak-badge" id="daily-streak-badge">0-Day Streak</span>
-        <button type="button" class="btn-outline btn-xs" id="daily-preview-btn" title="Preview another day's briefing rotation">Another Day &#8635;</button>
-        <button type="button" class="icon-btn" id="daily-close-btn" aria-label="Close Daily Briefing">&times;</button>
+        <button type="button" class="btn-outline btn-xs" id="daily-preview-btn" title="Preview another day's workout rotation">Another Day &#8635;</button>
+        <button type="button" class="icon-btn" id="daily-close-btn" aria-label="Close Daily Dojo Workout">&times;</button>
       </div>
     </div>
     <div class="daily-body" id="daily-body" aria-live="polite"></div>
@@ -1522,8 +1644,8 @@
         if (hadController) {
           navigator.serviceWorker.addEventListener("controllerchange", function () {
             try {
-              if (!sessionStorage.getItem("bm_sw_reloaded_v21")) {
-                sessionStorage.setItem("bm_sw_reloaded_v21", "1");
+              if (!sessionStorage.getItem("bm_sw_reloaded_v22")) {
+                sessionStorage.setItem("bm_sw_reloaded_v22", "1");
                 window.location.reload();
               }
             } catch (e) {}
@@ -1534,18 +1656,19 @@
   </script>
 
   <!-- Data & Application Scripts (version-locked to prevent mixed HTML/JS caches) -->
-  <script src="data/years.js?v=21"></script>
-  <script src="data/catalog.js?v=21"></script>
-  <script src="data/disciples.js?v=21"></script>
-  <script src="data/study.js?v=21"></script>
-  <script src="data/encyclopedia.js?v=21"></script>
-  <script src="data/performance.js?v=21"></script>
-  <script src="data/empire.js?v=21"></script>
-  <script src="data/dossiers.js?v=21"></script>
-  <script src="data/regimes.js?v=21"></script>
-  <script src="data/marathons.js?v=21"></script>
-  <script src="data/simulator.js?v=21"></script>
-  <script src="data/evolution.js?v=21"></script>
-  <script src="app.js?v=21"></script>
+  <script src="data/years.js?v=22"></script>
+  <script src="data/catalog.js?v=22"></script>
+  <script src="data/disciples.js?v=22"></script>
+  <script src="data/study.js?v=22"></script>
+  <script src="data/encyclopedia.js?v=22"></script>
+  <script src="data/performance.js?v=22"></script>
+  <script src="data/empire.js?v=22"></script>
+  <script src="data/dossiers.js?v=22"></script>
+  <script src="data/regimes.js?v=22"></script>
+  <script src="data/marathons.js?v=22"></script>
+  <script src="data/simulator.js?v=22"></script>
+  <script src="data/evolution.js?v=22"></script>
+  <script src="data/teardowns.js?v=22"></script>
+  <script src="app.js?v=22"></script>
 </body>
 </html>
