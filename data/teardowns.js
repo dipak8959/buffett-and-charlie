@@ -1035,3 +1035,167 @@ window.ARCHIVE_DOJO_TIERS = [
     quote: "I insist on a lot of time being spent, almost every day, to just sit and think."
   }
 ];
+
+/* ==========================================================================
+   v24: Real 10-Year Historical 10-K Presets (FY2015–FY2024, $ Millions)
+   Rounded historical SEC 10-K snapshots for immediate Omaha practice.
+   ========================================================================== */
+window.ARCHIVE_SCRATCHPAD_PRESETS = [
+  {
+    id: "costco",
+    company: "Costco Wholesale",
+    ticker: "COST",
+    periodLabel: "FY2015–FY2024",
+    cikUrl: "https://www.sec.gov/edgar/browse/?CIK=0000909832",
+    moatTag: "Scale Economies Shared · Charlie Munger's #1",
+    verdictHeadline: "Membership-fee cash engine with relentless low-margin customer loyalty",
+    verdictNote: "Annual membership fees generate most of operating profit while merchandise markups are capped ~14%. Note that CapEx exceeds D&A because Costco self-funds ~25–30 high-ROIC new warehouses per year (growth CapEx, not maintenance treadmill).",
+    horizon: 10,
+    startMarketCap: 63000,
+    marketCap: 395000,
+    cumDividends: 24500,
+    rows: [
+      { yr: "2015", rev: 116199, ni: 2377, da: 1127, capex: 2393, wc: -180, equity: 10617, shares: 442.7 },
+      { yr: "2016", rev: 118719, ni: 2350, da: 1255, capex: 2649, wc: -120, equity: 12079, shares: 441.3 },
+      { yr: "2017", rev: 129025, ni: 2679, da: 1370, capex: 2502, wc: -150, equity: 10778, shares: 440.9 },
+      { yr: "2018", rev: 141576, ni: 3134, da: 1437, capex: 2969, wc: -210, equity: 12799, shares: 441.8 },
+      { yr: "2019", rev: 152703, ni: 3659, da: 1492, capex: 2998, wc: -190, equity: 15243, shares: 442.9 },
+      { yr: "2020", rev: 166761, ni: 4002, da: 1645, capex: 2810, wc: -350, equity: 18284, shares: 443.9 },
+      { yr: "2021", rev: 195929, ni: 5007, da: 1781, capex: 3588, wc: -420, equity: 17564, shares: 444.3 },
+      { yr: "2022", rev: 226954, ni: 5844, da: 1900, capex: 3891, wc: -250, equity: 20642, shares: 444.8 },
+      { yr: "2023", rev: 242290, ni: 6292, da: 2077, capex: 4323, wc: -310, equity: 25058, shares: 444.6 },
+      { yr: "2024", rev: 254453, ni: 7367, da: 2237, capex: 4710, wc: -380, equity: 23622, shares: 444.7 }
+    ]
+  },
+  {
+    id: "apple",
+    company: "Apple Inc.",
+    ticker: "AAPL",
+    periodLabel: "FY2015–FY2024",
+    cikUrl: "https://www.sec.gov/edgar/browse/?CIK=0000320193",
+    moatTag: "Consumer Ecosystem · Cannibal Buybacks",
+    verdictHeadline: "Extreme capital efficiency paired with a −33.5% decade share-count shrinkage",
+    verdictNote: "Berkshire's greatest dollar winner (~$36B cost basis). CapEx tracks right alongside D&A while negative working capital and high-margin Services turn >100% of Net Income into Owner Earnings, funding over $600B in buybacks.",
+    horizon: 10,
+    startMarketCap: 635000,
+    marketCap: 3480000,
+    cumDividends: 138000,
+    rows: [
+      { yr: "2015", rev: 233715, ni: 53394, da: 11257, capex: 11247, wc: -1800, equity: 119355, shares: 23172 },
+      { yr: "2016", rev: 215639, ni: 45687, da: 10505, capex: 12734, wc: -950, equity: 128249, shares: 22001 },
+      { yr: "2017", rev: 229234, ni: 48351, da: 10157, capex: 12451, wc: -1100, equity: 134047, shares: 21007 },
+      { yr: "2018", rev: 265595, ni: 59531, da: 10903, capex: 13313, wc: -1500, equity: 107147, shares: 20000 },
+      { yr: "2019", rev: 260174, ni: 55256, da: 12547, capex: 10495, wc: -800, equity: 90488, shares: 18596 },
+      { yr: "2020", rev: 274515, ni: 57411, da: 11056, capex: 7309, wc: -1400, equity: 65339, shares: 17528 },
+      { yr: "2021", rev: 365817, ni: 94680, da: 11284, capex: 11085, wc: -2100, equity: 63090, shares: 16865 },
+      { yr: "2022", rev: 394328, ni: 99803, da: 11104, capex: 10708, wc: -1600, equity: 50672, shares: 16326 },
+      { yr: "2023", rev: 383285, ni: 96995, da: 11519, capex: 10959, wc: -1200, equity: 62146, shares: 15813 },
+      { yr: "2024", rev: 391035, ni: 93736, da: 11445, capex: 9447, wc: -1400, equity: 56950, shares: 15408 }
+    ]
+  },
+  {
+    id: "moodys",
+    company: "Moody's Corporation",
+    ticker: "MCO",
+    periodLabel: "FY2015–FY2024",
+    cikUrl: "https://www.sec.gov/edgar/browse/?CIK=0001059556",
+    moatTag: "Credit-Rating Toll Bridge · Berkshire 25-Yr Hold",
+    verdictHeadline: "Asset-light royalty on global debt issuance + recurring analytics subscription moat",
+    verdictNote: "CapEx averages <4% of revenue; 2016 GAAP dip reflects a one-time DOJ settlement while underlying pricing power stayed intact. Equity column uses Net Operating Invested Capital proxy due to large cumulative share buybacks.",
+    horizon: 10,
+    startMarketCap: 19800,
+    marketCap: 86000,
+    cumDividends: 4500,
+    rows: [
+      { yr: "2015", rev: 3485, ni: 941, da: 114, capex: 89, wc: 45, equity: 2100, shares: 203.7 },
+      { yr: "2016", rev: 3604, ni: 267, da: 127, capex: 115, wc: 60, equity: 2250, shares: 194.8 },
+      { yr: "2017", rev: 4204, ni: 1001, da: 158, capex: 91, wc: 55, equity: 2600, shares: 193.7 },
+      { yr: "2018", rev: 4443, ni: 1310, da: 192, capex: 91, wc: 40, equity: 2850, shares: 194.6 },
+      { yr: "2019", rev: 4829, ni: 1422, da: 200, capex: 69, wc: 70, equity: 3100, shares: 191.4 },
+      { yr: "2020", rev: 5371, ni: 1778, da: 220, capex: 103, wc: 85, equity: 3450, shares: 189.4 },
+      { yr: "2021", rev: 6218, ni: 2214, da: 257, capex: 139, wc: 90, equity: 3800, shares: 187.8 },
+      { yr: "2022", rev: 5468, ni: 1374, da: 331, capex: 285, wc: 65, equity: 4050, shares: 184.7 },
+      { yr: "2023", rev: 5916, ni: 1607, da: 373, capex: 271, wc: 75, equity: 4200, shares: 183.7 },
+      { yr: "2024", rev: 7088, ni: 2058, da: 418, capex: 298, wc: 95, equity: 4500, shares: 182.6 }
+    ]
+  },
+  {
+    id: "progressive",
+    company: "The Progressive Corp.",
+    ticker: "PGR",
+    periodLabel: "FY2015–FY2024",
+    cikUrl: "https://www.sec.gov/edgar/browse/?CIK=0000080661",
+    moatTag: "Telematics Underwriting · Insurance Float",
+    verdictHeadline: "Disciplined sub-96 combined ratio target compounding float and tangible equity at 20%+",
+    verdictNote: "GEICO's toughest rival — publicly praised by Buffett and Ajit Jain for data-driven pricing speed. Notice how quickly Progressive re-priced auto policies after 2022 inflation to surge past $8B in net earnings by 2024.",
+    horizon: 10,
+    startMarketCap: 18600,
+    marketCap: 141000,
+    cumDividends: 11200,
+    rows: [
+      { yr: "2015", rev: 20854, ni: 1268, da: 128, capex: 155, wc: 0, equity: 7289, shares: 588.6 },
+      { yr: "2016", rev: 23441, ni: 1031, da: 145, capex: 175, wc: 0, equity: 7957, shares: 584.1 },
+      { yr: "2017", rev: 26839, ni: 1592, da: 165, capex: 190, wc: 0, equity: 9285, shares: 584.6 },
+      { yr: "2018", rev: 31979, ni: 2615, da: 190, capex: 225, wc: 0, equity: 10789, shares: 586.5 },
+      { yr: "2019", rev: 39022, ni: 3970, da: 215, capex: 265, wc: 0, equity: 13671, shares: 588.2 },
+      { yr: "2020", rev: 42657, ni: 5705, da: 245, capex: 260, wc: 0, equity: 17040, shares: 588.9 },
+      { yr: "2021", rev: 47702, ni: 3351, da: 275, capex: 280, wc: 0, equity: 18233, shares: 588.0 },
+      { yr: "2022", rev: 49611, ni: 722, da: 310, capex: 295, wc: 0, equity: 15876, shares: 587.4 },
+      { yr: "2023", rev: 62109, ni: 3905, da: 340, capex: 310, wc: 0, equity: 20275, shares: 587.8 },
+      { yr: "2024", rev: 75372, ni: 8480, da: 375, capex: 345, wc: 0, equity: 25579, shares: 588.5 }
+    ]
+  },
+  {
+    id: "berkshire",
+    company: "Berkshire Hathaway",
+    ticker: "BRK.B",
+    periodLabel: "FY2015–FY2024",
+    cikUrl: "https://www.sec.gov/edgar/browse/?CIK=0001067983",
+    moatTag: "Omaha Fortress · Operating Earnings Basis",
+    verdictHeadline: "Zero-dividend compounding machine: $171B insurance float, BNSF, BHE & opportunistic buybacks",
+    verdictNote: "Per Buffett's annual letter guidance, the Net Income column uses Operating Earnings (excluding unrealized mark-to-market stock swings). Shares shown as Class-B equivalents (M). Every retained dollar compounded well above Buffett's $1 test.",
+    horizon: 10,
+    startMarketCap: 325000,
+    marketCap: 980000,
+    cumDividends: 0,
+    rows: [
+      { yr: "2015", rev: 210943, ni: 17358, da: 7779, capex: 16082, wc: 450, equity: 255550, shares: 2466 },
+      { yr: "2016", rev: 223604, ni: 17575, da: 8920, capex: 12953, wc: 380, equity: 283001, shares: 2467 },
+      { yr: "2017", rev: 242137, ni: 14457, da: 9188, capex: 11708, wc: 500, equity: 348296, shares: 2468 },
+      { yr: "2018", rev: 247837, ni: 24781, da: 9779, capex: 14537, wc: 620, equity: 348703, shares: 2462 },
+      { yr: "2019", rev: 254616, ni: 23972, da: 10064, capex: 15979, wc: 400, equity: 424791, shares: 2442 },
+      { yr: "2020", rev: 245510, ni: 21922, da: 10582, capex: 13012, wc: 350, equity: 443164, shares: 2340 },
+      { yr: "2021", rev: 276094, ni: 27455, da: 10750, capex: 13276, wc: 550, equity: 506199, shares: 2218 },
+      { yr: "2022", rev: 302089, ni: 30853, da: 10910, capex: 15456, wc: 700, equity: 473424, shares: 2190 },
+      { yr: "2023", rev: 364482, ni: 37350, da: 12850, capex: 19405, wc: 800, equity: 561273, shares: 2165 },
+      { yr: "2024", rev: 371433, ni: 47437, da: 13900, capex: 18950, wc: 600, equity: 649368, shares: 2158 }
+    ]
+  },
+  {
+    id: "visa",
+    company: "Visa Inc.",
+    ticker: "V",
+    periodLabel: "FY2015–FY2024",
+    cikUrl: "https://www.sec.gov/edgar/browse/?CIK=0001403161",
+    moatTag: "Global Payment Rails · 55% Net Margin",
+    verdictHeadline: "Zero-credit-risk tollbooth on global commerce with ~3.5% CapEx-to-Revenue",
+    verdictNote: "A textbook Buffett 'royalty on inflation and consumption': Visa takes basis points on trillions in card volume without bearing consumer credit losses, returning virtually all Owner Earnings via steady buybacks (−17.8% shares) and rising dividends.",
+    horizon: 10,
+    startMarketCap: 171000,
+    marketCap: 560000,
+    cumDividends: 27400,
+    rows: [
+      { yr: "2015", rev: 13880, ni: 6328, da: 494, capex: 414, wc: 90, equity: 29842, shares: 2457 },
+      { yr: "2016", rev: 15082, ni: 5991, da: 502, capex: 523, wc: 110, equity: 32912, shares: 2411 },
+      { yr: "2017", rev: 18358, ni: 6699, da: 556, capex: 707, wc: 125, equity: 32760, shares: 2366 },
+      { yr: "2018", rev: 20609, ni: 10301, da: 613, capex: 718, wc: 140, equity: 34006, shares: 2307 },
+      { yr: "2019", rev: 22977, ni: 12080, da: 656, capex: 756, wc: 150, equity: 34684, shares: 2248 },
+      { yr: "2020", rev: 21846, ni: 10866, da: 767, capex: 736, wc: 120, equity: 36210, shares: 2200 },
+      { yr: "2021", rev: 24105, ni: 12311, da: 804, capex: 705, wc: 145, equity: 37589, shares: 2166 },
+      { yr: "2022", rev: 29310, ni: 14957, da: 861, capex: 970, wc: 180, equity: 35581, shares: 2115 },
+      { yr: "2023", rev: 32653, ni: 17273, da: 943, capex: 1059, wc: 195, equity: 38733, shares: 2069 },
+      { yr: "2024", rev: 35926, ni: 19743, da: 1039, capex: 1259, wc: 210, equity: 39137, shares: 2020 }
+    ]
+  }
+];
+

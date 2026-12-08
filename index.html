@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=23" />
+  <link rel="stylesheet" href="styles.css?v=24" />
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to content</a>
@@ -34,9 +34,11 @@
       </nav>
 
       <div class="masthead-actions">
-        <button type="button" class="icon-btn" id="quick-search-btn" aria-label="Open Universal Search (Command K)" title="Universal Search (⌘K / Ctrl+K)">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <button type="button" class="icon-btn search-trigger-btn" id="quick-search-btn" aria-label="Open Universal Search (Command K or Slash)" title="Jump anywhere (⌘K or /)">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <span class="search-trigger-label">Search&hellip;</span>
           <span class="kbd-hint">&#8984;K</span>
+          <span class="kbd-hint kbd-slash" aria-hidden="true">/</span>
         </button>
 
         <button type="button" class="icon-btn" id="reading-list-btn" aria-label="Open Reading List" aria-expanded="false">
@@ -51,6 +53,7 @@
         </button>
       </div>
     </div>
+    <div class="reading-progress-track" aria-hidden="true"><div class="reading-progress-fill" id="reading-progress-fill"></div></div>
   </header>
 
   <!-- Mobile Horizontal Year Scroller (shown on screens <= 1080px) -->
@@ -89,13 +92,25 @@
       </div>
     </section>
 
+    <!-- VIEW 1 (DEFAULT LANDING): Buffett TV Sub-View Switcher (Live Studio · 33-Yr AGM Vault · 9 Box Sets) -->
+    <div class="subview-bar" id="tv-subview-bar" data-page-view="buffett-tv">
+      <div class="container subview-bar-inner">
+        <span class="subview-bar-label">BUFFETT TV</span>
+        <div class="type-tabs" id="tv-sub-tabs" role="tablist" aria-label="Switch between Live Studio, 33-Year AGM Vault, and 9 Curated Box Sets">
+          <button type="button" class="filter-tab active" data-tv-sub="studio" role="tab" aria-selected="true">Live Studio</button>
+          <button type="button" class="filter-tab" data-tv-sub="agm" role="tab" aria-selected="false">33-Yr AGM Vault (1994&ndash;2026)</button>
+          <button type="button" class="filter-tab" data-tv-sub="boxsets" role="tab" aria-selected="false">9 Box Sets</button>
+        </div>
+      </div>
+    </div>
+
     <!-- VIEW 1 (DEFAULT LANDING): Buffett TV — Continuous Infinite YouTube Broadcast -->
     <section class="section buffett-tv-section" id="buffett-tv" data-page-view="buffett-tv">
       <div class="container">
-        <div class="section-header">
+        <div class="section-header" id="tv-section-header">
           <div>
-            <p class="section-kicker">OFFICIAL YOUTUBE CHANNELS ONLY &middot; CONTINUOUS STREAM &middot; 1951 &ndash; 2026</p>
-            <h1 class="section-title">Buffett TV</h1>
+            <p class="section-kicker" id="tv-section-kicker">OFFICIAL YOUTUBE CHANNELS ONLY &middot; CONTINUOUS STREAM &middot; 1951 &ndash; 2026</p>
+            <h1 class="section-title" id="tv-section-title">Buffett TV</h1>
           </div>
           <div class="tv-channels" role="tablist" aria-label="Buffett TV Channels" id="tv-channels">
             <button type="button" class="channel-btn active" role="tab" aria-selected="true" data-channel="all">
@@ -229,19 +244,19 @@
           </div>
         </div>
 
-        <!-- Curated Video Marathons (Themed Box Sets) -->
-        <div class="tv-marathons-bar" aria-label="Curated Buffett TV Box Sets">
+        <!-- Curated Video Marathons (Themed Box Sets — Sub-Tab: boxsets) -->
+        <div class="tv-marathons-bar view-hidden" id="tv-marathons-bar" data-tv-panel="boxsets" aria-label="Curated Buffett TV Box Sets">
           <div class="tv-marathons-head">
-            <span class="mono-tag">CURATED BOX SETS</span>
+            <span class="mono-tag">CURATED BOX SETS &middot; 9 THEMED MARATHONS</span>
             <span class="tv-marathons-sub" id="tv-marathon-status">Binge themed playlists without leaving Buffett TV</span>
             <button type="button" class="btn-link btn-xs" id="tv-marathon-exit-btn" hidden>Exit Box Set &times;</button>
-            <button type="button" class="tv-agm-jump-pill" id="tv-agm-jump-btn" title="Jump to the complete 1994–2026 Berkshire Annual Meeting video vault">All 33 Berkshire AGMs (1994&ndash;2026) &darr;</button>
+            <button type="button" class="tv-agm-jump-pill" id="tv-agm-jump-btn" title="Switch to the complete 1994–2026 Berkshire Annual Meeting video vault">All 33 Berkshire AGMs (1994&ndash;2026) &rarr;</button>
           </div>
-          <div class="tv-marathons-strip" id="tv-marathons-strip"></div>
+          <div class="tv-marathons-strip tv-boxsets-gallery" id="tv-marathons-strip"></div>
         </div>
 
-        <!-- Contextual Companion Reading & Saved Timestamp Notes for Active Broadcast -->
-        <div class="tv-study-dock" id="tv-study-dock">
+        <!-- Contextual Companion Reading & Saved Timestamp Notes for Active Broadcast (Sub-Tab: studio) -->
+        <div class="tv-study-dock" id="tv-study-dock" data-tv-panel="studio">
           <div class="tv-study-panel">
             <div class="tv-study-panel-head">
               <span class="mono-tag">COMPANION READING</span>
@@ -258,8 +273,8 @@
           </div>
         </div>
 
-        <!-- Complete Berkshire Hathaway Annual Meeting Video Vault (1994–2026 · All 33 Filmed Meetings) -->
-        <div class="tv-agm-vault" id="tv-agm-vault" aria-label="Complete Berkshire Hathaway Annual Meeting Video Directory 1994 to 2026">
+        <!-- Complete Berkshire Hathaway Annual Meeting Video Vault (1994–2026 · All 33 Filmed Meetings — Sub-Tab: agm) -->
+        <div class="tv-agm-vault view-hidden" id="tv-agm-vault" data-tv-panel="agm" aria-label="Complete Berkshire Hathaway Annual Meeting Video Directory 1994 to 2026">
           <div class="tv-agm-vault-head">
             <div class="tv-agm-vault-title-wrap">
               <div class="tv-agm-vault-kicker-row">
@@ -268,7 +283,7 @@
               </div>
               <h2 class="tv-agm-vault-title">Every Filmed Berkshire Hathaway Annual Meeting (33 Consecutive Years)</h2>
               <p class="tv-agm-vault-sub">
-                Berkshire Hathaway first began filming its annual shareholder meetings in 1994. Every filmed meeting from 1994 through 2026 (<span id="tv-agm-total-videos">49</span> official &amp; archival YouTube broadcasts) is playable directly on Buffett TV, paired with CNBC&rsquo;s searchable transcripts and Berkshire&rsquo;s annual letters.
+                Every filmed meeting from 1994 through 2026 (<span id="tv-agm-total-videos">49</span> official &amp; archival YouTube broadcasts) is playable directly on Buffett TV, paired with CNBC&rsquo;s searchable transcripts and Berkshire&rsquo;s annual letters.
               </p>
             </div>
             <div class="tv-agm-vault-actions">
@@ -280,6 +295,10 @@
               </button>
             </div>
           </div>
+
+          <!-- Compact 33-Year Pill Strip + Selected-Year Spotlight Card -->
+          <div class="tv-agm-year-strip" id="tv-agm-year-strip" role="tablist" aria-label="Pick a Berkshire Annual Meeting year (1994 to 2026)"></div>
+          <div class="tv-agm-spotlight" id="tv-agm-spotlight" aria-live="polite"></div>
 
           <div class="tv-agm-toolbar">
             <div class="tv-agm-decades" id="tv-agm-decades" role="tablist" aria-label="Filter annual meetings by decade">
@@ -302,10 +321,11 @@
           </div>
 
           <div class="tv-agm-grid" id="tv-agm-vault-grid"></div>
+          <div class="section-more-wrap" id="tv-agm-more-wrap" hidden></div>
         </div>
 
-        <!-- Subtle Archival Quick-Jump Strip beneath Buffett TV -->
-        <div class="tv-explore-strip" aria-label="Explore other archive sections">
+        <!-- Subtle Archival Quick-Jump Strip beneath Live Studio -->
+        <div class="tv-explore-strip" data-tv-panel="studio" aria-label="Explore other archive sections">
           <div class="tv-explore-meta">
             <button type="button" class="daily-trigger-pill" id="daily-briefing-btn" title="Open your 10-minute Daily Dojo Workout & SM-2 reviews">
               <span class="daily-pulse-dot" aria-hidden="true"></span>
@@ -474,6 +494,8 @@
             <button type="button" class="btn-outline btn-sm" id="dojo-export-partner-top-btn">Annual Partner Letter (.md)</button>
           </div>
         </div>
+
+        <div id="dojo-today-strip" class="dojo-today-strip" aria-live="polite"></div>
 
         <div id="dojo-scorecard-stage" aria-live="polite"></div>
 
@@ -1226,20 +1248,48 @@
       <div class="container">
         <div class="section-header">
           <div>
-            <p class="section-kicker">46 LANDMARK INVESTMENTS, MISTAKES &amp; OMISSIONS &middot; CLICK ANY YEAR TO JUMP RAIL</p>
+            <p class="section-kicker">46 LANDMARK INVESTMENTS, MISTAKES &amp; OMISSIONS &middot; CLICK ANY ROW FOR CASE DOSSIER</p>
             <h2 class="section-title">Berkshire Investment Case Studies &amp; Mistakes</h2>
           </div>
+          <div class="study-header-actions">
+            <span class="study-overall-pill" id="cases-count-pill">46 deals</span>
+            <div class="speaker-toggle" id="case-view-toggle" role="group" aria-label="Switch Cases layout between Ledger and Grid">
+              <button type="button" class="seg-btn active" data-case-view="ledger">Ledger</button>
+              <button type="button" class="seg-btn" data-case-view="grid">Grid</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="cases-toolbar">
           <div class="type-tabs" id="case-filter-tabs" role="tablist" aria-label="Filter case studies by archetype">
-            <button type="button" class="filter-tab active" data-archetype="all" role="tab" aria-selected="true">All 46 Deals</button>
-            <button type="button" class="filter-tab" data-archetype="moat" role="tab" aria-selected="false">Economic Moats</button>
-            <button type="button" class="filter-tab" data-archetype="value" role="tab" aria-selected="false">Deep Value</button>
-            <button type="button" class="filter-tab" data-archetype="turnaround" role="tab" aria-selected="false">Turnarounds</button>
-            <button type="button" class="filter-tab" data-archetype="international" role="tab" aria-selected="false">International</button>
+            <button type="button" class="filter-tab active" data-archetype="all" role="tab" aria-selected="true">All 46</button>
+            <button type="button" class="filter-tab" data-archetype="moat" role="tab" aria-selected="false">Moats (14)</button>
+            <button type="button" class="filter-tab" data-archetype="value" role="tab" aria-selected="false">Deep Value (9)</button>
+            <button type="button" class="filter-tab" data-archetype="turnaround" role="tab" aria-selected="false">Turnarounds (6)</button>
+            <button type="button" class="filter-tab" data-archetype="international" role="tab" aria-selected="false">International (4)</button>
             <button type="button" class="filter-tab" data-archetype="mistake" role="tab" aria-selected="false">Mistakes (8)</button>
             <button type="button" class="filter-tab" data-archetype="omission" role="tab" aria-selected="false">Omissions (5)</button>
           </div>
+          <div class="cases-toolbar-right">
+            <input
+              type="search"
+              id="case-search"
+              class="bias-search-input cases-search-input"
+              placeholder="Search company, lesson, year..."
+              aria-label="Search Berkshire case studies"
+            />
+            <select id="case-sort" class="cases-sort-select" aria-label="Sort case studies">
+              <option value="year-desc">Sort: Newest &rarr; Oldest</option>
+              <option value="year-asc">Sort: Oldest &rarr; Newest</option>
+              <option value="company">Sort: Company A&ndash;Z</option>
+              <option value="archetype">Sort: Archetype</option>
+            </select>
+          </div>
         </div>
-        <div class="cases-grid" id="cases-grid"></div>
+
+        <div class="cases-ledger-wrap" id="cases-ledger-wrap" aria-live="polite"></div>
+        <div class="cases-grid" id="cases-grid" hidden aria-live="polite"></div>
+        <div class="section-more-wrap" id="cases-more-wrap" hidden></div>
       </div>
     </section>
 
@@ -1284,14 +1334,15 @@
       <div class="container">
         <div class="section-header">
           <div>
-            <p class="section-kicker" id="wisdom-kicker">CHARLIE MUNGER'S LATTICEWORK &middot; 6 DISCIPLINES &middot; EVERYDAY &amp; BERKSHIRE EXAMPLES</p>
+            <p class="section-kicker" id="wisdom-kicker">CHARLIE MUNGER'S LATTICEWORK &middot; 6 DISCIPLINES &middot; CLICK ANY MODEL FOR FULL DOSSIER</p>
             <h2 class="section-title" id="wisdom-heading">60 Multidisciplinary Mental Models</h2>
           </div>
           <div class="study-header-actions">
+            <span class="study-overall-pill" id="mm-studied-pill">0 / 60 studied</span>
             <span class="study-overall-pill" id="mm-count-pill">Showing 60 of 60 models</span>
-            <div class="speaker-toggle" id="mm-density-toggle" role="group" aria-label="Toggle Mental Model card view">
-              <button type="button" class="seg-btn active" data-mm-density="expanded">Full Examples</button>
-              <button type="button" class="seg-btn" data-mm-density="compact">Neat Cards</button>
+            <div class="speaker-toggle" id="mm-density-toggle" role="group" aria-label="Toggle Mental Model layout">
+              <button type="button" class="seg-btn active" data-mm-density="index">Index Grid</button>
+              <button type="button" class="seg-btn" data-mm-density="expanded">Full Cards</button>
             </div>
           </div>
         </div>
@@ -1316,7 +1367,7 @@
               aria-label="Search 60 multidisciplinary mental models"
             />
           </div>
-          <div class="mm-grid" id="mm-grid" aria-live="polite"></div>
+          <div class="mm-grid is-index" id="mm-grid" aria-live="polite"></div>
         </div>
 
         <!-- Mode A: Timeless Maxims -->
@@ -1339,6 +1390,7 @@
           </div>
 
           <div class="maxims-grid" id="maxims-grid"></div>
+          <div class="section-more-wrap" id="maxims-more-wrap" hidden></div>
         </div>
 
         <!-- Mode B: Berkshire & Munger Glossary -->
@@ -1363,6 +1415,7 @@
           </div>
 
           <div class="glossary-grid" id="glossary-grid"></div>
+          <div class="section-more-wrap" id="glossary-more-wrap" hidden></div>
         </div>
 
         <!-- Mode C: Charlie Munger's 25 Standard Causes of Human Misjudgment Atlas -->
@@ -1392,6 +1445,7 @@
           </div>
 
           <div class="bias-grid" id="bias-grid"></div>
+          <div class="section-more-wrap" id="biases-more-wrap" hidden></div>
         </div>
 
         <!-- Mode D: Interactive Latticework of Mental Models Visual Explorer -->
@@ -1438,6 +1492,7 @@
           </div>
         </div>
         <div class="books-grid" id="books-grid"></div>
+        <div class="section-more-wrap" id="books-more-wrap" hidden></div>
       </div>
     </section>
 
@@ -1621,7 +1676,7 @@
 
       <div class="colophon-bottom">
         <span>Built for lifelong learners &middot; Non-commercial archival index</span>
-        <span>Press <kbd>&#8984;K</kbd> for Universal Search &middot; <kbd>/</kbd> to filter catalog &middot; Right-side rail to travel by year</span>
+        <span>Press <kbd>&#8984;K</kbd> or <kbd>/</kbd> to jump anywhere &middot; Right-side rail to travel by year</span>
       </div>
     </div>
   </footer>
@@ -1635,7 +1690,7 @@
     <div class="tv-mini-actions">
       <button type="button" class="mini-btn" id="mini-toggle-btn" title="Play / Pause">Pause</button>
       <button type="button" class="mini-btn" id="mini-next-btn" title="Next video">Next &raquo;</button>
-      <button type="button" class="mini-btn" id="mini-return-btn" title="Scroll back to Buffett TV">View TV</button>
+      <button type="button" class="mini-btn" id="mini-return-btn" title="Return to Live Studio">Studio</button>
       <button type="button" class="mini-btn mini-close" id="mini-close-btn" aria-label="Stop Buffett TV">&times;</button>
     </div>
   </div>
@@ -1692,13 +1747,13 @@
           <span class="desk-backup-reminder" id="desk-backup-reminder" hidden>Backup Recommended</span>
         </div>
         <p class="desk-backup-desc">
-          Export your Annual Partner Letter or Markdown study pack, print an archival syllabus, or back up &amp; restore your full local Dojo state (v8 JSON — backward-compatible with v6 &amp; v7) across devices.
+          Export your Annual Partner Letter or Markdown study pack, print an archival syllabus, or back up &amp; restore your full local Dojo state (v9 JSON — backward-compatible with v6–v8) across devices.
         </p>
         <div class="desk-backup-actions">
           <button type="button" class="btn-primary btn-sm" id="export-partner-letter-btn">Partner Letter (.md)</button>
           <button type="button" class="btn-outline btn-sm" id="export-md-btn">Study Pack (.md)</button>
           <button type="button" class="btn-outline btn-sm" id="desk-print-btn">Print Syllabus</button>
-          <button type="button" class="btn-outline btn-sm" id="export-json-btn">Backup JSON (v8)</button>
+          <button type="button" class="btn-outline btn-sm" id="export-json-btn">Backup JSON (v9)</button>
           <button type="button" class="btn-outline btn-sm" id="import-json-btn">Restore JSON</button>
           <input type="file" id="import-json-input" accept="application/json,.json" hidden />
         </div>
@@ -1711,7 +1766,25 @@
     </div>
   </aside>
 
-  <!-- Global Universal Command Palette Modal (Cmd/Ctrl + K) -->
+  <!-- Shared Dossier Slide-Over Drawer (Mental Models & Berkshire Case Files — Ideas A & C) -->
+  <div class="dossier-backdrop" id="dossier-backdrop" hidden></div>
+  <aside class="dossier-drawer" id="dossier-drawer" role="dialog" aria-modal="true" aria-label="Archive Dossier" aria-hidden="true">
+    <div class="dossier-header">
+      <div class="dossier-header-meta">
+        <span class="mono-tag" id="dossier-eyebrow">DOSSIER</span>
+        <span class="dossier-counter" id="dossier-counter">1 / 60</span>
+      </div>
+      <button type="button" class="icon-btn" id="dossier-close-btn" aria-label="Close dossier">&times;</button>
+    </div>
+    <div class="dossier-body" id="dossier-body" aria-live="polite"></div>
+    <div class="dossier-footer">
+      <button type="button" class="btn-outline btn-sm" id="dossier-prev-btn">&larr; Previous</button>
+      <span class="dossier-kbd-hint"><kbd>&larr;</kbd> <kbd>&rarr;</kbd> Browse &middot; <kbd>Esc</kbd></span>
+      <button type="button" class="btn-outline btn-sm" id="dossier-next-btn">Next &rarr;</button>
+    </div>
+  </aside>
+
+  <!-- Global Universal Command Palette Modal (Cmd/Ctrl + K or /) -->
   <div class="cmd-backdrop" id="cmd-backdrop" hidden></div>
   <div class="cmd-modal" id="cmd-modal" role="dialog" aria-modal="true" aria-label="Universal Archive Search" hidden>
     <div class="cmd-header">
@@ -1720,7 +1793,7 @@
         type="search"
         id="cmd-input"
         class="cmd-input"
-        placeholder="Jump anywhere: 60 mental models, forensic red flags, blind 10-Ks, Kelly, letters, videos, disciples..."
+        placeholder="Type a model, case, year, or action (e.g. 'quiz me on models', 'play 2008 AGM', 'Costco 10-K')..."
         autocomplete="off"
         aria-label="Universal search across all archive collections"
       />
@@ -1729,12 +1802,13 @@
 
     <div class="cmd-scopes" id="cmd-scopes" role="tablist" aria-label="Filter universal search scope">
       <button type="button" class="cmd-scope-btn active" data-cmd-scope="all" role="tab" aria-selected="true">All</button>
-      <button type="button" class="cmd-scope-btn" data-cmd-scope="wisdom" role="tab" aria-selected="false">Mental Models</button>
+      <button type="button" class="cmd-scope-btn" data-cmd-scope="action" role="tab" aria-selected="false">Actions</button>
+      <button type="button" class="cmd-scope-btn" data-cmd-scope="wisdom" role="tab" aria-selected="false">Models</button>
       <button type="button" class="cmd-scope-btn" data-cmd-scope="bias" role="tab" aria-selected="false">25 Biases</button>
-      <button type="button" class="cmd-scope-btn" data-cmd-scope="case" role="tab" aria-selected="false">Dojo &amp; Cases</button>
-      <button type="button" class="cmd-scope-btn" data-cmd-scope="catalog" role="tab" aria-selected="false">Archive</button>
-      <button type="button" class="cmd-scope-btn" data-cmd-scope="subsidiary" role="tab" aria-selected="false">Subsidiaries</button>
+      <button type="button" class="cmd-scope-btn" data-cmd-scope="case" role="tab" aria-selected="false">Cases &amp; Dojo</button>
+      <button type="button" class="cmd-scope-btn" data-cmd-scope="catalog" role="tab" aria-selected="false">AGMs &amp; Archive</button>
       <button type="button" class="cmd-scope-btn" data-cmd-scope="disciple" role="tab" aria-selected="false">Disciples</button>
+      <button type="button" class="cmd-scope-btn" data-cmd-scope="subsidiary" role="tab" aria-selected="false">Subsidiaries</button>
       <button type="button" class="cmd-scope-btn" data-cmd-scope="year" role="tab" aria-selected="false">Years</button>
     </div>
 
@@ -1777,8 +1851,8 @@
         if (hadController) {
           navigator.serviceWorker.addEventListener("controllerchange", function () {
             try {
-              if (!sessionStorage.getItem("bm_sw_reloaded_v23")) {
-                sessionStorage.setItem("bm_sw_reloaded_v23", "1");
+              if (!sessionStorage.getItem("bm_sw_reloaded_v24")) {
+                sessionStorage.setItem("bm_sw_reloaded_v24", "1");
                 window.location.reload();
               }
             } catch (e) {}
@@ -1789,21 +1863,21 @@
   </script>
 
   <!-- Data & Application Scripts (version-locked to prevent mixed HTML/JS caches) -->
-  <script src="data/years.js?v=23"></script>
-  <script src="data/catalog.js?v=23"></script>
-  <script src="data/disciples.js?v=23"></script>
-  <script src="data/study.js?v=23"></script>
-  <script src="data/encyclopedia.js?v=23"></script>
-  <script src="data/performance.js?v=23"></script>
-  <script src="data/empire.js?v=23"></script>
-  <script src="data/dossiers.js?v=23"></script>
-  <script src="data/regimes.js?v=23"></script>
-  <script src="data/marathons.js?v=23"></script>
-  <script src="data/simulator.js?v=23"></script>
-  <script src="data/evolution.js?v=23"></script>
-  <script src="data/teardowns.js?v=23"></script>
-  <script src="data/mental_models.js?v=23"></script>
-  <script src="data/forensics.js?v=23"></script>
-  <script src="app.js?v=23"></script>
+  <script src="data/years.js?v=24"></script>
+  <script src="data/catalog.js?v=24"></script>
+  <script src="data/disciples.js?v=24"></script>
+  <script src="data/study.js?v=24"></script>
+  <script src="data/encyclopedia.js?v=24"></script>
+  <script src="data/performance.js?v=24"></script>
+  <script src="data/empire.js?v=24"></script>
+  <script src="data/dossiers.js?v=24"></script>
+  <script src="data/regimes.js?v=24"></script>
+  <script src="data/marathons.js?v=24"></script>
+  <script src="data/simulator.js?v=24"></script>
+  <script src="data/evolution.js?v=24"></script>
+  <script src="data/teardowns.js?v=24"></script>
+  <script src="data/mental_models.js?v=24"></script>
+  <script src="data/forensics.js?v=24"></script>
+  <script src="app.js?v=24"></script>
 </body>
 </html>

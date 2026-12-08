@@ -34,6 +34,7 @@
   const SUPERINVESTORS_1984 = window.ARCHIVE_SUPERINVESTORS_1984 || [];
   const EVOLUTION_TOPICS = window.ARCHIVE_EVOLUTION || [];
   const TEARDOWNS = window.ARCHIVE_TEARDOWNS || [];
+  const SCRATCHPAD_PRESETS = window.ARCHIVE_SCRATCHPAD_PRESETS || [];
   const CIRCLE_SECTORS = window.ARCHIVE_CIRCLE_SECTORS || [];
   const DOJO_TIERS = window.ARCHIVE_DOJO_TIERS || [];
   const MENTAL_MODELS = window.ARCHIVE_MENTAL_MODELS || [];
@@ -63,6 +64,9 @@
   const STORAGE_SCUTTLEBUTT = "bm_archive_scuttlebutt_v1";
   const STORAGE_EXAM = "bm_archive_exam_v1";
   const STORAGE_STRESS = "bm_archive_stress_v1";
+  const STORAGE_STUDIED_MODELS = "bm_archive_studied_models_v1";
+  const STORAGE_ACTIVITY = "bm_archive_activity_v1";
+  const STORAGE_CMD_RECENT = "bm_archive_cmd_recent_v1";
   const TV_SPEEDS = [1, 1.25, 1.5, 1.75, 2];
 
   // Build quick lookup maps
@@ -115,26 +119,8 @@
     activeForensicId: FORENSICS[0]?.id || null,
     forensicResults: loadForensicResults(),
     forensicDraft: {},
-    tdScratch: {
-      company: "My 10-K Company",
-      ticker: "",
-      horizon: 5, // 5 | 10
-      startMarketCap: 550,
-      marketCap: 1000,
-      cumDividends: 45,
-      rows: [
-        { yr: "Yr 1", rev: 280, ni: 30, da: 11, capex: 12, wc: 3, equity: 140, shares: 55 },
-        { yr: "Yr 2", rev: 310, ni: 34, da: 12, capex: 13, wc: 3, equity: 155, shares: 54 },
-        { yr: "Yr 3", rev: 345, ni: 38, da: 13, capex: 14, wc: 4, equity: 172, shares: 53.5 },
-        { yr: "Yr 4", rev: 380, ni: 43, da: 14, capex: 16, wc: 4, equity: 190, shares: 53 },
-        { yr: "Yr 5", rev: 420, ni: 48, da: 16, capex: 18, wc: 5, equity: 210, shares: 52 },
-        { yr: "Yr 6", rev: 465, ni: 55, da: 17, capex: 19, wc: 4, equity: 235, shares: 51 },
-        { yr: "Yr 7", rev: 510, ni: 63, da: 18, capex: 20, wc: 6, equity: 262, shares: 50 },
-        { yr: "Yr 8", rev: 560, ni: 72, da: 19, capex: 21, wc: 5, equity: 290, shares: 49 },
-        { yr: "Yr 9", rev: 615, ni: 82, da: 20, capex: 22, wc: 4, equity: 320, shares: 48 },
-        { yr: "Yr 10", rev: 680, ni: 94, da: 22, capex: 24, wc: 5, equity: 355, shares: 47 }
-      ]
-    },
+    activeScratchPreset: SCRATCHPAD_PRESETS[0]?.id || "blank",
+    tdScratch: buildScratchpadState(SCRATCHPAD_PRESETS[0] || null),
     punchCard: loadPunchCard(),
     pcMode: "card", // "card" | "oppcost" | "stress"
     pcComposerMode: null,
@@ -219,7 +205,23 @@
     concordanceMode: "models",
     mmDiscipline: "all",
     mmSearchQuery: "",
-    mmDensity: "expanded", // "expanded" | "compact"
+    mmDensity: "index", // "index" | "expanded" | "compact"
+    studiedModels: loadStudiedModels(),
+    caseViewMode: "ledger", // "ledger" | "grid"
+    caseSortBy: "year-desc", // "year-desc" | "year-asc" | "company" | "archetype"
+    caseSearchQuery: "",
+    casesShowAll: false,
+    booksShowAll: false,
+    maximsShowAll: false,
+    glossaryShowAll: false,
+    biasesShowAll: false,
+    agmShowAll: false,
+    agmSelectedYear: 2026,
+    dossierOpen: false,
+    dossierType: null, // "model" | "case"
+    dossierList: [],
+    dossierIdx: 0,
+    activityLog: loadActivityLog(),
     spotlightMaximIdx: 0,
     maximAuthorFilter: "all",
     maximSearchQuery: "",
@@ -234,8 +236,10 @@
     cmdScope: "all",
     cmdActiveIdx: 0,
     cmdMatches: [],
+    cmdRecentIds: loadCmdRecent(),
 
     // Buffett TV state
+    tvSubTab: "studio", // "studio" | "agm" | "boxsets"
     tvChannel: "all", // "all" | "agm" | "charlie" | "interviews" | "lectures" | "documentaries"
     tvMarathonId: null,
     tvQueue: [],
@@ -616,7 +620,39 @@
     dailyStreakBadge: document.getElementById("daily-streak-badge"),
     dailyPreviewBtn: document.getElementById("daily-preview-btn"),
     dailyCloseBtn: document.getElementById("daily-close-btn"),
-    dailyBody: document.getElementById("daily-body")
+    dailyBody: document.getElementById("daily-body"),
+
+    // v24 UX Neatness System (Ideas A–G)
+    readingProgressFill: document.getElementById("reading-progress-fill"),
+    tvSubviewBar: document.getElementById("tv-subview-bar"),
+    tvSubTabs: document.getElementById("tv-sub-tabs"),
+    tvSectionKicker: document.getElementById("tv-section-kicker"),
+    tvSectionTitle: document.getElementById("tv-section-title"),
+    tvMarathonsBar: document.getElementById("tv-marathons-bar"),
+    tvStudyDock: document.getElementById("tv-study-dock"),
+    tvAgmYearStrip: document.getElementById("tv-agm-year-strip"),
+    tvAgmSpotlight: document.getElementById("tv-agm-spotlight"),
+    tvAgmMoreWrap: document.getElementById("tv-agm-more-wrap"),
+    dojoTodayStrip: document.getElementById("dojo-today-strip"),
+    casesCountPill: document.getElementById("cases-count-pill"),
+    caseViewToggle: document.getElementById("case-view-toggle"),
+    caseSearch: document.getElementById("case-search"),
+    caseSort: document.getElementById("case-sort"),
+    casesLedgerWrap: document.getElementById("cases-ledger-wrap"),
+    casesMoreWrap: document.getElementById("cases-more-wrap"),
+    mmStudiedPill: document.getElementById("mm-studied-pill"),
+    maximsMoreWrap: document.getElementById("maxims-more-wrap"),
+    glossaryMoreWrap: document.getElementById("glossary-more-wrap"),
+    biasesMoreWrap: document.getElementById("biases-more-wrap"),
+    booksMoreWrap: document.getElementById("books-more-wrap"),
+    dossierBackdrop: document.getElementById("dossier-backdrop"),
+    dossierDrawer: document.getElementById("dossier-drawer"),
+    dossierEyebrow: document.getElementById("dossier-eyebrow"),
+    dossierCounter: document.getElementById("dossier-counter"),
+    dossierCloseBtn: document.getElementById("dossier-close-btn"),
+    dossierBody: document.getElementById("dossier-body"),
+    dossierPrevBtn: document.getElementById("dossier-prev-btn"),
+    dossierNextBtn: document.getElementById("dossier-next-btn")
   };
 
   /* ========================================================================
@@ -953,10 +989,101 @@
     try { localStorage.setItem(STORAGE_STRESS, JSON.stringify(state.stressResults || {})); } catch {}
   }
 
+  function loadStudiedModels() {
+    try {
+      const raw = localStorage.getItem(STORAGE_STUDIED_MODELS);
+      return raw ? new Set(JSON.parse(raw)) : new Set();
+    } catch { return new Set(); }
+  }
+  function saveStudiedModels() {
+    try { localStorage.setItem(STORAGE_STUDIED_MODELS, JSON.stringify(Array.from(state.studiedModels || []))); } catch {}
+  }
+
+  function loadActivityLog() {
+    try {
+      const raw = localStorage.getItem(STORAGE_ACTIVITY);
+      const parsed = raw ? JSON.parse(raw) : {};
+      return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : {};
+    } catch { return {}; }
+  }
+  function saveActivityLog() {
+    try { localStorage.setItem(STORAGE_ACTIVITY, JSON.stringify(state.activityLog || {})); } catch {}
+  }
+
+  function recordPracticeRep(count = 1) {
+    const key = getDateKeyOffset(0);
+    if (!state.activityLog || typeof state.activityLog !== "object") state.activityLog = {};
+    state.activityLog[key] = (Number(state.activityLog[key]) || 0) + Math.max(1, Number(count) || 1);
+    saveActivityLog();
+    if (state.activeSection === "study" && state.dojoSubTab === "scorecard") {
+      renderDojoTodayStrip();
+    }
+  }
+
+  function loadCmdRecent() {
+    try {
+      const raw = localStorage.getItem(STORAGE_CMD_RECENT);
+      const parsed = raw ? JSON.parse(raw) : [];
+      return Array.isArray(parsed) ? parsed.filter((x) => typeof x === "string").slice(0, 6) : [];
+    } catch { return []; }
+  }
+  function saveCmdRecent() {
+    try { localStorage.setItem(STORAGE_CMD_RECENT, JSON.stringify((state.cmdRecentIds || []).slice(0, 6))); } catch {}
+  }
+  function recordCmdRecent(entryId) {
+    if (!entryId) return;
+    const prev = Array.isArray(state.cmdRecentIds) ? state.cmdRecentIds : [];
+    state.cmdRecentIds = [entryId, ...prev.filter((id) => id !== entryId)].slice(0, 6);
+    saveCmdRecent();
+  }
+
+  function buildScratchpadState(preset) {
+    if (preset && Array.isArray(preset.rows) && preset.rows.length > 0) {
+      return {
+        company: preset.company,
+        ticker: preset.ticker || "",
+        horizon: preset.horizon === 5 ? 5 : 10,
+        startMarketCap: Number(preset.startMarketCap) || 1000,
+        marketCap: Number(preset.marketCap) || 1000,
+        cumDividends: Number(preset.cumDividends) || 0,
+        rows: preset.rows.map((r) => ({ ...r }))
+      };
+    }
+    return {
+      company: "My 10-K Company",
+      ticker: "",
+      horizon: 5,
+      startMarketCap: 550,
+      marketCap: 1000,
+      cumDividends: 45,
+      rows: [
+        { yr: "Yr 1", rev: 280, ni: 30, da: 11, capex: 12, wc: 3, equity: 140, shares: 55 },
+        { yr: "Yr 2", rev: 310, ni: 34, da: 12, capex: 13, wc: 3, equity: 155, shares: 54 },
+        { yr: "Yr 3", rev: 345, ni: 38, da: 13, capex: 14, wc: 4, equity: 172, shares: 53.5 },
+        { yr: "Yr 4", rev: 380, ni: 43, da: 14, capex: 16, wc: 4, equity: 190, shares: 53 },
+        { yr: "Yr 5", rev: 420, ni: 48, da: 16, capex: 18, wc: 5, equity: 210, shares: 52 },
+        { yr: "Yr 6", rev: 465, ni: 55, da: 17, capex: 19, wc: 4, equity: 235, shares: 51 },
+        { yr: "Yr 7", rev: 510, ni: 63, da: 18, capex: 20, wc: 6, equity: 262, shares: 50 },
+        { yr: "Yr 8", rev: 560, ni: 72, da: 19, capex: 21, wc: 5, equity: 290, shares: 49 },
+        { yr: "Yr 9", rev: 615, ni: 82, da: 20, capex: 22, wc: 4, equity: 320, shares: 48 },
+        { yr: "Yr 10", rev: 680, ni: 94, da: 22, capex: 24, wc: 5, equity: 355, shares: 47 }
+      ]
+    };
+  }
+
+  function updateReadingProgressBar() {
+    if (!els.readingProgressFill) return;
+    const docEl = document.documentElement;
+    const scrollable = Math.max(0, docEl.scrollHeight - window.innerHeight);
+    const pct = scrollable > 24 ? Math.min(100, Math.max(0, (window.scrollY / scrollable) * 100)) : 0;
+    els.readingProgressFill.style.width = `${pct.toFixed(1)}%`;
+  }
+
   function markDecisionLogged() {
     state.backupMeta.lastDecisionAt = Date.now();
     saveBackupMeta();
     updateBackupReminderUi();
+    recordPracticeRep(1);
   }
 
   function updateBackupReminderUi() {
@@ -1334,12 +1461,65 @@
     if (els.wisdomKicker) els.wisdomKicker.textContent = meta.kicker;
     if (els.wisdomHeading) els.wisdomHeading.textContent = meta.heading;
     if (els.mmCountPill) els.mmCountPill.hidden = normalized !== "models";
+    if (els.mmStudiedPill) els.mmStudiedPill.hidden = normalized !== "models";
     if (els.mmDensityToggle) els.mmDensityToggle.hidden = normalized !== "models";
+  }
+
+  function setTvSubTab(sub) {
+    const valid = new Set(["studio", "agm", "boxsets"]);
+    const normalized = valid.has(sub) ? sub : "studio";
+    state.tvSubTab = normalized;
+
+    if (els.tvSubTabs) {
+      els.tvSubTabs.querySelectorAll("[data-tv-sub]").forEach((btn) => {
+        const active = btn.dataset.tvSub === normalized;
+        btn.classList.toggle("active", active);
+        btn.setAttribute("aria-selected", String(active));
+      });
+    }
+
+    const tvMeta = {
+      studio: {
+        kicker: "OFFICIAL YOUTUBE CHANNELS ONLY · CONTINUOUS STREAM · 1951 – 2026",
+        title: "Buffett TV"
+      },
+      agm: {
+        kicker: "EVERY FILMED BERKSHIRE SHAREHOLDER MEETING · 1994 – 2026 · 33 CONSECUTIVE YEARS",
+        title: "33-Year Berkshire AGM Vault"
+      },
+      boxsets: {
+        kicker: "CURATED THEMED PLAYLISTS · ONE-CLICK CONTINUOUS MARATHONS",
+        title: "9 Omaha Box Sets"
+      }
+    };
+    const meta = tvMeta[normalized] || tvMeta.studio;
+    if (els.tvSectionKicker) els.tvSectionKicker.textContent = meta.kicker;
+    if (els.tvSectionTitle) els.tvSectionTitle.textContent = meta.title;
+    if (els.tvChannels) els.tvChannels.hidden = normalized !== "studio";
+
+    document.querySelectorAll("[data-tv-panel]").forEach((panel) => {
+      panel.classList.toggle("view-hidden", panel.dataset.tvPanel !== normalized);
+    });
+
+    if (normalized === "agm") {
+      renderAgmVault();
+    } else if (normalized === "boxsets") {
+      renderMarathons();
+    }
+
+    syncTvBackgroundDocking();
+    updateReadingProgressBar();
   }
 
   function syncTvBackgroundDocking() {
     if (!els.tvSection) return;
     const isTvActive = state.activeSection === "buffett-tv";
+    const isStudioVisible = isTvActive && state.tvSubTab === "studio";
+
+    if (els.tvSubviewBar) {
+      els.tvSubviewBar.classList.toggle("view-hidden", !isTvActive);
+    }
+
     if (isTvActive) {
       els.tvSection.classList.remove("view-hidden", "tv-background-docked");
     } else if (state.tvTunedIn) {
@@ -1350,8 +1530,20 @@
       els.tvSection.classList.add("view-hidden");
     }
 
+    if (els.tvDeck) {
+      if (isStudioVisible) {
+        els.tvDeck.classList.remove("view-hidden", "tv-deck-docked");
+      } else if (state.tvTunedIn) {
+        els.tvDeck.classList.remove("view-hidden");
+        els.tvDeck.classList.add("tv-deck-docked");
+      } else {
+        els.tvDeck.classList.remove("tv-deck-docked");
+        els.tvDeck.classList.add("view-hidden");
+      }
+    }
+
     if (els.tvMiniBar) {
-      if (!isTvActive && state.tvTunedIn) {
+      if (!isStudioVisible && state.tvTunedIn) {
         els.tvMiniBar.hidden = false;
       } else if (!state.tvTunedIn) {
         els.tvMiniBar.hidden = true;
@@ -1452,8 +1644,10 @@
       }
     });
 
-    // Keep sub-tabs synced when entering Dojo, Library, Cases, or Mental Models
-    if (key === "study") {
+    // Keep sub-tabs synced when entering Buffett TV, Dojo, Library, Cases, or Mental Models
+    if (key === "buffett-tv") {
+      setTvSubTab(state.tvSubTab);
+    } else if (key === "study") {
       setDojoSubTab(state.dojoSubTab);
     } else if (key === "archive") {
       setLibrarySubTab(state.librarySubTab);
@@ -1495,6 +1689,7 @@
     if (!opts.skipScroll) {
       window.scrollTo(0, 0);
     }
+    updateReadingProgressBar();
   }
 
   function applyUrlHashState() {
@@ -1511,10 +1706,29 @@
         return;
       }
       if (raw === "agm-vault" || raw === "agms") {
-        setActiveSection("buffett-tv", { skipHash: true, skipScroll: true, skipNavScroll: true });
-        if (els.tvAgmVault) {
-          els.tvAgmVault.scrollIntoView({ behavior: "smooth", block: "start" });
-        }
+        state.tvSubTab = "agm";
+        setActiveSection("buffett-tv", { skipHash: true, skipNavScroll: true });
+        return;
+      }
+      if (raw === "boxsets" || raw === "marathons") {
+        state.tvSubTab = "boxsets";
+        setActiveSection("buffett-tv", { skipHash: true, skipNavScroll: true });
+        return;
+      }
+      if (raw.startsWith("wisdom/") || raw.startsWith("mental-models/")) {
+        const slug = raw.split("/")[1] || "";
+        const found = MENTAL_MODELS.find((m) => m.id === slug || m.id.includes(slug));
+        setConcordanceMode("models");
+        setActiveSection("wisdom", { skipHash: true });
+        if (found) openModelDossier(found.id);
+        return;
+      }
+      if (raw.startsWith("cases/")) {
+        const slug = raw.split("/")[1] || "";
+        const found = CASE_STUDIES.find((c) => c.id === slug || c.id.includes(slug));
+        setCasesSubTab("cases");
+        setActiveSection("cases", { skipHash: true });
+        if (found) openCaseDossier(found.id);
         return;
       }
       if (SECTION_ALIASES[raw] || VALID_SECTIONS.has(raw)) {
@@ -1562,13 +1776,22 @@
 
     const modelParam = params.get("model");
     if (modelParam && MENTAL_MODELS.some((m) => m.id === modelParam)) {
-      const found = MENTAL_MODELS.find((m) => m.id === modelParam);
       state.mmDiscipline = "all";
-      state.mmSearchQuery = found ? found.name : "";
-      if (els.mmSearch) els.mmSearch.value = state.mmSearchQuery;
+      state.mmSearchQuery = "";
+      if (els.mmSearch) els.mmSearch.value = "";
       setConcordanceMode("models");
       setActiveSection("wisdom", { skipHash: true, preserveParamHash: true });
       renderMentalModels();
+      openModelDossier(modelParam);
+      activatedSection = true;
+    }
+
+    const caseParam = params.get("case");
+    if (caseParam && CASE_STUDIES.some((c) => c.id === caseParam)) {
+      setCasesSubTab("cases");
+      setActiveSection("cases", { skipHash: true, preserveParamHash: true });
+      renderCaseStudies();
+      openCaseDossier(caseParam);
       activatedSection = true;
     }
 
@@ -1956,6 +2179,7 @@
     els.tvMarathonsStrip.innerHTML = MARATHONS.map((m) => {
       const isActive = state.tvMarathonId === m.id;
       const watchedInSet = m.videoIds.filter((id) => isTvItemWatched(id)).length;
+      const pct = m.videoIds.length > 0 ? Math.round((watchedInSet / m.videoIds.length) * 100) : 0;
       return `
         <button type="button" class="tv-marathon-card ${isActive ? "active" : ""}" data-marathon-id="${escapeHtml(m.id)}">
           <div class="tv-marathon-top">
@@ -1964,6 +2188,9 @@
           </div>
           <span class="tv-marathon-title">${escapeHtml(m.title)}</span>
           <span class="tv-marathon-desc">${escapeHtml(m.subtitle)}</span>
+          <div class="tv-marathon-progress-track" aria-hidden="true">
+            <div class="tv-marathon-progress-fill" style="width:${pct}%"></div>
+          </div>
         </button>
       `;
     }).join("");
@@ -1995,6 +2222,7 @@
     renderMarathons();
     renderAgmVault();
     if (opts.autoPlay) {
+      setTvSubTab("studio");
       tuneInAndPlay();
     }
   }
@@ -2131,10 +2359,9 @@
     rebuildTvQueue(false);
     renderMarathons();
     renderAgmVault();
+    setTvSubTab("studio");
     tuneInAndPlay();
-    if (els.tvSection) {
-      els.tvSection.scrollIntoView({ behavior: "smooth", block: "start" });
-    }
+    window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
   function renderAgmVault() {
@@ -2168,6 +2395,76 @@
       els.tvAgmPlayAllBtn.setAttribute("aria-pressed", String(bingeActive));
     }
 
+    // Compact 33-Year Strip + Selected-Year Spotlight Card (Idea B)
+    if (state.selectedYear !== null && rows.some((r) => r.year === state.selectedYear)) {
+      state.agmSelectedYear = state.selectedYear;
+    }
+    const orderedForStrip = state.agmVaultSort === "asc" ? [...rows].sort((a, b) => a.year - b.year) : rows;
+    const spotRow = rows.find((r) => r.year === state.agmSelectedYear) || rows[0];
+    if (spotRow) state.agmSelectedYear = spotRow.year;
+
+    if (els.tvAgmYearStrip) {
+      els.tvAgmYearStrip.innerHTML = orderedForStrip
+        .map((row) => {
+          const watched = row.sessions.some((s) => isTvItemWatched(s.video.id));
+          const isSel = spotRow && row.year === spotRow.year;
+          return `<button type="button" class="tv-agm-yr-pill ${isSel ? "active" : ""} ${watched ? "is-watched" : ""}" role="tab" aria-selected="${isSel}" data-agm-pick-year="${row.year}" title="${row.year} Berkshire AGM (${row.sessions.length} ${row.sessions.length === 1 ? "video" : "videos"})">${row.year}</button>`;
+        })
+        .join("");
+      els.tvAgmYearStrip.querySelectorAll("[data-agm-pick-year]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.agmSelectedYear = Number(btn.dataset.agmPickYear);
+          renderAgmVault();
+        });
+      });
+    }
+
+    if (els.tvAgmSpotlight && spotRow) {
+      const letterTarget =
+        spotRow.year === 2026
+          ? allItemsById.get("letter-thanksgiving-2026") || spotRow.letter
+          : spotRow.letter;
+      const letterLabel = spotRow.year === 2026 ? "2026 Final Letter" : `${spotRow.year} Shareholder Letter`;
+      const spotSessionsHtml = spotRow.sessions
+        .map((s) => {
+          const isSubWatched = isTvItemWatched(s.video.id);
+          const dur = s.video.duration ? ` · ${escapeHtml(s.video.duration)}` : "";
+          return `
+            <button type="button" class="tv-agm-spot-session-btn" data-agm-vid="${escapeHtml(s.video.id)}" title="${escapeHtml(s.video.title)}">
+              <span>${isSubWatched ? "&#10003; " : "&#9654; "}<strong>${escapeHtml(s.meta.label)}</strong>${dur}</span>
+              <span class="mono-tag">Play in Studio &rarr;</span>
+            </button>
+          `;
+        })
+        .join("");
+
+      els.tvAgmSpotlight.innerHTML = `
+        <div>
+          <span class="mono-tag">SELECTED AGM &middot; ${escapeHtml(spotRow.venue)} &middot; ${spotRow.sessions.length} ${spotRow.sessions.length === 1 ? "BROADCAST" : "BROADCASTS"}</span>
+          <h3 class="tv-agm-spot-year">${spotRow.year} Berkshire Hathaway Annual Meeting</h3>
+          <p class="tv-agm-spot-milestone">${escapeHtml(spotRow.milestone)}</p>
+          <div class="tv-agm-card-foot">
+            ${spotRow.transcript ? `<a href="${escapeHtml(spotRow.transcript.sourceUrl)}" target="_blank" rel="noopener noreferrer" class="tv-agm-ext-link">CNBC Searchable Transcript &#8599;</a>` : ""}
+            ${letterTarget ? `<a href="${escapeHtml(letterTarget.sourceUrl)}" target="_blank" rel="noopener noreferrer" class="tv-agm-ext-link">${escapeHtml(letterLabel)} &#8599;</a>` : ""}
+            <a href="${escapeHtml(spotRow.sessions[0].video.sourceUrl)}" target="_blank" rel="noopener noreferrer" class="tv-agm-ext-link">YouTube Source &#8599;</a>
+          </div>
+        </div>
+        <div class="tv-agm-spot-sessions">
+          ${spotSessionsHtml}
+        </div>
+      `;
+
+      els.tvAgmSpotlight.querySelectorAll("[data-agm-vid]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const vid = allItemsById.get(btn.dataset.agmVid);
+          if (!vid || !vid.youtubeId) return;
+          setTvSubTab("studio");
+          selectVideoOnTv(vid, { autoPlay: true });
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+      });
+    }
+
     const q = (state.agmVaultQuery || "").trim().toLowerCase();
     let filtered = rows.filter((row) => {
       if (state.agmVaultDecade === "2020s" && row.year < 2020) return false;
@@ -2196,10 +2493,14 @@
           No Berkshire annual meetings match &ldquo;${escapeHtml(state.agmVaultQuery.trim())}&rdquo; in this decade range.
         </div>
       `;
+      if (els.tvAgmMoreWrap) els.tvAgmMoreWrap.hidden = true;
       return;
     }
 
-    els.tvAgmVaultGrid.innerHTML = filtered
+    const shouldCapAgm = !state.agmShowAll && !q && state.agmVaultDecade === "all" && filtered.length > 9;
+    const displayRows = shouldCapAgm ? filtered.slice(0, 9) : filtered;
+
+    els.tvAgmVaultGrid.innerHTML = displayRows
       .map((row) => {
         const isYearWatched = row.sessions.some((s) => isTvItemWatched(s.video.id));
         const isYearPlaying = Boolean(active && row.sessions.some((s) => s.video.id === active.id));
@@ -2274,14 +2575,29 @@
       })
       .join("");
 
+    if (els.tvAgmMoreWrap) {
+      if (shouldCapAgm) {
+        els.tvAgmMoreWrap.hidden = false;
+        els.tvAgmMoreWrap.innerHTML = `<button type="button" class="section-more-btn" id="tv-agm-show-all-btn">Show all ${filtered.length} filmed annual meetings (${filtered.length - displayRows.length} more) &darr;</button>`;
+        const btn = els.tvAgmMoreWrap.querySelector("#tv-agm-show-all-btn");
+        if (btn) btn.addEventListener("click", () => { state.agmShowAll = true; renderAgmVault(); });
+      } else if (state.agmShowAll && !q && state.agmVaultDecade === "all" && filtered.length > 9) {
+        els.tvAgmMoreWrap.hidden = false;
+        els.tvAgmMoreWrap.innerHTML = `<button type="button" class="section-more-btn" id="tv-agm-collapse-btn">Show compact 9-year view &uarr;</button>`;
+        const btn = els.tvAgmMoreWrap.querySelector("#tv-agm-collapse-btn");
+        if (btn) btn.addEventListener("click", () => { state.agmShowAll = false; renderAgmVault(); });
+      } else {
+        els.tvAgmMoreWrap.hidden = true;
+      }
+    }
+
     els.tvAgmVaultGrid.querySelectorAll("[data-agm-vid]").forEach((btn) => {
       btn.addEventListener("click", () => {
         const vid = allItemsById.get(btn.dataset.agmVid);
         if (!vid || !vid.youtubeId) return;
+        setTvSubTab("studio");
         selectVideoOnTv(vid, { autoPlay: true });
-        if (els.tvSection) {
-          els.tvSection.scrollIntoView({ behavior: "smooth", block: "start" });
-        }
+        window.scrollTo({ top: 0, behavior: "smooth" });
       });
     });
   }
@@ -2827,6 +3143,7 @@
 
   function playSpecificVideoOnTv(item, explicitStartSeconds) {
     if (!item || !item.youtubeId) return;
+    state.tvSubTab = "studio";
     setActiveSection("buffett-tv");
     selectVideoOnTv(item, { autoPlay: true, startSeconds: explicitStartSeconds });
   }
@@ -2852,17 +3169,19 @@
 
   function setupMiniPlayerObserver() {
     if (!("IntersectionObserver" in window)) return;
+    const target = els.tvDeck || els.tvSection;
+    if (!target) return;
     const observer = new IntersectionObserver(
       (entries) => {
         const entry = entries[0];
         const showMini =
           state.tvTunedIn &&
-          (state.activeSection !== "buffett-tv" || !entry.isIntersecting);
-        els.tvMiniBar.hidden = !showMini;
+          (state.activeSection !== "buffett-tv" || state.tvSubTab !== "studio" || !entry.isIntersecting);
+        if (els.tvMiniBar) els.tvMiniBar.hidden = !showMini;
       },
       { threshold: 0.15 }
     );
-    observer.observe(els.tvSection);
+    observer.observe(target);
   }
 
   /* ========================================================================
@@ -3060,7 +3379,10 @@
       if (state.bookShelfFilter === "all") return true;
       return item.bookShelf === state.bookShelfFilter;
     });
-    els.booksGrid.innerHTML = books
+    const shouldCap = !state.booksShowAll && state.bookShelfFilter === "all" && state.selectedYear === null && books.length > 12;
+    const shownBooks = shouldCap ? books.slice(0, 12) : books;
+
+    els.booksGrid.innerHTML = shownBooks
       .map((book) => {
         const isSaved = state.bookmarks.has(book.id);
         const yearMatch = state.selectedYear !== null && book.year === state.selectedYear;
@@ -3088,6 +3410,22 @@
     els.booksGrid.querySelectorAll("[data-bookmark-id]").forEach((btn) => {
       btn.addEventListener("click", () => toggleBookmark(btn.dataset.bookmarkId));
     });
+
+    if (els.booksMoreWrap) {
+      if (shouldCap) {
+        els.booksMoreWrap.hidden = false;
+        els.booksMoreWrap.innerHTML = `<button type="button" class="section-more-btn" id="books-show-all-btn">Show all ${books.length} books (${books.length - shownBooks.length} more) &darr;</button>`;
+        const btn = els.booksMoreWrap.querySelector("#books-show-all-btn");
+        if (btn) btn.addEventListener("click", () => { state.booksShowAll = true; renderBooksShelf(); });
+      } else if (state.booksShowAll && state.bookShelfFilter === "all" && state.selectedYear === null && books.length > 12) {
+        els.booksMoreWrap.hidden = false;
+        els.booksMoreWrap.innerHTML = `<button type="button" class="section-more-btn" id="books-collapse-btn">Show compact 12-book shelf &uarr;</button>`;
+        const btn = els.booksMoreWrap.querySelector("#books-collapse-btn");
+        if (btn) btn.addEventListener("click", () => { state.booksShowAll = false; renderBooksShelf(); });
+      } else {
+        els.booksMoreWrap.hidden = true;
+      }
+    }
   }
 
   /* ========================================================================
@@ -3441,7 +3779,7 @@
     const dateStr = new Date().toISOString().slice(0, 10);
     const payload = {
       app: "buffett-and-munger-archive",
-      version: 8,
+      version: 9,
       exportedAt: new Date().toISOString(),
       bookmarks: Array.from(state.bookmarks),
       completedStudySteps: Array.from(state.completedStudySteps),
@@ -3461,7 +3799,10 @@
       readingLog: state.readingLog || [],
       scuttlebuttData: state.scuttlebuttData || {},
       examHistory: state.examHistory || [],
-      stressResults: state.stressResults || {}
+      stressResults: state.stressResults || {},
+      studiedModels: Array.from(state.studiedModels || []),
+      activityLog: state.activityLog || {},
+      cmdRecentIds: state.cmdRecentIds || []
     };
     state.backupMeta.lastExportAt = Date.now();
     saveBackupMeta();
@@ -3471,7 +3812,7 @@
       JSON.stringify(payload, null, 2),
       "application/json;charset=utf-8"
     );
-    showDeskStatus("Downloaded full local v8 JSON backup (all Dojo reps, Forensics, Reading Log & Punch Card included).");
+    showDeskStatus("Downloaded full local v9 JSON backup (all Dojo reps, 365-day activity, studied models & Punch Card included).");
   }
 
   function importJsonBackupText(rawText) {
@@ -3671,6 +4012,23 @@
         state.stressResults = data.stressResults;
         saveStressResults();
       }
+      if (Array.isArray(data.studiedModels)) {
+        const validM = new Set(MENTAL_MODELS.map((m) => m.id));
+        state.studiedModels = new Set(data.studiedModels.filter((id) => typeof id === "string" && validM.has(id)));
+        saveStudiedModels();
+      }
+      if (data.activityLog && typeof data.activityLog === "object" && !Array.isArray(data.activityLog)) {
+        const cleanedAct = {};
+        Object.entries(data.activityLog).forEach(([k, v]) => {
+          if (/^\d{4}-\d{2}-\d{2}$/.test(k) && Number(v) > 0) cleanedAct[k] = Math.floor(Number(v));
+        });
+        state.activityLog = cleanedAct;
+        saveActivityLog();
+      }
+      if (Array.isArray(data.cmdRecentIds)) {
+        state.cmdRecentIds = data.cmdRecentIds.filter((x) => typeof x === "string").slice(0, 6);
+        saveCmdRecent();
+      }
 
       updateBookmarkUi();
       updateDailyTriggerUi();
@@ -3693,6 +4051,8 @@
       renderPunchCardHub();
       renderSrsHub();
       renderScuttlebuttLab();
+      renderMentalModels();
+      renderCaseStudies();
       buildUniversalIndex();
       updateTvNowPlayingUi();
       renderNotebookPanel();
@@ -4483,67 +4843,190 @@
   /* ========================================================================
      Iconic Berkshire Hathaway Investment Case Studies
      ======================================================================== */
-  function renderCaseStudies() {
-    if (!els.casesGrid || CASE_STUDIES.length === 0) return;
-
-    const visible =
-      state.caseArchetypeFilter === "all"
-        ? CASE_STUDIES
-        : CASE_STUDIES.filter((c) => c.archetype === state.caseArchetypeFilter);
-
-    els.casesGrid.innerHTML = visible
-      .map((cs) => {
-        const isYearMatch =
-          state.selectedYear !== null &&
-          (cs.year === state.selectedYear || cs.secondaryYear === state.selectedYear);
-        const yearDisplay = cs.secondaryYear ? `${cs.year} / ${cs.secondaryYear}` : String(cs.year);
-        const extraClass =
-          cs.archetype === "mistake"
-            ? "case-mistake"
-            : cs.archetype === "omission"
-              ? "case-omission"
-              : "";
-        const costBadge = cs.costTag
-          ? `<div class="case-cost-pill ${cs.archetype === "omission" ? "omission" : "mistake"}">${escapeHtml(cs.costTag)}</div>`
-          : "";
-
-        return `
-          <article class="case-card ${extraClass} ${isYearMatch ? "year-match" : ""}">
-            <div>
-              <div class="case-top">
-                <button type="button" class="case-year-btn" data-jump-year="${cs.year}" title="Jump Right-Side Year Scroller to ${cs.year}">
-                  ${yearDisplay} &middot; Jump Rail &#8599;
-                </button>
-                <span class="case-archetype-tag">${escapeHtml(cs.archetypeLabel)}</span>
-              </div>
-              <h3 class="case-title">${escapeHtml(cs.company)}</h3>
-              ${costBadge}
-              <p class="case-capital">${escapeHtml(cs.capitalContext)}</p>
-              <div class="case-detail-block">
-                <p class="case-detail"><strong>Economics:</strong> ${escapeHtml(cs.economics)}</p>
-                <p class="case-lesson"><strong>Timeless Lesson:</strong> ${escapeHtml(cs.lesson)}</p>
-              </div>
-            </div>
-            <div class="card-footer">
-              <span class="card-source">Primary Reference</span>
-              <a href="${escapeHtml(cs.sourceUrl)}" target="_blank" rel="noopener noreferrer" class="card-action">
-                ${escapeHtml(cs.sourceLabel)} &#8599;
-              </a>
-            </div>
-          </article>
-        `;
-      })
-      .join("");
-
-    els.casesGrid.querySelectorAll("[data-jump-year]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const yr = Number(btn.dataset.jumpYear);
-        setSelectedYear(yr);
-        if (els.yearBanner && !els.yearBanner.hidden) {
-          els.yearBanner.scrollIntoView({ behavior: "smooth", block: "start" });
-        }
-      });
+  function getFilteredSortedCases() {
+    const q = (state.caseSearchQuery || "").trim().toLowerCase();
+    let list = CASE_STUDIES.filter((c) => {
+      if (state.caseArchetypeFilter !== "all" && c.archetype !== state.caseArchetypeFilter) return false;
+      if (q) {
+        const hay = `${c.company} ${c.year} ${c.secondaryYear || ""} ${c.archetypeLabel} ${c.capitalContext} ${c.economics} ${c.lesson} ${c.costTag || ""}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
     });
+
+    list = [...list];
+    if (state.caseSortBy === "year-asc") {
+      list.sort((a, b) => a.year - b.year || a.company.localeCompare(b.company));
+    } else if (state.caseSortBy === "company") {
+      list.sort((a, b) => a.company.localeCompare(b.company));
+    } else if (state.caseSortBy === "archetype") {
+      list.sort((a, b) => a.archetypeLabel.localeCompare(b.archetypeLabel) || b.year - a.year);
+    } else {
+      list.sort((a, b) => b.year - a.year || a.company.localeCompare(b.company));
+    }
+    return list;
+  }
+
+  function renderCaseStudies() {
+    if ((!els.casesGrid && !els.casesLedgerWrap) || CASE_STUDIES.length === 0) return;
+
+    const visible = getFilteredSortedCases();
+    if (els.casesCountPill) {
+      els.casesCountPill.textContent =
+        visible.length === CASE_STUDIES.length
+          ? `${visible.length} deals`
+          : `${visible.length} of ${CASE_STUDIES.length} deals`;
+    }
+
+    const q = (state.caseSearchQuery || "").trim();
+    const shouldCap = !state.casesShowAll && !q && state.caseArchetypeFilter === "all" && state.selectedYear === null && visible.length > 14;
+    const shown = shouldCap ? visible.slice(0, 14) : visible;
+    const isLedger = state.caseViewMode !== "grid";
+
+    if (els.casesLedgerWrap) els.casesLedgerWrap.hidden = !isLedger;
+    if (els.casesGrid) els.casesGrid.hidden = isLedger;
+
+    if (visible.length === 0) {
+      const emptyHtml = `
+        <div class="empty-state" style="padding:28px;">
+          <h3>No case studies match "${escapeHtml(q)}"</h3>
+          <p>Try clearing the search query or switching back to All 46 deals.</p>
+        </div>
+      `;
+      if (els.casesLedgerWrap) els.casesLedgerWrap.innerHTML = emptyHtml;
+      if (els.casesGrid) els.casesGrid.innerHTML = emptyHtml;
+      if (els.casesMoreWrap) els.casesMoreWrap.hidden = true;
+      return;
+    }
+
+    if (isLedger && els.casesLedgerWrap) {
+      const rowsHtml = shown
+        .map((cs) => {
+          const isYearMatch =
+            state.selectedYear !== null &&
+            (cs.year === state.selectedYear || cs.secondaryYear === state.selectedYear);
+          const yearDisplay = cs.secondaryYear ? `${cs.year}/${cs.secondaryYear}` : String(cs.year);
+          const pillCls =
+            cs.archetype === "mistake" ? "is-mistake" : cs.archetype === "omission" ? "is-omission" : "";
+          const badgeTxt = cs.costTag ? `${cs.archetypeLabel} · ${cs.costTag}` : cs.archetypeLabel;
+          return `
+            <tr class="cases-ledger-row ${isYearMatch ? "year-match" : ""}" data-open-case="${escapeHtml(cs.id)}" tabindex="0" role="button" aria-label="Open case dossier for ${escapeHtml(cs.company)}">
+              <td class="cases-ledger-yr">${escapeHtml(yearDisplay)}</td>
+              <td>
+                <span class="cases-ledger-co">${escapeHtml(cs.company)}</span>
+                <span class="cases-ledger-sub">${escapeHtml(cs.capitalContext)}</span>
+              </td>
+              <td><span class="cases-arch-pill ${pillCls}">${escapeHtml(badgeTxt)}</span></td>
+              <td><span class="cases-ledger-lesson">${escapeHtml(cs.lesson)}</span></td>
+              <td class="cases-ledger-open">Dossier &rarr;</td>
+            </tr>
+          `;
+        })
+        .join("");
+
+      els.casesLedgerWrap.innerHTML = `
+        <table class="cases-ledger-table">
+          <thead>
+            <tr>
+              <th>Year</th>
+              <th>Company &amp; Capital Context</th>
+              <th>Archetype</th>
+              <th>Timeless Lesson</th>
+              <th style="text-align:right;">File</th>
+            </tr>
+          </thead>
+          <tbody>${rowsHtml}</tbody>
+        </table>
+      `;
+
+      els.casesLedgerWrap.querySelectorAll("[data-open-case]").forEach((row) => {
+        const trigger = () => openCaseDossier(row.dataset.openCase, visible);
+        row.addEventListener("click", trigger);
+        row.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            trigger();
+          }
+        });
+      });
+    } else if (els.casesGrid) {
+      els.casesGrid.innerHTML = shown
+        .map((cs) => {
+          const isYearMatch =
+            state.selectedYear !== null &&
+            (cs.year === state.selectedYear || cs.secondaryYear === state.selectedYear);
+          const yearDisplay = cs.secondaryYear ? `${cs.year} / ${cs.secondaryYear}` : String(cs.year);
+          const extraClass =
+            cs.archetype === "mistake"
+              ? "case-mistake"
+              : cs.archetype === "omission"
+                ? "case-omission"
+                : "";
+          const costBadge = cs.costTag
+            ? `<div class="case-cost-pill ${cs.archetype === "omission" ? "omission" : "mistake"}">${escapeHtml(cs.costTag)}</div>`
+            : "";
+
+          return `
+            <article class="case-card case-card-compact ${extraClass} ${isYearMatch ? "year-match" : ""}" data-open-case="${escapeHtml(cs.id)}" tabindex="0">
+              <div>
+                <div class="case-top">
+                  <button type="button" class="case-year-btn" data-jump-year="${cs.year}" title="Jump Right-Side Year Scroller to ${cs.year}">
+                    ${yearDisplay} &middot; Jump Rail &#8599;
+                  </button>
+                  <span class="case-archetype-tag">${escapeHtml(cs.archetypeLabel)}</span>
+                </div>
+                <h3 class="case-title">${escapeHtml(cs.company)}</h3>
+                ${costBadge}
+                <p class="case-capital">${escapeHtml(cs.capitalContext)}</p>
+                <p class="case-lesson"><strong>Lesson:</strong> ${escapeHtml(cs.lesson)}</p>
+              </div>
+              <div class="card-footer">
+                <span class="card-source">${escapeHtml(cs.sourceLabel)}</span>
+                <span class="card-action">Open Case Dossier &rarr;</span>
+              </div>
+            </article>
+          `;
+        })
+        .join("");
+
+      els.casesGrid.querySelectorAll("[data-jump-year]").forEach((btn) => {
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const yr = Number(btn.dataset.jumpYear);
+          setSelectedYear(yr);
+          if (els.yearBanner && !els.yearBanner.hidden) {
+            els.yearBanner.scrollIntoView({ behavior: "smooth", block: "start" });
+          }
+        });
+      });
+
+      els.casesGrid.querySelectorAll("[data-open-case]").forEach((card) => {
+        const trigger = () => openCaseDossier(card.dataset.openCase, visible);
+        card.addEventListener("click", trigger);
+        card.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            trigger();
+          }
+        });
+      });
+    }
+
+    if (els.casesMoreWrap) {
+      if (shouldCap) {
+        els.casesMoreWrap.hidden = false;
+        els.casesMoreWrap.innerHTML = `<button type="button" class="section-more-btn" id="cases-show-all-btn">Show all ${visible.length} cases (${visible.length - shown.length} more) &darr;</button>`;
+        const btn = els.casesMoreWrap.querySelector("#cases-show-all-btn");
+        if (btn) btn.addEventListener("click", () => { state.casesShowAll = true; renderCaseStudies(); });
+      } else if (state.casesShowAll && !q && state.caseArchetypeFilter === "all" && state.selectedYear === null && visible.length > 14) {
+        els.casesMoreWrap.hidden = false;
+        els.casesMoreWrap.innerHTML = `<button type="button" class="section-more-btn" id="cases-collapse-btn">Show compact 14-deal ledger &uarr;</button>`;
+        const btn = els.casesMoreWrap.querySelector("#cases-collapse-btn");
+        if (btn) btn.addEventListener("click", () => { state.casesShowAll = false; renderCaseStudies(); });
+      } else {
+        els.casesMoreWrap.hidden = true;
+      }
+    }
   }
 
   function renderSuperinvestors1984() {
@@ -4899,6 +5382,7 @@
         if (state.simAnswers[active.id]) return;
         state.simAnswers[active.id] = btn.dataset.simChoice;
         saveSimAnswers();
+        recordPracticeRep(1);
         renderSimulator();
         renderNotebookPanel();
         renderDojoScorecard();
@@ -4950,8 +5434,7 @@
       btn.addEventListener("click", () => {
         const vid = allItemsById.get(btn.dataset.simWatch);
         if (vid && vid.youtubeId) {
-          selectVideoOnTv(vid, { autoPlay: true });
-          setActiveSection("buffett-tv");
+          playSpecificVideoOnTv(vid);
         }
       });
     });
@@ -4960,18 +5443,9 @@
       btn.addEventListener("click", () => {
         const cs = CASE_STUDIES.find((c) => c.id === btn.dataset.simCase);
         if (cs) {
-          state.caseArchetypeFilter = "all";
-          if (els.caseFilterTabs) {
-            els.caseFilterTabs.querySelectorAll(".filter-tab").forEach((t) => {
-              const on = t.dataset.archetype === "all";
-              t.classList.toggle("active", on);
-              t.setAttribute("aria-selected", String(on));
-            });
-          }
-          setSelectedYear(cs.year);
-          renderCaseStudies();
           setCasesSubTab("cases");
           setActiveSection("cases");
+          openCaseDossier(cs.id);
         }
       });
     });
@@ -5002,10 +5476,14 @@
           <p>Try clearing the search term or switching back to All 25 tendencies.</p>
         </div>
       `;
+      if (els.biasesMoreWrap) els.biasesMoreWrap.hidden = true;
       return;
     }
 
-    els.biasGrid.innerHTML = filtered
+    const shouldCap = !state.biasesShowAll && !q && state.biasCategoryFilter === "all" && filtered.length > 12;
+    const shown = shouldCap ? filtered.slice(0, 12) : filtered;
+
+    els.biasGrid.innerHTML = shown
       .map((b) => {
         const numLabel = String(b.num).padStart(2, "0");
         return `
@@ -5024,6 +5502,22 @@
         `;
       })
       .join("");
+
+    if (els.biasesMoreWrap) {
+      if (shouldCap) {
+        els.biasesMoreWrap.hidden = false;
+        els.biasesMoreWrap.innerHTML = `<button type="button" class="section-more-btn" id="biases-show-all-btn">Show all ${filtered.length} misjudgments (${filtered.length - shown.length} more) &darr;</button>`;
+        const btn = els.biasesMoreWrap.querySelector("#biases-show-all-btn");
+        if (btn) btn.addEventListener("click", () => { state.biasesShowAll = true; renderMisjudgmentAtlas(); });
+      } else if (state.biasesShowAll && !q && state.biasCategoryFilter === "all" && filtered.length > 12) {
+        els.biasesMoreWrap.hidden = false;
+        els.biasesMoreWrap.innerHTML = `<button type="button" class="section-more-btn" id="biases-collapse-btn">Show compact 12 tendencies &uarr;</button>`;
+        const btn = els.biasesMoreWrap.querySelector("#biases-collapse-btn");
+        if (btn) btn.addEventListener("click", () => { state.biasesShowAll = false; renderMisjudgmentAtlas(); });
+      } else {
+        els.biasesMoreWrap.hidden = true;
+      }
+    }
   }
 
   /* ========================================================================
@@ -7756,18 +8250,9 @@
         year: cs.year,
         featured: cs.id === "case-coca-cola",
         action: () => {
-          state.caseArchetypeFilter = "all";
-          if (els.caseFilterTabs) {
-            els.caseFilterTabs.querySelectorAll(".filter-tab").forEach((btn) => {
-              const active = btn.dataset.archetype === "all";
-              btn.classList.toggle("active", active);
-              btn.setAttribute("aria-selected", String(active));
-            });
-          }
-          setSelectedYear(cs.year);
-          renderCaseStudies();
           setCasesSubTab("cases");
           setActiveSection("cases");
+          openCaseDossier(cs.id);
         }
       });
     });
@@ -7889,10 +8374,8 @@
       keywords: "agm annual meeting shareholder meeting every video 1994 2026 complete vault binge chronological omaha buffett munger greg abel",
       featured: true,
       action: () => {
-        setActiveSection("buffett-tv", { skipScroll: true });
-        if (els.tvAgmVault) {
-          els.tvAgmVault.scrollIntoView({ behavior: "smooth", block: "start" });
-        }
+        state.tvSubTab = "agm";
+        setActiveSection("buffett-tv");
       }
     });
 
@@ -8144,20 +8627,11 @@
         title: m.name,
         subtitle: `${m.disciplineLabel} · ${m.tagline}`,
         keywords: `${m.name} ${m.disciplineLabel} ${m.origin} ${m.tagline} ${m.explanation} ${m.everydayExample} ${m.investingExample} mental model`,
+        featured: m.num === 2 || m.num === 21 || m.num === 51,
         action: () => {
-          state.mmDiscipline = "all";
-          state.mmSearchQuery = m.name;
-          if (els.mmSearch) els.mmSearch.value = m.name;
-          if (els.mmDisciplineTabs) {
-            els.mmDisciplineTabs.querySelectorAll("[data-mm-disc]").forEach((b) => {
-              const on = b.dataset.mmDisc === "all";
-              b.classList.toggle("active", on);
-              b.setAttribute("aria-selected", String(on));
-            });
-          }
           setConcordanceMode("models");
           setActiveSection("wisdom");
-          renderMentalModels();
+          openModelDossier(m.id);
         }
       });
     });
@@ -8261,6 +8735,134 @@
       }
     ].forEach((entry) => idx.push(entry));
 
+    // v24 Power-User Action Verbs (Idea G)
+    const agmVaultData = getAgmVaultData();
+    const playAgmYearAction = (yr) => {
+      const row = agmVaultData.rows.find((r) => r.year === yr);
+      if (row && row.sessions[0]) {
+        playSpecificVideoOnTv(row.sessions[0].video);
+      } else {
+        state.tvSubTab = "agm";
+        state.agmSelectedYear = yr;
+        setActiveSection("buffett-tv");
+      }
+    };
+
+    [
+      {
+        id: "act:today-dojo",
+        scope: "action",
+        badge: "ACTION",
+        title: "Open Today in Omaha — Daily 3 Reps & 365-Day Heatmap",
+        subtitle: "Jump directly to your personalized retention, weakest-pillar & reading reps",
+        keywords: "today in omaha daily reps streak heatmap practice dojo action start",
+        featured: true,
+        action: () => {
+          state.dojoSubTab = "scorecard";
+          setActiveSection("study");
+        }
+      },
+      {
+        id: "act:quiz-models",
+        scope: "action",
+        badge: "ACTION",
+        title: "Quiz me on Mental Models (Active Recall)",
+        subtitle: "Launch Workshop active-recall quiz focused on Charlie Munger's 60 Mental Models",
+        keywords: "quiz me mental models inversion moats kelly flashcards practice test action",
+        featured: true,
+        action: () => {
+          state.fcDeck = "model";
+          state.fcMode = "quiz";
+          if (els.fcDeckPills) {
+            els.fcDeckPills.querySelectorAll("[data-fc-deck]").forEach((b) => b.classList.toggle("active", b.dataset.fcDeck === "model"));
+          }
+          if (els.fcModeToggle) {
+            els.fcModeToggle.querySelectorAll("[data-fc-mode]").forEach((b) => b.classList.toggle("active", b.dataset.fcMode === "quiz"));
+          }
+          rebuildFlashcardOrder(true);
+          renderFlashcards();
+          setWorkshopTool("flashcards");
+          setActiveSection("workshop");
+        }
+      },
+      {
+        id: "act:play-2008-agm",
+        scope: "action",
+        badge: "ACTION",
+        title: "Play 2008 Berkshire Annual Meeting (Financial Crisis)",
+        subtitle: "Start streaming the 2008 Omaha meeting directly in Buffett TV Live Studio",
+        keywords: "play 2008 agm watch crisis annual meeting buffett tv video action",
+        featured: true,
+        action: () => playAgmYearAction(2008)
+      },
+      {
+        id: "act:play-1995-agm",
+        scope: "action",
+        badge: "ACTION",
+        title: "Play 1995 Berkshire Annual Meeting (Widening the Moat)",
+        subtitle: "Start streaming the classic 1995 Omaha meeting in Buffett TV Live Studio",
+        keywords: "play 1995 agm watch classic moat annual meeting buffett tv video action",
+        featured: false,
+        action: () => playAgmYearAction(1995)
+      },
+      {
+        id: "act:open-boxsets",
+        scope: "action",
+        badge: "ACTION",
+        title: "Browse 9 Curated Omaha Box Sets",
+        subtitle: "Open themed Buffett TV marathons: Start Here, Charlie's Best, 2008 Crisis & more",
+        keywords: "box sets marathons playlists binge buffett tv action",
+        featured: true,
+        action: () => {
+          state.tvSubTab = "boxsets";
+          setActiveSection("buffett-tv");
+        }
+      },
+      {
+        id: "act:toggle-theme",
+        scope: "action",
+        badge: "ACTION",
+        title: "Toggle Light / Evening Reading Theme",
+        subtitle: "Switch between warm archival paper (Light) and calm Evening dark mode",
+        keywords: "theme dark light evening mode night toggle appearance action",
+        featured: false,
+        action: () => {
+          const cur = document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
+          applyTheme(cur === "dark" ? "light" : "dark");
+        }
+      },
+      {
+        id: "act:export-backup",
+        scope: "action",
+        badge: "ACTION",
+        title: "Export Full Local JSON Backup (v9)",
+        subtitle: "Download all Dojo progress, 365-day heatmap, memos, punch card & bookmarks",
+        keywords: "export download backup json save local data action",
+        featured: false,
+        action: () => exportJsonBackup()
+      }
+    ].forEach((entry) => idx.push(entry));
+
+    // One-click 10-K Preset actions
+    SCRATCHPAD_PRESETS.forEach((p) => {
+      idx.push({
+        id: `act:preset-${p.id}`,
+        scope: "action",
+        badge: `10-K PRESET · ${p.ticker}`,
+        title: `Load ${p.company} (${p.ticker}) 10-Year 10-K Preset`,
+        subtitle: `${p.periodLabel} · ${p.moatTag}`,
+        keywords: `load 10-k preset ${p.company} ${p.ticker} ${p.moatTag} scratchpad financials owner earnings action`,
+        featured: p.id === "costco",
+        action: () => {
+          loadScratchpadPreset(p.id);
+          state.tdMode = "scratchpad";
+          state.dojoSubTab = "teardowns";
+          setActiveSection("study");
+          renderTeardownLab();
+        }
+      });
+    });
+
     UNIVERSAL_INDEX = idx;
   }
 
@@ -8284,9 +8886,22 @@
     tokens.forEach((tok) => {
       if (titleLow.includes(tok)) score += 20;
     });
+    if (entry.scope === "action") score += 12;
     if (entry.featured) score += 5;
     return score;
   }
+
+  const CMD_GROUP_META = [
+    { key: "recent", label: "Recent Jumps" },
+    { key: "action", label: "Quick Actions" },
+    { key: "wisdom", label: "Mental Models & Wisdom" },
+    { key: "case", label: "Cases & Apprentice's Dojo" },
+    { key: "catalog", label: "AGMs, Box Sets & Archive" },
+    { key: "bias", label: "25 Misjudgments" },
+    { key: "disciple", label: "Disciples & Mentors" },
+    { key: "subsidiary", label: "Berkshire Subsidiaries" },
+    { key: "year", label: "Timeline Years" }
+  ];
 
   function renderCommandPaletteResults() {
     if (!els.cmdResults || !els.cmdCount) return;
@@ -8297,30 +8912,62 @@
         : UNIVERSAL_INDEX.filter((e) => e.scope === state.cmdScope);
 
     const q = state.cmdQuery.trim().toLowerCase();
-    let matches;
+    const groups = [];
 
     if (!q) {
-      const featured = scoped.filter((e) => e.featured);
-      const rest = scoped.filter((e) => !e.featured);
-      matches = [...featured, ...rest].slice(0, 24);
+      if (state.cmdScope === "all" && (state.cmdRecentIds || []).length > 0) {
+        const recentEntries = state.cmdRecentIds
+          .map((id) => UNIVERSAL_INDEX.find((e) => e.id === id))
+          .filter(Boolean);
+        if (recentEntries.length > 0) {
+          groups.push({ key: "recent", label: "Recent Jumps", items: recentEntries });
+        }
+      }
+      const recentSet = new Set((groups[0]?.items || []).map((e) => e.id));
+      const featured = scoped.filter((e) => e.featured && !recentSet.has(e.id));
+      const rest = scoped.filter((e) => !e.featured && !recentSet.has(e.id));
+      const pool = [...featured, ...rest].slice(0, 26);
+
+      if (state.cmdScope === "all") {
+        CMD_GROUP_META.filter((g) => g.key !== "recent").forEach((g) => {
+          const items = pool.filter((e) => e.scope === g.key);
+          if (items.length > 0) groups.push({ key: g.key, label: g.label, items });
+        });
+      } else if (pool.length > 0) {
+        const meta = CMD_GROUP_META.find((g) => g.key === state.cmdScope) || { key: state.cmdScope, label: "Results" };
+        groups.push({ key: meta.key, label: meta.label, items: pool });
+      }
     } else {
       const tokens = q.split(/\s+/).filter(Boolean);
-      matches = scoped
+      const ranked = scoped
         .map((entry) => ({ entry, score: scoreCommandEntry(entry, q, tokens) }))
         .filter((x) => x.score >= 0)
         .sort((a, b) => b.score - a.score)
         .slice(0, 36)
         .map((x) => x.entry);
+
+      if (state.cmdScope === "all") {
+        CMD_GROUP_META.filter((g) => g.key !== "recent").forEach((g) => {
+          const items = ranked.filter((e) => e.scope === g.key);
+          if (items.length > 0) groups.push({ key: g.key, label: g.label, items });
+        });
+      } else if (ranked.length > 0) {
+        const meta = CMD_GROUP_META.find((g) => g.key === state.cmdScope) || { key: state.cmdScope, label: "Results" };
+        groups.push({ key: meta.key, label: meta.label, items: ranked });
+      }
     }
 
-    state.cmdMatches = matches;
-    if (state.cmdActiveIdx >= matches.length) state.cmdActiveIdx = 0;
+    const flatMatches = [];
+    groups.forEach((g) => g.items.forEach((item) => flatMatches.push(item)));
+
+    state.cmdMatches = flatMatches;
+    if (state.cmdActiveIdx >= flatMatches.length) state.cmdActiveIdx = 0;
 
     els.cmdCount.textContent = q
-      ? `${matches.length} ${matches.length === 1 ? "match" : "matches"} across ${UNIVERSAL_INDEX.length} indexed records`
-      : `Quick jump · ${UNIVERSAL_INDEX.length} total indexed records across all collections`;
+      ? `${flatMatches.length} ${flatMatches.length === 1 ? "match" : "matches"} across ${UNIVERSAL_INDEX.length.toLocaleString()} indexed records`
+      : `Quick jump · ${UNIVERSAL_INDEX.length.toLocaleString()} total indexed records across all collections`;
 
-    if (matches.length === 0) {
+    if (flatMatches.length === 0) {
       els.cmdResults.innerHTML = `
         <div class="cmd-empty">
           No records match <strong>&ldquo;${escapeHtml(state.cmdQuery)}&rdquo;</strong>. Try another keyword or switch scope to <strong>All</strong>.
@@ -8329,25 +8976,34 @@
       return;
     }
 
-    els.cmdResults.innerHTML = matches
-      .map((item, idx) => {
-        const isActive = idx === state.cmdActiveIdx;
-        return `
-          <button
-            type="button"
-            class="cmd-item ${isActive ? "active" : ""}"
-            role="option"
-            aria-selected="${isActive}"
-            data-cmd-idx="${idx}"
-          >
-            <div class="cmd-item-main">
-              <span class="cmd-item-badge">${escapeHtml(item.badge)}</span>
-              <span class="cmd-item-title">${escapeHtml(item.title)}</span>
-              <span class="cmd-item-sub">${escapeHtml(item.subtitle)}</span>
-            </div>
-            <span class="cmd-item-enter" aria-hidden="true">&#8629;</span>
-          </button>
-        `;
+    let runningIdx = 0;
+    els.cmdResults.innerHTML = groups
+      .map((grp) => {
+        const rowsHtml = grp.items
+          .map((item) => {
+            const idx = runningIdx++;
+            const isActive = idx === state.cmdActiveIdx;
+            const badgeCls =
+              grp.key === "recent" ? "is-recent" : item.scope === "action" ? "is-action" : "";
+            return `
+              <button
+                type="button"
+                class="cmd-item ${isActive ? "active" : ""}"
+                role="option"
+                aria-selected="${isActive}"
+                data-cmd-idx="${idx}"
+              >
+                <div class="cmd-item-main">
+                  <span class="cmd-item-badge ${badgeCls}">${escapeHtml(item.badge)}</span>
+                  <span class="cmd-item-title">${escapeHtml(item.title)}</span>
+                  <span class="cmd-item-sub">${escapeHtml(item.subtitle)}</span>
+                </div>
+                <span class="cmd-item-enter" aria-hidden="true">&#8629;</span>
+              </button>
+            `;
+          })
+          .join("");
+        return `<div class="cmd-group-heading" role="presentation">${escapeHtml(grp.label)}</div>${rowsHtml}`;
       })
       .join("");
 
@@ -8378,6 +9034,7 @@
   function executeCommandPaletteItem(idx) {
     const item = state.cmdMatches[idx];
     if (!item) return;
+    recordCmdRecent(item.id);
     closeCommandPalette();
     if (typeof item.action === "function") {
       item.action();
@@ -8470,10 +9127,14 @@
           <p>Try broadening your keyword or switching to Both speakers.</p>
         </div>
       `;
+      if (els.maximsMoreWrap) els.maximsMoreWrap.hidden = true;
       return;
     }
 
-    els.maximsGrid.innerHTML = filtered
+    const shouldCap = !state.maximsShowAll && !q && state.maximAuthorFilter === "all" && state.selectedYear === null && filtered.length > 15;
+    const shown = shouldCap ? filtered.slice(0, 15) : filtered;
+
+    els.maximsGrid.innerHTML = shown
       .map((m) => {
         const isYearMatch = state.selectedYear !== null && m.year === state.selectedYear;
         return `
@@ -8502,6 +9163,22 @@
     els.maximsGrid.querySelectorAll("[data-jump-year]").forEach((btn) => {
       btn.addEventListener("click", () => jumpToYearFromCard(Number(btn.dataset.jumpYear)));
     });
+
+    if (els.maximsMoreWrap) {
+      if (shouldCap) {
+        els.maximsMoreWrap.hidden = false;
+        els.maximsMoreWrap.innerHTML = `<button type="button" class="section-more-btn" id="maxims-show-all-btn">Show all ${filtered.length} maxims (${filtered.length - shown.length} more) &darr;</button>`;
+        const btn = els.maximsMoreWrap.querySelector("#maxims-show-all-btn");
+        if (btn) btn.addEventListener("click", () => { state.maximsShowAll = true; renderMaxims(); });
+      } else if (state.maximsShowAll && !q && state.maximAuthorFilter === "all" && state.selectedYear === null && filtered.length > 15) {
+        els.maximsMoreWrap.hidden = false;
+        els.maximsMoreWrap.innerHTML = `<button type="button" class="section-more-btn" id="maxims-collapse-btn">Show compact 15 maxims &uarr;</button>`;
+        const btn = els.maximsMoreWrap.querySelector("#maxims-collapse-btn");
+        if (btn) btn.addEventListener("click", () => { state.maximsShowAll = false; renderMaxims(); });
+      } else {
+        els.maximsMoreWrap.hidden = true;
+      }
+    }
   }
 
   function renderGlossary() {
@@ -8520,13 +9197,17 @@
       els.glossaryGrid.innerHTML = `
         <div class="empty-state" style="grid-column: 1 / -1;">
           <h3>No glossary terms match "${escapeHtml(state.glossarySearchQuery)}"</h3>
-          <p>Try another keyword or reset to All 24 terms.</p>
+          <p>Try another keyword or reset to All ${GLOSSARY.length} terms.</p>
         </div>
       `;
+      if (els.glossaryMoreWrap) els.glossaryMoreWrap.hidden = true;
       return;
     }
 
-    els.glossaryGrid.innerHTML = filtered
+    const shouldCap = !state.glossaryShowAll && !q && state.glossaryCatFilter === "all" && state.selectedYear === null && filtered.length > 16;
+    const shown = shouldCap ? filtered.slice(0, 16) : filtered;
+
+    els.glossaryGrid.innerHTML = shown
       .map((g) => {
         const isYearMatch = state.selectedYear !== null && g.year === state.selectedYear;
         return `
@@ -8557,6 +9238,22 @@
     els.glossaryGrid.querySelectorAll("[data-jump-year]").forEach((btn) => {
       btn.addEventListener("click", () => jumpToYearFromCard(Number(btn.dataset.jumpYear)));
     });
+
+    if (els.glossaryMoreWrap) {
+      if (shouldCap) {
+        els.glossaryMoreWrap.hidden = false;
+        els.glossaryMoreWrap.innerHTML = `<button type="button" class="section-more-btn" id="glossary-show-all-btn">Show all ${filtered.length} glossary terms (${filtered.length - shown.length} more) &darr;</button>`;
+        const btn = els.glossaryMoreWrap.querySelector("#glossary-show-all-btn");
+        if (btn) btn.addEventListener("click", () => { state.glossaryShowAll = true; renderGlossary(); });
+      } else if (state.glossaryShowAll && !q && state.glossaryCatFilter === "all" && state.selectedYear === null && filtered.length > 16) {
+        els.glossaryMoreWrap.hidden = false;
+        els.glossaryMoreWrap.innerHTML = `<button type="button" class="section-more-btn" id="glossary-collapse-btn">Show compact 16 terms &uarr;</button>`;
+        const btn = els.glossaryMoreWrap.querySelector("#glossary-collapse-btn");
+        if (btn) btn.addEventListener("click", () => { state.glossaryShowAll = false; renderGlossary(); });
+      } else {
+        els.glossaryMoreWrap.hidden = true;
+      }
+    }
   }
 
   /* ========================================================================
@@ -9714,6 +10411,7 @@
     const next = computeSrsNextState(state.srsData[cardId] || null, quality);
     state.srsData[cardId] = next;
     saveSrsData();
+    recordPracticeRep(1);
 
     if (quality >= 3 && next.interval >= 3) {
       state.masteredCards.add(cardId);
@@ -10060,8 +10758,8 @@
           desc: "Firsthand study of Warren & Charlie answering unscripted questions (1994–2026).",
           cta: "Open 33-Year AGM Vault →",
           action: () => {
-            setActiveSection("buffett-tv", { skipScroll: true });
-            if (els.tvAgmVault) els.tvAgmVault.scrollIntoView({ behavior: "smooth", block: "start" });
+            state.tvSubTab = "agm";
+            setActiveSection("buffett-tv");
           }
         },
         {
@@ -10078,10 +10776,248 @@
     };
   }
 
+  function getMergedActivityMap() {
+    const map = {};
+    Object.entries(state.activityLog || {}).forEach(([k, v]) => {
+      const n = Number(v) || 0;
+      if (n > 0) map[k] = n;
+    });
+    (state.dailyBriefing?.completedDates || []).forEach((d) => {
+      if (typeof d === "string") map[d] = Math.max(1, map[d] || 0);
+    });
+    return map;
+  }
+
+  function computeActivityMetrics() {
+    const map = getMergedActivityMap();
+    const todayKey = getDateKeyOffset(0);
+    const yesterdayKey = getDateKeyOffset(-1);
+    const todayReps = map[todayKey] || 0;
+
+    let currentStreak = 0;
+    let cursor = todayReps > 0 ? 0 : (map[yesterdayKey] || 0) > 0 ? -1 : null;
+    if (cursor !== null) {
+      while ((map[getDateKeyOffset(cursor)] || 0) > 0) {
+        currentStreak += 1;
+        cursor -= 1;
+      }
+    }
+
+    let activeDays365 = 0;
+    let totalReps365 = 0;
+    let run = 0;
+    let bestInYear = 0;
+    const days = [];
+    for (let offset = -363; offset <= 0; offset++) {
+      const key = getDateKeyOffset(offset);
+      const count = map[key] || 0;
+      if (count > 0) {
+        activeDays365 += 1;
+        totalReps365 += count;
+        run += 1;
+        if (run > bestInYear) bestInYear = run;
+      } else {
+        run = 0;
+      }
+      days.push({ key, count, isToday: offset === 0 });
+    }
+    const bestStreak = Math.max(bestInYear, Number(state.dailyBriefing?.bestStreak) || 0, currentStreak);
+    return { days, activeDays365, totalReps365, todayReps, currentStreak, bestStreak };
+  }
+
+  function renderDojoTodayStrip(scorecard) {
+    if (!els.dojoTodayStrip) return;
+    const sc = scorecard || computeDojoScorecard();
+    const act = computeActivityMetrics();
+    const srsSum = getSrsSummary();
+
+    const dateLabel = new Date().toLocaleDateString("en-US", {
+      weekday: "short",
+      month: "short",
+      day: "numeric"
+    });
+
+    // Rep 1: Retention (SM-2)
+    const rep1 = {
+      kicker: "1 · RETENTION (SM-2)",
+      title: srsSum.dueNow > 0 ? `${srsSum.dueNow} flashcards due now` : "Review 5 Mental Model cards",
+      sub: `${srsSum.retained} retained across ${FLASHCARD_BANK.length} Omaha cards`,
+      cta: "Start SM-2 review →",
+      run: () => {
+        state.srsMode = "queue";
+        setDojoSubTab("reviews");
+      }
+    };
+
+    // Rep 2: Weakest Pillar concrete next rep
+    const nonSrsPillars = sc.pillars.filter((p) => p.id !== "srs");
+    const weakest = [...nonSrsPillars].sort((a, b) => a.pts / Math.max(1, a.maxPts) - b.pts / Math.max(1, b.maxPts))[0] || sc.pillars[0];
+    let rep2;
+    if (weakest.id === "td") {
+      const nextTd = TEARDOWNS.find((t) => !state.tdResults[t.id]);
+      const nextFr = FORENSICS.find((f) => !state.forensicResults[f.id]);
+      if (nextTd) {
+        rep2 = {
+          kicker: "2 · WEAKEST PILLAR · BLIND 10-K",
+          title: `${nextTd.code}: ${nextTd.alias.split("—")[0].trim()}`,
+          sub: "Compute Owner Earnings before seeing the price tag.",
+          cta: "Open blind 10-K →",
+          run: () => {
+            state.activeTdId = nextTd.id;
+            state.tdMode = "blind";
+            setDojoSubTab("teardowns");
+          }
+        };
+      } else if (nextFr) {
+        rep2 = {
+          kicker: "2 · WEAKEST PILLAR · FORENSICS",
+          title: `Forensic #${String(nextFr.num).padStart(2, "0")}: ${nextFr.category}`,
+          sub: "Spot the accounting distortion before Mr. Market does.",
+          cta: "Open red-flag drill →",
+          run: () => {
+            state.activeForensicId = nextFr.id;
+            state.tdMode = "forensics";
+            setDojoSubTab("teardowns");
+          }
+        };
+      }
+    } else if (weakest.id === "sim") {
+      const nextSim = SIMULATOR.find((s) => !state.simAnswers[s.id]);
+      if (nextSim) {
+        rep2 = {
+          kicker: "2 · WEAKEST PILLAR · SIMULATOR",
+          title: `${nextSim.year}: ${nextSim.title}`,
+          sub: "Zero-hindsight capital allocation under pressure.",
+          cta: "Sit in Buffett's chair →",
+          run: () => {
+            state.activeSimId = nextSim.id;
+            setCasesSubTab("simulator");
+            setActiveSection("cases");
+            renderSimulator();
+          }
+        };
+      }
+    } else if (weakest.id === "agm") {
+      const agmRows = getAgmVaultData().rows;
+      const nextAgm = agmRows.find((r) => !r.sessions.some((s) => isTvItemWatched(s.video.id))) || agmRows[0];
+      if (nextAgm) {
+        rep2 = {
+          kicker: "2 · WEAKEST PILLAR · AGM VAULT",
+          title: `${nextAgm.year} Berkshire Annual Meeting`,
+          sub: nextAgm.milestone.slice(0, 82),
+          cta: "Open in AGM Vault →",
+          run: () => {
+            state.agmSelectedYear = nextAgm.year;
+            state.tvSubTab = "agm";
+            setActiveSection("buffett-tv");
+          }
+        };
+      }
+    }
+    if (!rep2) {
+      rep2 = {
+        kicker: `2 · WEAKEST PILLAR · ${weakest.pts}/${weakest.maxPts} PTS`,
+        title: weakest.title,
+        sub: weakest.stat,
+        cta: weakest.cta,
+        run: weakest.action
+      };
+    }
+
+    // Rep 3: Next unstudied Mental Model or 10-K Reading Log
+    const nextModel = MENTAL_MODELS.find((m) => !state.studiedModels.has(m.id));
+    const rep3 = nextModel
+      ? {
+          kicker: `3 · LATTICEWORK (${state.studiedModels.size}/${MENTAL_MODELS.length} STUDIED)`,
+          title: `#${String(nextModel.num).padStart(2, "0")} ${nextModel.name}`,
+          sub: nextModel.tagline,
+          cta: "Open model dossier →",
+          run: () => {
+            setConcordanceMode("models");
+            setActiveSection("wisdom");
+            openModelDossier(nextModel.id);
+          }
+        }
+      : {
+          kicker: "3 · 500-PAGES-A-DAY HABIT",
+          title: `Log a real 10-K (${(state.readingLog || []).length} logged)`,
+          sub: "Record an annual report takeaway in your Commonplace Book.",
+          cta: "Open 10-K Reading Log →",
+          run: () => setCircleSubTab("reading-log")
+        };
+
+    const reps = [rep1, rep2, rep3];
+    const cellsHtml = act.days
+      .map((d) => {
+        const lv = d.count >= 4 ? "lv-3" : d.count >= 2 ? "lv-2" : d.count >= 1 ? "lv-1" : "";
+        const lbl = `${d.key}: ${d.count} ${d.count === 1 ? "rep" : "reps"}`;
+        return `<span class="hm-cell ${lv} ${d.isToday ? "is-today" : ""}" title="${escapeHtml(lbl)}" aria-label="${escapeHtml(lbl)}"></span>`;
+      })
+      .join("");
+
+    els.dojoTodayStrip.innerHTML = `
+      <div class="dojo-today-head">
+        <div>
+          <span class="mono-tag">TODAY IN OMAHA &middot; ${escapeHtml(dateLabel.toUpperCase())}</span>
+          <h3 class="dojo-today-title">Today's 3 Recommended Reps (~20 min)</h3>
+        </div>
+        <div class="dojo-today-badges">
+          <span class="dojo-streak-chip ${act.currentStreak > 0 ? "is-lit" : ""}">${act.currentStreak > 0 ? "&#128293; " : ""}${act.currentStreak}-day streak</span>
+          <span class="dojo-streak-chip">${act.todayReps} ${act.todayReps === 1 ? "rep" : "reps"} today</span>
+          <span class="dojo-streak-chip">${escapeHtml(sc.tier.title)} &middot; ${sc.totalScore}%</span>
+        </div>
+      </div>
+
+      <div class="dojo-reps-grid">
+        ${reps
+          .map(
+            (r, i) => `
+          <button type="button" class="dojo-rep-card" data-today-rep="${i}">
+            <span class="dojo-rep-kicker">${escapeHtml(r.kicker)}</span>
+            <span class="dojo-rep-title">${escapeHtml(r.title)}</span>
+            <span class="dojo-rep-sub">${escapeHtml(r.sub)}</span>
+            <span class="dojo-rep-cta">${escapeHtml(r.cta)}</span>
+          </button>
+        `
+          )
+          .join("")}
+      </div>
+
+      <div class="dojo-heatmap-box">
+        <div class="dojo-heatmap-head">
+          <span class="dojo-heatmap-summary">
+            <strong>${act.totalReps365}</strong> ${act.totalReps365 === 1 ? "rep" : "reps"} across <strong>${act.activeDays365}</strong> active ${act.activeDays365 === 1 ? "day" : "days"} in the last 365 days (Best streak: ${act.bestStreak}d)
+          </span>
+          <span class="dojo-heatmap-legend" aria-hidden="true">
+            Less
+            <span class="hm-swatch" style="background:var(--bg-surface-alt);border:1px solid var(--border-hairline);"></span>
+            <span class="hm-swatch lv-1"></span>
+            <span class="hm-swatch lv-2"></span>
+            <span class="hm-swatch lv-3"></span>
+            More
+          </span>
+        </div>
+        <div class="dojo-heatmap-scroll">
+          <div class="dojo-heatmap-grid" role="img" aria-label="365-day Omaha practice consistency heatmap: ${act.activeDays365} active days">${cellsHtml}</div>
+        </div>
+      </div>
+    `;
+
+    els.dojoTodayStrip.querySelectorAll("[data-today-rep]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const idx = Number(btn.dataset.todayRep);
+        if (reps[idx] && typeof reps[idx].run === "function") {
+          reps[idx].run();
+        }
+      });
+    });
+  }
+
   function renderDojoScorecard() {
     if (!els.dojoScorecardStage || DOJO_TIERS.length === 0) return;
     const sc = computeDojoScorecard();
     const dailyStats = computeDailyStreak(state.dailyBriefing);
+    renderDojoTodayStrip(sc);
 
     els.dojoScorecardStage.innerHTML = `
       <div class="dojo-hero-card">
@@ -10584,6 +11520,7 @@
             revealedAt: Date.now()
           };
           saveTeardownResults();
+          recordPracticeRep(1);
           renderTeardownLab();
           renderDojoScorecard();
           updateDailyTriggerUi();
@@ -10638,6 +11575,19 @@
     }
   }
 
+  function loadScratchpadPreset(presetId) {
+    if (presetId === "blank") {
+      state.activeScratchPreset = "blank";
+      state.tdScratch = buildScratchpadState(null);
+      return;
+    }
+    const found = SCRATCHPAD_PRESETS.find((p) => p.id === presetId);
+    if (found) {
+      state.activeScratchPreset = found.id;
+      state.tdScratch = buildScratchpadState(found);
+    }
+  }
+
   function computeScratchpadMetrics(sc) {
     const allRows = sc.rows || [];
     const horizon = sc.horizon === 10 ? 10 : 5;
@@ -10645,14 +11595,18 @@
     const last = rows[rows.length - 1] || { ni: 0, da: 0, capex: 0, wc: 0, equity: 1, shares: 1 };
     const first = rows[0] || last;
     const rowOe = (r) => (Number(r.ni) || 0) + (Number(r.da) || 0) - (Number(r.capex) || 0) - (Number(r.wc) || 0);
-    const yrLastOe = rowOe(last);
-    const yrFirstOe = rowOe(first);
+    const oeSeries = rows.map((r) => rowOe(r));
+    const roicSeries = rows.map((r) => ((Number(r.ni) || 0) / Math.max(1, Number(r.equity) || 1)) * 100);
+    const sharesSeries = rows.map((r) => Math.max(0, Number(r.shares) || 0));
+
+    const yrLastOe = oeSeries[oeSeries.length - 1] || 0;
+    const yrFirstOe = oeSeries[0] || 0;
     const mcap = Math.max(1, Number(sc.marketCap) || 1);
     const startMcap = Math.max(1, Number(sc.startMarketCap) || 1);
     const oeYield = (yrLastOe / mcap) * 100;
     const avgRoic =
-      rows.length > 0
-        ? rows.reduce((acc, r) => acc + ((Number(r.ni) || 0) / Math.max(1, Number(r.equity) || 1)) * 100, 0) / rows.length
+      roicSeries.length > 0
+        ? roicSeries.reduce((acc, v) => acc + v, 0) / roicSeries.length
         : 0;
     const totCapex = rows.reduce((acc, r) => acc + (Number(r.capex) || 0), 0);
     const totDa = Math.max(0.1, rows.reduce((acc, r) => acc + (Number(r.da) || 0), 0));
@@ -10671,6 +11625,9 @@
     return {
       horizon,
       rows,
+      oeSeries,
+      roicSeries,
+      sharesSeries,
       yr5Oe: yrLastOe,
       oeYield,
       avgRoic,
@@ -10684,11 +11641,41 @@
     };
   }
 
+  function renderSparkBarsHtml(vals, rows, unit, isBrass) {
+    const maxVal = Math.max(1, ...vals.map((v) => Math.abs(v)));
+    return vals
+      .map((v, i) => {
+        const pct = Math.max(8, Math.round((Math.max(0, v) / maxVal) * 100));
+        const lbl = `${rows[i]?.yr || `Yr ${i + 1}`}: ${unit === "$" ? `$${v.toFixed(0)}M` : unit === "%" ? `${v.toFixed(1)}%` : `${v.toFixed(1)}M`}`;
+        return `<span class="sc-spark-bar ${isBrass ? "is-brass" : ""}" style="height:${pct}%" title="${escapeHtml(lbl)}"></span>`;
+      })
+      .join("");
+  }
+
   function renderTeardownScratchpad() {
     if (!els.tdScratchpadPanel) return;
     const sc = state.tdScratch;
     const m = computeScratchpadMetrics(sc);
     const offset = m.horizon === 10 ? 0 : Math.max(0, (sc.rows || []).length - 5);
+    const activePreset = SCRATCHPAD_PRESETS.find((p) => p.id === state.activeScratchPreset) || null;
+
+    const presetsHtml = SCRATCHPAD_PRESETS.map(
+      (p) =>
+        `<button type="button" class="sc-preset-pill ${state.activeScratchPreset === p.id ? "active" : ""}" data-sc-preset="${escapeHtml(p.id)}">${escapeHtml(p.company.split(" ")[0] === "The" ? "Progressive" : p.company.split(" ")[0])} (${escapeHtml(p.ticker)})</button>`
+    ).join("");
+
+    const verdictHtml = activePreset
+      ? `
+        <div class="sc-verdict-box">
+          <div class="sc-verdict-head">
+            <span class="mono-tag">${escapeHtml(activePreset.periodLabel)} &middot; ${escapeHtml(activePreset.moatTag)}</span>
+            <a href="${escapeHtml(activePreset.cikUrl)}" target="_blank" rel="noopener noreferrer" class="card-action">Official SEC EDGAR Filings &#8599;</a>
+          </div>
+          <h4 class="sc-verdict-title">${escapeHtml(activePreset.verdictHeadline)}</h4>
+          <p class="sc-verdict-note">${escapeHtml(activePreset.verdictNote)} Rounded historical 10-K snapshot ($M) — edit any cell below to stress-test assumptions.</p>
+        </div>
+      `
+      : "";
 
     els.tdScratchpadPanel.innerHTML = `
       <div class="td-scratch-card">
@@ -10702,7 +11689,38 @@
             <button type="button" class="seg-btn ${m.horizon === 10 ? "active" : ""}" data-sc-horizon="10">10-Year Compounder</button>
           </div>
         </div>
-        <p class="dojo-pillar-desc" style="margin-bottom:14px;">Enter ${m.horizon} years of SEC EDGAR figures ($M). Automatically evaluates Owner Earnings, Tangible ROIC, Incremental ROIC on retained capital, and Buffett's $1 Test (<em>"Has each $1 retained created &ge;$1 of market value?"</em>).</p>
+
+        <div class="sc-preset-shelf" role="group" aria-label="Load a 10-year historical 10-K company preset">
+          <span class="sc-preset-label">1-Click 10-K Presets:</span>
+          ${presetsHtml}
+          <button type="button" class="sc-preset-pill ${state.activeScratchPreset === "blank" ? "active" : ""}" data-sc-preset="blank">+ Blank Template</button>
+        </div>
+
+        ${verdictHtml}
+
+        <div class="sc-visual-strip" id="sc-visual-strip">
+          <div class="sc-spark-card">
+            <div class="sc-spark-head">
+              <span class="sc-spark-title">Owner Earnings (${m.horizon}Y)</span>
+              <span class="sc-spark-stat" id="sc-sp-oe-stat">${m.oeCagr >= 0 ? "+" : ""}${m.oeCagr.toFixed(1)}% CAGR</span>
+            </div>
+            <div class="sc-spark-bars" id="sc-sp-oe">${renderSparkBarsHtml(m.oeSeries, m.rows, "$", false)}</div>
+          </div>
+          <div class="sc-spark-card">
+            <div class="sc-spark-head">
+              <span class="sc-spark-title">Tangible ROIC / ROE</span>
+              <span class="sc-spark-stat" id="sc-sp-roic-stat">${m.avgRoic.toFixed(1)}% avg</span>
+            </div>
+            <div class="sc-spark-bars" id="sc-sp-roic">${renderSparkBarsHtml(m.roicSeries, m.rows, "%", false)}</div>
+          </div>
+          <div class="sc-spark-card">
+            <div class="sc-spark-head">
+              <span class="sc-spark-title">Share Count (${m.horizon}Y)</span>
+              <span class="sc-spark-stat" id="sc-sp-sh-stat">${m.shareDeltaPct >= 0 ? "+" : ""}${m.shareDeltaPct.toFixed(1)}%</span>
+            </div>
+            <div class="sc-spark-bars" id="sc-sp-sh">${renderSparkBarsHtml(m.sharesSeries, m.rows, "M", true)}</div>
+          </div>
+        </div>
 
         <div class="td-scratch-meta">
           <label class="field-group">
@@ -10750,14 +11768,14 @@
                 .map(
                   (r, i) => `
                 <tr>
-                  <td>Yr ${i + 1}</td>
-                  <td><input type="number" step="any" class="td-scratch-input" data-sc-row="${offset + i}" data-sc-col="rev" value="${r.rev}" aria-label="Year ${i + 1} Revenue" /></td>
-                  <td><input type="number" step="any" class="td-scratch-input" data-sc-row="${offset + i}" data-sc-col="ni" value="${r.ni}" aria-label="Year ${i + 1} Net Income" /></td>
-                  <td><input type="number" step="any" class="td-scratch-input" data-sc-row="${offset + i}" data-sc-col="da" value="${r.da}" aria-label="Year ${i + 1} D&A" /></td>
-                  <td><input type="number" step="any" class="td-scratch-input" data-sc-row="${offset + i}" data-sc-col="capex" value="${r.capex}" aria-label="Year ${i + 1} CapEx" /></td>
-                  <td><input type="number" step="any" class="td-scratch-input" data-sc-row="${offset + i}" data-sc-col="wc" value="${r.wc}" aria-label="Year ${i + 1} WC Delta" /></td>
-                  <td><input type="number" step="any" class="td-scratch-input" data-sc-row="${offset + i}" data-sc-col="equity" value="${r.equity}" aria-label="Year ${i + 1} Tangible Equity" /></td>
-                  <td><input type="number" step="any" class="td-scratch-input" data-sc-row="${offset + i}" data-sc-col="shares" value="${r.shares}" aria-label="Year ${i + 1} Shares" /></td>
+                  <td>${escapeHtml(r.yr || `Yr ${i + 1}`)}</td>
+                  <td><input type="number" step="any" class="td-scratch-input" data-sc-row="${offset + i}" data-sc-col="rev" value="${r.rev}" aria-label="Year ${escapeHtml(r.yr || i + 1)} Revenue" /></td>
+                  <td><input type="number" step="any" class="td-scratch-input" data-sc-row="${offset + i}" data-sc-col="ni" value="${r.ni}" aria-label="Year ${escapeHtml(r.yr || i + 1)} Net Income" /></td>
+                  <td><input type="number" step="any" class="td-scratch-input" data-sc-row="${offset + i}" data-sc-col="da" value="${r.da}" aria-label="Year ${escapeHtml(r.yr || i + 1)} D&A" /></td>
+                  <td><input type="number" step="any" class="td-scratch-input" data-sc-row="${offset + i}" data-sc-col="capex" value="${r.capex}" aria-label="Year ${escapeHtml(r.yr || i + 1)} CapEx" /></td>
+                  <td><input type="number" step="any" class="td-scratch-input" data-sc-row="${offset + i}" data-sc-col="wc" value="${r.wc}" aria-label="Year ${escapeHtml(r.yr || i + 1)} WC Delta" /></td>
+                  <td><input type="number" step="any" class="td-scratch-input" data-sc-row="${offset + i}" data-sc-col="equity" value="${r.equity}" aria-label="Year ${escapeHtml(r.yr || i + 1)} Tangible Equity" /></td>
+                  <td><input type="number" step="any" class="td-scratch-input" data-sc-row="${offset + i}" data-sc-col="shares" value="${r.shares}" aria-label="Year ${escapeHtml(r.yr || i + 1)} Shares" /></td>
                 </tr>
               `
                 )
@@ -10776,7 +11794,7 @@
 
         <div class="pc-actions-bar">
           <button type="button" class="btn-primary btn-sm" id="sc-push-memo-btn">Push 10-K Analysis to Investment Memo Builder &rarr;</button>
-          <a href="https://www.sec.gov/edgar/searchedgar/companysearch" target="_blank" rel="noopener noreferrer" class="btn-outline btn-sm">Open SEC EDGAR 10-K Search &#8599;</a>
+          <a href="${escapeHtml(activePreset ? activePreset.cikUrl : "https://www.sec.gov/edgar/searchedgar/companysearch")}" target="_blank" rel="noopener noreferrer" class="btn-outline btn-sm">Open SEC EDGAR 10-K Search &#8599;</a>
         </div>
       </div>
     `;
@@ -10793,9 +11811,25 @@
       setTxt("#sc-k-roic", `${nm.avgRoic.toFixed(1)}%`);
       setTxt("#sc-k-inc", `${nm.incRoic.toFixed(1)}%`);
       setTxt("#sc-k-dollar", `$${nm.dollarTestRatio.toFixed(2)}`);
+      setTxt("#sc-sp-oe-stat", `${nm.oeCagr >= 0 ? "+" : ""}${nm.oeCagr.toFixed(1)}% CAGR`);
+      setTxt("#sc-sp-roic-stat", `${nm.avgRoic.toFixed(1)}% avg`);
+      setTxt("#sc-sp-sh-stat", `${nm.shareDeltaPct >= 0 ? "+" : ""}${nm.shareDeltaPct.toFixed(1)}%`);
+      const oeBars = els.tdScratchpadPanel.querySelector("#sc-sp-oe");
+      const roicBars = els.tdScratchpadPanel.querySelector("#sc-sp-roic");
+      const shBars = els.tdScratchpadPanel.querySelector("#sc-sp-sh");
+      if (oeBars) oeBars.innerHTML = renderSparkBarsHtml(nm.oeSeries, nm.rows, "$", false);
+      if (roicBars) roicBars.innerHTML = renderSparkBarsHtml(nm.roicSeries, nm.rows, "%", false);
+      if (shBars) shBars.innerHTML = renderSparkBarsHtml(nm.sharesSeries, nm.rows, "M", true);
       const dolEl = els.tdScratchpadPanel.querySelector("#sc-k-dollar");
       if (dolEl) dolEl.style.color = nm.dollarTestRatio >= 1 ? "var(--accent-primary)" : "#9B2C2C";
     };
+
+    els.tdScratchpadPanel.querySelectorAll("[data-sc-preset]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        loadScratchpadPreset(btn.dataset.scPreset);
+        renderTeardownScratchpad();
+      });
+    });
 
     els.tdScratchpadPanel.querySelectorAll("[data-sc-horizon]").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -11383,10 +12417,259 @@
   }
 
   /* ========================================================================
-     v23: 60 MULTIDISCIPLINARY MENTAL MODELS + 4 SUPERINVESTOR MASTERY FRONTIERS
+     v24: SHARED SLIDE-OVER DOSSIER DRAWER (Mental Models & Berkshire Case Files)
+     ======================================================================== */
+  function openDossier(type, list, idx) {
+    if (!els.dossierDrawer || !els.dossierBackdrop || !Array.isArray(list) || list.length === 0) return;
+    closeDrawer();
+    closeCommandPalette();
+    state.dossierOpen = true;
+    state.dossierType = type;
+    state.dossierList = list;
+    state.dossierIdx = Math.max(0, Math.min(idx, list.length - 1));
+    els.dossierBackdrop.hidden = false;
+    els.dossierDrawer.classList.add("open");
+    els.dossierDrawer.setAttribute("aria-hidden", "false");
+    renderDossier();
+    if (els.dossierCloseBtn) els.dossierCloseBtn.focus();
+  }
+
+  function closeDossier() {
+    if (!els.dossierDrawer || !els.dossierBackdrop) return;
+    state.dossierOpen = false;
+    els.dossierBackdrop.hidden = true;
+    els.dossierDrawer.classList.remove("open");
+    els.dossierDrawer.setAttribute("aria-hidden", "true");
+  }
+
+  function stepDossier(delta) {
+    if (!state.dossierOpen || !state.dossierList.length) return;
+    const n = state.dossierList.length;
+    state.dossierIdx = (state.dossierIdx + delta + n) % n;
+    renderDossier();
+    if (els.dossierBody) els.dossierBody.scrollTop = 0;
+  }
+
+  function openModelDossier(modelId, list) {
+    const pool = Array.isArray(list) && list.length > 0 ? list : MENTAL_MODELS;
+    const idx = Math.max(0, pool.findIndex((m) => m.id === modelId));
+    openDossier("model", pool, idx);
+  }
+
+  function openCaseDossier(caseId, list) {
+    const pool = Array.isArray(list) && list.length > 0 ? list : getFilteredSortedCases();
+    let idx = pool.findIndex((c) => c.id === caseId);
+    if (idx === -1) {
+      idx = Math.max(0, CASE_STUDIES.findIndex((c) => c.id === caseId));
+      openDossier("case", CASE_STUDIES, idx);
+      return;
+    }
+    openDossier("case", pool, idx);
+  }
+
+  function renderDossier() {
+    if (!els.dossierBody || !state.dossierList.length) return;
+    const item = state.dossierList[state.dossierIdx];
+    if (!item) return;
+
+    if (els.dossierCounter) {
+      els.dossierCounter.textContent = `${state.dossierIdx + 1} / ${state.dossierList.length}`;
+    }
+
+    if (state.dossierType === "model") {
+      const m = item;
+      const numStr = String(m.num).padStart(2, "0");
+      const isStudied = state.studiedModels.has(m.id);
+      const linkedCase = m.relatedCaseId ? CASE_STUDIES.find((c) => c.id === m.relatedCaseId) : null;
+      const linkedLetter = m.relatedLetterId ? allItemsById.get(m.relatedLetterId) : null;
+      const letterUrl = linkedLetter ? (linkedLetter.sourceUrl || linkedLetter.url || "") : "";
+      const peerModels = MENTAL_MODELS.filter((x) => x.discipline === m.discipline && x.id !== m.id).slice(0, 4);
+
+      if (els.dossierEyebrow) {
+        els.dossierEyebrow.textContent = `MODEL #${numStr} · ${m.disciplineLabel.toUpperCase()}`;
+      }
+
+      els.dossierBody.innerHTML = `
+        <div class="dossier-meta-row">
+          <span class="mm-disc-pill disc-${escapeHtml(m.discipline)}">${escapeHtml(m.disciplineLabel)}</span>
+          <span class="mm-origin">${escapeHtml(m.origin)}</span>
+        </div>
+        <h2 class="dossier-title">${escapeHtml(m.name)}</h2>
+        <p class="dossier-tagline">${escapeHtml(m.tagline)}</p>
+
+        <div class="dossier-actions-row">
+          <button type="button" class="btn-outline btn-sm dossier-studied-btn ${isStudied ? "is-studied" : ""}" id="dossier-toggle-studied">
+            ${isStudied ? "&#10003; Studied" : "Mark as Studied"}
+          </button>
+          <button type="button" class="btn-outline btn-sm" id="dossier-quiz-model">Quiz Me on Models &rarr;</button>
+          ${linkedCase ? `<button type="button" class="btn-outline btn-sm" data-dossier-case="${escapeHtml(linkedCase.id)}">Case: ${escapeHtml(linkedCase.company)} &rarr;</button>` : ""}
+          ${letterUrl ? `<a href="${escapeHtml(letterUrl)}" target="_blank" rel="noopener noreferrer" class="btn-outline btn-sm">${escapeHtml(linkedLetter.year)} Letter &#8599;</a>` : ""}
+        </div>
+
+        <div class="dossier-section-card">
+          <span class="dossier-label">Core Principle</span>
+          <p class="dossier-prose">${escapeHtml(m.explanation)}</p>
+        </div>
+
+        <div class="dossier-section-card is-everyday">
+          <span class="dossier-label">Everyday World Example</span>
+          <p class="dossier-prose">${escapeHtml(m.everydayExample)}</p>
+        </div>
+
+        <div class="dossier-section-card is-investing">
+          <span class="dossier-label">Berkshire &amp; Investing Example</span>
+          <p class="dossier-prose">${escapeHtml(m.investingExample)}</p>
+        </div>
+
+        <div class="dossier-section-card is-warning">
+          <span class="dossier-label">Where It Fails &middot; Munger Inversion Trap</span>
+          <p class="dossier-prose">${escapeHtml(m.inversionWarning)}</p>
+        </div>
+
+        ${
+          peerModels.length > 0
+            ? `<div class="dossier-section-card">
+                <span class="dossier-label">Related Models in ${escapeHtml(m.disciplineLabel)}</span>
+                <div class="dossier-related-chips">
+                  ${peerModels
+                    .map(
+                      (pm) =>
+                        `<button type="button" class="dossier-related-chip" data-dossier-model="${escapeHtml(pm.id)}">#${String(pm.num).padStart(2, "0")} ${escapeHtml(pm.name)}</button>`
+                    )
+                    .join("")}
+                </div>
+              </div>`
+            : ""
+        }
+      `;
+
+      const studiedBtn = els.dossierBody.querySelector("#dossier-toggle-studied");
+      if (studiedBtn) {
+        studiedBtn.addEventListener("click", () => {
+          if (state.studiedModels.has(m.id)) {
+            state.studiedModels.delete(m.id);
+          } else {
+            state.studiedModels.add(m.id);
+            recordPracticeRep(1);
+          }
+          saveStudiedModels();
+          renderMentalModels();
+          renderDossier();
+        });
+      }
+
+      const quizBtn = els.dossierBody.querySelector("#dossier-quiz-model");
+      if (quizBtn) {
+        quizBtn.addEventListener("click", () => {
+          closeDossier();
+          state.fcDeck = "model";
+          state.fcMode = "quiz";
+          if (els.fcDeckPills) {
+            els.fcDeckPills.querySelectorAll("[data-fc-deck]").forEach((b) => b.classList.toggle("active", b.dataset.fcDeck === "model"));
+          }
+          if (els.fcModeToggle) {
+            els.fcModeToggle.querySelectorAll("[data-fc-mode]").forEach((b) => b.classList.toggle("active", b.dataset.fcMode === "quiz"));
+          }
+          rebuildFlashcardOrder(true);
+          renderFlashcards();
+          setWorkshopTool("flashcards");
+          setActiveSection("workshop");
+        });
+      }
+
+      els.dossierBody.querySelectorAll("[data-dossier-case]").forEach((btn) => {
+        btn.addEventListener("click", () => openCaseDossier(btn.dataset.dossierCase));
+      });
+      els.dossierBody.querySelectorAll("[data-dossier-model]").forEach((btn) => {
+        btn.addEventListener("click", () => openModelDossier(btn.dataset.dossierModel));
+      });
+    } else if (state.dossierType === "case") {
+      const cs = item;
+      const yearDisplay = cs.secondaryYear ? `${cs.year} / ${cs.secondaryYear}` : String(cs.year);
+      const pillCls = cs.archetype === "mistake" ? "is-mistake" : cs.archetype === "omission" ? "is-omission" : "";
+      const simMatch = SIMULATOR.find((s) => s.relatedCaseId === cs.id) || null;
+      const linkedModels = MENTAL_MODELS.filter((m) => m.relatedCaseId === cs.id);
+
+      if (els.dossierEyebrow) {
+        els.dossierEyebrow.textContent = `BERKSHIRE CASE FILE · ${yearDisplay}`;
+      }
+
+      els.dossierBody.innerHTML = `
+        <div class="dossier-meta-row">
+          <span class="cases-arch-pill ${pillCls}">${escapeHtml(cs.archetypeLabel)}</span>
+          ${cs.costTag ? `<span class="case-cost-pill ${cs.archetype === "omission" ? "omission" : "mistake"}">${escapeHtml(cs.costTag)}</span>` : ""}
+        </div>
+        <h2 class="dossier-title">${escapeHtml(cs.company)}</h2>
+        <p class="dossier-tagline">${escapeHtml(cs.capitalContext)}</p>
+
+        <div class="dossier-actions-row">
+          <button type="button" class="btn-primary btn-sm" id="dossier-decide-blind">
+            ${simMatch ? "Decide Blind in Buffett's Chair →" : "Practice in Buffett's Chair →"}
+          </button>
+          <button type="button" class="btn-outline btn-sm" id="dossier-jump-year">Jump Year Rail to ${cs.year} &#8599;</button>
+          <a href="${escapeHtml(cs.sourceUrl)}" target="_blank" rel="noopener noreferrer" class="btn-outline btn-sm">${escapeHtml(cs.sourceLabel)} &#8599;</a>
+        </div>
+
+        <div class="dossier-section-card is-investing">
+          <span class="dossier-label">Business Economics &amp; Moat Analysis</span>
+          <p class="dossier-prose">${escapeHtml(cs.economics)}</p>
+        </div>
+
+        <div class="dossier-section-card ${cs.archetype === "mistake" ? "is-warning" : "is-everyday"}">
+          <span class="dossier-label">${cs.archetype === "mistake" ? "Mistake Post-Mortem &amp; Lesson" : cs.archetype === "omission" ? "Error of Omission Lesson" : "Timeless Omaha Lesson"}</span>
+          <p class="dossier-prose">${escapeHtml(cs.lesson)}</p>
+        </div>
+
+        ${
+          linkedModels.length > 0
+            ? `<div class="dossier-section-card">
+                <span class="dossier-label">Mental Models Illustrated by ${escapeHtml(cs.company)}</span>
+                <div class="dossier-related-chips">
+                  ${linkedModels
+                    .map(
+                      (m) =>
+                        `<button type="button" class="dossier-related-chip" data-dossier-model="${escapeHtml(m.id)}">#${String(m.num).padStart(2, "0")} ${escapeHtml(m.name)}</button>`
+                    )
+                    .join("")}
+                </div>
+              </div>`
+            : ""
+        }
+      `;
+
+      const blindBtn = els.dossierBody.querySelector("#dossier-decide-blind");
+      if (blindBtn) {
+        blindBtn.addEventListener("click", () => {
+          closeDossier();
+          if (simMatch) state.activeSimId = simMatch.id;
+          setCasesSubTab("simulator");
+          setActiveSection("cases");
+          renderSimulator();
+        });
+      }
+
+      const yrBtn = els.dossierBody.querySelector("#dossier-jump-year");
+      if (yrBtn) {
+        yrBtn.addEventListener("click", () => {
+          closeDossier();
+          setSelectedYear(cs.year);
+          if (els.yearBanner && !els.yearBanner.hidden) {
+            els.yearBanner.scrollIntoView({ behavior: "smooth", block: "start" });
+          }
+        });
+      }
+
+      els.dossierBody.querySelectorAll("[data-dossier-model]").forEach((btn) => {
+        btn.addEventListener("click", () => openModelDossier(btn.dataset.dossierModel));
+      });
+    }
+  }
+
+  /* ========================================================================
+     v23/v24: 60 MULTIDISCIPLINARY MENTAL MODELS + 4 SUPERINVESTOR MASTERY FRONTIERS
      ======================================================================== */
 
-  /* --- 1. 60 Multidisciplinary Mental Models Atlas (With Everyday & Berkshire Examples) --- */
+  /* --- 1. 60 Multidisciplinary Mental Models Atlas (Index Grid + Full Cards + Dossier Drawer) --- */
   function renderMentalModels() {
     if (!els.mmGrid || MENTAL_MODELS.length === 0) return;
     const q = (state.mmSearchQuery || "").trim().toLowerCase();
@@ -11400,6 +12683,12 @@
     if (els.mmCountPill) {
       els.mmCountPill.textContent = `Showing ${filtered.length} of ${MENTAL_MODELS.length} models`;
     }
+    if (els.mmStudiedPill) {
+      els.mmStudiedPill.textContent = `${state.studiedModels.size} / ${MENTAL_MODELS.length} studied`;
+    }
+
+    const isIndex = state.mmDensity === "index" || state.mmDensity === "compact";
+    els.mmGrid.classList.toggle("is-index", isIndex);
     els.mmGrid.classList.toggle("is-compact", state.mmDensity === "compact");
 
     if (filtered.length === 0) {
@@ -11412,15 +12701,46 @@
       return;
     }
 
+    if (isIndex) {
+      els.mmGrid.innerHTML = filtered
+        .map((m) => {
+          const numStr = String(m.num).padStart(2, "0");
+          const studied = state.studiedModels.has(m.id);
+          return `
+            <button type="button" class="mm-index-card ${studied ? "is-studied" : ""}" data-mm-open="${escapeHtml(m.id)}" aria-label="Open dossier for ${escapeHtml(m.name)}">
+              <div class="mm-index-top">
+                <span class="mm-index-disc">
+                  <span class="mm-disc-dot disc-${escapeHtml(m.discipline)}" aria-hidden="true"></span>
+                  #${numStr} &middot; ${escapeHtml(m.disciplineLabel)}
+                </span>
+                ${studied ? `<span class="mm-index-check" title="Studied">&#10003;</span>` : `<span class="mm-index-num">&rarr;</span>`}
+              </div>
+              <h3 class="mm-index-title">${escapeHtml(m.name)}</h3>
+              <p class="mm-index-essence">${escapeHtml(m.tagline)}</p>
+            </button>
+          `;
+        })
+        .join("");
+
+      els.mmGrid.querySelectorAll("[data-mm-open]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          openModelDossier(btn.dataset.mmOpen, filtered);
+        });
+      });
+      return;
+    }
+
     els.mmGrid.innerHTML = filtered
       .map((m) => {
         const numStr = String(m.num).padStart(2, "0");
+        const studied = state.studiedModels.has(m.id);
         const linkedCase = m.relatedCaseId ? CASE_STUDIES.find((c) => c.id === m.relatedCaseId) : null;
         const linkedLetter = m.relatedLetterId ? allItemsById.get(m.relatedLetterId) : null;
+        const letterUrl = linkedLetter ? (linkedLetter.sourceUrl || linkedLetter.url || "") : "";
         return `
           <article class="mm-card" data-mm-card="${escapeHtml(m.id)}">
             <div class="mm-card-top">
-              <span class="mm-disc-pill disc-${escapeHtml(m.discipline)}">#${numStr} &middot; ${escapeHtml(m.disciplineLabel)}</span>
+              <span class="mm-disc-pill disc-${escapeHtml(m.discipline)}">#${numStr} &middot; ${escapeHtml(m.disciplineLabel)}${studied ? " · ✓" : ""}</span>
               <span class="mm-origin">${escapeHtml(m.origin)}</span>
             </div>
             <h3 class="mm-title">${escapeHtml(m.name)}</h3>
@@ -11441,11 +12761,7 @@
             </div>
             <div class="mm-card-footer">
               <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-                ${
-                  state.mmDensity === "compact"
-                    ? `<button type="button" class="btn-outline btn-xs" data-mm-expand="${escapeHtml(m.id)}">Show Examples &darr;</button>`
-                    : ""
-                }
+                <button type="button" class="btn-outline btn-xs" data-mm-open="${escapeHtml(m.id)}">Open Dossier &rarr;</button>
                 ${
                   linkedCase
                     ? `<button type="button" class="link-btn" data-mm-case="${escapeHtml(linkedCase.id)}">Case: ${escapeHtml(linkedCase.company)} &rarr;</button>`
@@ -11453,8 +12769,8 @@
                 }
               </div>
               ${
-                linkedLetter && linkedLetter.url
-                  ? `<a href="${escapeHtml(linkedLetter.url)}" target="_blank" rel="noopener noreferrer" class="card-action">${escapeHtml(linkedLetter.year)} Letter &#8599;</a>`
+                letterUrl
+                  ? `<a href="${escapeHtml(letterUrl)}" target="_blank" rel="noopener noreferrer" class="card-action">${escapeHtml(linkedLetter.year)} Letter &#8599;</a>`
                   : ""
               }
             </div>
@@ -11463,25 +12779,17 @@
       })
       .join("");
 
-    els.mmGrid.querySelectorAll("[data-mm-expand]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const card = els.mmGrid.querySelector(`[data-mm-card="${btn.dataset.mmExpand}"]`);
-        if (card) {
-          const open = card.classList.toggle("is-expanded-single");
-          btn.textContent = open ? "Hide Examples ↑" : "Show Examples ↓";
-        }
-      });
+    els.mmGrid.querySelectorAll("[data-mm-open]").forEach((btn) => {
+      btn.addEventListener("click", () => openModelDossier(btn.dataset.mmOpen, filtered));
     });
 
     els.mmGrid.querySelectorAll("[data-mm-case]").forEach((btn) => {
       btn.addEventListener("click", () => {
         const cs = CASE_STUDIES.find((c) => c.id === btn.dataset.mmCase);
         if (cs) {
-          state.caseArchetypeFilter = "all";
-          setSelectedYear(cs.year);
-          renderCaseStudies();
           setCasesSubTab("cases");
           setActiveSection("cases");
+          openCaseDossier(cs.id);
         }
       });
     });
@@ -11765,6 +13073,7 @@
           const score = Math.max(0, Math.min(100, rawScore));
           state.forensicResults[fr.id] = { pickedIds: sel, hits, falsePos, score, solvedAt: Date.now() };
           saveForensicResults();
+          recordPracticeRep(1);
           renderTeardownLab();
           renderDojoScorecard();
           updateDailyTriggerUi();
@@ -12014,6 +13323,7 @@
             completedAt: Date.now()
           };
           saveStressResults();
+          recordPracticeRep(1);
         }
         renderStressTestLab();
       });
@@ -12182,6 +13492,7 @@
     });
     state.examHistory = state.examHistory.slice(0, 15);
     saveExamHistory();
+    recordPracticeRep(1);
     renderOmahaExam();
   }
 
@@ -12681,11 +13992,18 @@
       els.tvMarathonExitBtn.addEventListener("click", exitMarathon);
     }
 
+    if (els.tvSubTabs) {
+      els.tvSubTabs.querySelectorAll("[data-tv-sub]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          setTvSubTab(btn.dataset.tvSub);
+        });
+      });
+    }
+
     if (els.tvAgmJumpBtn) {
       els.tvAgmJumpBtn.addEventListener("click", () => {
-        if (els.tvAgmVault) {
-          els.tvAgmVault.scrollIntoView({ behavior: "smooth", block: "start" });
-        }
+        setTvSubTab("agm");
+        window.scrollTo({ top: 0, behavior: "smooth" });
       });
     }
 
@@ -12965,6 +14283,7 @@
     });
     els.miniNextBtn.addEventListener("click", () => advanceTv(1));
     els.miniReturnBtn.addEventListener("click", () => {
+      state.tvSubTab = "studio";
       setActiveSection("buffett-tv");
     });
     els.miniCloseBtn.addEventListener("click", () => {
@@ -13458,7 +14777,8 @@
     if (els.mmDensityToggle) {
       els.mmDensityToggle.querySelectorAll("[data-mm-density]").forEach((btn) => {
         btn.addEventListener("click", () => {
-          state.mmDensity = btn.dataset.mmDensity === "compact" ? "compact" : "expanded";
+          const val = btn.dataset.mmDensity;
+          state.mmDensity = val === "expanded" ? "expanded" : val === "compact" ? "compact" : "index";
           els.mmDensityToggle.querySelectorAll("[data-mm-density]").forEach((b) => {
             b.classList.toggle("active", b === btn);
           });
@@ -13466,6 +14786,51 @@
         });
       });
     }
+
+    // Cases Ledger / Grid Toggle, Search & Sort (Idea C)
+    if (els.caseViewToggle) {
+      els.caseViewToggle.querySelectorAll("[data-case-view]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.caseViewMode = btn.dataset.caseView === "grid" ? "grid" : "ledger";
+          els.caseViewToggle.querySelectorAll("[data-case-view]").forEach((b) => {
+            b.classList.toggle("active", b === btn);
+          });
+          renderCaseStudies();
+        });
+      });
+    }
+
+    if (els.caseSearch) {
+      els.caseSearch.addEventListener("input", (e) => {
+        state.caseSearchQuery = e.target.value;
+        renderCaseStudies();
+      });
+    }
+
+    if (els.caseSort) {
+      els.caseSort.addEventListener("change", (e) => {
+        state.caseSortBy = e.target.value || "year-desc";
+        renderCaseStudies();
+      });
+    }
+
+    // Shared Dossier Drawer Controls (Ideas A & C)
+    if (els.dossierBackdrop) {
+      els.dossierBackdrop.addEventListener("click", closeDossier);
+    }
+    if (els.dossierCloseBtn) {
+      els.dossierCloseBtn.addEventListener("click", closeDossier);
+    }
+    if (els.dossierPrevBtn) {
+      els.dossierPrevBtn.addEventListener("click", () => stepDossier(-1));
+    }
+    if (els.dossierNextBtn) {
+      els.dossierNextBtn.addEventListener("click", () => stepDossier(1));
+    }
+
+    // Scroll Reading Progress Line (Idea E)
+    window.addEventListener("scroll", updateReadingProgressBar, { passive: true });
+    window.addEventListener("resize", updateReadingProgressBar, { passive: true });
 
     if (els.maximAuthorToggle) {
       els.maximAuthorToggle.querySelectorAll(".seg-btn").forEach((btn) => {
@@ -13673,13 +15038,33 @@
       }
 
       const tag = document.activeElement?.tagName;
-      if (e.key === "/" && tag !== "INPUT" && tag !== "TEXTAREA") {
+      if (state.dossierOpen) {
+        if (e.key === "Escape") {
+          e.preventDefault();
+          closeDossier();
+          return;
+        }
+        if (tag !== "INPUT" && tag !== "TEXTAREA") {
+          if (e.key === "ArrowLeft") {
+            e.preventDefault();
+            stepDossier(-1);
+            return;
+          } else if (e.key === "ArrowRight") {
+            e.preventDefault();
+            stepDossier(1);
+            return;
+          }
+        }
+      }
+
+      if (e.key === "/" && tag !== "INPUT" && tag !== "TEXTAREA" && tag !== "SELECT") {
         e.preventDefault();
-        setActiveSection("archive");
-        els.globalSearch.focus();
+        openCommandPalette();
       } else if (e.key === "Escape") {
         if (state.dailyOpen) {
           closeDailyBriefing();
+        } else if (state.dossierOpen) {
+          closeDossier();
         } else {
           closeDrawer();
         }
@@ -13710,6 +15095,7 @@
     runSafe("rebuildTvQueue", () => rebuildTvQueue(false));
     runSafe("renderMarathons", renderMarathons);
     runSafe("renderAgmVault", renderAgmVault);
+    runSafe("setTvSubTab", () => setTvSubTab("studio"));
 
     // Bind navigation, modals, search & controls EARLY so menu clicks are always live
     runSafe("bindEvents", bindEvents);
@@ -13758,6 +15144,7 @@
     runSafe("updateDailyTriggerUi", updateDailyTriggerUi);
     runSafe("setDrawerTab", () => setDrawerTab("saved"));
     runSafe("applyUrlHashState", applyUrlHashState);
+    runSafe("updateReadingProgressBar", updateReadingProgressBar);
   }
 
   init();
