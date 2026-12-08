@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=22" />
+  <link rel="stylesheet" href="styles.css?v=23" />
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to content</a>
@@ -26,14 +26,11 @@
 
       <nav class="main-nav" id="main-nav" aria-label="Primary navigation">
         <a href="#buffett-tv" class="nav-link active" data-section="buffett-tv" aria-current="page">Buffett TV</a>
-        <a href="#archive" class="nav-link" data-section="archive">Archive</a>
+        <a href="#mental-models" class="nav-link" data-section="wisdom">Mental Models</a>
         <a href="#dojo" class="nav-link" data-section="study">Dojo</a>
-        <a href="#dossiers" class="nav-link" data-section="dossiers">Dossiers</a>
         <a href="#workshop" class="nav-link" data-section="workshop">Workshop</a>
         <a href="#cases" class="nav-link" data-section="cases">Cases</a>
-        <a href="#wisdom" class="nav-link" data-section="wisdom">Wisdom</a>
-        <a href="#books" class="nav-link" data-section="books">Books</a>
-        <a href="#disciples" class="nav-link" data-section="disciples">Disciples</a>
+        <a href="#library" class="nav-link" data-section="archive">Library</a>
       </nav>
 
       <div class="masthead-actions">
@@ -321,21 +318,31 @@
             <span class="tv-explore-note">Buffett TV continues playing in the floating mini-player whenever you switch tabs.</span>
           </div>
           <div class="tv-explore-links">
-            <button type="button" class="topic-chip" id="tv-explore-archive-chip" data-section-target="archive">Archive (483 Works)</button>
+            <button type="button" class="topic-chip" data-section-target="wisdom">60 Mental Models &amp; Biases</button>
             <button type="button" class="topic-chip" data-section-target="study">Apprentice's Dojo</button>
-            <button type="button" class="topic-chip" data-section-target="dossiers">Dossiers, Regimes &amp; Evolution</button>
-            <button type="button" class="topic-chip" data-section-target="workshop">9 Workshop Tools</button>
+            <button type="button" class="topic-chip" data-section-target="workshop">Analytical Workshop</button>
             <button type="button" class="topic-chip" data-section-target="cases">46 Cases &amp; Simulator</button>
-            <button type="button" class="topic-chip" data-section-target="wisdom">Wisdom &amp; Latticework</button>
-            <button type="button" class="topic-chip" data-section-target="books">54 Books</button>
-            <button type="button" class="topic-chip" data-section-target="disciples">46 Disciples</button>
+            <button type="button" class="topic-chip" id="tv-explore-archive-chip" data-section-target="archive">Library (483 Works &middot; Books &middot; Disciples)</button>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- VIEW 2: Editorial Search Header + The Complete Archive Catalog (+ 16 Official Vaults) -->
-    <section class="hero archive-hero view-hidden" id="top" data-page-view="archive">
+    <!-- VIEW 2: Unified Library Sub-View Switcher (Archive Catalog, Dossiers/Regimes/Evolution, Books & Disciples) -->
+    <div class="subview-bar view-hidden" id="library-subview-bar" data-page-view="archive">
+      <div class="container subview-bar-inner">
+        <span class="subview-bar-label">THE OMAHA LIBRARY</span>
+        <div class="type-tabs" id="library-sub-tabs" role="tablist" aria-label="Switch between Archive Catalog, Research Dossiers, Essential Books, and Notable Disciples">
+          <button type="button" class="filter-tab active" data-library-sub="catalog" role="tab" aria-selected="true">Archive Catalog (483)</button>
+          <button type="button" class="filter-tab" data-library-sub="dossiers" role="tab" aria-selected="false">Dossiers, Regimes &amp; Evolution</button>
+          <button type="button" class="filter-tab" data-library-sub="books" role="tab" aria-selected="false">Essential Books (54)</button>
+          <button type="button" class="filter-tab" data-library-sub="disciples" role="tab" aria-selected="false">Disciples &amp; 1984 (46)</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- VIEW 2A: Editorial Search Header + The Complete Archive Catalog (+ 16 Official Vaults) -->
+    <section class="hero archive-hero view-hidden" id="top" data-page-view="archive" data-library-panel="catalog">
       <div class="container">
         <p class="hero-kicker">NON-COMMERCIAL ARCHIVAL INDEX &middot; 1951 &ndash; 2026</p>
         <h2 class="hero-title">The Complete Works of Warren Buffett &amp; Charlie Munger</h2>
@@ -364,7 +371,7 @@
     </section>
 
     <!-- 3. Sticky Discovery & Filter Bar + The Complete Archive Catalog -->
-    <section class="section archive-section view-hidden" id="archive-catalog" data-page-view="archive">
+    <section class="section archive-section view-hidden" id="archive-catalog" data-page-view="archive" data-library-panel="catalog">
       <div class="container">
         <div class="section-header">
           <div>
@@ -445,16 +452,16 @@
       <div class="container subview-bar-inner">
         <span class="subview-bar-label">APPRENTICE'S DOJO</span>
         <div class="type-tabs" id="dojo-sub-tabs" role="tablist" aria-label="Switch between Apprentice's Dojo modules">
-          <button type="button" class="filter-tab active" data-dojo-sub="scorecard" role="tab" aria-selected="true">Inner Scorecard &amp; Circle</button>
-          <button type="button" class="filter-tab" data-dojo-sub="teardowns" role="tab" aria-selected="false">Blind 10-K Lab (15)</button>
-          <button type="button" class="filter-tab" data-dojo-sub="punchcard" role="tab" aria-selected="false">20-Slot Punch Card</button>
-          <button type="button" class="filter-tab" data-dojo-sub="reviews" role="tab" aria-selected="false">SM-2 Reviews <span class="dojo-tab-badge" id="dojo-due-badge">0</span></button>
+          <button type="button" class="filter-tab active" data-dojo-sub="scorecard" role="tab" aria-selected="true">Scorecard, Circle &amp; Log</button>
+          <button type="button" class="filter-tab" data-dojo-sub="teardowns" role="tab" aria-selected="false">10-K Lab &amp; Forensics</button>
+          <button type="button" class="filter-tab" data-dojo-sub="punchcard" role="tab" aria-selected="false">Punch Card &amp; Stress-Test</button>
+          <button type="button" class="filter-tab" data-dojo-sub="reviews" role="tab" aria-selected="false">SM-2 &amp; Exam <span class="dojo-tab-badge" id="dojo-due-badge">0</span></button>
           <button type="button" class="filter-tab" data-dojo-sub="tracks" role="tab" aria-selected="false">10 Study Tracks</button>
         </div>
       </div>
     </div>
 
-    <!-- VIEW 3A: Inner Scorecard Mastery Ladder & Interactive Circle of Competence Atlas -->
+    <!-- VIEW 3A: Inner Scorecard Mastery Ladder, Interactive Circle Atlas & 10-K Reading Log -->
     <section class="section dojo-section view-hidden" id="dojo-scorecard" data-page-view="study" data-dojo-panel="scorecard">
       <div class="container">
         <div class="section-header">
@@ -473,29 +480,34 @@
         <div class="dojo-circle-block" id="dojo-circle-block">
           <div class="section-header" style="margin-top:36px;">
             <div>
-              <p class="section-kicker">18 ECONOMIC SECTORS &middot; KNOW THE BOUNDARIES OF YOUR COMPETENCE</p>
-              <h3 class="section-title" style="font-size:1.55rem;">Interactive Circle of Competence Atlas</h3>
+              <p class="section-kicker">BOUNDARIES OF COMPETENCE &middot; 500-PAGES-A-DAY HABIT</p>
+              <h3 class="section-title" style="font-size:1.55rem;" id="dojo-circle-heading">Interactive Circle of Competence Atlas</h3>
             </div>
-            <p class="section-note">&ldquo;The size of your circle is not very important; knowing its boundaries is vital.&rdquo; Classify each sector honestly and record proof of study before moving it inside your core.</p>
+            <div class="speaker-toggle" id="circle-log-toggle" role="group" aria-label="Switch between Circle of Competence Atlas and 10-K Reading Log">
+              <button type="button" class="seg-btn active" data-circle-tab="atlas">Circle Atlas (18 Sectors)</button>
+              <button type="button" class="seg-btn" data-circle-tab="reading-log">10-K Reading Log &amp; Commonplace</button>
+            </div>
           </div>
           <div id="dojo-circle-stage" aria-live="polite"></div>
+          <div id="dojo-reading-log-stage" aria-live="polite" hidden></div>
         </div>
       </div>
     </section>
 
-    <!-- VIEW 3B: Blind "Company X" 10-K Financial Teardown Lab + Real 10-K Scratchpad -->
+    <!-- VIEW 3B: Blind "Company X" 10-K Lab + 12 Forensic Red Flags + 10-Yr Real 10-K Lab ($1 Test) -->
     <section class="section dojo-section view-hidden" id="dojo-teardowns" data-page-view="study" data-dojo-panel="teardowns">
       <div class="container">
         <div class="section-header">
           <div>
-            <p class="section-kicker">VALUE-BEFORE-PRICE TRAINING &middot; 15 BLIND HISTORICAL CASEBOOKS &middot; 10 WINS &amp; 5 TRAPS</p>
-            <h2 class="section-title">Blind 10-K Financial Teardown Lab</h2>
+            <p class="section-kicker">VALUE-BEFORE-PRICE &middot; FORENSIC INVERSION &middot; BUFFETT'S $1 RETAINED EARNINGS TEST</p>
+            <h2 class="section-title">10-K Financial Teardown &amp; Forensic Lab</h2>
           </div>
           <div class="study-header-actions">
             <span class="study-overall-pill" id="td-progress-pill">0 / 15 casebooks solved</span>
-            <div class="speaker-toggle" id="td-mode-toggle" role="group" aria-label="Switch between Blind Casebooks and Real 10-K Scratchpad">
-              <button type="button" class="seg-btn active" data-td-mode="blind">15 Blind Casebooks</button>
-              <button type="button" class="seg-btn" data-td-mode="scratchpad">Real 10-K Scratchpad</button>
+            <div class="speaker-toggle" id="td-mode-toggle" role="group" aria-label="Switch between Blind Casebooks, Forensic Red Flags, and Real 10-K Lab">
+              <button type="button" class="seg-btn active" data-td-mode="blind">15 Blind 10-Ks</button>
+              <button type="button" class="seg-btn" data-td-mode="forensics">12 Forensic Red Flags</button>
+              <button type="button" class="seg-btn" data-td-mode="scratchpad">10-Yr 10-K Lab + $1 Test</button>
             </div>
           </div>
         </div>
@@ -514,43 +526,63 @@
           </div>
         </div>
 
-        <!-- Mode B: Real 10-K Scratchpad (Analyze any real public company & push to Memo / Punch Card) -->
+        <!-- Mode B: 12 Forensic Accounting & Inversion Red-Flag Drills -->
+        <div id="td-forensics-panel" hidden>
+          <div class="sim-workspace">
+            <aside class="sim-rail" id="fr-rail" role="tablist" aria-label="Select one of 12 forensic accounting red-flag drills"></aside>
+            <div class="sim-stage" id="fr-stage" aria-live="polite"></div>
+          </div>
+        </div>
+
+        <!-- Mode C: Real 10-K Scratchpad (5-Yr / 10-Yr + Buffett's $1 Retained Earnings Test) -->
         <div id="td-scratchpad-panel" hidden></div>
       </div>
     </section>
 
-    <!-- VIEW 3C: Buffett's 20-Slot Lifetime Punch Card & Thesis-vs-Outcome Decision Journal -->
+    <!-- VIEW 3C: Buffett's 20-Slot Lifetime Punch Card, Opportunity-Cost Hurdle & Mr. Market Stress-Test -->
     <section class="section dojo-section view-hidden" id="dojo-punchcard" data-page-view="study" data-dojo-panel="punchcard">
       <div class="container">
         <div class="section-header">
           <div>
-            <p class="section-kicker">LIFETIME SCARCITY DISCIPLINE &middot; PRE-MORTEM GATE &middot; PROCESS VS. OUTCOME AUDITS</p>
-            <h2 class="section-title">20-Slot Punch Card &amp; Decision Journal</h2>
+            <p class="section-kicker">LIFETIME SCARCITY &middot; OPPORTUNITY-COST YARDSTICK &middot; -50% DRAWDOWN TEMPERAMENT</p>
+            <h2 class="section-title">20-Slot Punch Card &amp; Portfolio Stress-Test</h2>
           </div>
           <div class="study-header-actions">
             <span class="study-overall-pill" id="pc-remaining-pill">20 / 20 lifetime punches left</span>
-            <button type="button" class="btn-primary btn-sm" id="pc-export-letter-btn">Annual Partner Letter (.md)</button>
-            <button type="button" class="btn-outline btn-sm" id="pc-print-letter-btn">Print Letter</button>
+            <div class="speaker-toggle" id="pc-mode-toggle" role="group" aria-label="Switch between Punch Card, Opportunity Cost Hurdle, and Mr. Market Stress-Test">
+              <button type="button" class="seg-btn active" data-pc-mode="card">20-Slot Card</button>
+              <button type="button" class="seg-btn" data-pc-mode="oppcost">Opportunity Cost</button>
+              <button type="button" class="seg-btn" data-pc-mode="stress">Mr. Market -50%</button>
+            </div>
+            <button type="button" class="btn-primary btn-sm" id="pc-export-letter-btn">Partner Letter (.md)</button>
+            <button type="button" class="btn-outline btn-sm" id="pc-print-letter-btn">Print</button>
           </div>
         </div>
         <div id="pc-stage" aria-live="polite"></div>
+        <div id="pc-oppcost-stage" aria-live="polite" hidden></div>
+        <div id="pc-stress-stage" aria-live="polite" hidden></div>
       </div>
     </section>
 
-    <!-- VIEW 3D: SM-2 Spaced Repetition Queue (Unified with Workshop Mastery Flashcards) -->
+    <!-- VIEW 3D: SM-2 Spaced Repetition Queue + Timed 30-Min Omaha Qualification Exam -->
     <section class="section dojo-section view-hidden" id="dojo-reviews" data-page-view="study" data-dojo-panel="reviews">
       <div class="container">
         <div class="section-header">
           <div>
-            <p class="section-kicker">AUTHENTIC SM-2 SPACED REPETITION &middot; 198+ OMAHA MENTAL MODELS &middot; SHARED ENGINE</p>
-            <h2 class="section-title">Daily Spaced Repetition Queue</h2>
+            <p class="section-kicker">AUTHENTIC SM-2 ENGINE (258 CARDS) &middot; TIMED OMAHA QUALIFICATION EXAM</p>
+            <h2 class="section-title">Spaced Repetition &amp; Qualification Exam</h2>
           </div>
           <div class="study-header-actions">
             <span class="study-overall-pill" id="srs-due-pill">0 cards due today</span>
-            <button type="button" class="btn-outline btn-sm" id="srs-open-quiz-btn">Open 4-Option Quiz Mode &rarr;</button>
+            <div class="speaker-toggle" id="srs-mode-toggle" role="group" aria-label="Switch between SM-2 Review Queue and Timed Omaha Exam">
+              <button type="button" class="seg-btn active" data-srs-mode="queue">SM-2 Queue</button>
+              <button type="button" class="seg-btn" data-srs-mode="exam">Timed 30-Min Exam</button>
+            </div>
+            <button type="button" class="btn-outline btn-sm" id="srs-open-quiz-btn">4-Option Quiz &rarr;</button>
           </div>
         </div>
         <div id="srs-stage" aria-live="polite"></div>
+        <div id="srs-exam-stage" aria-live="polite" hidden></div>
       </div>
     </section>
 
@@ -573,8 +605,8 @@
       </div>
     </section>
 
-    <!-- VIEW 4: Dossiers & Macro Regimes Sub-View Switcher -->
-    <div class="subview-bar view-hidden" id="dossiers-subview-bar" data-page-view="dossiers">
+    <!-- VIEW 2B (Inside Library): Dossiers, Macro Regimes & Thinking Evolution Switcher -->
+    <div class="subview-bar subview-bar-nested view-hidden" id="dossiers-subview-bar" data-page-view="archive" data-library-panel="dossiers">
       <div class="container subview-bar-inner">
         <span class="subview-bar-label">RESEARCH LENS</span>
         <div class="type-tabs" id="dossiers-sub-tabs" role="tablist" aria-label="Switch between Thematic Dossiers, Macro Regimes, and Thinking Evolution">
@@ -585,8 +617,8 @@
       </div>
     </div>
 
-    <!-- VIEW 4A: Cross-Archive Thematic Research Dossiers (12 Enduring Omaha Themes · 60 Verified Primary Works) -->
-    <section class="section dossiers-section view-hidden" id="topic-dossiers" data-page-view="dossiers" data-dossiers-panel="dossiers">
+    <!-- Cross-Archive Thematic Research Dossiers (12 Enduring Omaha Themes · 60 Verified Primary Works) -->
+    <section class="section dossiers-section view-hidden" id="topic-dossiers" data-page-view="archive" data-library-panel="dossiers" data-dossiers-panel="dossiers">
       <div class="container">
         <div class="section-header">
           <div>
@@ -601,8 +633,8 @@
       </div>
     </section>
 
-    <!-- VIEW 4B: Macro Regime & AGM Era Explorer (7 Market Regimes · 1965–2026) -->
-    <section class="section regimes-section view-hidden" id="regime-explorer" data-page-view="dossiers" data-dossiers-panel="regimes">
+    <!-- Macro Regime & AGM Era Explorer (7 Market Regimes · 1965–2026) -->
+    <section class="section regimes-section view-hidden" id="regime-explorer" data-page-view="archive" data-library-panel="dossiers" data-dossiers-panel="regimes">
       <div class="container">
         <div class="section-header">
           <div>
@@ -617,8 +649,8 @@
       </div>
     </section>
 
-    <!-- VIEW 4C: Cross-Decade Evolution of Buffett & Munger's Thinking (12 Enduring Debates · 1965–2026) -->
-    <section class="section regimes-section view-hidden" id="thinking-evolution" data-page-view="dossiers" data-dossiers-panel="evolution">
+    <!-- Cross-Decade Evolution of Buffett & Munger's Thinking (12 Enduring Debates · 1965–2026) -->
+    <section class="section regimes-section view-hidden" id="thinking-evolution" data-page-view="archive" data-library-panel="dossiers" data-dossiers-panel="evolution">
       <div class="container">
         <div class="section-header">
           <div>
@@ -635,24 +667,40 @@
       </div>
     </section>
 
-    <!-- VIEW 5: The Buffett & Munger Analytical Workshop (Pure Client-Side Calculators & Checklist) -->
+    <!-- VIEW 4: The Buffett & Munger Analytical Workshop (11 Client-Side Tools — Cleanly Grouped into 3 Categories) -->
+    <div class="subview-bar view-hidden" id="workshop-subview-bar" data-page-view="workshop">
+      <div class="container subview-bar-inner">
+        <span class="subview-bar-label">WORKSHOP SUITE</span>
+        <div class="type-tabs" id="workshop-group-tabs" role="tablist" aria-label="Choose a Workshop tool category">
+          <button type="button" class="filter-tab active" data-wgroup="valuation" role="tab" aria-selected="true">Valuation &amp; Sizing (4)</button>
+          <button type="button" class="filter-tab" data-wgroup="research" role="tab" aria-selected="false">Research &amp; Memos (4)</button>
+          <button type="button" class="filter-tab" data-wgroup="data" role="tab" aria-selected="false">Berkshire Data &amp; Recall (3)</button>
+        </div>
+      </div>
+    </div>
+
     <section class="section workshop-section view-hidden" id="workshop" data-page-view="workshop">
       <div class="container">
         <div class="section-header">
           <div>
-            <p class="section-kicker">INTERACTIVE EDUCATIONAL SANDBOX &middot; 9 TOOLS &middot; 100% LOCAL IN YOUR BROWSER</p>
+            <p class="section-kicker">INTERACTIVE EDUCATIONAL SANDBOX &middot; 11 TOOLS IN 3 CLEAN SUITES &middot; 100% LOCAL</p>
             <h2 class="section-title">The Analytical Workshop</h2>
           </div>
           <div class="type-tabs" id="workshop-tabs" role="tablist" aria-label="Select an analytical tool">
-            <button type="button" class="filter-tab active" data-tool="owner-earnings" role="tab" aria-selected="true">Owner Earnings &amp; IV</button>
-            <button type="button" class="filter-tab" data-tool="compounding" role="tab" aria-selected="false">Compounding &amp; Fee Drag</button>
-            <button type="button" class="filter-tab" data-tool="checklist" role="tab" aria-selected="false">4-Filter Checklist</button>
-            <button type="button" class="filter-tab" data-tool="track-record" role="tab" aria-selected="false">70-Yr Track Record</button>
-            <button type="button" class="filter-tab" data-tool="empire" role="tab" aria-selected="false">Berkshire Empire &amp; Float</button>
-            <button type="button" class="filter-tab" data-tool="flashcards" role="tab" aria-selected="false">Mastery Flashcards</button>
-            <button type="button" class="filter-tab" data-tool="compare" role="tab" aria-selected="false">Compare Lens</button>
-            <button type="button" class="filter-tab" data-tool="buybacks" role="tab" aria-selected="false">Buyback &amp; Look-Through</button>
-            <button type="button" class="filter-tab" data-tool="memo" role="tab" aria-selected="false">Investment Memo Builder</button>
+            <!-- Group 1: Valuation & Sizing -->
+            <button type="button" class="filter-tab active" data-tool="owner-earnings" data-tool-group="valuation" role="tab" aria-selected="true">Owner Earnings &amp; IV</button>
+            <button type="button" class="filter-tab" data-tool="compounding" data-tool-group="valuation" role="tab" aria-selected="false">Compounding &amp; Fees</button>
+            <button type="button" class="filter-tab" data-tool="buybacks" data-tool-group="valuation" role="tab" aria-selected="false">Buybacks &amp; Look-Through</button>
+            <button type="button" class="filter-tab" data-tool="kelly" data-tool-group="valuation" role="tab" aria-selected="false">Kelly &amp; Position Sizing</button>
+            <!-- Group 2: Research & Memos -->
+            <button type="button" class="filter-tab" data-tool="checklist" data-tool-group="research" role="tab" aria-selected="false" hidden>4-Filter Checklist</button>
+            <button type="button" class="filter-tab" data-tool="scuttlebutt" data-tool-group="research" role="tab" aria-selected="false" hidden>Scuttlebutt &amp; CEO Audit</button>
+            <button type="button" class="filter-tab" data-tool="memo" data-tool-group="research" role="tab" aria-selected="false" hidden>Investment Memo &amp; Packet</button>
+            <button type="button" class="filter-tab" data-tool="compare" data-tool-group="research" role="tab" aria-selected="false" hidden>Compare Lens</button>
+            <!-- Group 3: Berkshire Data & Recall -->
+            <button type="button" class="filter-tab" data-tool="track-record" data-tool-group="data" role="tab" aria-selected="false" hidden>70-Yr Track Record</button>
+            <button type="button" class="filter-tab" data-tool="empire" data-tool-group="data" role="tab" aria-selected="false" hidden>Berkshire Empire &amp; Float</button>
+            <button type="button" class="filter-tab" data-tool="flashcards" data-tool-group="data" role="tab" aria-selected="false" hidden>Mastery Flashcards (258)</button>
           </div>
         </div>
 
@@ -852,7 +900,8 @@
             <div class="track-toolbar">
               <div class="workshop-presets" id="fc-deck-pills" style="margin-bottom:0;">
                 <span class="topic-label">Deck:</span>
-                <button type="button" class="topic-chip active" data-fc-deck="all">All 198 Cards</button>
+                <button type="button" class="topic-chip active" data-fc-deck="all">All 258 Cards</button>
+                <button type="button" class="topic-chip" data-fc-deck="model">60 Mental Models</button>
                 <button type="button" class="topic-chip" data-fc-deck="bias">25 Misjudgments</button>
                 <button type="button" class="topic-chip" data-fc-deck="glossary">52 Glossary</button>
                 <button type="button" class="topic-chip" data-fc-deck="case">46 Case Studies</button>
@@ -971,8 +1020,9 @@
               <div class="memo-export-actions">
                 <div class="memo-verdict-badge" id="memo-verdict-badge">DRAFTING THESIS</div>
                 <button type="button" class="btn-primary btn-sm" id="memo-send-punchcard-btn" title="Send this completed thesis to Buffett's 20-Slot Punch Card">Punch Slot &rarr;</button>
-                <button type="button" class="btn-outline btn-sm" id="memo-export-btn">Export Memo (.md)</button>
-                <button type="button" class="btn-outline btn-sm" id="memo-print-btn">Print 1-Page Memo</button>
+                <button type="button" class="btn-outline btn-sm" id="memo-packet-btn" title="Export complete 1-Click Investment Committee Packet combining 10-K Lab, DCF, Scuttlebutt/CEO Audit &amp; Memo">Committee Packet (.md)</button>
+                <button type="button" class="btn-outline btn-sm" id="memo-export-btn">Memo (.md)</button>
+                <button type="button" class="btn-outline btn-sm" id="memo-print-btn">Print</button>
               </div>
             </div>
 
@@ -1110,6 +1160,52 @@
               </section>
             </div>
           </div>
+
+          <!-- Panel 10: Buffett/Munger Kelly Criterion & Position-Sizing Lab -->
+          <div class="workshop-panel" id="tool-kelly" hidden>
+            <div class="workshop-presets">
+              <span class="topic-label">Historical Bets:</span>
+              <button type="button" class="topic-chip active" data-kelly-preset="amex">1964 AmEx Salad Oil (40%)</button>
+              <button type="button" class="topic-chip" data-kelly-preset="geico">1976 GEICO Rescue (25%)</button>
+              <button type="button" class="topic-chip" data-kelly-preset="cigar">Classic Graham Cigar Butt (4%)</button>
+              <button type="button" class="topic-chip" data-kelly-preset="spec">Story Stock / Fragile Risk (0%)</button>
+            </div>
+            <div class="workshop-split">
+              <div class="workshop-inputs">
+                <div class="slider-stack">
+                  <label class="slider-group">
+                    <span class="slider-top"><span class="field-label">Probability of Thesis Success (p)</span><strong class="mono-val" id="kl-prob-val">80%</strong></span>
+                    <input type="range" id="kl-prob" min="15" max="95" step="1" value="80" />
+                  </label>
+                  <label class="slider-group">
+                    <span class="slider-top"><span class="field-label">Expected Upside Multiple on Win</span><strong class="mono-val" id="kl-up-val">+150% (2.5×)</strong></span>
+                    <input type="range" id="kl-up" min="20" max="400" step="10" value="150" />
+                  </label>
+                  <label class="slider-group">
+                    <span class="slider-top"><span class="field-label">Permanent Downside Loss if Wrong</span><strong class="mono-val" id="kl-down-val">-30%</strong></span>
+                    <input type="range" id="kl-down" min="10" max="100" step="5" value="30" />
+                  </label>
+                  <label class="slider-group">
+                    <span class="slider-top"><span class="field-label">Fractional Kelly Conservatism</span><strong class="mono-val" id="kl-frac-val">0.50× (Half Kelly)</strong></span>
+                    <input type="range" id="kl-frac" min="0.25" max="1.0" step="0.25" value="0.5" />
+                  </label>
+                  <label class="slider-group">
+                    <span class="slider-top"><span class="field-label">Portfolio Capital ($)</span><strong class="mono-val" id="kl-cap-val">$100,000</strong></span>
+                    <input type="number" id="kl-cap" value="100000" min="1000" step="5000" />
+                  </label>
+                </div>
+                <p class="workshop-footnote">
+                  Munger's rule: <em>&ldquo;The wise ones bet heavily when the world offers them that opportunity. They bet big when they have the odds. And the rest of the time, they don't.&rdquo;</em> Educational framework only&mdash;never financial advice.
+                </p>
+              </div>
+              <div class="workshop-results" id="kl-results"></div>
+            </div>
+          </div>
+
+          <!-- Panel 11: Qualitative Edge — CEO Letter Lie-Detector & Fisher 15-Point Scuttlebutt Kit -->
+          <div class="workshop-panel" id="tool-scuttlebutt" hidden>
+            <div id="scuttlebutt-stage" aria-live="polite"></div>
+          </div>
         </div>
       </div>
     </section>
@@ -1170,24 +1266,61 @@
       </div>
     </section>
 
-    <!-- VIEW 7: Verified Wisdom Concordance, Berkshire Glossary & Munger's 25 Biases -->
+    <!-- VIEW 7: Charlie Munger's Mental Models & Worldly Wisdom Hub -->
+    <div class="subview-bar view-hidden" id="wisdom-subview-bar" data-page-view="wisdom">
+      <div class="container subview-bar-inner">
+        <span class="subview-bar-label">MENTAL MODELS</span>
+        <div class="type-tabs" id="concordance-mode-tabs" role="tablist" aria-label="Switch between 60 Mental Models, 25 Misjudgments, Latticework Map, 75 Maxims, and 52 Glossary">
+          <button type="button" class="filter-tab active" data-mode="models" role="tab" aria-selected="true">60 Mental Models</button>
+          <button type="button" class="filter-tab" data-mode="biases" role="tab" aria-selected="false">25 Misjudgments</button>
+          <button type="button" class="filter-tab" data-mode="lattice" role="tab" aria-selected="false">Latticework Map</button>
+          <button type="button" class="filter-tab" data-mode="maxims" role="tab" aria-selected="false">Timeless Maxims (75)</button>
+          <button type="button" class="filter-tab" data-mode="glossary" role="tab" aria-selected="false">Glossary (52)</button>
+        </div>
+      </div>
+    </div>
+
     <section class="section concordance-section view-hidden" id="concordance" data-page-view="wisdom">
       <div class="container">
         <div class="section-header">
           <div>
-            <p class="section-kicker">SOURCE-CITED PRINCIPLES, OMAHA DICTIONARY &amp; TALK ELEVEN ATLAS</p>
-            <h2 class="section-title">Wisdom, Glossary &amp; Munger's 25 Biases</h2>
+            <p class="section-kicker" id="wisdom-kicker">CHARLIE MUNGER'S LATTICEWORK &middot; 6 DISCIPLINES &middot; EVERYDAY &amp; BERKSHIRE EXAMPLES</p>
+            <h2 class="section-title" id="wisdom-heading">60 Multidisciplinary Mental Models</h2>
           </div>
-          <div class="type-tabs" id="concordance-mode-tabs" role="tablist" aria-label="Switch between Maxims, Glossary, 25 Misjudgments, and Latticework Map">
-            <button type="button" class="filter-tab active" data-mode="maxims" role="tab" aria-selected="true">Timeless Maxims (75)</button>
-            <button type="button" class="filter-tab" data-mode="glossary" role="tab" aria-selected="false">Berkshire Glossary (52)</button>
-            <button type="button" class="filter-tab" data-mode="biases" role="tab" aria-selected="false">25 Misjudgments</button>
-            <button type="button" class="filter-tab" data-mode="lattice" role="tab" aria-selected="false">Latticework Map</button>
+          <div class="study-header-actions">
+            <span class="study-overall-pill" id="mm-count-pill">Showing 60 of 60 models</span>
+            <div class="speaker-toggle" id="mm-density-toggle" role="group" aria-label="Toggle Mental Model card view">
+              <button type="button" class="seg-btn active" data-mm-density="expanded">Full Examples</button>
+              <button type="button" class="seg-btn" data-mm-density="compact">Neat Cards</button>
+            </div>
           </div>
         </div>
 
+        <!-- Mode 0 (DEFAULT): 60 Multidisciplinary Mental Models with Real-World & Investing Examples -->
+        <div id="concordance-models-panel">
+          <div class="bias-controls">
+            <div class="type-tabs" id="mm-discipline-tabs" role="tablist" aria-label="Filter mental models by academic discipline">
+              <button type="button" class="filter-tab active" data-mm-disc="all" role="tab" aria-selected="true">All 60</button>
+              <button type="button" class="filter-tab" data-mm-disc="physics" role="tab" aria-selected="false">Physics &amp; Systems (10)</button>
+              <button type="button" class="filter-tab" data-mm-disc="math" role="tab" aria-selected="false">Math &amp; Probability (10)</button>
+              <button type="button" class="filter-tab" data-mm-disc="economics" role="tab" aria-selected="false">Economics &amp; Moats (10)</button>
+              <button type="button" class="filter-tab" data-mm-disc="biology" role="tab" aria-selected="false">Biology &amp; Evolution (10)</button>
+              <button type="button" class="filter-tab" data-mm-disc="accounting" role="tab" aria-selected="false">Accounting &amp; Capital (10)</button>
+              <button type="button" class="filter-tab" data-mm-disc="decision" role="tab" aria-selected="false">Decision &amp; Inversion (10)</button>
+            </div>
+            <input
+              type="search"
+              id="mm-search"
+              class="bias-search-input"
+              placeholder="Search models or examples (e.g. Inversion, Kelly, Red Queen, See's, Float, Bayes)..."
+              aria-label="Search 60 multidisciplinary mental models"
+            />
+          </div>
+          <div class="mm-grid" id="mm-grid" aria-live="polite"></div>
+        </div>
+
         <!-- Mode A: Timeless Maxims -->
-        <div id="concordance-maxims-panel">
+        <div id="concordance-maxims-panel" hidden>
           <div class="almanac-spotlight" id="almanac-spotlight"></div>
 
           <div class="bias-controls">
@@ -1290,8 +1423,8 @@
       </div>
     </section>
 
-    <!-- VIEW 8: Essential Books Shelf (CSS Clothbound Typographic Covers) -->
-    <section class="section books-section view-hidden" id="books-shelf" data-page-view="books">
+    <!-- VIEW 2C (Inside Library): Essential Books Shelf (CSS Clothbound Typographic Covers) -->
+    <section class="section books-section view-hidden" id="books-shelf" data-page-view="archive" data-library-panel="books">
       <div class="container">
         <div class="section-header">
           <div>
@@ -1308,8 +1441,8 @@
       </div>
     </section>
 
-    <!-- VIEW 9: Notable Disciples — Organized by Person -->
-    <section class="section disciples-section view-hidden" id="notable-disciples" data-page-view="disciples">
+    <!-- VIEW 2D (Inside Library): Notable Disciples — Organized by Person -->
+    <section class="section disciples-section view-hidden" id="notable-disciples" data-page-view="archive" data-library-panel="disciples">
       <div class="container">
         <div class="section-header">
           <div>
@@ -1339,8 +1472,8 @@
       </div>
     </section>
 
-    <!-- Official Open Vaults & Primary Research Portals (anchored cleanly under Archive view) -->
-    <section class="section vaults-section view-hidden" id="official-vaults" data-page-view="archive">
+    <!-- Official Open Vaults & Primary Research Portals (anchored cleanly under Library -> Archive Catalog) -->
+    <section class="section vaults-section view-hidden" id="official-vaults" data-page-view="archive" data-library-panel="catalog">
       <div class="container">
         <div class="section-header">
           <div>
@@ -1559,13 +1692,13 @@
           <span class="desk-backup-reminder" id="desk-backup-reminder" hidden>Backup Recommended</span>
         </div>
         <p class="desk-backup-desc">
-          Export your Annual Partner Letter or Markdown study pack, print an archival syllabus, or back up &amp; restore your full local Dojo state (v7 JSON — backward-compatible with v6) across devices.
+          Export your Annual Partner Letter or Markdown study pack, print an archival syllabus, or back up &amp; restore your full local Dojo state (v8 JSON — backward-compatible with v6 &amp; v7) across devices.
         </p>
         <div class="desk-backup-actions">
           <button type="button" class="btn-primary btn-sm" id="export-partner-letter-btn">Partner Letter (.md)</button>
           <button type="button" class="btn-outline btn-sm" id="export-md-btn">Study Pack (.md)</button>
           <button type="button" class="btn-outline btn-sm" id="desk-print-btn">Print Syllabus</button>
-          <button type="button" class="btn-outline btn-sm" id="export-json-btn">Backup JSON (v7)</button>
+          <button type="button" class="btn-outline btn-sm" id="export-json-btn">Backup JSON (v8)</button>
           <button type="button" class="btn-outline btn-sm" id="import-json-btn">Restore JSON</button>
           <input type="file" id="import-json-input" accept="application/json,.json" hidden />
         </div>
@@ -1587,7 +1720,7 @@
         type="search"
         id="cmd-input"
         class="cmd-input"
-        placeholder="Jump anywhere: letters, videos, blind 10-K casebooks, punch card, subsidiaries, disciples..."
+        placeholder="Jump anywhere: 60 mental models, forensic red flags, blind 10-Ks, Kelly, letters, videos, disciples..."
         autocomplete="off"
         aria-label="Universal search across all archive collections"
       />
@@ -1596,13 +1729,13 @@
 
     <div class="cmd-scopes" id="cmd-scopes" role="tablist" aria-label="Filter universal search scope">
       <button type="button" class="cmd-scope-btn active" data-cmd-scope="all" role="tab" aria-selected="true">All</button>
+      <button type="button" class="cmd-scope-btn" data-cmd-scope="wisdom" role="tab" aria-selected="false">Mental Models</button>
+      <button type="button" class="cmd-scope-btn" data-cmd-scope="bias" role="tab" aria-selected="false">25 Biases</button>
+      <button type="button" class="cmd-scope-btn" data-cmd-scope="case" role="tab" aria-selected="false">Dojo &amp; Cases</button>
       <button type="button" class="cmd-scope-btn" data-cmd-scope="catalog" role="tab" aria-selected="false">Archive</button>
       <button type="button" class="cmd-scope-btn" data-cmd-scope="subsidiary" role="tab" aria-selected="false">Subsidiaries</button>
       <button type="button" class="cmd-scope-btn" data-cmd-scope="disciple" role="tab" aria-selected="false">Disciples</button>
       <button type="button" class="cmd-scope-btn" data-cmd-scope="year" role="tab" aria-selected="false">Years</button>
-      <button type="button" class="cmd-scope-btn" data-cmd-scope="wisdom" role="tab" aria-selected="false">Wisdom</button>
-      <button type="button" class="cmd-scope-btn" data-cmd-scope="bias" role="tab" aria-selected="false">25 Biases</button>
-      <button type="button" class="cmd-scope-btn" data-cmd-scope="case" role="tab" aria-selected="false">Dojo &amp; Cases</button>
     </div>
 
     <div class="cmd-results" id="cmd-results" role="listbox" aria-label="Search results"></div>
@@ -1644,8 +1777,8 @@
         if (hadController) {
           navigator.serviceWorker.addEventListener("controllerchange", function () {
             try {
-              if (!sessionStorage.getItem("bm_sw_reloaded_v22")) {
-                sessionStorage.setItem("bm_sw_reloaded_v22", "1");
+              if (!sessionStorage.getItem("bm_sw_reloaded_v23")) {
+                sessionStorage.setItem("bm_sw_reloaded_v23", "1");
                 window.location.reload();
               }
             } catch (e) {}
@@ -1656,19 +1789,21 @@
   </script>
 
   <!-- Data & Application Scripts (version-locked to prevent mixed HTML/JS caches) -->
-  <script src="data/years.js?v=22"></script>
-  <script src="data/catalog.js?v=22"></script>
-  <script src="data/disciples.js?v=22"></script>
-  <script src="data/study.js?v=22"></script>
-  <script src="data/encyclopedia.js?v=22"></script>
-  <script src="data/performance.js?v=22"></script>
-  <script src="data/empire.js?v=22"></script>
-  <script src="data/dossiers.js?v=22"></script>
-  <script src="data/regimes.js?v=22"></script>
-  <script src="data/marathons.js?v=22"></script>
-  <script src="data/simulator.js?v=22"></script>
-  <script src="data/evolution.js?v=22"></script>
-  <script src="data/teardowns.js?v=22"></script>
-  <script src="app.js?v=22"></script>
+  <script src="data/years.js?v=23"></script>
+  <script src="data/catalog.js?v=23"></script>
+  <script src="data/disciples.js?v=23"></script>
+  <script src="data/study.js?v=23"></script>
+  <script src="data/encyclopedia.js?v=23"></script>
+  <script src="data/performance.js?v=23"></script>
+  <script src="data/empire.js?v=23"></script>
+  <script src="data/dossiers.js?v=23"></script>
+  <script src="data/regimes.js?v=23"></script>
+  <script src="data/marathons.js?v=23"></script>
+  <script src="data/simulator.js?v=23"></script>
+  <script src="data/evolution.js?v=23"></script>
+  <script src="data/teardowns.js?v=23"></script>
+  <script src="data/mental_models.js?v=23"></script>
+  <script src="data/forensics.js?v=23"></script>
+  <script src="app.js?v=23"></script>
 </body>
 </html>

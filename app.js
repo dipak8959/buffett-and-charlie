@@ -36,6 +36,11 @@
   const TEARDOWNS = window.ARCHIVE_TEARDOWNS || [];
   const CIRCLE_SECTORS = window.ARCHIVE_CIRCLE_SECTORS || [];
   const DOJO_TIERS = window.ARCHIVE_DOJO_TIERS || [];
+  const MENTAL_MODELS = window.ARCHIVE_MENTAL_MODELS || [];
+  const FORENSICS = window.ARCHIVE_FORENSICS || [];
+  const STRESS_SCENARIOS = window.ARCHIVE_STRESS_SCENARIOS || [];
+  const CEO_CRITERIA = window.ARCHIVE_CEO_AUDIT_CRITERIA || [];
+  const SCUTTLEBUTT_KIT = window.ARCHIVE_SCUTTLEBUTT_KIT || [];
 
   const STORAGE_BOOKMARKS = "bm_archive_bookmarks_v1";
   const STORAGE_THEME = "bm_archive_theme_v1";
@@ -53,6 +58,11 @@
   const STORAGE_PUNCHCARD = "bm_archive_punchcard_v1";
   const STORAGE_CIRCLE = "bm_archive_circle_v1";
   const STORAGE_BACKUP_META = "bm_archive_backup_meta_v1";
+  const STORAGE_FORENSICS = "bm_archive_forensics_v1";
+  const STORAGE_READING_LOG = "bm_archive_reading_log_v1";
+  const STORAGE_SCUTTLEBUTT = "bm_archive_scuttlebutt_v1";
+  const STORAGE_EXAM = "bm_archive_exam_v1";
+  const STORAGE_STRESS = "bm_archive_stress_v1";
   const TV_SPEEDS = [1, 1.25, 1.5, 1.75, 2];
 
   // Build quick lookup maps
@@ -94,31 +104,64 @@
     drawerTab: "saved", // "saved" | "notebook"
     studyNotes: loadStudyNotes(),
 
-    // Apprentice's Dojo, Study Paths, Thematic Dossiers, Macro Regimes, Case Studies & 25 Misjudgments
+    // Apprentice's Dojo, Forensics, Reading Log, Stress-Test & Exam
     dojoSubTab: "scorecard", // "scorecard" | "teardowns" | "punchcard" | "reviews" | "tracks"
-    tdMode: "blind", // "blind" | "scratchpad"
+    circleSubTab: "atlas", // "atlas" | "reading-log"
+    tdMode: "blind", // "blind" | "forensics" | "scratchpad"
     tdTierFilter: "all",
     activeTdId: TEARDOWNS[0]?.id || null,
     tdResults: loadTeardownResults(),
     tdDraft: {},
+    activeForensicId: FORENSICS[0]?.id || null,
+    forensicResults: loadForensicResults(),
+    forensicDraft: {},
     tdScratch: {
       company: "My 10-K Company",
       ticker: "",
+      horizon: 5, // 5 | 10
+      startMarketCap: 550,
       marketCap: 1000,
+      cumDividends: 45,
       rows: [
-        { yr: "Yr 1", rev: 420, ni: 48, da: 16, capex: 18, wc: 5, equity: 210, shares: 52 },
-        { yr: "Yr 2", rev: 465, ni: 55, da: 17, capex: 19, wc: 4, equity: 235, shares: 51 },
-        { yr: "Yr 3", rev: 510, ni: 63, da: 18, capex: 20, wc: 6, equity: 262, shares: 50 },
-        { yr: "Yr 4", rev: 560, ni: 72, da: 19, capex: 21, wc: 5, equity: 290, shares: 49 },
-        { yr: "Yr 5", rev: 615, ni: 82, da: 20, capex: 22, wc: 4, equity: 320, shares: 48 }
+        { yr: "Yr 1", rev: 280, ni: 30, da: 11, capex: 12, wc: 3, equity: 140, shares: 55 },
+        { yr: "Yr 2", rev: 310, ni: 34, da: 12, capex: 13, wc: 3, equity: 155, shares: 54 },
+        { yr: "Yr 3", rev: 345, ni: 38, da: 13, capex: 14, wc: 4, equity: 172, shares: 53.5 },
+        { yr: "Yr 4", rev: 380, ni: 43, da: 14, capex: 16, wc: 4, equity: 190, shares: 53 },
+        { yr: "Yr 5", rev: 420, ni: 48, da: 16, capex: 18, wc: 5, equity: 210, shares: 52 },
+        { yr: "Yr 6", rev: 465, ni: 55, da: 17, capex: 19, wc: 4, equity: 235, shares: 51 },
+        { yr: "Yr 7", rev: 510, ni: 63, da: 18, capex: 20, wc: 6, equity: 262, shares: 50 },
+        { yr: "Yr 8", rev: 560, ni: 72, da: 19, capex: 21, wc: 5, equity: 290, shares: 49 },
+        { yr: "Yr 9", rev: 615, ni: 82, da: 20, capex: 22, wc: 4, equity: 320, shares: 48 },
+        { yr: "Yr 10", rev: 680, ni: 94, da: 22, capex: 24, wc: 5, equity: 355, shares: 47 }
       ]
     },
     punchCard: loadPunchCard(),
+    pcMode: "card", // "card" | "oppcost" | "stress"
     pcComposerMode: null,
     pcSelectedMemoId: null,
     pcOpenAuditId: null,
+    oppCost: {
+      candName: "New Candidate Co.",
+      candCagr: 15,
+      candCert: 75,
+      bestCagr: 12,
+      bestCert: 90,
+      tbillRate: 4.5,
+      sp500Rate: 8.5,
+      taxRate: 15
+    },
+    stressResults: loadStressResults(),
+    activeStressId: STRESS_SCENARIOS[0]?.id || null,
+    stressRoundIdx: 0,
+    stressPicks: {},
+    readingLog: loadReadingLog(),
+    scuttlebuttData: loadScuttlebuttData(),
+    examHistory: loadExamHistory(),
+    examSession: null,
+    examTimerId: null,
     circleMap: loadCircleMap(),
     srsData: loadSrsData(),
+    srsMode: "queue", // "queue" | "exam"
     srsFilter: "due",
     srsFlipped: false,
     srsActiveCardId: null,
@@ -135,11 +178,13 @@
     biasCategoryFilter: "all",
     biasSearchQuery: "",
 
-    // Single-Section Multi-View Navigation (Idea 2: Buffett TV landing)
+    // Single-Section 6-Tab Navigation (Buffett TV, Mental Models, Dojo, Workshop, Cases, Library)
     activeSection: "buffett-tv",
-    dossiersSubTab: "dossiers", // "dossiers" | "regimes"
+    librarySubTab: "catalog", // "catalog" | "dossiers" | "books" | "disciples"
+    dossiersSubTab: "dossiers", // "dossiers" | "regimes" | "evolution"
 
-    // Analytical Workshop & Wisdom Concordance
+    // Analytical Workshop (3 Clean Suites · 11 Tools) & Mental Models
+    workshopGroup: "valuation", // "valuation" | "research" | "data"
     activeWorkshopTool: "owner-earnings",
     checklistAnswers: loadChecklistAnswers(), // { [chkId]: "pass" | "unsure" | "fail" }
     trackDataset: "berkshire", // "berkshire" | "partnership"
@@ -158,7 +203,7 @@
     empireSearchQuery: "",
     empirePortfolioYear: 2025,
     activeEvolutionId: EVOLUTION_TOPICS[0]?.id || null,
-    fcDeck: "all", // "all" | "bias" | "glossary" | "case" | "maxim"
+    fcDeck: "all", // "all" | "model" | "bias" | "glossary" | "case" | "maxim"
     fcMode: "cards", // "cards" | "quiz"
     fcUnmasteredOnly: false,
     fcOrder: [],
@@ -171,7 +216,10 @@
     compareMode: "cases", // "cases" | "disciples" | "regimes"
     compareIdA: CASE_STUDIES[2]?.id || CASE_STUDIES[0]?.id || "",
     compareIdB: CASE_STUDIES[1]?.id || CASE_STUDIES[1]?.id || "",
-    concordanceMode: "maxims",
+    concordanceMode: "models",
+    mmDiscipline: "all",
+    mmSearchQuery: "",
+    mmDensity: "expanded", // "expanded" | "compact"
     spotlightMaximIdx: 0,
     maximAuthorFilter: "all",
     maximSearchQuery: "",
@@ -323,28 +371,41 @@
     catalogPagination: document.getElementById("catalog-pagination"),
     loadMoreBtn: document.getElementById("load-more-btn"),
 
-    // Apprentice's Dojo, Study Paths, Thematic Dossiers, Case Studies & 25 Tendencies
+    // Apprentice's Dojo, Forensics, Reading Log, Stress-Test, Exam & Library
+    librarySubTabs: document.getElementById("library-sub-tabs"),
     dojoSubTabs: document.getElementById("dojo-sub-tabs"),
     dojoDueBadge: document.getElementById("dojo-due-badge"),
     dojoScorecardStage: document.getElementById("dojo-scorecard-stage"),
+    dojoCircleHeading: document.getElementById("dojo-circle-heading"),
+    circleLogToggle: document.getElementById("circle-log-toggle"),
     dojoCircleStage: document.getElementById("dojo-circle-stage"),
+    dojoReadingLogStage: document.getElementById("dojo-reading-log-stage"),
     dojoLaunchDailyBtn: document.getElementById("dojo-launch-daily-btn"),
     dojoExportPartnerTopBtn: document.getElementById("dojo-export-partner-top-btn"),
     tdProgressPill: document.getElementById("td-progress-pill"),
     tdModeToggle: document.getElementById("td-mode-toggle"),
     tdTierTabs: document.getElementById("td-tier-tabs"),
     tdBlindPanel: document.getElementById("td-blind-panel"),
+    tdForensicsPanel: document.getElementById("td-forensics-panel"),
     tdScratchpadPanel: document.getElementById("td-scratchpad-panel"),
     tdRail: document.getElementById("td-rail"),
     tdStage: document.getElementById("td-stage"),
+    frRail: document.getElementById("fr-rail"),
+    frStage: document.getElementById("fr-stage"),
     pcRemainingPill: document.getElementById("pc-remaining-pill"),
+    pcModeToggle: document.getElementById("pc-mode-toggle"),
     pcExportLetterBtn: document.getElementById("pc-export-letter-btn"),
     pcPrintLetterBtn: document.getElementById("pc-print-letter-btn"),
     pcStage: document.getElementById("pc-stage"),
+    pcOppcostStage: document.getElementById("pc-oppcost-stage"),
+    pcStressStage: document.getElementById("pc-stress-stage"),
     srsDuePill: document.getElementById("srs-due-pill"),
+    srsModeToggle: document.getElementById("srs-mode-toggle"),
     srsOpenQuizBtn: document.getElementById("srs-open-quiz-btn"),
     srsStage: document.getElementById("srs-stage"),
+    srsExamStage: document.getElementById("srs-exam-stage"),
     memoSendPunchcardBtn: document.getElementById("memo-send-punchcard-btn"),
+    memoPacketBtn: document.getElementById("memo-packet-btn"),
     tvDojoRankBtn: document.getElementById("tv-dojo-rank-btn"),
     tvDojoRankLabel: document.getElementById("tv-dojo-rank-label"),
     studyOverallPill: document.getElementById("study-overall-pill"),
@@ -363,7 +424,8 @@
     biasSearch: document.getElementById("bias-search"),
     biasGrid: document.getElementById("bias-grid"),
 
-    // Analytical Workshop
+    // Analytical Workshop (3 Clean Suites · 11 Tools)
+    workshopGroupTabs: document.getElementById("workshop-group-tabs"),
     workshopTabs: document.getElementById("workshop-tabs"),
     toolOwnerEarnings: document.getElementById("tool-owner-earnings"),
     toolCompounding: document.getElementById("tool-compounding"),
@@ -374,6 +436,20 @@
     toolCompare: document.getElementById("tool-compare"),
     toolBuybacks: document.getElementById("tool-buybacks"),
     toolMemo: document.getElementById("tool-memo"),
+    toolKelly: document.getElementById("tool-kelly"),
+    toolScuttlebutt: document.getElementById("tool-scuttlebutt"),
+    klProb: document.getElementById("kl-prob"),
+    klUp: document.getElementById("kl-up"),
+    klDown: document.getElementById("kl-down"),
+    klFrac: document.getElementById("kl-frac"),
+    klCap: document.getElementById("kl-cap"),
+    klProbVal: document.getElementById("kl-prob-val"),
+    klUpVal: document.getElementById("kl-up-val"),
+    klDownVal: document.getElementById("kl-down-val"),
+    klFracVal: document.getElementById("kl-frac-val"),
+    klCapVal: document.getElementById("kl-cap-val"),
+    klResults: document.getElementById("kl-results"),
+    scuttlebuttStage: document.getElementById("scuttlebutt-stage"),
     trDatasetToggle: document.getElementById("tr-dataset-toggle"),
     trEraPills: document.getElementById("tr-era-pills"),
     trScaleToggle: document.getElementById("tr-scale-toggle"),
@@ -467,6 +543,14 @@
     simRail: document.getElementById("sim-rail"),
     simStage: document.getElementById("sim-stage"),
     concordanceModeTabs: document.getElementById("concordance-mode-tabs"),
+    wisdomKicker: document.getElementById("wisdom-kicker"),
+    wisdomHeading: document.getElementById("wisdom-heading"),
+    mmCountPill: document.getElementById("mm-count-pill"),
+    mmDensityToggle: document.getElementById("mm-density-toggle"),
+    concordanceModelsPanel: document.getElementById("concordance-models-panel"),
+    mmDisciplineTabs: document.getElementById("mm-discipline-tabs"),
+    mmSearch: document.getElementById("mm-search"),
+    mmGrid: document.getElementById("mm-grid"),
     concordanceMaximsPanel: document.getElementById("concordance-maxims-panel"),
     concordanceGlossaryPanel: document.getElementById("concordance-glossary-panel"),
     concordanceBiasesPanel: document.getElementById("concordance-biases-panel"),
@@ -814,6 +898,61 @@
     } catch {}
   }
 
+  function loadForensicResults() {
+    try {
+      const raw = localStorage.getItem(STORAGE_FORENSICS);
+      const parsed = raw ? JSON.parse(raw) : {};
+      return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : {};
+    } catch { return {}; }
+  }
+  function saveForensicResults() {
+    try { localStorage.setItem(STORAGE_FORENSICS, JSON.stringify(state.forensicResults || {})); } catch {}
+  }
+
+  function loadReadingLog() {
+    try {
+      const raw = localStorage.getItem(STORAGE_READING_LOG);
+      const parsed = raw ? JSON.parse(raw) : [];
+      return Array.isArray(parsed) ? parsed : [];
+    } catch { return []; }
+  }
+  function saveReadingLog() {
+    try { localStorage.setItem(STORAGE_READING_LOG, JSON.stringify(state.readingLog || [])); } catch {}
+  }
+
+  function loadScuttlebuttData() {
+    try {
+      const raw = localStorage.getItem(STORAGE_SCUTTLEBUTT);
+      const parsed = raw ? JSON.parse(raw) : {};
+      return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : {};
+    } catch { return {}; }
+  }
+  function saveScuttlebuttData() {
+    try { localStorage.setItem(STORAGE_SCUTTLEBUTT, JSON.stringify(state.scuttlebuttData || {})); } catch {}
+  }
+
+  function loadExamHistory() {
+    try {
+      const raw = localStorage.getItem(STORAGE_EXAM);
+      const parsed = raw ? JSON.parse(raw) : [];
+      return Array.isArray(parsed) ? parsed : [];
+    } catch { return []; }
+  }
+  function saveExamHistory() {
+    try { localStorage.setItem(STORAGE_EXAM, JSON.stringify(state.examHistory || [])); } catch {}
+  }
+
+  function loadStressResults() {
+    try {
+      const raw = localStorage.getItem(STORAGE_STRESS);
+      const parsed = raw ? JSON.parse(raw) : {};
+      return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : {};
+    } catch { return {}; }
+  }
+  function saveStressResults() {
+    try { localStorage.setItem(STORAGE_STRESS, JSON.stringify(state.stressResults || {})); } catch {}
+  }
+
   function markDecisionLogged() {
     state.backupMeta.lastDecisionAt = Date.now();
     saveBackupMeta();
@@ -990,54 +1129,93 @@
      ======================================================================== */
   const VALID_SECTIONS = new Set([
     "buffett-tv",
-    "archive",
+    "wisdom",
     "study",
-    "dossiers",
     "workshop",
     "cases",
-    "wisdom",
-    "books",
-    "disciples"
+    "archive"
   ]);
 
   const SECTION_ALIASES = {
     top: "buffett-tv",
     "buffett-tv": "buffett-tv",
+    // Library (Unified: Archive Catalog, Dossiers/Regimes/Evolution, Books, Disciples)
+    library: "archive",
     archive: "archive",
     "archive-catalog": "archive",
     "official-vaults": "archive",
+    dossiers: "archive",
+    "topic-dossiers": "archive",
+    regimes: "archive",
+    "regime-explorer": "archive",
+    evolution: "archive",
+    "thinking-evolution": "archive",
+    books: "archive",
+    "books-shelf": "archive",
+    disciples: "archive",
+    "notable-disciples": "archive",
+    // Apprentice's Dojo
     dojo: "study",
     scorecard: "study",
     circle: "study",
+    "reading-log": "study",
     teardowns: "study",
+    forensics: "study",
     punchcard: "study",
+    oppcost: "study",
+    stress: "study",
     reviews: "study",
+    exam: "study",
     tracks: "study",
     study: "study",
     "study-paths": "study",
-    dossiers: "dossiers",
-    "topic-dossiers": "dossiers",
-    regimes: "dossiers",
-    "regime-explorer": "dossiers",
-    evolution: "dossiers",
-    "thinking-evolution": "dossiers",
+    // Workshop
     workshop: "workshop",
+    kelly: "workshop",
+    scuttlebutt: "workshop",
+    // Cases
     cases: "cases",
     "case-studies": "cases",
     simulator: "cases",
     "case-simulator": "cases",
     chair: "cases",
+    // Mental Models & Worldly Wisdom
+    "mental-models": "wisdom",
+    models: "wisdom",
     wisdom: "wisdom",
     concordance: "wisdom",
+    maxims: "wisdom",
+    glossary: "wisdom",
     biases: "wisdom",
     "misjudgment-atlas": "wisdom",
     lattice: "wisdom",
-    latticework: "wisdom",
-    books: "books",
-    "books-shelf": "books",
-    disciples: "disciples",
-    "notable-disciples": "disciples"
+    latticework: "wisdom"
   };
+
+  function setLibrarySubTab(sub) {
+    const valid = new Set(["catalog", "dossiers", "books", "disciples"]);
+    const normalized = valid.has(sub) ? sub : "catalog";
+    state.librarySubTab = normalized;
+
+    if (els.librarySubTabs) {
+      els.librarySubTabs.querySelectorAll("[data-library-sub]").forEach((btn) => {
+        const active = btn.dataset.librarySub === normalized;
+        btn.classList.toggle("active", active);
+        btn.setAttribute("aria-selected", String(active));
+      });
+    }
+
+    if (state.activeSection === "archive") {
+      document.querySelectorAll("[data-library-panel]").forEach((panel) => {
+        const isMyLib = panel.dataset.libraryPanel === normalized;
+        if (isMyLib && panel.dataset.dossiersPanel) {
+          panel.classList.toggle("view-hidden", panel.dataset.dossiersPanel !== state.dossiersSubTab);
+        } else {
+          panel.classList.toggle("view-hidden", !isMyLib);
+        }
+      });
+    }
+  }
 
   function setDojoSubTab(sub) {
     const valid = new Set(["scorecard", "teardowns", "punchcard", "reviews", "tracks"]);
@@ -1060,13 +1238,13 @@
 
     if (normalized === "scorecard") {
       renderDojoScorecard();
-      renderCircleOfCompetence();
+      setCircleSubTab(state.circleSubTab);
     } else if (normalized === "teardowns") {
       renderTeardownLab();
     } else if (normalized === "punchcard") {
-      renderPunchCard();
+      renderPunchCardHub();
     } else if (normalized === "reviews") {
-      renderSrsQueue();
+      renderSrsHub();
     } else if (normalized === "tracks") {
       renderStudyPaths();
     }
@@ -1085,7 +1263,7 @@
       });
     }
 
-    if (state.activeSection === "dossiers") {
+    if (state.activeSection === "archive" && state.librarySubTab === "dossiers") {
       document.querySelectorAll("[data-dossiers-panel]").forEach((panel) => {
         panel.classList.toggle("view-hidden", panel.dataset.dossiersPanel !== normalized);
       });
@@ -1112,7 +1290,9 @@
   }
 
   function setConcordanceMode(mode) {
-    const normalized = ["maxims", "glossary", "biases", "lattice"].includes(mode) ? mode : "maxims";
+    const normalized = ["models", "maxims", "glossary", "biases", "lattice"].includes(mode)
+      ? mode
+      : "models";
     state.concordanceMode = normalized;
 
     if (els.concordanceModeTabs) {
@@ -1122,18 +1302,39 @@
         b.setAttribute("aria-selected", String(active));
       });
     }
-    if (els.concordanceMaximsPanel) {
-      els.concordanceMaximsPanel.hidden = normalized !== "maxims";
-    }
-    if (els.concordanceGlossaryPanel) {
-      els.concordanceGlossaryPanel.hidden = normalized !== "glossary";
-    }
-    if (els.concordanceBiasesPanel) {
-      els.concordanceBiasesPanel.hidden = normalized !== "biases";
-    }
-    if (els.concordanceLatticePanel) {
-      els.concordanceLatticePanel.hidden = normalized !== "lattice";
-    }
+    if (els.concordanceModelsPanel) els.concordanceModelsPanel.hidden = normalized !== "models";
+    if (els.concordanceMaximsPanel) els.concordanceMaximsPanel.hidden = normalized !== "maxims";
+    if (els.concordanceGlossaryPanel) els.concordanceGlossaryPanel.hidden = normalized !== "glossary";
+    if (els.concordanceBiasesPanel) els.concordanceBiasesPanel.hidden = normalized !== "biases";
+    if (els.concordanceLatticePanel) els.concordanceLatticePanel.hidden = normalized !== "lattice";
+
+    const titles = {
+      models: {
+        kicker: "CHARLIE MUNGER'S LATTICEWORK · 6 DISCIPLINES · EVERYDAY & BERKSHIRE EXAMPLES",
+        heading: "60 Multidisciplinary Mental Models"
+      },
+      biases: {
+        kicker: "POOR CHARLIE'S ALMANACK · TALK ELEVEN · PSYCHOLOGY OF HUMAN ERROR",
+        heading: "Munger's 25 Tendencies of Human Misjudgment"
+      },
+      lattice: {
+        kicker: "INTERACTIVE VISUAL CONSTELLATION · PILLARS, BIASES & BERKSHIRE EVIDENCE",
+        heading: "Latticework of Mental Models Map"
+      },
+      maxims: {
+        kicker: "SOURCE-CITED OMAHA PRINCIPLES · 38 BUFFETT · 37 MUNGER",
+        heading: "75 Timeless Maxims Concordance"
+      },
+      glossary: {
+        kicker: "OMAHA INVESTING DICTIONARY · VALUATION, MOATS, FLOAT & ACCOUNTING",
+        heading: "52 Berkshire & Munger Glossary Terms"
+      }
+    };
+    const meta = titles[normalized] || titles.models;
+    if (els.wisdomKicker) els.wisdomKicker.textContent = meta.kicker;
+    if (els.wisdomHeading) els.wisdomHeading.textContent = meta.heading;
+    if (els.mmCountPill) els.mmCountPill.hidden = normalized !== "models";
+    if (els.mmDensityToggle) els.mmDensityToggle.hidden = normalized !== "models";
   }
 
   function syncTvBackgroundDocking() {
@@ -1142,7 +1343,6 @@
     if (isTvActive) {
       els.tvSection.classList.remove("view-hidden", "tv-background-docked");
     } else if (state.tvTunedIn) {
-      // Keep YouTube IFrame Player mounted off-screen so playback never pauses on tab switches
       els.tvSection.classList.remove("view-hidden");
       els.tvSection.classList.add("tv-background-docked");
     } else {
@@ -1156,7 +1356,6 @@
       } else if (!state.tvTunedIn) {
         els.tvMiniBar.hidden = true;
       } else {
-        // Back on Buffett TV top view — hide mini-bar until scrolled past player
         els.tvMiniBar.hidden = true;
       }
     }
@@ -1166,27 +1365,65 @@
     const key = SECTION_ALIASES[rawKey] || (VALID_SECTIONS.has(rawKey) ? rawKey : "buffett-tv");
     state.activeSection = key;
 
-    // Handle sub-tab hints from alias hashes (#dojo / #scorecard / #teardowns / #punchcard / #reviews / #tracks / #regimes / #evolution / #simulator / #biases / #lattice)
+    // Handle sub-tab hints from alias hashes
     if (rawKey === "scorecard" || rawKey === "circle" || rawKey === "dojo") {
       state.dojoSubTab = "scorecard";
+      if (rawKey === "circle") state.circleSubTab = "atlas";
+    } else if (rawKey === "reading-log") {
+      state.dojoSubTab = "scorecard";
+      state.circleSubTab = "reading-log";
     } else if (rawKey === "teardowns") {
       state.dojoSubTab = "teardowns";
+      state.tdMode = "blind";
+    } else if (rawKey === "forensics") {
+      state.dojoSubTab = "teardowns";
+      state.tdMode = "forensics";
     } else if (rawKey === "punchcard") {
       state.dojoSubTab = "punchcard";
+      state.pcMode = "card";
+    } else if (rawKey === "oppcost") {
+      state.dojoSubTab = "punchcard";
+      state.pcMode = "oppcost";
+    } else if (rawKey === "stress") {
+      state.dojoSubTab = "punchcard";
+      state.pcMode = "stress";
     } else if (rawKey === "reviews") {
       state.dojoSubTab = "reviews";
+      state.srsMode = "queue";
+    } else if (rawKey === "exam") {
+      state.dojoSubTab = "reviews";
+      state.srsMode = "exam";
     } else if (rawKey === "study-paths" || rawKey === "tracks") {
       state.dojoSubTab = "tracks";
+    } else if (rawKey === "archive-catalog" || rawKey === "official-vaults") {
+      state.librarySubTab = "catalog";
+    } else if (rawKey === "dossiers" || rawKey === "topic-dossiers") {
+      state.librarySubTab = "dossiers";
+      state.dossiersSubTab = "dossiers";
     } else if (rawKey === "regimes" || rawKey === "regime-explorer") {
+      state.librarySubTab = "dossiers";
       state.dossiersSubTab = "regimes";
     } else if (rawKey === "evolution" || rawKey === "thinking-evolution") {
+      state.librarySubTab = "dossiers";
       state.dossiersSubTab = "evolution";
-    } else if (rawKey === "topic-dossiers") {
-      state.dossiersSubTab = "dossiers";
+    } else if (rawKey === "books" || rawKey === "books-shelf") {
+      state.librarySubTab = "books";
+    } else if (rawKey === "disciples" || rawKey === "notable-disciples") {
+      state.librarySubTab = "disciples";
+    } else if (rawKey === "kelly") {
+      setWorkshopTool("kelly");
+    } else if (rawKey === "scuttlebutt") {
+      setWorkshopTool("scuttlebutt");
     } else if (rawKey === "simulator" || rawKey === "case-simulator" || rawKey === "chair") {
       state.casesSubTab = "simulator";
     } else if (rawKey === "case-studies") {
       state.casesSubTab = "cases";
+    } else if (rawKey === "mental-models" || rawKey === "models") {
+      setConcordanceMode("models");
+    } else if (rawKey === "maxims") {
+      setConcordanceMode("maxims");
+    } else if (rawKey === "glossary") {
+      setConcordanceMode("glossary");
     } else if (rawKey === "biases" || rawKey === "misjudgment-atlas") {
       setConcordanceMode("biases");
     } else if (rawKey === "lattice" || rawKey === "latticework") {
@@ -1196,13 +1433,16 @@
     // Toggle all single-section views cleanly
     document.querySelectorAll("[data-page-view]").forEach((el) => {
       const viewName = el.dataset.pageView;
-      if (viewName === "buffett-tv") return; // managed by syncTvBackgroundDocking()
+      if (viewName === "buffett-tv") return;
 
       if (viewName === "study" && el.dataset.dojoPanel) {
         const show = key === "study" && el.dataset.dojoPanel === state.dojoSubTab;
         el.classList.toggle("view-hidden", !show);
-      } else if (viewName === "dossiers" && el.dataset.dossiersPanel) {
-        const show = key === "dossiers" && el.dataset.dossiersPanel === state.dossiersSubTab;
+      } else if (viewName === "archive" && el.dataset.libraryPanel) {
+        let show = key === "archive" && el.dataset.libraryPanel === state.librarySubTab;
+        if (show && el.dataset.dossiersPanel) {
+          show = el.dataset.dossiersPanel === state.dossiersSubTab;
+        }
         el.classList.toggle("view-hidden", !show);
       } else if (viewName === "cases" && el.dataset.casesPanel) {
         const show = key === "cases" && el.dataset.casesPanel === state.casesSubTab;
@@ -1212,13 +1452,16 @@
       }
     });
 
-    // Keep sub-tabs synced when entering Dojo, Dossiers or Cases
+    // Keep sub-tabs synced when entering Dojo, Library, Cases, or Mental Models
     if (key === "study") {
       setDojoSubTab(state.dojoSubTab);
-    } else if (key === "dossiers") {
-      setDossiersSubTab(state.dossiersSubTab);
+    } else if (key === "archive") {
+      setLibrarySubTab(state.librarySubTab);
+      if (state.librarySubTab === "dossiers") setDossiersSubTab(state.dossiersSubTab);
     } else if (key === "cases") {
       setCasesSubTab(state.casesSubTab);
+    } else if (key === "wisdom") {
+      setConcordanceMode(state.concordanceMode);
     }
 
     // Keep Buffett TV visible, docked off-screen (when tuned in), or hidden
@@ -1241,7 +1484,7 @@
     }
 
     if (!opts.skipHash && window.history && typeof window.history.replaceState === "function") {
-      const targetHash = `#${key}`;
+      const targetHash = key === "wisdom" ? "#mental-models" : key === "archive" ? "#library" : key === "study" ? "#dojo" : `#${key}`;
       if (window.location.hash !== targetHash && !window.location.hash.includes("=")) {
         window.history.replaceState(null, "", targetHash);
       } else if (!opts.preserveParamHash && window.location.hash !== targetHash) {
@@ -1261,7 +1504,6 @@
       return;
     }
 
-    // Simple section route hash (e.g. #archive, #workshop, #dossiers, #regimes, #simulator, #wisdom, #biases, #lattice, #daily)
     if (!raw.includes("=")) {
       if (raw === "daily" || raw === "today") {
         setActiveSection("buffett-tv", { skipHash: true, skipScroll: true, skipNavScroll: true });
@@ -1299,7 +1541,10 @@
     }
 
     const toolParam = params.get("tool");
-    if (toolParam && ["owner-earnings", "compounding", "checklist", "track-record", "empire", "flashcards", "compare", "buybacks", "memo"].includes(toolParam)) {
+    if (
+      toolParam &&
+      ["owner-earnings", "compounding", "checklist", "track-record", "empire", "flashcards", "compare", "buybacks", "memo", "kelly", "scuttlebutt"].includes(toolParam)
+    ) {
       if (params.get("era") === "partnership" && toolParam === "track-record") {
         state.trackDataset = "partnership";
         if (els.trDatasetToggle) {
@@ -1315,10 +1560,33 @@
       activatedSection = true;
     }
 
+    const modelParam = params.get("model");
+    if (modelParam && MENTAL_MODELS.some((m) => m.id === modelParam)) {
+      const found = MENTAL_MODELS.find((m) => m.id === modelParam);
+      state.mmDiscipline = "all";
+      state.mmSearchQuery = found ? found.name : "";
+      if (els.mmSearch) els.mmSearch.value = state.mmSearchQuery;
+      setConcordanceMode("models");
+      setActiveSection("wisdom", { skipHash: true, preserveParamHash: true });
+      renderMentalModels();
+      activatedSection = true;
+    }
+
+    const frParam = params.get("fr");
+    if (frParam && FORENSICS.some((f) => f.id === frParam)) {
+      state.activeForensicId = frParam;
+      state.tdMode = "forensics";
+      state.dojoSubTab = "teardowns";
+      setActiveSection("study", { skipHash: true, preserveParamHash: true });
+      renderTeardownLab();
+      activatedSection = true;
+    }
+
     const dossierParam = params.get("dossier");
     if (dossierParam && DOSSIERS.some((d) => d.id === dossierParam)) {
       state.activeDossierId = dossierParam;
-      setDossiersSubTab("dossiers");
+      state.librarySubTab = "dossiers";
+      state.dossiersSubTab = "dossiers";
       setActiveSection("dossiers", { skipHash: true, preserveParamHash: true });
       renderDossiers();
       activatedSection = true;
@@ -1327,8 +1595,9 @@
     const regimeParam = params.get("regime");
     if (regimeParam && REGIMES.some((r) => r.id === regimeParam)) {
       state.activeRegimeId = regimeParam;
-      setDossiersSubTab("regimes");
-      setActiveSection("dossiers", { skipHash: true, preserveParamHash: true });
+      state.librarySubTab = "dossiers";
+      state.dossiersSubTab = "regimes";
+      setActiveSection("regimes", { skipHash: true, preserveParamHash: true });
       renderRegimes();
       activatedSection = true;
     }
@@ -1336,8 +1605,9 @@
     const evoParam = params.get("evo");
     if (evoParam && EVOLUTION_TOPICS.some((t) => t.id === evoParam)) {
       state.activeEvolutionId = evoParam;
-      setDossiersSubTab("evolution");
-      setActiveSection("dossiers", { skipHash: true, preserveParamHash: true });
+      state.librarySubTab = "dossiers";
+      state.dossiersSubTab = "evolution";
+      setActiveSection("evolution", { skipHash: true, preserveParamHash: true });
       renderEvolution();
       activatedSection = true;
     }
@@ -1354,6 +1624,7 @@
     const discipleParam = params.get("disciple");
     if (discipleParam && DISCIPLES.some((d) => d.id === discipleParam)) {
       state.activeDiscipleId = discipleParam;
+      state.librarySubTab = "disciples";
       setActiveSection("disciples", { skipHash: true, preserveParamHash: true });
       renderDisciples();
       activatedSection = true;
@@ -3170,7 +3441,7 @@
     const dateStr = new Date().toISOString().slice(0, 10);
     const payload = {
       app: "buffett-and-munger-archive",
-      version: 7,
+      version: 8,
       exportedAt: new Date().toISOString(),
       bookmarks: Array.from(state.bookmarks),
       completedStudySteps: Array.from(state.completedStudySteps),
@@ -3185,7 +3456,12 @@
       tdResults: state.tdResults || {},
       punchCard: state.punchCard || { punches: [], passes: [] },
       circleMap: state.circleMap || {},
-      srsData: state.srsData || {}
+      srsData: state.srsData || {},
+      forensicResults: state.forensicResults || {},
+      readingLog: state.readingLog || [],
+      scuttlebuttData: state.scuttlebuttData || {},
+      examHistory: state.examHistory || [],
+      stressResults: state.stressResults || {}
     };
     state.backupMeta.lastExportAt = Date.now();
     saveBackupMeta();
@@ -3195,7 +3471,7 @@
       JSON.stringify(payload, null, 2),
       "application/json;charset=utf-8"
     );
-    showDeskStatus("Downloaded full local v7 JSON backup (all Dojo reps & Punch Card included).");
+    showDeskStatus("Downloaded full local v8 JSON backup (all Dojo reps, Forensics, Reading Log & Punch Card included).");
   }
 
   function importJsonBackupText(rawText) {
@@ -3375,6 +3651,27 @@
       }
       migrateLegacyMasteryToSrs();
 
+      if (data.forensicResults && typeof data.forensicResults === "object" && !Array.isArray(data.forensicResults)) {
+        state.forensicResults = data.forensicResults;
+        saveForensicResults();
+      }
+      if (Array.isArray(data.readingLog)) {
+        state.readingLog = data.readingLog;
+        saveReadingLog();
+      }
+      if (data.scuttlebuttData && typeof data.scuttlebuttData === "object" && !Array.isArray(data.scuttlebuttData)) {
+        state.scuttlebuttData = data.scuttlebuttData;
+        saveScuttlebuttData();
+      }
+      if (Array.isArray(data.examHistory)) {
+        state.examHistory = data.examHistory;
+        saveExamHistory();
+      }
+      if (data.stressResults && typeof data.stressResults === "object" && !Array.isArray(data.stressResults)) {
+        state.stressResults = data.stressResults;
+        saveStressResults();
+      }
+
       updateBookmarkUi();
       updateDailyTriggerUi();
       updateBackupReminderUi();
@@ -3391,14 +3688,16 @@
       renderMemoBuilder();
       renderDojoScorecard();
       renderCircleOfCompetence();
+      renderReadingLog();
       renderTeardownLab();
-      renderPunchCard();
-      renderSrsQueue();
+      renderPunchCardHub();
+      renderSrsHub();
+      renderScuttlebuttLab();
       buildUniversalIndex();
       updateTvNowPlayingUi();
       renderNotebookPanel();
       showDeskStatus(
-        `Restored ${state.bookmarks.size} bookmarks, ${Object.keys(state.tdResults).length} blind 10-Ks, ${state.punchCard.punches.length} punches, ${state.completedStudySteps.size} study sessions, ${state.masteredCards.size} mastered cards & ${state.memos.length} memos.`
+        `Restored ${state.bookmarks.size} bookmarks, ${Object.keys(state.tdResults).length} blind 10-Ks, ${Object.keys(state.forensicResults).length} forensics, ${state.punchCard.punches.length} punches, ${state.readingLog.length} 10-K logs & ${state.memos.length} memos.`
       );
     } catch {
       showDeskStatus("Could not restore JSON backup—please select a valid archive backup file.", true);
@@ -4749,8 +5048,48 @@
     return `${sign}$${abs.toFixed(1)}M`;
   }
 
+  const WORKSHOP_TOOL_GROUPS = {
+    "owner-earnings": "valuation",
+    compounding: "valuation",
+    buybacks: "valuation",
+    kelly: "valuation",
+    checklist: "research",
+    scuttlebutt: "research",
+    memo: "research",
+    compare: "research",
+    "track-record": "data",
+    empire: "data",
+    flashcards: "data"
+  };
+
+  function setWorkshopGroup(groupName, autoSelectFirst = false) {
+    const valid = new Set(["valuation", "research", "data"]);
+    const g = valid.has(groupName) ? groupName : "valuation";
+    state.workshopGroup = g;
+    if (els.workshopGroupTabs) {
+      els.workshopGroupTabs.querySelectorAll("[data-wgroup]").forEach((btn) => {
+        const active = btn.dataset.wgroup === g;
+        btn.classList.toggle("active", active);
+        btn.setAttribute("aria-selected", String(active));
+      });
+    }
+    if (els.workshopTabs) {
+      let firstInGroup = null;
+      els.workshopTabs.querySelectorAll(".filter-tab[data-tool-group]").forEach((btn) => {
+        const inGroup = btn.dataset.toolGroup === g;
+        btn.hidden = !inGroup;
+        if (inGroup && !firstInGroup) firstInGroup = btn.dataset.tool;
+      });
+      if (autoSelectFirst && firstInGroup && WORKSHOP_TOOL_GROUPS[state.activeWorkshopTool] !== g) {
+        setWorkshopTool(firstInGroup);
+      }
+    }
+  }
+
   function setWorkshopTool(toolName) {
     state.activeWorkshopTool = toolName;
+    const grp = WORKSHOP_TOOL_GROUPS[toolName] || "valuation";
+    setWorkshopGroup(grp, false);
     if (els.toolOwnerEarnings) els.toolOwnerEarnings.hidden = toolName !== "owner-earnings";
     if (els.toolCompounding) els.toolCompounding.hidden = toolName !== "compounding";
     if (els.toolChecklist) els.toolChecklist.hidden = toolName !== "checklist";
@@ -4760,6 +5099,8 @@
     if (els.toolCompare) els.toolCompare.hidden = toolName !== "compare";
     if (els.toolBuybacks) els.toolBuybacks.hidden = toolName !== "buybacks";
     if (els.toolMemo) els.toolMemo.hidden = toolName !== "memo";
+    if (els.toolKelly) els.toolKelly.hidden = toolName !== "kelly";
+    if (els.toolScuttlebutt) els.toolScuttlebutt.hidden = toolName !== "scuttlebutt";
     if (els.workshopTabs) {
       els.workshopTabs.querySelectorAll(".filter-tab").forEach((btn) => {
         const active = btn.dataset.tool === toolName;
@@ -4767,6 +5108,8 @@
         btn.setAttribute("aria-selected", String(active));
       });
     }
+    if (toolName === "kelly") renderKellyLab();
+    if (toolName === "scuttlebutt") renderScuttlebuttLab();
   }
 
   function applyOwnerEarningsPreset(key) {
@@ -5975,6 +6318,24 @@
 
   function buildFlashcardBank() {
     const cards = [];
+
+    // 60 Multidisciplinary Mental Models
+    MENTAL_MODELS.forEach((m) => {
+      const numStr = String(m.num).padStart(2, "0");
+      cards.push({
+        id: `fc-mm-${m.id}`,
+        deck: "model",
+        deckLabel: "Mental Models",
+        kicker: `MODEL #${numStr} · ${m.disciplineLabel.toUpperCase()}`,
+        promptLead: "Which multidisciplinary mental model captures this principle?",
+        promptBody: `${m.tagline} ${m.explanation}`,
+        answerTitle: `#${numStr} ${m.name}`,
+        quizLabel: m.name,
+        answerDetail: `<strong>Everyday Example:</strong> ${escapeHtml(m.everydayExample)}<br/><strong>Berkshire / Investing Example:</strong> ${escapeHtml(m.investingExample)}<br/><strong>Inversion Warning:</strong> ${escapeHtml(m.inversionWarning)}`,
+        sourceLabel: `${m.origin}`,
+        sourceUrl: ""
+      });
+    });
 
     // 25 Munger Misjudgment Tendencies
     MISJUDGMENT_25.forEach((b) => {
@@ -7774,6 +8135,132 @@
       });
     });
 
+    // 60 Multidisciplinary Mental Models
+    MENTAL_MODELS.forEach((m) => {
+      idx.push({
+        id: `cmd-mm-${m.id}`,
+        scope: "wisdom",
+        badge: `MODEL #${String(m.num).padStart(2, "0")}`,
+        title: m.name,
+        subtitle: `${m.disciplineLabel} · ${m.tagline}`,
+        keywords: `${m.name} ${m.disciplineLabel} ${m.origin} ${m.tagline} ${m.explanation} ${m.everydayExample} ${m.investingExample} mental model`,
+        action: () => {
+          state.mmDiscipline = "all";
+          state.mmSearchQuery = m.name;
+          if (els.mmSearch) els.mmSearch.value = m.name;
+          if (els.mmDisciplineTabs) {
+            els.mmDisciplineTabs.querySelectorAll("[data-mm-disc]").forEach((b) => {
+              const on = b.dataset.mmDisc === "all";
+              b.classList.toggle("active", on);
+              b.setAttribute("aria-selected", String(on));
+            });
+          }
+          setConcordanceMode("models");
+          setActiveSection("wisdom");
+          renderMentalModels();
+        }
+      });
+    });
+
+    // 12 Forensic Accounting & Inversion Red-Flag Drills
+    FORENSICS.forEach((f) => {
+      idx.push({
+        id: `cmd-fr-${f.id}`,
+        scope: "case",
+        badge: `FORENSIC #${String(f.num).padStart(2, "0")}`,
+        title: `${f.category} — ${f.codeName}`,
+        subtitle: `${f.reportedHeadline.slice(0, 88)}...`,
+        keywords: `forensic accounting red flag inversion ${f.category} ${f.codeName} ${f.realArchetype} ${f.reportedHeadline}`,
+        action: () => {
+          state.activeForensicId = f.id;
+          state.tdMode = "forensics";
+          state.dojoSubTab = "teardowns";
+          setActiveSection("study");
+          renderTeardownLab();
+        }
+      });
+    });
+
+    // v23 New Tools & Hubs
+    [
+      {
+        id: "cmd-v23-kelly",
+        scope: "case",
+        badge: "WORKSHOP",
+        title: "Kelly Criterion & Buffett Position-Sizing Lab",
+        subtitle: "Fractional Kelly bet sizing, AmEx 40% & GEICO 25% presets, Risk of Ruin check",
+        keywords: "kelly criterion position sizing bet sizing amex geico concentration portfolio",
+        action: () => {
+          setWorkshopTool("kelly");
+          setActiveSection("workshop");
+        }
+      },
+      {
+        id: "cmd-v23-scuttlebutt",
+        scope: "case",
+        badge: "WORKSHOP",
+        title: "CEO Letter Lie-Detector & Fisher 15-Point Scuttlebutt Kit",
+        subtitle: "10-point management integrity & capital allocation audit + qualitative interview guide",
+        keywords: "scuttlebutt fisher ceo letter proxy lie detector management integrity qualitative",
+        action: () => {
+          setWorkshopTool("scuttlebutt");
+          setActiveSection("workshop");
+        }
+      },
+      {
+        id: "cmd-v23-oppcost",
+        scope: "case",
+        badge: "DOJO",
+        title: "Opportunity-Cost Hurdle Comparator",
+        subtitle: "Pit a candidate against your #1 Punch Card holding, Treasuries & S&P 500",
+        keywords: "opportunity cost hurdle comparator treasury sp500 punch card yardstick",
+        action: () => {
+          state.pcMode = "oppcost";
+          state.dojoSubTab = "punchcard";
+          setActiveSection("study");
+        }
+      },
+      {
+        id: "cmd-v23-stress",
+        scope: "case",
+        badge: "DOJO",
+        title: "Mr. Market -50% Drawdown Behavioral Stress-Test",
+        subtitle: "Survive 1974, 1987, 1999 & 2008 panic headlines without capitulating",
+        keywords: "mr market drawdown stress test 1974 1987 1999 2008 crash panic temperament",
+        action: () => {
+          state.pcMode = "stress";
+          state.dojoSubTab = "punchcard";
+          setActiveSection("study");
+        }
+      },
+      {
+        id: "cmd-v23-exam",
+        scope: "case",
+        badge: "DOJO",
+        title: "Timed 30-Minute Omaha Qualification Exam",
+        subtitle: "10-question graded assessment across 10-Ks, Forensics, Crises, Models & Biases",
+        keywords: "timed exam qualification test certificate assessment omaha cfa",
+        action: () => {
+          state.srsMode = "exam";
+          state.dojoSubTab = "reviews";
+          setActiveSection("study");
+        }
+      },
+      {
+        id: "cmd-v23-rlog",
+        scope: "case",
+        badge: "DOJO",
+        title: "500-Pages-a-Day 10-K Reading Log & Commonplace Book",
+        subtitle: "Log real annual reports read by sector & capture timeless investing excerpts",
+        keywords: "reading log 10-k commonplace book 500 pages annual report proof circle",
+        action: () => {
+          state.circleSubTab = "reading-log";
+          state.dojoSubTab = "scorecard";
+          setActiveSection("study");
+        }
+      }
+    ].forEach((entry) => idx.push(entry));
+
     UNIVERSAL_INDEX = idx;
   }
 
@@ -9456,11 +9943,17 @@
   }
 
   function computeDojoScorecard() {
-    // 1. Blind 10-K Teardowns (25 pts)
+    // 1. Blind 10-K Teardowns + Forensic Red Flags (25 pts: 18 Blind + 7 Forensics)
     const tdEntries = Object.values(state.tdResults || {});
     const tdSolved = tdEntries.length;
     const tdAvg = tdSolved > 0 ? tdEntries.reduce((acc, r) => acc + (Number(r.totalScore) || 0), 0) / tdSolved : 0;
-    const tdPts = Math.min(25, Math.round((tdSolved / Math.max(1, TEARDOWNS.length)) * 25 * (0.4 + 0.6 * (tdAvg / 100))));
+    const tdRaw = (tdSolved / Math.max(1, TEARDOWNS.length)) * 18 * (0.4 + 0.6 * (tdAvg / 100));
+
+    const frEntries = Object.values(state.forensicResults || {});
+    const frSolved = frEntries.length;
+    const frAvg = frSolved > 0 ? frEntries.reduce((acc, r) => acc + (Number(r.score) || 0), 0) / frSolved : 0;
+    const frRaw = (frSolved / Math.max(1, FORENSICS.length)) * 7 * (0.4 + 0.6 * (frAvg / 100));
+    const tdPts = Math.min(25, Math.round(tdRaw + frRaw));
 
     // 2. Decision Simulator (20 pts)
     const simDone = Object.keys(state.simAnswers || {}).length;
@@ -9485,13 +9978,18 @@
     const agmYears = countWatchedAgmYears();
     const agmPts = Math.min(10, Math.round((Math.min(33, agmYears) / 33) * 10));
 
-    // 6. Memos, Punch Card & Circle of Competence (15 pts)
+    // 6. Memos, Punch Card, Circle & 10-K Reading Log (15 pts)
     const completedMemos = (state.memos || []).filter(
       (m) => !m.isExample && (m.premortem || "").trim().length >= 25 && (m.biasNums || []).length >= 1
     ).length;
     const journalDecisions = (state.punchCard.punches || []).length + (state.punchCard.passes || []).length;
     const classifiedSectors = Object.keys(state.circleMap || {}).length;
-    const disciplineRaw = Math.min(1, completedMemos / 3) * 5 + Math.min(1, journalDecisions / 3) * 5 + Math.min(1, classifiedSectors / 12) * 5;
+    const read10Ks = (state.readingLog || []).length;
+    const disciplineRaw =
+      Math.min(1, completedMemos / 3) * 4 +
+      Math.min(1, journalDecisions / 3) * 4 +
+      Math.min(1, classifiedSectors / 12) * 4 +
+      Math.min(1, read10Ks / 10) * 3;
     const disciplinePts = Math.min(15, Math.round(disciplineRaw));
 
     const totalScore = Math.min(100, tdPts + simPts + srsPts + studyPts + agmPts + disciplinePts);
@@ -9512,12 +10010,12 @@
       pillars: [
         {
           id: "td",
-          title: "Blind 10-K Teardowns",
+          title: "10-K Teardowns & Forensics",
           pts: tdPts,
           maxPts: 25,
-          stat: `${tdSolved} / ${TEARDOWNS.length} solved${tdSolved > 0 ? ` (${Math.round(tdAvg)}% avg)` : ""}`,
-          desc: "Value-before-price Owner Earnings arithmetic & forensic trap detection.",
-          cta: "Open Blind 10-K Lab →",
+          stat: `${tdSolved}/${TEARDOWNS.length} blind 10-Ks · ${frSolved}/${FORENSICS.length} red flags`,
+          desc: "Value-before-price Owner Earnings arithmetic & forensic accounting red-flag detection.",
+          cta: "Open 10-K & Forensics Lab →",
           action: () => setDojoSubTab("teardowns")
         },
         {
@@ -9539,8 +10037,8 @@
           pts: srsPts,
           maxPts: 15,
           stat: `${srsSum.retained} retained · ${srsSum.dueNow} due`,
-          desc: "Long-term spaced-repetition fluency across biases, glossary, cases & maxims.",
-          cta: "Review SM-2 Queue →",
+          desc: "Long-term spaced-repetition fluency across 60 mental models, biases, glossary & cases.",
+          cta: "Review SM-2 & Exam →",
           action: () => setDojoSubTab("reviews")
         },
         {
@@ -9568,11 +10066,11 @@
         },
         {
           id: "discipline",
-          title: "Punch Card, Memos & Circle",
+          title: "Punch Card, Circle & 10-K Log",
           pts: disciplinePts,
           maxPts: 15,
-          stat: `${state.punchCard.punches.length} punched · ${state.punchCard.passes.length} passed · ${classifiedSectors}/18 sectors`,
-          desc: "Written theses with Munger pre-mortems, 'Too Hard' passes & Circle discipline.",
+          stat: `${state.punchCard.punches.length} punched · ${read10Ks} 10-Ks read · ${classifiedSectors}/18 sectors`,
+          desc: "Written theses with Munger pre-mortems, 'Too Hard' passes & audited 10-K reading reps.",
           cta: "Open 20-Slot Punch Card →",
           action: () => setDojoSubTab("punchcard")
         }
@@ -9704,11 +10202,12 @@
         <div class="circle-sectors-grid">
           ${CIRCLE_SECTORS.map((sec) => {
             const entry = state.circleMap[sec.id] || { zone: "toohard", proof: "" };
+            const secLogs = (state.readingLog || []).filter((l) => l.sectorId === sec.id);
             return `
               <article class="circle-sector-card zone-${entry.zone}">
                 <div class="circle-sector-top">
                   <h4 class="circle-sector-name">${escapeHtml(sec.name)}</h4>
-                  <span class="mono-tag">${escapeHtml(sec.group)}</span>
+                  <span class="mono-tag">${escapeHtml(sec.group)}${secLogs.length > 0 ? ` · ${secLogs.length} 10-K${secLogs.length === 1 ? "" : "s"} read ✓` : ""}</span>
                 </div>
                 <p class="circle-sector-lens">${escapeHtml(sec.buffettLens)}</p>
                 <p class="circle-sector-bench">Benchmarks: ${escapeHtml(sec.benchmark)}</p>
@@ -9761,12 +10260,16 @@
     });
   }
 
-  /* --- Pillar 1: Blind "Company X" 10-K Teardown Lab + Real 10-K Scratchpad --- */
+  /* --- Pillar 1: Blind "Company X" 10-K Teardown Lab + Forensics + 10-Yr Real 10-K Scratchpad --- */
   function renderTeardownLab() {
     if (!els.tdRail || !els.tdStage || TEARDOWNS.length === 0) return;
     const solvedCount = Object.keys(state.tdResults || {}).length;
+    const frSolved = Object.keys(state.forensicResults || {}).length;
     if (els.tdProgressPill) {
-      els.tdProgressPill.textContent = `${solvedCount} / ${TEARDOWNS.length} casebooks solved`;
+      els.tdProgressPill.textContent =
+        state.tdMode === "forensics"
+          ? `${frSolved} / ${FORENSICS.length} red flags caught`
+          : `${solvedCount} / ${TEARDOWNS.length} casebooks solved`;
     }
 
     if (els.tdModeToggle) {
@@ -9775,8 +10278,13 @@
       });
     }
     if (els.tdBlindPanel) els.tdBlindPanel.hidden = state.tdMode !== "blind";
+    if (els.tdForensicsPanel) els.tdForensicsPanel.hidden = state.tdMode !== "forensics";
     if (els.tdScratchpadPanel) els.tdScratchpadPanel.hidden = state.tdMode !== "scratchpad";
 
+    if (state.tdMode === "forensics") {
+      renderForensicsLab();
+      return;
+    }
     if (state.tdMode === "scratchpad") {
       renderTeardownScratchpad();
       return;
@@ -10131,12 +10639,17 @@
   }
 
   function computeScratchpadMetrics(sc) {
-    const rows = sc.rows || [];
+    const allRows = sc.rows || [];
+    const horizon = sc.horizon === 10 ? 10 : 5;
+    const rows = horizon === 10 ? allRows.slice(0, 10) : allRows.slice(-5);
     const last = rows[rows.length - 1] || { ni: 0, da: 0, capex: 0, wc: 0, equity: 1, shares: 1 };
     const first = rows[0] || last;
-    const yr5Oe = (Number(last.ni) || 0) + (Number(last.da) || 0) - (Number(last.capex) || 0) - (Number(last.wc) || 0);
+    const rowOe = (r) => (Number(r.ni) || 0) + (Number(r.da) || 0) - (Number(r.capex) || 0) - (Number(r.wc) || 0);
+    const yrLastOe = rowOe(last);
+    const yrFirstOe = rowOe(first);
     const mcap = Math.max(1, Number(sc.marketCap) || 1);
-    const oeYield = (yr5Oe / mcap) * 100;
+    const startMcap = Math.max(1, Number(sc.startMarketCap) || 1);
+    const oeYield = (yrLastOe / mcap) * 100;
     const avgRoic =
       rows.length > 0
         ? rows.reduce((acc, r) => acc + ((Number(r.ni) || 0) / Math.max(1, Number(r.equity) || 1)) * 100, 0) / rows.length
@@ -10145,19 +10658,51 @@
     const totDa = Math.max(0.1, rows.reduce((acc, r) => acc + (Number(r.da) || 0), 0));
     const capexToDa = totCapex / totDa;
     const shareDeltaPct = first.shares > 0 ? (((Number(last.shares) || 0) - Number(first.shares)) / Number(first.shares)) * 100 : 0;
-    return { yr5Oe, oeYield, avgRoic, capexToDa, shareDeltaPct };
+
+    // Buffett's 1984 $1 Retained Earnings Test & Incremental ROIC
+    const cumNi = rows.reduce((acc, r) => acc + (Number(r.ni) || 0), 0);
+    const cumRetained = Math.max(1, cumNi - (Number(sc.cumDividends) || 0));
+    const mcapDelta = mcap - startMcap;
+    const dollarTestRatio = mcapDelta / cumRetained;
+    const incRoic = ((yrLastOe - yrFirstOe) / cumRetained) * 100;
+    const spans = Math.max(1, rows.length - 1);
+    const oeCagr = yrFirstOe > 0 && yrLastOe > 0 ? (Math.pow(yrLastOe / yrFirstOe, 1 / spans) - 1) * 100 : 0;
+
+    return {
+      horizon,
+      rows,
+      yr5Oe: yrLastOe,
+      oeYield,
+      avgRoic,
+      capexToDa,
+      shareDeltaPct,
+      cumRetained,
+      mcapDelta,
+      dollarTestRatio,
+      incRoic,
+      oeCagr
+    };
   }
 
   function renderTeardownScratchpad() {
     if (!els.tdScratchpadPanel) return;
     const sc = state.tdScratch;
     const m = computeScratchpadMetrics(sc);
+    const offset = m.horizon === 10 ? 0 : Math.max(0, (sc.rows || []).length - 5);
 
     els.tdScratchpadPanel.innerHTML = `
       <div class="td-scratch-card">
-        <span class="mono-tag">REAL 10-K SCRATCHPAD &middot; BRIDGE FROM STUDY TO REAL INVESTING</span>
-        <h3 class="sim-stage-title" style="margin:6px 0 6px;">Analyze Any Real Company's 5-Year 10-K Numbers</h3>
-        <p class="dojo-pillar-desc" style="margin-bottom:16px;">Enter 5 years of figures (in $ Millions) straight from SEC EDGAR 10-K filings. Owner Earnings, Tangible ROIC, Capital Intensity, and Share Buyback/Dilution update live—then push straight into your Investment Memo &amp; 20-Slot Punch Card.</p>
+        <div class="pc-ticket-head">
+          <div>
+            <span class="mono-tag">REAL 10-K LAB &middot; BUFFETT'S 1984 $1 RETAINED EARNINGS TEST &amp; INCREMENTAL ROIC</span>
+            <h3 class="sim-stage-title" style="margin:6px 0 4px;">Analyze Any Real Company's ${m.horizon}-Year 10-K Track Record</h3>
+          </div>
+          <div class="speaker-toggle" id="sc-horizon-toggle" role="group" aria-label="Switch 5-Year or 10-Year horizon">
+            <button type="button" class="seg-btn ${m.horizon === 5 ? "active" : ""}" data-sc-horizon="5">5-Year View</button>
+            <button type="button" class="seg-btn ${m.horizon === 10 ? "active" : ""}" data-sc-horizon="10">10-Year Compounder</button>
+          </div>
+        </div>
+        <p class="dojo-pillar-desc" style="margin-bottom:14px;">Enter ${m.horizon} years of SEC EDGAR figures ($M). Automatically evaluates Owner Earnings, Tangible ROIC, Incremental ROIC on retained capital, and Buffett's $1 Test (<em>"Has each $1 retained created &ge;$1 of market value?"</em>).</p>
 
         <div class="td-scratch-meta">
           <label class="field-group">
@@ -10166,12 +10711,24 @@
           </label>
           <label class="field-group">
             <span class="field-label">Ticker</span>
-            <input type="text" id="sc-ticker" value="${escapeHtml(sc.ticker)}" placeholder="e.g. BRK.B" />
+            <input type="text" id="sc-ticker" value="${escapeHtml(sc.ticker)}" placeholder="e.g. COST, BRK.B" />
           </label>
           <label class="field-group">
             <span class="field-label">Current Market Cap ($M)</span>
             <input type="number" id="sc-mcap" step="any" value="${sc.marketCap}" />
           </label>
+          <label class="field-group">
+            <span class="field-label">Starting Market Cap (${m.horizon} Yrs Ago, $M)</span>
+            <input type="number" id="sc-start-mcap" step="any" value="${sc.startMarketCap}" />
+          </label>
+          <label class="field-group">
+            <span class="field-label">Cumulative Cash Dividends Paid ($M)</span>
+            <input type="number" id="sc-divs" step="any" value="${sc.cumDividends}" />
+          </label>
+          <div class="srs-kpi-card" style="display:flex;flex-direction:column;justify-content:center;">
+            <span class="srs-kpi-val" id="sc-k-dollar" style="color:${m.dollarTestRatio >= 1 ? "var(--accent-primary)" : "#9B2C2C"};">$${m.dollarTestRatio.toFixed(2)}</span>
+            <span class="srs-kpi-lbl">Buffett $1 Test (${m.dollarTestRatio >= 1 ? "PASS ≥$1.00" : "FAIL <$1.00"})</span>
+          </div>
         </div>
 
         <div class="td-table-wrap">
@@ -10189,18 +10746,18 @@
               </tr>
             </thead>
             <tbody>
-              ${sc.rows
+              ${m.rows
                 .map(
                   (r, i) => `
                 <tr>
-                  <td>${escapeHtml(r.yr)}</td>
-                  <td><input type="number" step="any" class="td-scratch-input" data-sc-row="${i}" data-sc-col="rev" value="${r.rev}" aria-label="${r.yr} Revenue" /></td>
-                  <td><input type="number" step="any" class="td-scratch-input" data-sc-row="${i}" data-sc-col="ni" value="${r.ni}" aria-label="${r.yr} Net Income" /></td>
-                  <td><input type="number" step="any" class="td-scratch-input" data-sc-row="${i}" data-sc-col="da" value="${r.da}" aria-label="${r.yr} D&A" /></td>
-                  <td><input type="number" step="any" class="td-scratch-input" data-sc-row="${i}" data-sc-col="capex" value="${r.capex}" aria-label="${r.yr} CapEx" /></td>
-                  <td><input type="number" step="any" class="td-scratch-input" data-sc-row="${i}" data-sc-col="wc" value="${r.wc}" aria-label="${r.yr} WC Delta" /></td>
-                  <td><input type="number" step="any" class="td-scratch-input" data-sc-row="${i}" data-sc-col="equity" value="${r.equity}" aria-label="${r.yr} Tangible Equity" /></td>
-                  <td><input type="number" step="any" class="td-scratch-input" data-sc-row="${i}" data-sc-col="shares" value="${r.shares}" aria-label="${r.yr} Shares" /></td>
+                  <td>Yr ${i + 1}</td>
+                  <td><input type="number" step="any" class="td-scratch-input" data-sc-row="${offset + i}" data-sc-col="rev" value="${r.rev}" aria-label="Year ${i + 1} Revenue" /></td>
+                  <td><input type="number" step="any" class="td-scratch-input" data-sc-row="${offset + i}" data-sc-col="ni" value="${r.ni}" aria-label="Year ${i + 1} Net Income" /></td>
+                  <td><input type="number" step="any" class="td-scratch-input" data-sc-row="${offset + i}" data-sc-col="da" value="${r.da}" aria-label="Year ${i + 1} D&A" /></td>
+                  <td><input type="number" step="any" class="td-scratch-input" data-sc-row="${offset + i}" data-sc-col="capex" value="${r.capex}" aria-label="Year ${i + 1} CapEx" /></td>
+                  <td><input type="number" step="any" class="td-scratch-input" data-sc-row="${offset + i}" data-sc-col="wc" value="${r.wc}" aria-label="Year ${i + 1} WC Delta" /></td>
+                  <td><input type="number" step="any" class="td-scratch-input" data-sc-row="${offset + i}" data-sc-col="equity" value="${r.equity}" aria-label="Year ${i + 1} Tangible Equity" /></td>
+                  <td><input type="number" step="any" class="td-scratch-input" data-sc-row="${offset + i}" data-sc-col="shares" value="${r.shares}" aria-label="Year ${i + 1} Shares" /></td>
                 </tr>
               `
                 )
@@ -10210,11 +10767,11 @@
         </div>
 
         <div class="td-scratch-kpis" id="sc-kpis">
-          <div class="srs-kpi-card"><span class="srs-kpi-val" id="sc-k-oe">$${m.yr5Oe.toFixed(1)}M</span><span class="srs-kpi-lbl">Yr 5 Owner Earnings</span></div>
+          <div class="srs-kpi-card"><span class="srs-kpi-val" id="sc-k-oe">$${m.yr5Oe.toFixed(1)}M</span><span class="srs-kpi-lbl">Yr ${m.horizon} Owner Earnings</span></div>
           <div class="srs-kpi-card"><span class="srs-kpi-val" id="sc-k-yield">${m.oeYield.toFixed(1)}%</span><span class="srs-kpi-lbl">Owner Earnings Yield</span></div>
-          <div class="srs-kpi-card"><span class="srs-kpi-val" id="sc-k-roic">${m.avgRoic.toFixed(1)}%</span><span class="srs-kpi-lbl">5-Yr Avg Tang. ROIC</span></div>
-          <div class="srs-kpi-card"><span class="srs-kpi-val" id="sc-k-cap">${m.capexToDa.toFixed(2)}&times;</span><span class="srs-kpi-lbl">CapEx / D&amp;A Ratio</span></div>
-          <div class="srs-kpi-card"><span class="srs-kpi-val" id="sc-k-sh">${m.shareDeltaPct >= 0 ? "+" : ""}${m.shareDeltaPct.toFixed(1)}%</span><span class="srs-kpi-lbl">5-Yr Share Count &Delta;</span></div>
+          <div class="srs-kpi-card"><span class="srs-kpi-val" id="sc-k-cagr">${m.oeCagr.toFixed(1)}%</span><span class="srs-kpi-lbl">OE Annual CAGR</span></div>
+          <div class="srs-kpi-card"><span class="srs-kpi-val" id="sc-k-roic">${m.avgRoic.toFixed(1)}%</span><span class="srs-kpi-lbl">Avg Tang. ROIC</span></div>
+          <div class="srs-kpi-card"><span class="srs-kpi-val" id="sc-k-inc">${m.incRoic.toFixed(1)}%</span><span class="srs-kpi-lbl">Incremental ROIIC</span></div>
         </div>
 
         <div class="pc-actions-bar">
@@ -10232,10 +10789,20 @@
       };
       setTxt("#sc-k-oe", `$${nm.yr5Oe.toFixed(1)}M`);
       setTxt("#sc-k-yield", `${nm.oeYield.toFixed(1)}%`);
+      setTxt("#sc-k-cagr", `${nm.oeCagr.toFixed(1)}%`);
       setTxt("#sc-k-roic", `${nm.avgRoic.toFixed(1)}%`);
-      setTxt("#sc-k-cap", `${nm.capexToDa.toFixed(2)}×`);
-      setTxt("#sc-k-sh", `${nm.shareDeltaPct >= 0 ? "+" : ""}${nm.shareDeltaPct.toFixed(1)}%`);
+      setTxt("#sc-k-inc", `${nm.incRoic.toFixed(1)}%`);
+      setTxt("#sc-k-dollar", `$${nm.dollarTestRatio.toFixed(2)}`);
+      const dolEl = els.tdScratchpadPanel.querySelector("#sc-k-dollar");
+      if (dolEl) dolEl.style.color = nm.dollarTestRatio >= 1 ? "var(--accent-primary)" : "#9B2C2C";
     };
+
+    els.tdScratchpadPanel.querySelectorAll("[data-sc-horizon]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.tdScratch.horizon = Number(btn.dataset.scHorizon) === 10 ? 10 : 5;
+        renderTeardownScratchpad();
+      });
+    });
 
     const compInp = els.tdScratchpadPanel.querySelector("#sc-company");
     if (compInp) compInp.addEventListener("input", () => { state.tdScratch.company = compInp.value; });
@@ -10243,6 +10810,10 @@
     if (tickInp) tickInp.addEventListener("input", () => { state.tdScratch.ticker = tickInp.value; });
     const mcapInp = els.tdScratchpadPanel.querySelector("#sc-mcap");
     if (mcapInp) mcapInp.addEventListener("input", () => { state.tdScratch.marketCap = parseFloat(mcapInp.value) || 0; refreshKpis(); });
+    const startInp = els.tdScratchpadPanel.querySelector("#sc-start-mcap");
+    if (startInp) startInp.addEventListener("input", () => { state.tdScratch.startMarketCap = parseFloat(startInp.value) || 0; refreshKpis(); });
+    const divInp = els.tdScratchpadPanel.querySelector("#sc-divs");
+    if (divInp) divInp.addEventListener("input", () => { state.tdScratch.cumDividends = parseFloat(divInp.value) || 0; refreshKpis(); });
 
     els.tdScratchpadPanel.querySelectorAll("[data-sc-row]").forEach((inp) => {
       inp.addEventListener("input", () => {
@@ -10259,12 +10830,12 @@
     if (pushBtn) {
       pushBtn.addEventListener("click", () => {
         const nm = computeScratchpadMetrics(state.tdScratch);
-        const mult = nm.yr5Oe > 0 ? `${(state.tdScratch.marketCap / nm.yr5Oe).toFixed(1)}× Yr 5 OE` : "Negative OE";
+        const mult = nm.yr5Oe > 0 ? `${(state.tdScratch.marketCap / nm.yr5Oe).toFixed(1)}× OE` : "Negative OE";
         const fresh = createBlankMemo((state.tdScratch.company || "My 10-K Company").trim());
         fresh.ticker = (state.tdScratch.ticker || "").trim();
         fresh.price = `$${state.tdScratch.marketCap}M Market Cap (${mult})`;
         fresh.iv = `Est. Conservative IV at 12–15× OE: $${(nm.yr5Oe * 12).toFixed(0)}M–$${(nm.yr5Oe * 15).toFixed(0)}M`;
-        fresh.valNotes = `Imported from Real 10-K Scratchpad: Yr 5 Owner Earnings = $${nm.yr5Oe.toFixed(1)}M (${nm.oeYield.toFixed(1)}% yield on $${state.tdScratch.marketCap}M Market Cap). 5-Yr Avg Tangible ROIC = ${nm.avgRoic.toFixed(1)}%. CapEx/D&A = ${nm.capexToDa.toFixed(2)}×. 5-Yr Share Count Δ = ${nm.shareDeltaPct >= 0 ? "+" : ""}${nm.shareDeltaPct.toFixed(1)}% (${nm.shareDeltaPct < 0 ? "net cannibal" : "dilutive"}).`;
+        fresh.valNotes = `Imported from ${nm.horizon}-Yr Real 10-K Lab: Yr ${nm.horizon} Owner Earnings = $${nm.yr5Oe.toFixed(1)}M (${nm.oeYield.toFixed(1)}% yield; ${nm.oeCagr.toFixed(1)}% CAGR). Avg Tangible ROIC = ${nm.avgRoic.toFixed(1)}%; Incremental ROIIC = ${nm.incRoic.toFixed(1)}%. Buffett $1 Retained Earnings Test = $${nm.dollarTestRatio.toFixed(2)} created per $1 retained (${nm.dollarTestRatio >= 1 ? "PASS" : "FAIL"}). Share Count Δ = ${nm.shareDeltaPct >= 0 ? "+" : ""}${nm.shareDeltaPct.toFixed(1)}%.`;
         state.memos.unshift(fresh);
         state.activeMemoId = fresh.id;
         saveMemos();
@@ -10811,6 +11382,1166 @@
     win.document.close();
   }
 
+  /* ========================================================================
+     v23: 60 MULTIDISCIPLINARY MENTAL MODELS + 4 SUPERINVESTOR MASTERY FRONTIERS
+     ======================================================================== */
+
+  /* --- 1. 60 Multidisciplinary Mental Models Atlas (With Everyday & Berkshire Examples) --- */
+  function renderMentalModels() {
+    if (!els.mmGrid || MENTAL_MODELS.length === 0) return;
+    const q = (state.mmSearchQuery || "").trim().toLowerCase();
+    const filtered = MENTAL_MODELS.filter((m) => {
+      if (state.mmDiscipline !== "all" && m.discipline !== state.mmDiscipline) return false;
+      if (!q) return true;
+      const hay = `${m.name} ${m.disciplineLabel} ${m.origin} ${m.tagline} ${m.explanation} ${m.everydayExample} ${m.investingExample} ${m.inversionWarning}`.toLowerCase();
+      return hay.includes(q);
+    });
+
+    if (els.mmCountPill) {
+      els.mmCountPill.textContent = `Showing ${filtered.length} of ${MENTAL_MODELS.length} models`;
+    }
+    els.mmGrid.classList.toggle("is-compact", state.mmDensity === "compact");
+
+    if (filtered.length === 0) {
+      els.mmGrid.innerHTML = `
+        <div class="empty-state" style="grid-column:1 / -1;">
+          <h3>No mental models match "${escapeHtml(state.mmSearchQuery)}"</h3>
+          <p>Try searching "Inversion", "Kelly", "Red Queen", "Float", "See's", or select All 60 disciplines.</p>
+        </div>
+      `;
+      return;
+    }
+
+    els.mmGrid.innerHTML = filtered
+      .map((m) => {
+        const numStr = String(m.num).padStart(2, "0");
+        const linkedCase = m.relatedCaseId ? CASE_STUDIES.find((c) => c.id === m.relatedCaseId) : null;
+        const linkedLetter = m.relatedLetterId ? allItemsById.get(m.relatedLetterId) : null;
+        return `
+          <article class="mm-card" data-mm-card="${escapeHtml(m.id)}">
+            <div class="mm-card-top">
+              <span class="mm-disc-pill disc-${escapeHtml(m.discipline)}">#${numStr} &middot; ${escapeHtml(m.disciplineLabel)}</span>
+              <span class="mm-origin">${escapeHtml(m.origin)}</span>
+            </div>
+            <h3 class="mm-title">${escapeHtml(m.name)}</h3>
+            <p class="mm-tagline">${escapeHtml(m.tagline)}</p>
+            <p class="mm-explanation">${escapeHtml(m.explanation)}</p>
+            <div class="mm-example-grid">
+              <div class="mm-example-box is-everyday">
+                <span class="mm-example-label">Everyday Example</span>
+                <p>${escapeHtml(m.everydayExample)}</p>
+              </div>
+              <div class="mm-example-box is-investing">
+                <span class="mm-example-label">Berkshire / Investing Example</span>
+                <p>${escapeHtml(m.investingExample)}</p>
+              </div>
+            </div>
+            <div class="mm-inversion-box">
+              <strong>Inversion / Misuse Trap:</strong> ${escapeHtml(m.inversionWarning)}
+            </div>
+            <div class="mm-card-footer">
+              <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                ${
+                  state.mmDensity === "compact"
+                    ? `<button type="button" class="btn-outline btn-xs" data-mm-expand="${escapeHtml(m.id)}">Show Examples &darr;</button>`
+                    : ""
+                }
+                ${
+                  linkedCase
+                    ? `<button type="button" class="link-btn" data-mm-case="${escapeHtml(linkedCase.id)}">Case: ${escapeHtml(linkedCase.company)} &rarr;</button>`
+                    : ""
+                }
+              </div>
+              ${
+                linkedLetter && linkedLetter.url
+                  ? `<a href="${escapeHtml(linkedLetter.url)}" target="_blank" rel="noopener noreferrer" class="card-action">${escapeHtml(linkedLetter.year)} Letter &#8599;</a>`
+                  : ""
+              }
+            </div>
+          </article>
+        `;
+      })
+      .join("");
+
+    els.mmGrid.querySelectorAll("[data-mm-expand]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const card = els.mmGrid.querySelector(`[data-mm-card="${btn.dataset.mmExpand}"]`);
+        if (card) {
+          const open = card.classList.toggle("is-expanded-single");
+          btn.textContent = open ? "Hide Examples ↑" : "Show Examples ↓";
+        }
+      });
+    });
+
+    els.mmGrid.querySelectorAll("[data-mm-case]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const cs = CASE_STUDIES.find((c) => c.id === btn.dataset.mmCase);
+        if (cs) {
+          state.caseArchetypeFilter = "all";
+          setSelectedYear(cs.year);
+          renderCaseStudies();
+          setCasesSubTab("cases");
+          setActiveSection("cases");
+        }
+      });
+    });
+  }
+
+  /* --- 2. 500-Pages-a-Day 10-K Reading Log & Personal Commonplace Book --- */
+  function setCircleSubTab(tab) {
+    state.circleSubTab = tab === "reading-log" ? "reading-log" : "atlas";
+    if (els.circleLogToggle) {
+      els.circleLogToggle.querySelectorAll("[data-circle-tab]").forEach((b) => {
+        b.classList.toggle("active", b.dataset.circleTab === state.circleSubTab);
+      });
+    }
+    if (els.dojoCircleStage) els.dojoCircleStage.hidden = state.circleSubTab !== "atlas";
+    if (els.dojoReadingLogStage) els.dojoReadingLogStage.hidden = state.circleSubTab !== "reading-log";
+    if (els.dojoCircleHeading) {
+      els.dojoCircleHeading.textContent =
+        state.circleSubTab === "reading-log"
+          ? "10-K Reading Log & Personal Commonplace Book"
+          : "Interactive Circle of Competence Atlas";
+    }
+    if (state.circleSubTab === "reading-log") {
+      renderReadingLog();
+    } else {
+      renderCircleOfCompetence();
+    }
+  }
+
+  function renderReadingLog() {
+    if (!els.dojoReadingLogStage) return;
+    const logs = state.readingLog || [];
+    const totalPages = logs.reduce((acc, l) => acc + (Number(l.pages) || 0), 0);
+    const uniqueSectors = new Set(logs.map((l) => l.sectorId).filter(Boolean)).size;
+    const milestonePct = Math.min(100, Math.round((logs.length / 50) * 100));
+
+    els.dojoReadingLogStage.innerHTML = `
+      <div class="srs-telemetry-grid">
+        <div class="srs-kpi-card"><span class="srs-kpi-val">${logs.length}</span><span class="srs-kpi-lbl">10-Ks / Annual Reports Read</span></div>
+        <div class="srs-kpi-card"><span class="srs-kpi-val">${totalPages.toLocaleString("en-US")}</span><span class="srs-kpi-lbl">Total Pages Studied</span></div>
+        <div class="srs-kpi-card"><span class="srs-kpi-val">${uniqueSectors} / 18</span><span class="srs-kpi-lbl">Circle Sectors Backed by 10-Ks</span></div>
+        <div class="srs-kpi-card"><span class="srs-kpi-val">${milestonePct}%</span><span class="srs-kpi-lbl">Buffett 50-Report Milestone</span></div>
+      </div>
+
+      <div class="rlog-layout">
+        <form class="rlog-form-card" id="rlog-form">
+          <span class="mono-tag">BUFFETT'S 500-PAGES-A-DAY HABIT &middot; AUDITED PROOF OF EDGE</span>
+          <h4 class="sim-stage-title" style="margin:6px 0 12px;font-size:1.18rem;">Log a 10-K, Annual Report or Commonplace Excerpt</h4>
+          <div class="memo-grid-2">
+            <label class="field-group">
+              <span class="field-label">Company / Source</span>
+              <input type="text" id="rlog-company" placeholder="e.g. Costco Wholesale, Coca-Cola" required />
+            </label>
+            <label class="field-group">
+              <span class="field-label">Filing Year / Doc</span>
+              <input type="text" id="rlog-year" placeholder="e.g. FY 2025 10-K" value="FY 2025 10-K" />
+            </label>
+          </div>
+          <div class="memo-grid-2" style="margin-top:10px;">
+            <label class="field-group">
+              <span class="field-label">Circle of Competence Sector</span>
+              <select id="rlog-sector" class="cmp-select">
+                ${CIRCLE_SECTORS.map((s) => `<option value="${escapeHtml(s.id)}">${escapeHtml(s.name)}</option>`).join("")}
+              </select>
+            </label>
+            <label class="field-group">
+              <span class="field-label">Pages Read</span>
+              <input type="number" id="rlog-pages" min="1" max="1000" value="110" />
+            </label>
+          </div>
+          <label class="field-group" style="margin-top:10px;">
+            <span class="field-label">Key Unit-Economics Takeaway (What did you learn?)</span>
+            <textarea id="rlog-takeaway" rows="2" placeholder="e.g. Membership renewal rate hit 92.9% in US/Canada; merchandise margin capped near 11%..."></textarea>
+          </label>
+          <label class="field-group" style="margin-top:10px;">
+            <span class="field-label">Commonplace Book Quote / Footnote Excerpt (Optional)</span>
+            <textarea id="rlog-quote" rows="2" placeholder="Paste a timeless sentence from the CEO letter or a suspicious footnote worth remembering..."></textarea>
+          </label>
+          <div class="pc-actions-bar">
+            <button type="submit" class="btn-primary btn-sm">+ Log 10-K &amp; Update Circle Proof</button>
+          </div>
+        </form>
+
+        <div class="rlog-feed-card">
+          <div class="pc-ticket-head" style="margin-bottom:12px;">
+            <div>
+              <span class="mono-tag">COMMONPLACE ARCHIVE &amp; SECTOR PROOF</span>
+              <h4 class="sim-stage-title" style="margin:4px 0 0;font-size:1.15rem;">Your Reading Ledger (${logs.length})</h4>
+            </div>
+          </div>
+          ${
+            logs.length === 0
+              ? `<p class="dojo-pillar-desc">No annual reports logged yet. Buffett's rule: before claiming any sector inside your Circle of Competence, read 10-Ks for the leader <em>and</em> its top two competitors. Every entry logged here automatically stamps proof badges onto your Circle Atlas.</p>`
+              : logs
+                  .map((item) => {
+                    const sec = CIRCLE_SECTORS.find((s) => s.id === item.sectorId);
+                    return `
+                      <article class="rlog-entry-card">
+                        <div class="circle-sector-top">
+                          <div>
+                            <strong>${escapeHtml(item.company)}</strong> <span class="mono-tag">${escapeHtml(item.docYear)}</span>
+                          </div>
+                          <button type="button" class="link-btn" data-rlog-del="${escapeHtml(item.id)}">Remove</button>
+                        </div>
+                        <div class="mono-tag" style="margin-top:5px;">${escapeHtml(sec ? sec.name : "General")} &middot; ${Number(item.pages) || 0} pages &middot; ${escapeHtml(item.date || "")}</div>
+                        ${item.takeaway ? `<p class="dojo-pillar-desc" style="margin-top:7px;color:var(--ink-primary);">${escapeHtml(item.takeaway)}</p>` : ""}
+                        ${item.quote ? `<blockquote class="rlog-quote-excerpt">&ldquo;${escapeHtml(item.quote)}&rdquo;</blockquote>` : ""}
+                      </article>
+                    `;
+                  })
+                  .join("")
+          }
+        </div>
+      </div>
+    `;
+
+    const form = els.dojoReadingLogStage.querySelector("#rlog-form");
+    if (form) {
+      form.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const company = (els.dojoReadingLogStage.querySelector("#rlog-company")?.value || "").trim();
+        if (!company) return;
+        const docYear = (els.dojoReadingLogStage.querySelector("#rlog-year")?.value || "10-K").trim();
+        const sectorId = els.dojoReadingLogStage.querySelector("#rlog-sector")?.value || CIRCLE_SECTORS[0]?.id || "";
+        const pages = Math.max(1, Number(els.dojoReadingLogStage.querySelector("#rlog-pages")?.value) || 80);
+        const takeaway = (els.dojoReadingLogStage.querySelector("#rlog-takeaway")?.value || "").trim();
+        const quote = (els.dojoReadingLogStage.querySelector("#rlog-quote")?.value || "").trim();
+
+        state.readingLog.unshift({
+          id: `rlog-${Date.now()}`,
+          company,
+          docYear,
+          sectorId,
+          pages,
+          takeaway,
+          quote,
+          date: new Date().toISOString().slice(0, 10)
+        });
+        saveReadingLog();
+        markDecisionLogged();
+        renderReadingLog();
+        renderCircleOfCompetence();
+        renderDojoScorecard();
+        updateDailyTriggerUi();
+      });
+    }
+
+    els.dojoReadingLogStage.querySelectorAll("[data-rlog-del]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.readingLog = state.readingLog.filter((l) => l.id !== btn.dataset.rlogDel);
+        saveReadingLog();
+        renderReadingLog();
+        renderCircleOfCompetence();
+        renderDojoScorecard();
+      });
+    });
+  }
+
+  /* --- 3. 12 Interactive Forensic Accounting & Inversion Red-Flag Drills --- */
+  function renderForensicsLab() {
+    if (!els.frRail || !els.frStage || FORENSICS.length === 0) return;
+    if (!FORENSICS.some((f) => f.id === state.activeForensicId)) {
+      state.activeForensicId = FORENSICS[0].id;
+    }
+
+    els.frRail.innerHTML = FORENSICS.map((f) => {
+      const res = state.forensicResults[f.id];
+      const active = f.id === state.activeForensicId;
+      return `
+        <button type="button" class="sim-rail-btn ${active ? "active" : ""} ${res ? "is-done" : ""}" data-fr-select="${f.id}" role="tab" aria-selected="${active}">
+          <span class="sim-rail-num">#${String(f.num).padStart(2, "0")}</span>
+          <span class="sim-rail-meta">
+            <strong>${escapeHtml(res ? f.category : f.codeName.split("·")[0].trim())}</strong>
+            <small>${res ? `Score ${res.score}/100 ✓` : escapeHtml(f.category)}</small>
+          </span>
+        </button>
+      `;
+    }).join("");
+
+    els.frRail.querySelectorAll("[data-fr-select]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.activeForensicId = btn.dataset.frSelect;
+        renderForensicsLab();
+      });
+    });
+
+    const fr = FORENSICS.find((f) => f.id === state.activeForensicId) || FORENSICS[0];
+    const res = state.forensicResults[fr.id] || null;
+    if (!state.forensicDraft[fr.id]) state.forensicDraft[fr.id] = new Set();
+    const picked = res ? new Set(res.pickedIds || []) : state.forensicDraft[fr.id];
+    const totalFlags = fr.clues.filter((c) => c.isRedFlag).length;
+    const letterObj = fr.relatedLetterId ? allItemsById.get(fr.relatedLetterId) : null;
+
+    els.frStage.innerHTML = `
+      <article class="sim-briefing-card">
+        <div class="sim-briefing-top">
+          <span class="mono-tag">FORENSIC DRILL #${String(fr.num).padStart(2, "0")} &middot; ${escapeHtml(fr.category.toUpperCase())}</span>
+          <span class="mono-tag">${res ? `DIAGNOSED · ${res.score} / 100` : `FIND ALL ${totalFlags} ACCOUNTING RED FLAGS`}</span>
+        </div>
+        <h3 class="sim-stage-title">${escapeHtml(fr.codeName)}</h3>
+        <p class="td-step-prompt" style="margin-top:8px;"><strong>Management Headline:</strong> ${escapeHtml(fr.reportedHeadline)}</p>
+        <p class="dojo-pillar-desc">${escapeHtml(fr.context)}</p>
+
+        <div class="fr-clue-list">
+          ${fr.clues
+            .map((c) => {
+              const isPicked = picked.has(c.id);
+              let cls = "";
+              let mark = isPicked ? "!" : "";
+              if (res) {
+                if (c.isRedFlag && isPicked) { cls = "is-flag-hit"; mark = "✓"; }
+                else if (c.isRedFlag && !isPicked) { cls = "is-flag-miss"; mark = "!"; }
+                else if (!c.isRedFlag && isPicked) { cls = "is-benign-err"; mark = "×"; }
+              } else if (isPicked) {
+                cls = "is-picked";
+              }
+              return `
+                <button type="button" class="fr-clue-card ${cls}" data-fr-clue="${c.id}" ${res ? "disabled" : ""}>
+                  <span class="fr-clue-check" aria-hidden="true">${mark}</span>
+                  <span class="fr-clue-body">
+                    <span class="mono-tag">${escapeHtml(c.label)}${res ? (c.isRedFlag ? " · RED FLAG" : " · NORMAL DISCLOSURE") : ""}</span>
+                    <span class="fr-clue-text">${escapeHtml(c.text)}</span>
+                    ${res ? `<span class="fr-clue-reason">${escapeHtml(c.reason)}</span>` : ""}
+                  </span>
+                </button>
+              `;
+            })
+            .join("")}
+        </div>
+
+        ${
+          !res
+            ? `
+          <div class="pc-actions-bar">
+            <button type="button" class="btn-primary btn-sm" id="fr-submit-btn">Lock Forensic Audit &amp; Reveal Trap &rarr;</button>
+            <span class="dojo-pillar-desc" id="fr-val-msg">Click the suspicious footnote lines above (${picked.size} flagged).</span>
+          </div>
+        `
+            : `
+          <div class="td-reveal-card is-trap">
+            <span class="mono-tag">FORENSIC VERDICT &middot; SCORE ${res.score} / 100 (${res.hits}/${totalFlags} FLAGS CAUGHT, ${res.falsePos} FALSE ALARMS)</span>
+            <h4 class="td-reveal-title">${escapeHtml(fr.realArchetype)}</h4>
+            <p class="mm-explanation">${escapeHtml(fr.whatHappened)}</p>
+            <blockquote class="rlog-quote-excerpt" style="margin:12px 0;">&ldquo;${escapeHtml(fr.buffettQuote)}&rdquo; &mdash; Warren Buffett</blockquote>
+            <div class="mm-inversion-box">
+              <strong>Permanent Inversion Rule:</strong> ${escapeHtml(fr.inversionRule)}
+            </div>
+            <div class="pc-actions-bar">
+              ${letterObj && letterObj.url ? `<a href="${escapeHtml(letterObj.url)}" target="_blank" rel="noopener noreferrer" class="btn-outline btn-sm">Read ${letterObj.year} Berkshire Letter &#8599;</a>` : ""}
+              <button type="button" class="btn-primary btn-sm" id="fr-next-btn">Next Forensic Drill &rarr;</button>
+              <button type="button" class="link-btn" id="fr-retry-btn">Retry Blind</button>
+            </div>
+          </div>
+        `
+        }
+      </article>
+    `;
+
+    if (!res) {
+      els.frStage.querySelectorAll("[data-fr-clue]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const cid = btn.dataset.frClue;
+          if (state.forensicDraft[fr.id].has(cid)) state.forensicDraft[fr.id].delete(cid);
+          else state.forensicDraft[fr.id].add(cid);
+          renderForensicsLab();
+        });
+      });
+
+      const sub = els.frStage.querySelector("#fr-submit-btn");
+      if (sub) {
+        sub.addEventListener("click", () => {
+          const sel = Array.from(state.forensicDraft[fr.id] || []);
+          if (sel.length === 0) {
+            const msg = els.frStage.querySelector("#fr-val-msg");
+            if (msg) msg.textContent = "Flag at least 1 suspicious disclosure before locking your forensic audit.";
+            return;
+          }
+          const flagSet = new Set(fr.clues.filter((c) => c.isRedFlag).map((c) => c.id));
+          const hits = sel.filter((id) => flagSet.has(id)).length;
+          const falsePos = sel.filter((id) => !flagSet.has(id)).length;
+          const rawScore = Math.round((hits / Math.max(1, flagSet.size)) * 100 - falsePos * 20);
+          const score = Math.max(0, Math.min(100, rawScore));
+          state.forensicResults[fr.id] = { pickedIds: sel, hits, falsePos, score, solvedAt: Date.now() };
+          saveForensicResults();
+          renderTeardownLab();
+          renderDojoScorecard();
+          updateDailyTriggerUi();
+        });
+      }
+    } else {
+      const nextBtn = els.frStage.querySelector("#fr-next-btn");
+      if (nextBtn) {
+        nextBtn.addEventListener("click", () => {
+          const nextUn = FORENSICS.find((x) => x.id !== fr.id && !state.forensicResults[x.id]) || FORENSICS[(fr.num) % FORENSICS.length];
+          state.activeForensicId = nextUn.id;
+          renderForensicsLab();
+        });
+      }
+      const retryBtn = els.frStage.querySelector("#fr-retry-btn");
+      if (retryBtn) {
+        retryBtn.addEventListener("click", () => {
+          delete state.forensicResults[fr.id];
+          state.forensicDraft[fr.id] = new Set();
+          saveForensicResults();
+          renderTeardownLab();
+          renderDojoScorecard();
+        });
+      }
+    }
+  }
+
+  /* --- 4. Punch Card Hub Router + Opportunity-Cost Hurdle + Mr. Market -50% Stress-Test --- */
+  function renderPunchCardHub() {
+    if (els.pcModeToggle) {
+      els.pcModeToggle.querySelectorAll("[data-pc-mode]").forEach((b) => {
+        b.classList.toggle("active", b.dataset.pcMode === state.pcMode);
+      });
+    }
+    if (els.pcStage) els.pcStage.hidden = state.pcMode !== "card";
+    if (els.pcOppcostStage) els.pcOppcostStage.hidden = state.pcMode !== "oppcost";
+    if (els.pcStressStage) els.pcStressStage.hidden = state.pcMode !== "stress";
+
+    if (state.pcMode === "oppcost") {
+      renderOpportunityCostLab();
+    } else if (state.pcMode === "stress") {
+      renderStressTestLab();
+    } else {
+      renderPunchCard();
+    }
+  }
+
+  function renderOpportunityCostLab() {
+    if (!els.pcOppcostStage) return;
+    const oc = state.oppCost;
+    const punches = state.punchCard.punches || [];
+    const topHolding = punches[0] ? `${punches[0].company}${punches[0].ticker ? ` (${punches[0].ticker})` : ""}` : "Your #1 Existing Holding";
+
+    const fv10 = (ratePct) => Math.pow(1 + ratePct / 100, 10);
+    const candGross = fv10(oc.candCagr);
+    const candAdj = fv10((oc.candCagr * oc.candCert) / 100);
+    const bestNetRate = oc.bestCagr * (1 - oc.taxRate / 250); // switching tax friction advantage for holding
+    const bestAdj = fv10((oc.bestCagr * oc.bestCert) / 100);
+    const tbillFv = fv10(oc.tbillRate);
+    const spFv = fv10(oc.sp500Rate);
+
+    const bestOfAlternatives = Math.max(bestAdj, tbillFv, spFv);
+    const candWins = candAdj > bestOfAlternatives * 1.05;
+
+    els.pcOppcostStage.innerHTML = `
+      <div class="td-scratch-card">
+        <span class="mono-tag">MUNGER'S OPPORTUNITY-COST YARDSTICK &middot; BEFORE PUNCHING A NEW SLOT</span>
+        <h3 class="sim-stage-title" style="margin:6px 0 6px;">Does Your New Idea Beat Your #1 Holding &amp; Risk-Free Treasuries?</h3>
+        <p class="dojo-pillar-desc" style="margin-bottom:16px;">Munger's rule: <em>"Your best existing idea is your true opportunity cost."</em> Compare certainty-adjusted 10-year compounding of $100,000 before spending one of your 20 lifetime punches.</p>
+
+        <div class="memo-grid-3">
+          <label class="field-group">
+            <span class="field-label">Candidate Business Name</span>
+            <input type="text" id="oc-cand-name" value="${escapeHtml(oc.candName)}" />
+          </label>
+          <label class="field-group">
+            <span class="field-label">Candidate Est. 10-Yr CAGR (%)</span>
+            <input type="number" id="oc-cand-cagr" step="0.5" value="${oc.candCagr}" />
+          </label>
+          <label class="field-group">
+            <span class="field-label">Candidate Certainty Weight (%)</span>
+            <input type="number" id="oc-cand-cert" min="20" max="100" step="5" value="${oc.candCert}" />
+          </label>
+          <label class="field-group">
+            <span class="field-label">${escapeHtml(topHolding)} CAGR (%)</span>
+            <input type="number" id="oc-best-cagr" step="0.5" value="${oc.bestCagr}" />
+          </label>
+          <label class="field-group">
+            <span class="field-label">Existing #1 Certainty Weight (%)</span>
+            <input type="number" id="oc-best-cert" min="20" max="100" step="5" value="${oc.bestCert}" />
+          </label>
+          <label class="field-group">
+            <span class="field-label">10-Yr Treasury / S&amp;P 500 (%)</span>
+            <div style="display:flex;gap:6px;min-width:0;max-width:100%;">
+              <input type="number" id="oc-tbill" step="0.25" value="${oc.tbillRate}" style="flex:1;min-width:0;width:100%;" title="10-Yr Treasury Yield %" aria-label="10-Yr Treasury Yield" />
+              <input type="number" id="oc-sp500" step="0.5" value="${oc.sp500Rate}" style="flex:1;min-width:0;width:100%;" title="S&P 500 Expected CAGR %" aria-label="S&P 500 Expected CAGR" />
+            </div>
+          </label>
+        </div>
+
+        <div class="opp-grid">
+          <div class="opp-card ${candWins ? "is-winner" : ""}">
+            <span class="mono-tag">NEW CANDIDATE</span>
+            <strong style="font-size:1.05rem;">${escapeHtml(oc.candName)}</strong>
+            <span class="srs-kpi-val">$${Math.round(100000 * candAdj).toLocaleString("en-US")}</span>
+            <span class="dojo-pillar-desc">Certainty-adj. 10-yr value (Raw: $${Math.round(100000 * candGross).toLocaleString("en-US")})</span>
+          </div>
+          <div class="opp-card ${!candWins && bestAdj >= spFv && bestAdj >= tbillFv ? "is-winner" : ""}">
+            <span class="mono-tag">YOUR #1 EXISTING HOLDING</span>
+            <strong style="font-size:1.05rem;">${escapeHtml(topHolding)}</strong>
+            <span class="srs-kpi-val">$${Math.round(100000 * bestAdj).toLocaleString("en-US")}</span>
+            <span class="dojo-pillar-desc">${oc.bestCagr}% CAGR &times; ${oc.bestCert}% certainty (tax-deferred hold)</span>
+          </div>
+          <div class="opp-card ${!candWins && spFv > bestAdj && spFv >= tbillFv ? "is-winner" : ""}">
+            <span class="mono-tag">ZERO-EFFORT BENCHMARK</span>
+            <strong style="font-size:1.05rem;">Low-Cost S&amp;P 500 Index</strong>
+            <span class="srs-kpi-val">$${Math.round(100000 * spFv).toLocaleString("en-US")}</span>
+            <span class="dojo-pillar-desc">${oc.sp500Rate}% baseline compounding · zero active error</span>
+          </div>
+          <div class="opp-card">
+            <span class="mono-tag">RISK-FREE YARDSTICK</span>
+            <strong style="font-size:1.05rem;">10-Yr U.S. Treasuries</strong>
+            <span class="srs-kpi-val">$${Math.round(100000 * tbillFv).toLocaleString("en-US")}</span>
+            <span class="dojo-pillar-desc">${oc.tbillRate}% guaranteed dry powder floor</span>
+          </div>
+        </div>
+
+        <div class="td-reveal-card ${candWins ? "" : "is-trap"}" style="margin-top:8px;">
+          <span class="mono-tag">OPPORTUNITY-COST VERDICT</span>
+          <h4 class="td-reveal-title" style="font-size:1.25rem;">${
+            candWins
+              ? `CLEARS THE HURDLE — ${escapeHtml(oc.candName)} beats all alternatives even after certainty haircut!`
+              : `PASS / ADD TO EXISTING #1 — Do NOT dilute your best holding for a lower certainty-adjusted return.`
+          }</h4>
+          <p class="dojo-pillar-desc">${
+            candWins
+              ? "Proceed to your 4-Point Munger Pre-Mortem Gate on the 20-Slot Punch Card and verify sizing in the Kelly Lab."
+              : `Selling or skipping ${escapeHtml(topHolding)} (or a low-cost index) for a riskier marginal idea violates Buffett's cardinal opportunity-cost filter.`
+          }</p>
+        </div>
+      </div>
+    `;
+
+    const bindOc = (id, key, isNum = true) => {
+      const el = els.pcOppcostStage.querySelector(id);
+      if (el) {
+        el.addEventListener("input", () => {
+          state.oppCost[key] = isNum ? parseFloat(el.value) || 0 : el.value;
+          renderOpportunityCostLab();
+        });
+      }
+    };
+    bindOc("#oc-cand-name", "candName", false);
+    bindOc("#oc-cand-cagr", "candCagr");
+    bindOc("#oc-cand-cert", "candCert");
+    bindOc("#oc-best-cagr", "bestCagr");
+    bindOc("#oc-best-cert", "bestCert");
+    bindOc("#oc-tbill", "tbillRate");
+    bindOc("#oc-sp500", "sp500Rate");
+  }
+
+  function renderStressTestLab() {
+    if (!els.pcStressStage || STRESS_SCENARIOS.length === 0) return;
+    if (!STRESS_SCENARIOS.some((s) => s.id === state.activeStressId)) {
+      state.activeStressId = STRESS_SCENARIOS[0].id;
+    }
+    const sc = STRESS_SCENARIOS.find((s) => s.id === state.activeStressId) || STRESS_SCENARIOS[0];
+    const picks = state.stressPicks[sc.id] || [];
+    const roundIdx = Math.min(picks.length, sc.rounds.length - 1);
+    const finished = picks.length >= sc.rounds.length;
+    const punches = state.punchCard.punches || [];
+    const heldName = punches[0] ? punches[0].company : "Your High-Conviction Compounder (e.g., See's / Apple)";
+
+    const tabsHtml = STRESS_SCENARIOS.map((s) => {
+      const done = state.stressResults[s.id];
+      return `<button type="button" class="filter-tab ${s.id === sc.id ? "active" : ""}" data-stress-sel="${s.id}">${escapeHtml(s.year)} (${s.drawdownPct}%)${done ? ` · ${done.score}% ✓` : ""}</button>`;
+    }).join("");
+
+    let bodyHtml = "";
+    if (!finished) {
+      const rd = sc.rounds[roundIdx];
+      bodyHtml = `
+        <div class="stress-headline-box">
+          <span class="mono-tag">${escapeHtml(rd.phase)} &middot; QUOTE ${escapeHtml(rd.priceChange)}</span>
+          <h4>${escapeHtml(rd.headline)}</h4>
+          <p class="dojo-pillar-desc" style="color:var(--ink-primary);"><strong>Business Reality (${escapeHtml(heldName)}):</strong> ${escapeHtml(rd.fundamentals)}</p>
+        </div>
+        <p class="td-step-prompt">Mr. Market is screaming at your door. What do you do with your capital right now?</p>
+        <div class="stress-action-row">
+          <button type="button" class="btn-primary" data-stress-act="buy">Buy More / Deploy Dry Powder</button>
+          <button type="button" class="btn-outline" data-stress-act="hold">Hold Firm &amp; Ignore Quotes</button>
+          <button type="button" class="btn-outline" data-stress-act="sell" style="border-color:#9b2c2c;color:#9b2c2c;">Capitulate &amp; Sell to Cash</button>
+        </div>
+      `;
+    } else {
+      const scoreSum = picks.reduce((acc, p, i) => {
+        const best = sc.rounds[i].bestAction;
+        return acc + (p === best ? 100 : p === "sell" ? 0 : 75);
+      }, 0);
+      const finalScore = Math.round(scoreSum / sc.rounds.length);
+      bodyHtml = `
+        <div class="td-reveal-card ${finalScore >= 75 ? "" : "is-trap"}">
+          <span class="mono-tag">CRISIS TEMPERAMENT AUDIT &middot; SCORE ${finalScore} / 100</span>
+          <h4 class="td-reveal-title">${finalScore >= 85 ? "Iron Omaha Stomach — You Used Mr. Market as Your Servant!" : finalScore >= 60 ? "Steady Composure — Survived the Drawdown Without Capitulating" : "Mr. Market Won This Round — Review Ch. 8 Before Sizing Up"}</h4>
+          ${sc.rounds
+            .map((rd, i) => {
+              const p = picks[i];
+              return `<p class="dojo-pillar-desc" style="margin:8px 0;color:var(--ink-primary);"><strong>Round ${i + 1} (${escapeHtml(rd.priceChange)} · You chose ${p.toUpperCase()}):</strong> ${escapeHtml(rd.feedback[p])}</p>`;
+            })
+            .join("")}
+          <div class="pc-actions-bar">
+            <button type="button" class="btn-outline btn-sm" id="stress-retry-btn">Run This Crisis Again</button>
+          </div>
+        </div>
+      `;
+    }
+
+    els.pcStressStage.innerHTML = `
+      <div class="td-scratch-card">
+        <span class="mono-tag">BEHAVIORAL DRAWDOWN SIMULATOR &middot; BERKSHIRE'S FOUR -50% CRASHES</span>
+        <h3 class="sim-stage-title" style="margin:6px 0 6px;">${escapeHtml(sc.title)}</h3>
+        <p class="dojo-pillar-desc" style="margin-bottom:14px;">${escapeHtml(sc.backdrop)}</p>
+        <div class="type-tabs" style="margin-bottom:14px;">${tabsHtml}</div>
+        ${bodyHtml}
+      </div>
+    `;
+
+    els.pcStressStage.querySelectorAll("[data-stress-sel]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.activeStressId = btn.dataset.stressSel;
+        renderStressTestLab();
+      });
+    });
+
+    els.pcStressStage.querySelectorAll("[data-stress-act]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const act = btn.dataset.stressAct;
+        if (!state.stressPicks[sc.id]) state.stressPicks[sc.id] = [];
+        state.stressPicks[sc.id].push(act);
+        if (state.stressPicks[sc.id].length >= sc.rounds.length) {
+          const scoreSum = state.stressPicks[sc.id].reduce((acc, p, i) => {
+            const best = sc.rounds[i].bestAction;
+            return acc + (p === best ? 100 : p === "sell" ? 0 : 75);
+          }, 0);
+          state.stressResults[sc.id] = {
+            score: Math.round(scoreSum / sc.rounds.length),
+            completedAt: Date.now()
+          };
+          saveStressResults();
+        }
+        renderStressTestLab();
+      });
+    });
+
+    const retry = els.pcStressStage.querySelector("#stress-retry-btn");
+    if (retry) {
+      retry.addEventListener("click", () => {
+        state.stressPicks[sc.id] = [];
+        renderStressTestLab();
+      });
+    }
+  }
+
+  /* --- 5. SM-2 Hub Router + Timed 30-Minute Omaha Qualification Exam --- */
+  function renderSrsHub() {
+    if (els.srsModeToggle) {
+      els.srsModeToggle.querySelectorAll("[data-srs-mode]").forEach((b) => {
+        b.classList.toggle("active", b.dataset.srsMode === state.srsMode);
+      });
+    }
+    if (els.srsStage) els.srsStage.hidden = state.srsMode !== "queue";
+    if (els.srsExamStage) els.srsExamStage.hidden = state.srsMode !== "exam";
+
+    if (state.srsMode === "exam") {
+      renderOmahaExam();
+    } else {
+      renderSrsQueue();
+    }
+  }
+
+  function buildOmahaExamQuestions() {
+    const pick = (arr, n) => {
+      const copy = [...arr].sort(() => Math.random() - 0.5);
+      return copy.slice(0, n);
+    };
+    const qs = [];
+
+    // 2 Blind 10-K Signal Questions
+    pick(TEARDOWNS, 2).forEach((td) => {
+      const correct = td.signal.options.find((o) => o.correct);
+      qs.push({
+        id: `ex-td-${td.id}`,
+        domain: "Blind 10-K Forensics",
+        prompt: `${td.alias} (${td.sectorHint}): ${td.signal.question}`,
+        options: td.signal.options.map((o) => ({ key: o.key, text: o.label })),
+        answerKey: correct ? correct.key : "A",
+        explanation: `${td.reveal.company}: ${td.reveal.takeaway}`
+      });
+    });
+
+    // 2 Forensic Accounting Red-Flag Questions
+    pick(FORENSICS, 2).forEach((fr) => {
+      const flag = fr.clues.find((c) => c.isRedFlag);
+      const benign = fr.clues.filter((c) => !c.isRedFlag).slice(0, 2);
+      const opts = [
+        { key: "A", text: `${flag.label}: ${flag.text}`, ok: true },
+        ...benign.map((b, i) => ({ key: i === 0 ? "B" : "C", text: `${b.label}: ${b.text}`, ok: false }))
+      ].sort(() => Math.random() - 0.5);
+      const mapped = opts.map((o, i) => ({ key: ["A", "B", "C"][i], text: o.text, ok: o.ok }));
+      const ans = mapped.find((o) => o.ok);
+      qs.push({
+        id: `ex-fr-${fr.id}`,
+        domain: "Accounting Inversion",
+        prompt: `${fr.codeName} — ${fr.reportedHeadline} Which disclosure is a genuine accounting red flag?`,
+        options: mapped.map((o) => ({ key: o.key, text: o.text })),
+        answerKey: ans.key,
+        explanation: `${fr.realArchetype}: ${flag.reason}`
+      });
+    });
+
+    // 2 Capital Allocation Crisis Simulator Questions
+    pick(SIMULATOR, 2).forEach((sim) => {
+      const best = sim.options.reduce((a, b) => ((Number(b.points) || 0) > (Number(a.points) || 0) ? b : a), sim.options[0]);
+      qs.push({
+        id: `ex-sim-${sim.id}`,
+        domain: "Capital Allocation",
+        prompt: `${sim.year} · ${sim.title} — ${sim.prompt}`,
+        options: sim.options.map((o) => ({ key: o.key, text: `${o.label}: ${o.summary}` })),
+        answerKey: best.key,
+        explanation: `${sim.actualDecision} ${sim.outcome}`
+      });
+    });
+
+    // 2 Multidisciplinary Mental Model Questions
+    const mmSample = pick(MENTAL_MODELS, 2);
+    mmSample.forEach((mm) => {
+      const decoys = pick(MENTAL_MODELS.filter((x) => x.id !== mm.id), 3);
+      const opts = [mm, ...decoys].sort(() => Math.random() - 0.5);
+      const mapped = opts.map((o, i) => ({ key: ["A", "B", "C", "D"][i], text: `${o.name} (${o.disciplineLabel})`, ok: o.id === mm.id }));
+      qs.push({
+        id: `ex-mm-${mm.id}`,
+        domain: "Mental Models",
+        prompt: `Which mental model fits this Berkshire / investing example? "${mm.investingExample}"`,
+        options: mapped.map((o) => ({ key: o.key, text: o.text })),
+        answerKey: mapped.find((o) => o.ok).key,
+        explanation: `${mm.name}: ${mm.tagline}`
+      });
+    });
+
+    // 2 Munger 25 Misjudgments Questions
+    const biasSample = pick(MISJUDGMENT_25, 2);
+    biasSample.forEach((b) => {
+      const decoys = pick(MISJUDGMENT_25.filter((x) => x.num !== b.num), 3);
+      const opts = [b, ...decoys].sort(() => Math.random() - 0.5);
+      const mapped = opts.map((o, i) => ({ key: ["A", "B", "C", "D"][i], text: `#${o.num} ${o.name}`, ok: o.num === b.num }));
+      qs.push({
+        id: `ex-bias-${b.num}`,
+        domain: "Munger Psychology",
+        prompt: `Identify Charlie Munger's misjudgment tendency behind this investing trap: "${b.investingTrap}"`,
+        options: mapped.map((o) => ({ key: o.key, text: o.text })),
+        answerKey: mapped.find((o) => o.ok).key,
+        explanation: `#${b.num} ${b.name} — Antidote: ${b.antidote}`
+      });
+    });
+
+    return qs;
+  }
+
+  function startOmahaExam() {
+    if (state.examTimerId) clearInterval(state.examTimerId);
+    state.examSession = {
+      questions: buildOmahaExamQuestions(),
+      answers: {},
+      startedAt: Date.now(),
+      remainingSec: 1800,
+      submitted: false,
+      scorePct: 0,
+      correctCount: 0
+    };
+    state.examTimerId = setInterval(() => {
+      if (!state.examSession || state.examSession.submitted) {
+        clearInterval(state.examTimerId);
+        state.examTimerId = null;
+        return;
+      }
+      state.examSession.remainingSec = Math.max(0, state.examSession.remainingSec - 1);
+      const tEl = els.srsExamStage && els.srsExamStage.querySelector("#exam-timer-val");
+      if (tEl) tEl.textContent = formatTimestamp(state.examSession.remainingSec);
+      if (state.examSession.remainingSec <= 0) {
+        submitOmahaExam();
+      }
+    }, 1000);
+    renderOmahaExam();
+  }
+
+  function submitOmahaExam() {
+    const sess = state.examSession;
+    if (!sess || sess.submitted) return;
+    if (state.examTimerId) {
+      clearInterval(state.examTimerId);
+      state.examTimerId = null;
+    }
+    let correct = 0;
+    sess.questions.forEach((q) => {
+      if (sess.answers[q.id] === q.answerKey) correct++;
+    });
+    sess.correctCount = correct;
+    sess.scorePct = Math.round((correct / Math.max(1, sess.questions.length)) * 100);
+    sess.submitted = true;
+    state.examHistory.unshift({
+      date: new Date().toISOString().slice(0, 10),
+      scorePct: sess.scorePct,
+      correct,
+      total: sess.questions.length
+    });
+    state.examHistory = state.examHistory.slice(0, 15);
+    saveExamHistory();
+    renderOmahaExam();
+  }
+
+  function renderOmahaExam() {
+    if (!els.srsExamStage) return;
+    const hist = state.examHistory || [];
+    const best = hist.length > 0 ? Math.max(...hist.map((h) => Number(h.scorePct) || 0)) : 0;
+
+    if (!state.examSession) {
+      els.srsExamStage.innerHTML = `
+        <div class="exam-cert-card">
+          <span class="mono-tag">TIMED 30-MINUTE COMPREHENSIVE ASSESSMENT &middot; 10 LIVE QUESTIONS</span>
+          <h3 class="sim-stage-title" style="margin:8px 0 8px;">The Omaha Apprentice Qualification Exam</h3>
+          <p class="dojo-pillar-desc" style="max-width:62ch;margin:0 auto 16px;">
+            Tests true synthesis across all five Berkshire disciplines: <strong>2 Blind 10-K Forensics</strong>, <strong>2 Accounting Red Flags</strong>, <strong>2 Capital Allocation Crises</strong>, <strong>2 Multidisciplinary Mental Models</strong>, and <strong>2 Munger Misjudgments</strong>. Score <strong>&ge;80%</strong> to earn Qualification or <strong>&ge;90%</strong> for Omaha Distinction.
+          </p>
+          ${hist.length > 0 ? `<p class="mono-tag" style="margin-bottom:14px;">Attempts: ${hist.length} &middot; Best Score: ${best}% (${best >= 90 ? "Omaha Distinction" : best >= 80 ? "Qualified" : "Keep Drilling"})</p>` : ""}
+          <button type="button" class="btn-primary" id="exam-start-btn">Begin Timed 30-Minute Exam &rarr;</button>
+        </div>
+      `;
+      const startBtn = els.srsExamStage.querySelector("#exam-start-btn");
+      if (startBtn) startBtn.addEventListener("click", startOmahaExam);
+      return;
+    }
+
+    const sess = state.examSession;
+    const answeredCount = Object.keys(sess.answers).length;
+    const gradeLabel =
+      sess.scorePct >= 90 ? "OMAHA DISTINCTION" : sess.scorePct >= 80 ? "QUALIFIED APPRENTICE" : "FURTHER STUDY REQUIRED";
+
+    els.srsExamStage.innerHTML = `
+      <div class="exam-header-bar">
+        <div>
+          <span class="mono-tag">OMAHA QUALIFICATION EXAM &middot; ${answeredCount} / ${sess.questions.length} ANSWERED</span>
+          <strong style="display:block;margin-top:2px;">No hints until submitted — think like Warren &amp; Charlie under clock pressure.</strong>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <span class="exam-timer-pill" id="exam-timer-val">${formatTimestamp(sess.remainingSec)}</span>
+          ${!sess.submitted ? `<button type="button" class="btn-primary btn-sm" id="exam-submit-btn">Grade Exam &rarr;</button>` : `<button type="button" class="btn-outline btn-sm" id="exam-restart-btn">New Randomized Exam</button>`}
+        </div>
+      </div>
+
+      ${
+        sess.submitted
+          ? `
+        <div class="exam-cert-card">
+          <span class="mono-tag">${gradeLabel} &middot; ${new Date().toISOString().slice(0, 10)}</span>
+          <h3 class="td-reveal-title" style="font-size:2rem;margin:8px 0;">${sess.scorePct}% (${sess.correctCount} / ${sess.questions.length})</h3>
+          <p class="dojo-pillar-desc" style="max-width:58ch;margin:0 auto 14px;">
+            ${sess.scorePct >= 80 ? "Outstanding synthesis across accounting forensics, capital allocation, and Charlie Munger's latticework." : "Review the debrief explanations below, run a Blind 10-K and Forensic drill, and retake a fresh randomized exam."}
+          </p>
+          <button type="button" class="btn-outline btn-sm" id="exam-print-btn">Print Exam Certificate</button>
+        </div>
+      `
+          : ""
+      }
+
+      ${sess.questions
+        .map(
+          (q, idx) => `
+        <article class="exam-q-card">
+          <span class="mono-tag">Q${String(idx + 1).padStart(2, "0")} &middot; ${escapeHtml(q.domain.toUpperCase())}</span>
+          <p class="td-step-prompt" style="margin-top:8px;">${escapeHtml(q.prompt)}</p>
+          <div class="sim-options-list">
+            ${q.options
+              .map((o) => {
+                const chosen = sess.answers[q.id] === o.key;
+                const isAns = o.key === q.answerKey;
+                let extra = "";
+                if (sess.submitted) {
+                  if (isAns) extra = "border-color:var(--accent-primary);background:rgba(31,78,61,0.1);";
+                  else if (chosen && !isAns) extra = "border-color:#9b2c2c;background:rgba(155,44,44,0.08);";
+                }
+                return `
+                  <button type="button" class="sim-option-card ${chosen ? "selected" : ""}" style="${extra}" data-ex-q="${q.id}" data-ex-k="${o.key}" ${sess.submitted ? "disabled" : ""}>
+                    <span class="sim-option-letter">${o.key}</span>
+                    <span class="sim-option-text">${escapeHtml(o.text)}</span>
+                  </button>
+                `;
+              })
+              .join("")}
+          </div>
+          ${sess.submitted ? `<p class="dojo-pillar-desc" style="margin-top:10px;color:var(--ink-primary);"><strong>Omaha Debrief:</strong> ${escapeHtml(q.explanation)}</p>` : ""}
+        </article>
+      `
+        )
+        .join("")}
+    `;
+
+    els.srsExamStage.querySelectorAll("[data-ex-q]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        if (state.examSession && !state.examSession.submitted) {
+          state.examSession.answers[btn.dataset.exQ] = btn.dataset.exK;
+          renderOmahaExam();
+        }
+      });
+    });
+
+    const subBtn = els.srsExamStage.querySelector("#exam-submit-btn");
+    if (subBtn) subBtn.addEventListener("click", submitOmahaExam);
+    const reBtn = els.srsExamStage.querySelector("#exam-restart-btn");
+    if (reBtn) reBtn.addEventListener("click", startOmahaExam);
+    const prBtn = els.srsExamStage.querySelector("#exam-print-btn");
+    if (prBtn) prBtn.addEventListener("click", () => window.print());
+  }
+
+  /* --- 6. Workshop Tool 10: Buffett/Munger Kelly Criterion & Position-Sizing Lab --- */
+  function applyKellyPreset(key) {
+    const presets = {
+      amex: { prob: 85, up: 180, down: 25, frac: 0.5 },
+      geico: { prob: 78, up: 250, down: 45, frac: 0.5 },
+      cigar: { prob: 65, up: 60, down: 40, frac: 0.25 },
+      spec: { prob: 35, up: 150, down: 85, frac: 0.5 }
+    };
+    const p = presets[key];
+    if (!p || !els.klProb) return;
+    els.klProb.value = p.prob;
+    els.klUp.value = p.up;
+    els.klDown.value = p.down;
+    els.klFrac.value = p.frac;
+    document.querySelectorAll("[data-kelly-preset]").forEach((b) => {
+      b.classList.toggle("active", b.dataset.kellyPreset === key);
+    });
+    renderKellyLab();
+  }
+
+  function renderKellyLab() {
+    if (!els.klProb || !els.klResults) return;
+    const p = (parseFloat(els.klProb.value) || 50) / 100;
+    const q = 1 - p;
+    const up = (parseFloat(els.klUp.value) || 100) / 100;
+    const down = Math.max(0.05, (parseFloat(els.klDown.value) || 30) / 100);
+    const frac = parseFloat(els.klFrac.value) || 0.5;
+    const cap = Math.max(1000, parseFloat(els.klCap?.value) || 100000);
+
+    if (els.klProbVal) els.klProbVal.textContent = `${Math.round(p * 100)}%`;
+    if (els.klUpVal) els.klUpVal.textContent = `+${Math.round(up * 100)}% (${(1 + up).toFixed(1)}×)`;
+    if (els.klDownVal) els.klDownVal.textContent = `-${Math.round(down * 100)}%`;
+    if (els.klFracVal) els.klFracVal.textContent = `${frac.toFixed(2)}× (${frac === 1 ? "Full" : frac === 0.5 ? "Half" : frac === 0.25 ? "Quarter" : "3/4"} Kelly)`;
+    if (els.klCapVal) els.klCapVal.textContent = `$${Math.round(cap).toLocaleString("en-US")}`;
+
+    // Generalized Kelly with partial loss `down`: f* = p/down - q/up
+    const ev = p * up - q * down;
+    const fullKelly = Math.max(0, Math.min(1, p / down - q / up));
+    const recFrac = Math.min(0.4, fullKelly * frac); // Buffett Partnership hard 40% cap
+    const ruinWarning = down >= 0.85 && recFrac > 0.1;
+    const dollars = Math.round(cap * recFrac);
+
+    els.klResults.innerHTML = `
+      <div class="oe-summary-grid">
+        <div class="oe-kpi-card">
+          <span class="oe-kpi-label">Expected Value (EV)</span>
+          <strong class="oe-kpi-val" style="color:${ev > 0 ? "var(--accent-primary)" : "#9b2c2c"};">${ev >= 0 ? "+" : ""}${(ev * 100).toFixed(1)}%</strong>
+          <span class="oe-kpi-sub">${ev > 0 ? "Positive mathematical edge" : "Negative edge — PASS!"}</span>
+        </div>
+        <div class="oe-kpi-card">
+          <span class="oe-kpi-label">Full Kelly Optimal (f*)</span>
+          <strong class="oe-kpi-val">${(fullKelly * 100).toFixed(1)}%</strong>
+          <span class="oe-kpi-sub">Theoretical max compound rate</span>
+        </div>
+        <div class="oe-kpi-card is-highlight">
+          <span class="oe-kpi-label">Omaha Fractional Size</span>
+          <strong class="oe-kpi-val">${(recFrac * 100).toFixed(1)}%</strong>
+          <span class="oe-kpi-sub">$${dollars.toLocaleString("en-US")} of $${Math.round(cap).toLocaleString("en-US")} (40% max cap)</span>
+        </div>
+      </div>
+      <div class="td-reveal-card ${ev > 0 && !ruinWarning ? "" : "is-trap"}" style="margin-top:14px;">
+        <span class="mono-tag">BUFFETT / MUNGER SIZING GUIDANCE</span>
+        <h4 class="td-reveal-title" style="font-size:1.2rem;">${
+          ev <= 0
+            ? "0% ALLOCATION — Do Not Swing (Negative Expected Value)"
+            : ruinWarning
+            ? "SEVERE LOSS-OF-CAPITAL RISK — Cap Below 5% or Pass (Avoid Multiplying by Zero)"
+            : recFrac >= 0.2
+            ? "FAT PITCH CONCENTRATION — Rare High-Certainty Asymmetry"
+            : "MODERATE POSITION — Standard Diversified Conviction"
+        }</h4>
+        <p class="dojo-pillar-desc">
+          Why fractional Kelly? Real-world thesis probabilities are never exact like a coin toss. Betting half-Kelly sacrifices only 25% of theoretical growth rate while slashing portfolio volatility and drawdowns by 50%—and Buffett's Partnership capped any single bet at 40% (1964 AmEx) only when downside risk of permanent ruin was near zero.
+        </p>
+      </div>
+    `;
+  }
+
+  /* --- 7. Workshop Tool 11: CEO Lie-Detector & Fisher 15-Point Scuttlebutt Kit + 1-Click Committee Packet --- */
+  function renderScuttlebuttLab() {
+    if (!els.scuttlebuttStage) return;
+    const memo = getActiveMemo();
+    const key = memo.id;
+    if (!state.scuttlebuttData[key]) {
+      state.scuttlebuttData[key] = { ceoScores: {}, notes: {} };
+    }
+    const audit = state.scuttlebuttData[key];
+    let earned = 0;
+    let graded = 0;
+    CEO_CRITERIA.forEach((c) => {
+      const v = audit.ceoScores[c.id];
+      if (v === "pass") { earned += 10; graded++; }
+      else if (v === "mixed") { earned += 5; graded++; }
+      else if (v === "fail") { graded++; }
+    });
+    const verdict =
+      graded < 5
+        ? "AUDIT IN PROGRESS"
+        : earned >= 80
+        ? "OWNER-ORIENTED STEWARD (PASS)"
+        : earned >= 60
+        ? "MIXED CAPITAL ALLOCATOR (CAUTION)"
+        : "PROMOTIONAL / AGENCY RED FLAG (AVOID)";
+
+    els.scuttlebuttStage.innerHTML = `
+      <div class="td-scratch-card" style="margin-bottom:18px;">
+        <div class="pc-ticket-head">
+          <div>
+            <span class="mono-tag">PHIL FISHER + CHARLIE MUNGER QUALITATIVE EDGE &middot; LINKED TO ACTIVE MEMO</span>
+            <h3 class="sim-stage-title" style="margin:6px 0 4px;">CEO Letter &amp; Proxy Lie-Detector: ${escapeHtml(memo.company || "Active Company")}</h3>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+            <span class="study-overall-pill">${earned} / 100 &middot; ${verdict}</span>
+            <button type="button" class="btn-primary btn-sm" id="scut-push-memo-btn">Push Grade to Memo &rarr;</button>
+            <button type="button" class="btn-outline btn-sm" id="scut-packet-btn">Export Committee Packet (.md)</button>
+          </div>
+        </div>
+        <p class="dojo-pillar-desc" style="margin-bottom:14px;">Read the past 5 CEO annual letters alongside the DEF 14A proxy statement. Grade each criterion honestly—Buffett refuses to partner with bad management regardless of price.</p>
+
+        ${CEO_CRITERIA.map((c) => {
+          const cur = audit.ceoScores[c.id] || "";
+          return `
+            <div class="ceo-audit-row">
+              <div>
+                <span class="mono-tag">${escapeHtml(c.pillar)}</span>
+                <p class="ceo-audit-q">${escapeHtml(c.question)}</p>
+              </div>
+              <div class="ceo-score-btns" role="group" aria-label="Grade ${escapeHtml(c.pillar)}">
+                <button type="button" class="ceo-score-btn ${cur === "pass" ? "active-pass" : ""}" data-ceo-id="${c.id}" data-ceo-val="pass">Pass (10)</button>
+                <button type="button" class="ceo-score-btn ${cur === "mixed" ? "active-mixed" : ""}" data-ceo-id="${c.id}" data-ceo-val="mixed">Mixed (5)</button>
+                <button type="button" class="ceo-score-btn ${cur === "fail" ? "active-fail" : ""}" data-ceo-id="${c.id}" data-ceo-val="fail">Fail (0)</button>
+              </div>
+            </div>
+          `;
+        }).join("")}
+      </div>
+
+      <div class="td-scratch-card">
+        <span class="mono-tag">PHILIP FISHER'S 15-POINT SCUTTLEBUTT FIELD KIT</span>
+        <h3 class="sim-stage-title" style="margin:6px 0 6px;">Qualitative Field Research Questions (Customers, Rivals, Employees &amp; Suppliers)</h3>
+        <p class="dojo-pillar-desc">Jot real-world scuttlebutt answers below—auto-saved locally and automatically folded into your 1-Click Investment Committee Packet.</p>
+        <div class="scut-grid">
+          ${SCUTTLEBUTT_KIT.map(
+            (grp) => `
+            <div class="scut-group-card">
+              <span class="mono-tag">${escapeHtml(grp.group.toUpperCase())}</span>
+              ${grp.questions
+                .map(
+                  (q) => `
+                <div class="scut-q-item">
+                  <strong style="color:var(--ink-primary);">${escapeHtml(q.fisherPoint)}:</strong> ${escapeHtml(q.prompt)}
+                  <input type="text" class="circle-proof-input" style="margin-top:6px;" data-scut-note="${q.id}" value="${escapeHtml(audit.notes[q.id] || "")}" placeholder="Record field note or evidence..." aria-label="${escapeHtml(q.fisherPoint)} note" />
+                </div>
+              `
+                )
+                .join("")}
+            </div>
+          `
+          ).join("")}
+        </div>
+      </div>
+    `;
+
+    els.scuttlebuttStage.querySelectorAll("[data-ceo-id]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        audit.ceoScores[btn.dataset.ceoId] = btn.dataset.ceoVal;
+        saveScuttlebuttData();
+        renderScuttlebuttLab();
+      });
+    });
+
+    els.scuttlebuttStage.querySelectorAll("[data-scut-note]").forEach((inp) => {
+      inp.addEventListener("input", () => {
+        audit.notes[inp.dataset.scutNote] = inp.value;
+        saveScuttlebuttData();
+      });
+    });
+
+    const pushBtn = els.scuttlebuttStage.querySelector("#scut-push-memo-btn");
+    if (pushBtn) {
+      pushBtn.addEventListener("click", () => {
+        memo.mgmtRating = earned >= 75 ? "owner" : earned >= 50 ? "capable" : "redflag";
+        const noteLine = `CEO Lie-Detector Score: ${earned}/100 (${verdict}, ${graded}/10 criteria audited).`;
+        memo.mgmtNotes = memo.mgmtNotes ? `${noteLine}\n${memo.mgmtNotes}` : noteLine;
+        memo.isExample = false;
+        memo.updatedAt = Date.now();
+        saveMemos();
+        renderMemoBuilder();
+        setWorkshopTool("memo");
+      });
+    }
+
+    const pktBtn = els.scuttlebuttStage.querySelector("#scut-packet-btn");
+    if (pktBtn) pktBtn.addEventListener("click", exportCommitteePacketMarkdown);
+  }
+
+  function exportCommitteePacketMarkdown() {
+    const memo = getActiveMemo();
+    const sc = computeScratchpadMetrics(state.tdScratch);
+    const audit = state.scuttlebuttData[memo.id] || { ceoScores: {}, notes: {} };
+    let ceoPts = 0;
+    CEO_CRITERIA.forEach((c) => {
+      if (audit.ceoScores[c.id] === "pass") ceoPts += 10;
+      else if (audit.ceoScores[c.id] === "mixed") ceoPts += 5;
+    });
+    const biasNames = (memo.biasNums || [])
+      .map((n) => {
+        const b = MISJUDGMENT_25.find((x) => x.num === n);
+        return b ? `#${b.num} ${b.name}` : `#${n}`;
+      })
+      .join(", ");
+
+    const slug = (memo.company || "investment-committee-packet").toLowerCase().replace(/[^a-z0-9]+/g, "-");
+    const lines = [
+      `# Investment Committee Packet — ${memo.company || "Untitled Company"}${memo.ticker ? ` (${memo.ticker})` : ""}`,
+      ``,
+      `*Compiled ${new Date().toISOString().slice(0, 10)} · The Buffett & Munger Archive (Omaha Apprentice Workbench)*`,
+      ``,
+      `---`,
+      ``,
+      `## 1. Executive Verdict & Circle of Competence`,
+      `- **Verdict:** ${computeMemoVerdict(memo).label}`,
+      `- **Circle Classification:** ${memo.circle}`,
+      `- **Moat:** ${memo.moatRating} (${memo.moatSource})`,
+      `- **Business Model:** ${memo.model || "—"}`,
+      `- **Moat Defense ($10B Rival Test):** ${memo.moatNotes || "—"}`,
+      ``,
+      `## 2. 10-K Financials, Owner Earnings & Buffett's $1 Test`,
+      `- **Price / Market Cap:** ${memo.price || "—"}`,
+      `- **Conservative Intrinsic Value:** ${memo.iv || "—"} (**${memo.mos || 0}% Margin of Safety**)`,
+      `- **10-K Lab Snapshot (${state.tdScratch.company} · ${sc.horizon}-Yr):** Yr ${sc.horizon} Owner Earnings = $${sc.yr5Oe.toFixed(1)}M | OE Yield = ${sc.oeYield.toFixed(1)}% | Avg Tang. ROIC = ${sc.avgRoic.toFixed(1)}% | Incremental ROIIC = ${sc.incRoic.toFixed(1)}% | **Buffett $1 Retained Earnings Test = $${sc.dollarTestRatio.toFixed(2)}**`,
+      `- **Valuation Notes:** ${memo.valNotes || "—"}`,
+      ``,
+      `## 3. Qualitative Edge: CEO Lie-Detector & Fisher Scuttlebutt`,
+      `- **CEO Stewardship Audit:** ${ceoPts} / 100 (${memo.mgmtRating})`,
+      `- **Management Notes:** ${memo.mgmtNotes || "—"}`,
+      ...SCUTTLEBUTT_KIT.flatMap((g) =>
+        g.questions
+          .filter((q) => (audit.notes[q.id] || "").trim())
+          .map((q) => `  - **${q.fisherPoint} (${g.group}):** ${audit.notes[q.id]}`)
+      ),
+      ``,
+      `## 4. Munger Inversion & Pre-Mortem`,
+      `- **Flagged Talk Eleven Biases:** ${biasNames || "None selected"}`,
+      `- **How Could This Permanently Lose Capital Over 10 Years?**`,
+      `${memo.premortem || "—"}`,
+      ``,
+      `---`,
+      `*Educational framework only — never financial advice.*`
+    ];
+    triggerFileDownload(`committee-packet-${slug}.md`, lines.join("\n"), "text/markdown;charset=utf-8");
+    showDeskStatus(`Exported complete 1-Click Investment Committee Packet for ${memo.company || "active company"}.`);
+  }
+
   function registerServiceWorker() {
     if ("serviceWorker" in navigator && window.location.protocol !== "file:") {
       window.addEventListener("load", () => {
@@ -11093,11 +12824,28 @@
       });
     });
 
+    // Library sub-tabs (Catalog / Dossiers / Books / Disciples)
+    if (els.librarySubTabs) {
+      els.librarySubTabs.querySelectorAll("[data-library-sub]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          setLibrarySubTab(btn.dataset.librarySub);
+        });
+      });
+    }
+
     // Apprentice's Dojo sub-tabs & controls
     if (els.dojoSubTabs) {
       els.dojoSubTabs.querySelectorAll("[data-dojo-sub]").forEach((btn) => {
         btn.addEventListener("click", () => {
           setDojoSubTab(btn.dataset.dojoSub);
+        });
+      });
+    }
+
+    if (els.circleLogToggle) {
+      els.circleLogToggle.querySelectorAll("[data-circle-tab]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          setCircleSubTab(btn.dataset.circleTab);
         });
       });
     }
@@ -11113,7 +12861,8 @@
     if (els.tdModeToggle) {
       els.tdModeToggle.querySelectorAll("[data-td-mode]").forEach((btn) => {
         btn.addEventListener("click", () => {
-          state.tdMode = btn.dataset.tdMode === "scratchpad" ? "scratchpad" : "blind";
+          const m = btn.dataset.tdMode;
+          state.tdMode = m === "forensics" ? "forensics" : m === "scratchpad" ? "scratchpad" : "blind";
           renderTeardownLab();
         });
       });
@@ -11133,12 +12882,31 @@
       });
     }
 
+    if (els.pcModeToggle) {
+      els.pcModeToggle.querySelectorAll("[data-pc-mode]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const m = btn.dataset.pcMode;
+          state.pcMode = m === "oppcost" ? "oppcost" : m === "stress" ? "stress" : "card";
+          renderPunchCardHub();
+        });
+      });
+    }
+
     if (els.pcExportLetterBtn) {
       els.pcExportLetterBtn.addEventListener("click", exportAnnualPartnerLetter);
     }
 
     if (els.pcPrintLetterBtn) {
       els.pcPrintLetterBtn.addEventListener("click", printAnnualPartnerLetter);
+    }
+
+    if (els.srsModeToggle) {
+      els.srsModeToggle.querySelectorAll("[data-srs-mode]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.srsMode = btn.dataset.srsMode === "exam" ? "exam" : "queue";
+          renderSrsHub();
+        });
+      });
     }
 
     if (els.srsOpenQuizBtn) {
@@ -11265,12 +13033,30 @@
       renderCatalog();
     });
 
-    // Analytical Workshop Tabs, Inputs & Presets
+    // Analytical Workshop 3-Suite Switcher, Tabs, Inputs & Presets
+    if (els.workshopGroupTabs) {
+      els.workshopGroupTabs.querySelectorAll("[data-wgroup]").forEach((btn) => {
+        btn.addEventListener("click", () => setWorkshopGroup(btn.dataset.wgroup, true));
+      });
+    }
+
     if (els.workshopTabs) {
       els.workshopTabs.querySelectorAll(".filter-tab").forEach((btn) => {
         btn.addEventListener("click", () => setWorkshopTool(btn.dataset.tool));
       });
     }
+
+    document.querySelectorAll("[data-kelly-preset]").forEach((btn) => {
+      btn.addEventListener("click", () => applyKellyPreset(btn.dataset.kellyPreset));
+    });
+    [els.klProb, els.klUp, els.klDown, els.klFrac, els.klCap].forEach((inp) => {
+      if (inp) {
+        inp.addEventListener("input", () => {
+          document.querySelectorAll("[data-kelly-preset]").forEach((b) => b.classList.remove("active"));
+          renderKellyLab();
+        });
+      }
+    });
 
     document.querySelectorAll("[data-oe-preset]").forEach((btn) => {
       btn.addEventListener("click", () => applyOwnerEarningsPreset(btn.dataset.oePreset));
@@ -11354,6 +13140,7 @@
       els.memoSelect.addEventListener("change", () => {
         state.activeMemoId = els.memoSelect.value;
         renderMemoBuilder();
+        renderScuttlebuttLab();
       });
     }
     if (els.memoNewBtn) {
@@ -11363,6 +13150,7 @@
         state.activeMemoId = draft.id;
         saveMemos();
         renderMemoBuilder();
+        renderScuttlebuttLab();
         renderPunchCard();
         renderDojoScorecard();
         buildUniversalIndex();
@@ -11376,12 +13164,14 @@
     if (els.memoLoadSeesBtn) {
       els.memoLoadSeesBtn.addEventListener("click", () => {
         loadExampleMemo("sees");
+        renderScuttlebuttLab();
         renderPunchCard();
       });
     }
     if (els.memoLoadAppleBtn) {
       els.memoLoadAppleBtn.addEventListener("click", () => {
         loadExampleMemo("apple");
+        renderScuttlebuttLab();
         renderPunchCard();
       });
     }
@@ -11395,6 +13185,7 @@
         state.activeMemoId = state.memos[0].id;
         saveMemos();
         renderMemoBuilder();
+        renderScuttlebuttLab();
         renderPunchCard();
         renderDojoScorecard();
         buildUniversalIndex();
@@ -11403,6 +13194,9 @@
     }
     if (els.memoExportBtn) {
       els.memoExportBtn.addEventListener("click", exportActiveMemoMarkdown);
+    }
+    if (els.memoPacketBtn) {
+      els.memoPacketBtn.addEventListener("click", exportCommitteePacketMarkdown);
     }
     if (els.memoPrintBtn) {
       els.memoPrintBtn.addEventListener("click", () => {
@@ -11631,11 +13425,44 @@
       });
     }
 
-    // Wisdom Concordance, Berkshire Glossary & Munger's 25 Biases tabs
+    // Mental Models Atlas, Wisdom Concordance, Berkshire Glossary & Munger's 25 Biases tabs
     if (els.concordanceModeTabs) {
       els.concordanceModeTabs.querySelectorAll(".filter-tab").forEach((btn) => {
         btn.addEventListener("click", () => {
           setConcordanceMode(btn.dataset.mode);
+        });
+      });
+    }
+
+    if (els.mmDisciplineTabs) {
+      els.mmDisciplineTabs.querySelectorAll("[data-mm-disc]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.mmDiscipline = btn.dataset.mmDisc || "all";
+          els.mmDisciplineTabs.querySelectorAll("[data-mm-disc]").forEach((b) => {
+            const active = b === btn;
+            b.classList.toggle("active", active);
+            b.setAttribute("aria-selected", String(active));
+          });
+          renderMentalModels();
+        });
+      });
+    }
+
+    if (els.mmSearch) {
+      els.mmSearch.addEventListener("input", (e) => {
+        state.mmSearchQuery = e.target.value;
+        renderMentalModels();
+      });
+    }
+
+    if (els.mmDensityToggle) {
+      els.mmDensityToggle.querySelectorAll("[data-mm-density]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.mmDensity = btn.dataset.mmDensity === "compact" ? "compact" : "expanded";
+          els.mmDensityToggle.querySelectorAll("[data-mm-density]").forEach((b) => {
+            b.classList.toggle("active", b === btn);
+          });
+          renderMentalModels();
         });
       });
     }
@@ -11892,14 +13719,16 @@
     // Render all secondary views with per-module error isolation
     runSafe("renderCatalog", renderCatalog);
     runSafe("renderDojoScorecard", renderDojoScorecard);
-    runSafe("renderCircleOfCompetence", renderCircleOfCompetence);
+    runSafe("setCircleSubTab", () => setCircleSubTab("atlas"));
+    runSafe("renderReadingLog", renderReadingLog);
     runSafe("renderTeardownLab", renderTeardownLab);
-    runSafe("renderPunchCard", renderPunchCard);
-    runSafe("renderSrsQueue", renderSrsQueue);
+    runSafe("renderPunchCardHub", renderPunchCardHub);
+    runSafe("renderSrsHub", renderSrsHub);
     runSafe("renderStudyPaths", renderStudyPaths);
     runSafe("renderDossiers", renderDossiers);
     runSafe("renderRegimes", renderRegimes);
     runSafe("renderEvolution", renderEvolution);
+    runSafe("setWorkshopGroup", () => setWorkshopGroup("valuation", false));
     runSafe("renderOwnerEarnings", renderOwnerEarnings);
     runSafe("renderCompoundingChart", renderCompoundingChart);
     runSafe("renderChecklist", renderChecklist);
@@ -11909,8 +13738,12 @@
     runSafe("renderCompareLens", renderCompareLens);
     runSafe("renderBuybackLab", renderBuybackLab);
     runSafe("renderMemoBuilder", renderMemoBuilder);
+    runSafe("renderKellyLab", renderKellyLab);
+    runSafe("renderScuttlebuttLab", renderScuttlebuttLab);
     runSafe("renderCaseStudies", renderCaseStudies);
     runSafe("renderSimulator", renderSimulator);
+    runSafe("renderMentalModels", renderMentalModels);
+    runSafe("setConcordanceMode", () => setConcordanceMode("models"));
     runSafe("renderMisjudgmentAtlas", renderMisjudgmentAtlas);
     runSafe("renderAlmanacSpotlight", renderAlmanacSpotlight);
     runSafe("renderMaxims", renderMaxims);
