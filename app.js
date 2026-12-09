@@ -4163,7 +4163,10 @@
       els.studyOverallPill.textContent = `${totalCompleted} / ${totalSteps} sessions completed`;
     }
 
-    // Track selector grid
+    // Preserve vertical rail scroll position across re-renders
+    const prevRailScrollTop = els.studyTrackTabs.scrollTop;
+
+    // Track selector vertical rail
     els.studyTrackTabs.innerHTML = STUDY_PATHS.map((track) => {
       const doneCount = track.steps.filter((s) =>
         state.completedStudySteps.has(studyStepKey(track.id, s.itemId))
@@ -4186,10 +4189,50 @@
       `;
     }).join("");
 
-    els.studyTrackTabs.querySelectorAll("[data-study-track]").forEach((btn) => {
+    els.studyTrackTabs.scrollTop = prevRailScrollTop;
+
+    // Keep the active track visible inside the left scroll rail without shifting page scroll
+    const activeRailBtn = els.studyTrackTabs.querySelector(".study-track-btn.active");
+    if (activeRailBtn && els.studyTrackTabs.clientHeight > 0) {
+      const railRect = els.studyTrackTabs.getBoundingClientRect();
+      const btnRect = activeRailBtn.getBoundingClientRect();
+      if (btnRect.top < railRect.top) {
+        els.studyTrackTabs.scrollTop -= railRect.top - btnRect.top + 4;
+      } else if (btnRect.bottom > railRect.bottom) {
+        els.studyTrackTabs.scrollTop += btnRect.bottom - railRect.bottom + 4;
+      }
+    }
+
+    const trackButtons = Array.from(els.studyTrackTabs.querySelectorAll("[data-study-track]"));
+    trackButtons.forEach((btn, idx) => {
       btn.addEventListener("click", () => {
+        if (state.activeStudyTrackId === btn.dataset.studyTrack) return;
         state.activeStudyTrackId = btn.dataset.studyTrack;
         renderStudyPaths();
+        if (els.studyStage) {
+          const topOffset = window.innerWidth >= 1081 ? 132 : 82;
+          const stageTop = els.studyStage.getBoundingClientRect().top;
+          if (stageTop < topOffset) {
+            window.scrollBy({ top: stageTop - topOffset, behavior: "smooth" });
+          }
+        }
+      });
+
+      btn.addEventListener("keydown", (event) => {
+        if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
+        event.preventDefault();
+        const nextIdx =
+          event.key === "ArrowDown"
+            ? (idx + 1) % trackButtons.length
+            : (idx - 1 + trackButtons.length) % trackButtons.length;
+        const nextBtn = trackButtons[nextIdx];
+        if (!nextBtn) return;
+        state.activeStudyTrackId = nextBtn.dataset.studyTrack;
+        renderStudyPaths();
+        const refocused = els.studyTrackTabs.querySelector(
+          `[data-study-track="${CSS.escape(state.activeStudyTrackId)}"]`
+        );
+        if (refocused) refocused.focus();
       });
     });
 
