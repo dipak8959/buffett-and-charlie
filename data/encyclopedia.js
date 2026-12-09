@@ -77,7 +77,7 @@ window.ARCHIVE_MAXIMS = [
     theme: "Character & Ethics",
     context: "Buffett's guiding ethical standard during the Salomon Brothers crisis: if you keep that asymmetry in mind, you will act differently.",
     sourceName: "1991 Salomon Testimony",
-    sourceUrl: "https://www.c-span.org/search/?searchtype=Videos&query=Warren+Buffett+Salomon"
+    sourceUrl: "https://warren-buffett-archive.vercel.app/doc/1991-09-04-salomon-brothers-congressional-testimony"
   },
   {
     id: "max-08",
@@ -317,7 +317,7 @@ window.ARCHIVE_MAXIMS = [
     theme: "Temperament",
     context: "From Buffett's October 17, 2008 NYT op-ed 'Buy American. I Am.'—reminding net savers that falling stock prices boost future returns.",
     sourceName: "The New York Times (2008)",
-    sourceUrl: "https://www.nytimes.com/2008/10/17/opinion/17buffett.html"
+    sourceUrl: "https://warren-buffett-archive.vercel.app/doc/2008-10-16-buy-american-i-am-new-york-times"
   },
   {
     id: "max-32",
@@ -717,7 +717,7 @@ window.ARCHIVE_MAXIMS = [
     theme: "Capital Allocation",
     context: "Reading footnotes, cash flow statements, and reserve tables directly lets you spot aggressive revenue recognition and hidden liabilities before the crowd.",
     sourceName: "2002 NYT Essay",
-    sourceUrl: "https://www.nytimes.com/2002/07/24/opinion/who-really-cooks-the-books.html"
+    sourceUrl: "https://cdn.prod.website-files.com/67ab9a18414cf7b915da6d46/67d0814445742f0c6c958379_Who-Really-Cooks-the-Books-July-24-2002.pdf"
   },
   {
     id: "max-72",
@@ -782,7 +782,7 @@ window.ARCHIVE_GLOSSARY = [
     definition: "Buying a business at a substantial discount to conservative intrinsic value—like building a bridge rated for 30,000 pounds when only 10,000-pound trucks will cross it—absorbing bad luck and analytical error.",
     example: "The centerpiece of Buffett's 1984 'Superinvestors of Graham-and-Doddsville' speech.",
     sourceLabel: "Superinvestors (1984)",
-    sourceUrl: "https://www8.gsb.columbia.edu/articles/columbia-business/superinvestors"
+    sourceUrl: "https://warren-buffett-archive.vercel.app/doc/1984-05-17-the-superinvestors-of-graham-and-doddsville"
   },
   {
     id: "gl-owner-earnings",
@@ -969,7 +969,7 @@ window.ARCHIVE_GLOSSARY = [
     definition: "Before taking any borderline action, ask whether you would feel completely comfortable reading a detailed account of it tomorrow on the front page of your local newspaper, written by a sharp reporter and read by your family.",
     example: "Issued as Buffett's standing ethical directive to Berkshire managers and Salomon Brothers.",
     sourceLabel: "1991 Salomon Testimony",
-    sourceUrl: "https://www.c-span.org/search/?searchtype=Videos&query=Warren+Buffett+Salomon"
+    sourceUrl: "https://warren-buffett-archive.vercel.app/doc/1991-09-04-salomon-brothers-congressional-testimony"
   },
   {
     id: "gl-ovarian-lottery",
@@ -1024,7 +1024,7 @@ window.ARCHIVE_GLOSSARY = [
     definition: "The ratio of total U.S. stock market capitalization to Gross National Product (GNP/GDP)—described by Buffett in December 2001 as 'probably the best single measure of where valuations stand at any given moment.'",
     example: "Introduced in Fortune following the 1999–2000 dot-com peak.",
     sourceLabel: "Fortune Essay (2001)",
-    sourceUrl: "https://archive.fortune.com/magazines/fortune/fortune_archive/2001/12/10/314691/index.htm"
+    sourceUrl: "https://warren-buffett-archive.vercel.app/doc/2001-12-10-warren-buffett-on-the-stock-market-fortune"
   },
   {
     id: "gl-no-called-strikes",
@@ -1112,7 +1112,7 @@ window.ARCHIVE_GLOSSARY = [
     definition: "Buffett's three-question refutation of excluding stock options from 'adjusted' earnings: 'If options aren't a form of compensation, what are they? If compensation isn't an expense, what is it? And if expenses shouldn't go into earnings, where in the world should they go?'",
     example: "Argued forcefully in Buffett's 1992 letter and July 2002 New York Times essay 'Who Really Cooks the Books?'.",
     sourceLabel: "NYT Op-Ed (2002)",
-    sourceUrl: "https://www.nytimes.com/2002/07/24/opinion/who-really-cooks-the-books.html"
+    sourceUrl: "https://cdn.prod.website-files.com/67ab9a18414cf7b915da6d46/67d0814445742f0c6c958379_Who-Really-Cooks-the-Books-July-24-2002.pdf"
   },
   {
     id: "gl-parimutuel",
@@ -1299,7 +1299,7 @@ window.ARCHIVE_GLOSSARY = [
     definition: "Institutional fund managers face asymmetric career incentives: 'Worldly wisdom teaches that it is better for reputation to fail conventionally than to succeed unconventionally'—creating systemic mispricings for independent owners.",
     example: "Explained in Buffett's 1975 Washington Post Pension Memo and 1984 'Superinvestors' address.",
     sourceLabel: "1975 WaPo Pension Memo",
-    sourceUrl: "https://12mv2.com/wp-content/uploads/2023/05/web_v31.pdf#page=4379"
+    sourceUrl: "https://warren-buffett-archive.vercel.app/doc/1975-10-14-letter-to-katharine-graham-on-pensions"
   },
   {
     id: "gl-float-leverage",

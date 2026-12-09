@@ -1684,12 +1684,12 @@
     },
     {
       id: "vid-buffett-gates-columbia-2009-full",
-      title: "Warren Buffett & Bill Gates: Full Lecture & Student Q&A at Columbia University (2009)",
+      title: "Warren Buffett & Bill Gates: Full Lecture & Student Q&A at Columbia University (Jan. 27, 2017)",
       author: "Warren Buffett",
       type: "video",
-      year: 2009,
+      year: 2017,
       topics: ["Life & Ethics", "Compounding", "Market Psychology"],
-      summary: "Complete Columbia University town hall with Buffett and Gates covering education, post-crisis recovery, philanthropy, and choosing your personal heroes.",
+      summary: "Complete Columbia University town hall with Buffett and Gates covering education, technological change, philanthropy, and choosing your personal heroes.",
       sourceName: "Columbia University Archive (YouTube)",
       sourceUrl: "https://www.youtube.com/watch?v=uR5tFkncS0g",
       youtubeId: "uR5tFkncS0g",
@@ -3691,8 +3691,8 @@
       year: 1975,
       topics: ["Capital Allocation", "Compounding", "Market Psychology"],
       summary: "Buffett's classic private memo advising The Washington Post board against institutional herd behavior, excessive pension-return assumptions, and Wall Street fee friction—later reproduced in the 2013 Berkshire report.",
-      sourceName: "Fortune Archive",
-      sourceUrl: "https://fortune.com/2013/08/15/the-1975-buffett-memo-that-saved-wapos-pension/",
+      sourceName: "The Buffett Archive (Open Text)",
+      sourceUrl: "https://warren-buffett-archive.vercel.app/doc/1975-10-14-letter-to-katharine-graham-on-pensions",
       featured: true
     },
     {
@@ -3787,8 +3787,8 @@
       year: 2013,
       topics: ["Life & Ethics", "Compounding"],
       summary: "Buffett argues that unleashing the full talent of women—who represent half of America's human potential—is one of the greatest engines of future prosperity.",
-      sourceName: "Fortune Archive",
-      sourceUrl: "https://fortune.com/2013/05/02/warren-buffett-is-bullish-on-women/",
+      sourceName: "CNN / Fortune Open Edition",
+      sourceUrl: "https://www.cnn.com/2013/05/02/us/warren-buffett-is-bullish-on-women",
       featured: false
     },
     {
@@ -3811,8 +3811,8 @@
       year: 2011,
       topics: ["Life & Ethics"],
       summary: "Buffett's widely debated essay on tax fairness, capital gains rates, and why sound fiscal policy never deterred him from making a promising investment.",
-      sourceName: "The New York Times",
-      sourceUrl: "https://www.nytimes.com/2011/08/15/opinion/stop-coddling-the-super-rich.html",
+      sourceName: "The Buffett Archive (NYT Op-Ed Open Text)",
+      sourceUrl: "https://warren-buffett-archive.vercel.app/doc/2011-08-14-stop-coddling-the-super-rich-new-york-times",
       featured: false
     },
     {
@@ -3835,8 +3835,8 @@
       year: 2010,
       topics: ["Market Psychology", "Life & Ethics"],
       summary: "Buffett's open thank-you note to Uncle Sam two years after the 2008 financial panic, crediting decisive crisis intervention for averting systemic depression.",
-      sourceName: "The New York Times",
-      sourceUrl: "https://www.nytimes.com/2010/11/17/opinion/17buffett.html",
+      sourceName: "The Buffett Archive (NYT Op-Ed Open Text)",
+      sourceUrl: "https://warren-buffett-archive.vercel.app/doc/2010-11-16-pretty-good-for-government-work-new-york-times",
       featured: false
     },
     {
@@ -3847,8 +3847,8 @@
       year: 2009,
       topics: ["Capital Allocation", "Market Psychology"],
       summary: "Buffett warns that while emergency fiscal stimulus saved the financial system in 2008, unchecked long-term deficits threaten purchasing power and dollar stability.",
-      sourceName: "The New York Times",
-      sourceUrl: "https://www.nytimes.com/2009/08/19/opinion/19buffett.html",
+      sourceName: "The Buffett Archive (NYT Op-Ed Open Text)",
+      sourceUrl: "https://warren-buffett-archive.vercel.app/doc/2009-08-18-the-greenback-effect-new-york-times",
       featured: false
     },
     {
@@ -3859,8 +3859,8 @@
       year: 2008,
       topics: ["Market Psychology", "Compounding"],
       summary: "Published during the panic of October 2008, Buffett explains why he is moving his personal account into U.S. equities: 'Bad news is an investor's best friend.'",
-      sourceName: "The New York Times",
-      sourceUrl: "https://www.nytimes.com/2008/10/17/opinion/17buffett.html",
+      sourceName: "The Buffett Archive (NYT Op-Ed Open Text)",
+      sourceUrl: "https://warren-buffett-archive.vercel.app/doc/2008-10-16-buy-american-i-am-new-york-times",
       featured: true
     },
     {
@@ -3895,8 +3895,8 @@
       year: 2003,
       topics: ["Capital Allocation", "Life & Ethics"],
       summary: "Buffett critiques regressive dividend tax proposals and explains how corporate capital allocation works in practice.",
-      sourceName: "The Washington Post",
-      sourceUrl: "https://www.washingtonpost.com/archive/opinions/2003/05/20/dividend-voodoo/bfac73b3-7f5c-428c-8f1b-6468b686e4ae/",
+      sourceName: "The Buffett Archive (WaPo Op-Ed Open Text)",
+      sourceUrl: "https://warren-buffett-archive.vercel.app/doc/2003-05-20-dividend-voodoo-washington-post",
       featured: false
     },
     {
@@ -3943,8 +3943,8 @@
       year: 2002,
       topics: ["Life & Ethics", "Capital Allocation"],
       summary: "Written amid the Enron/WorldCom crisis—urging CEOs to immediately expense stock options and stop recording illusory pension-fund income.",
-      sourceName: "The New York Times",
-      sourceUrl: "https://www.nytimes.com/2002/07/24/opinion/who-really-cooks-the-books.html",
+      sourceName: "NYT Op-Ed Open Archive (PDF)",
+      sourceUrl: "https://cdn.prod.website-files.com/67ab9a18414cf7b915da6d46/67d0814445742f0c6c958379_Who-Really-Cooks-the-Books-July-24-2002.pdf",
       featured: false
     },
     {
@@ -3955,8 +3955,8 @@
       year: 2001,
       topics: ["Market Psychology", "Compounding"],
       summary: "Follow-up to his 1999 Sun Valley warning—introducing Total Market Cap to GNP as 'probably the best single measure of where valuations stand at any given moment.'",
-      sourceName: "Fortune Archive",
-      sourceUrl: "https://archive.fortune.com/magazines/fortune/fortune_archive/2001/12/10/314691/index.htm",
+      sourceName: "The Buffett Archive (Fortune 2001 Open Text)",
+      sourceUrl: "https://warren-buffett-archive.vercel.app/doc/2001-12-10-warren-buffett-on-the-stock-market-fortune",
       featured: true
     },
     {
@@ -3979,8 +3979,8 @@
       year: 1999,
       topics: ["Market Psychology", "Compounding"],
       summary: "Adapted from Buffett's Sun Valley talk, explaining why GDP growth, interest rates, and corporate profits—not technological euphoria—govern 17-year equity returns.",
-      sourceName: "Fortune Archive",
-      sourceUrl: "https://archive.fortune.com/magazines/fortune/fortune_archive/1999/11/22/269071/index.htm",
+      sourceName: "The Buffett Archive (Fortune 1999 Open Text)",
+      sourceUrl: "https://warren-buffett-archive.vercel.app/doc/1999-11-22-mr-buffett-on-the-stock-market-fortune",
       featured: true
     },
     {
@@ -4075,8 +4075,8 @@
       year: 1991,
       topics: ["Life & Ethics"],
       summary: "Buffett's unforgettable pledge before the U.S. House Subcommittee: 'Lose money for the firm, and I will be understanding. Lose a shred of reputation for the firm, and I will be ruthless.'",
-      sourceName: "C-SPAN / Congressional Record",
-      sourceUrl: "https://www.c-span.org/search/?searchtype=Videos&query=Warren+Buffett+Salomon",
+      sourceName: "The Buffett Archive (1991 Testimony Transcript)",
+      sourceUrl: "https://warren-buffett-archive.vercel.app/doc/1991-09-04-salomon-brothers-congressional-testimony",
       featured: true
     },
     {
@@ -4124,7 +4124,7 @@
       topics: ["Compounding", "Market Psychology", "Circle of Competence"],
       summary: "Buffett's landmark Columbia Business School speech and Hermes essay refuting the strict efficient-market hypothesis through the long-term records of nine value investors.",
       sourceName: "Columbia Business School",
-      sourceUrl: "https://www8.gsb.columbia.edu/articles/columbia-business/superinvestors",
+      sourceUrl: "https://warren-buffett-archive.vercel.app/doc/1984-05-17-the-superinvestors-of-graham-and-doddsville",
       featured: true
     },
     {
@@ -4159,8 +4159,8 @@
       year: 1977,
       topics: ["Capital Allocation", "Compounding"],
       summary: "Explains why equities behave like an 'equity coupon' yielding ~12% on aggregate book value and why inflation taxes investors ruthlessly unless a business earns high returns on capital.",
-      sourceName: "Fortune Archive",
-      sourceUrl: "https://fortune.com/",
+      sourceName: "The Buffett Archive (Fortune 1977 Open Text)",
+      sourceUrl: "https://warren-buffett-archive.vercel.app/doc/1977-05-how-inflation-swindles-the-equity-investor-fortune",
       featured: true
     },
     {
@@ -4219,8 +4219,8 @@
       year: 1960,
       topics: ["Capital Allocation", "Circle of Competence"],
       summary: "Classic early partnership case study in deep-value control investing—committing 35% of assets to a mapmaker whose hidden bond portfolio exceeded the entire market value of its stock.",
-      sourceName: "Open Library / Ground Rules",
-      sourceUrl: "https://openlibrary.org/search?q=Warren+Buffett%27s+Ground+Rules+Jeremy+Miller",
+      sourceName: "The Buffett Archive (Jan. 30, 1961 Letter)",
+      sourceUrl: "https://warren-buffett-archive.vercel.app/doc/1961-01-30-buffett-partnership-letter",
       featured: false
     },
     {
@@ -4232,7 +4232,7 @@
       topics: ["Compounding", "Market Psychology"],
       summary: "Charlie Munger's concentrated investment partnership compounded at 19.8% annually vs. 5.0% for the Dow over 14 years—featured by Buffett in 'Superinvestors of Graham-and-Doddsville'.",
       sourceName: "Columbia Business School (Superinvestors)",
-      sourceUrl: "https://www8.gsb.columbia.edu/articles/columbia-business/superinvestors",
+      sourceUrl: "https://warren-buffett-archive.vercel.app/doc/1984-05-17-the-superinvestors-of-graham-and-doddsville",
       featured: false
     },
     {
@@ -4243,8 +4243,8 @@
       year: 1963,
       topics: ["Economic Moats", "Market Psychology"],
       summary: "Buffett conducts 'scuttlebutt' checks at Omaha restaurants to verify consumers still trust American Express cards and travelers checks, deploying 40% of partnership capital.",
-      sourceName: "Open Library / Ground Rules",
-      sourceUrl: "https://openlibrary.org/search?q=Warren+Buffett%27s+Ground+Rules+Jeremy+Miller",
+      sourceName: "The Buffett Archive (Jan. 20, 1966 Letter — Diversification & 40% Rule)",
+      sourceUrl: "https://warren-buffett-archive.vercel.app/doc/1966-01-20-buffett-partnership-letter",
       featured: false
     },
     {
@@ -4255,8 +4255,8 @@
       year: 1962,
       topics: ["Compounding", "Life & Ethics"],
       summary: "Buffett formalizes his famous 7 Ground Rules for partners—defining relative 3–5 year yardsticks, refusing to predict market direction, and committing his family's entire net worth alongside partners.",
-      sourceName: "Open Library / Ground Rules",
-      sourceUrl: "https://openlibrary.org/search?q=Warren+Buffett%27s+Ground+Rules+Jeremy+Miller",
+      sourceName: "The Buffett Archive (Jan. 18, 1963 Letter — The Ground Rules)",
+      sourceUrl: "https://warren-buffett-archive.vercel.app/doc/1963-01-18-buffett-partnership-letter",
       featured: true
     },
     {
@@ -4267,8 +4267,8 @@
       year: 1969,
       topics: ["Market Psychology", "Life & Ethics"],
       summary: "Refusing to abandon his discipline during the Go-Go speculative mania of 1969, Buffett gracefully winds down the partnership and recommends Bill Ruane's Sequoia Fund.",
-      sourceName: "Open Library / Published Anthologies",
-      sourceUrl: "https://openlibrary.org/search?q=Warren+Buffett%27s+Ground+Rules",
+      sourceName: "The Buffett Archive (May 29, 1969 Letter)",
+      sourceUrl: "https://warren-buffett-archive.vercel.app/doc/1969-05-29-buffett-partnership-letter",
       featured: false
     },
     {
@@ -4305,8 +4305,8 @@
       year: 1957,
       topics: ["Compounding", "Capital Allocation", "Circle of Competence"],
       summary: "Full chronological compilation of Buffett's 1957–1970 Omaha partnership letters detailing his Ground Rules, Generals/Workouts/Controls framework, Dempster Mill, Sanborn Map, American Express, and the 1969 orderly wind-down.",
-      sourceName: "12mv2 Compendium (p. 7)",
-      sourceUrl: "https://12mv2.com/wp-content/uploads/2023/05/web_v31.pdf#page=7",
+      sourceName: "Ivey Business School Archive (PDF)",
+      sourceUrl: "https://www.ivey.uwo.ca/media/2975913/buffett-partnership-letters.pdf",
       featured: true
     },
     {
@@ -4329,8 +4329,8 @@
       year: 1969,
       topics: ["Capital Allocation", "Economic Moats", "Compounding"],
       summary: "The rare pre-1977 Berkshire letters not hosted on berkshirehathaway.com—chronicling the pivot from textiles into National Indemnity insurance float, Illinois National Bank, Blue Chip Stamps, and See's Candies.",
-      sourceName: "12mv2 Compendium (p. 161)",
-      sourceUrl: "https://12mv2.com/wp-content/uploads/2023/05/web_v31.pdf#page=161",
+      sourceName: "The Buffett Archive (1969–1976 Letters)",
+      sourceUrl: "https://warren-buffett-archive.vercel.app/library?s=berkshire",
       featured: true
     },
     {
@@ -4425,8 +4425,8 @@
       year: 2007,
       topics: ["Capital Allocation", "Life & Ethics"],
       summary: "Buffett's candid private correspondence praising Teledyne CEO Henry Singleton's unmatched capital-allocation record alongside his warm 2018 note upon Cooperman's conversion of Omega to a family office.",
-      sourceName: "Business Insider Archive",
-      sourceUrl: "https://www.businessinsider.com/warren-buffett-letter-to-leon-cooperman-2015-7",
+      sourceName: "Cooperman Henry Singleton Case Study (PDF)",
+      sourceUrl: "https://fundamentalfinanceplaybook.com/wp-content/uploads/2019/02/leon-cooperman-case-study-henry-singleton-teledyne.pdf",
       featured: false
     },
     {
@@ -4487,8 +4487,8 @@
       year: 1969,
       topics: ["Capital Allocation", "Compounding"],
       summary: "Unpublished pre-1977 letter marking the transition from textiles into National Indemnity insurance and Illinois National Bank & Trust in Rockford.",
-      sourceName: "12mv2 Compendium (p. 161)",
-      sourceUrl: "https://12mv2.com/wp-content/uploads/2023/05/web_v31.pdf#page=161",
+      sourceName: "The Buffett Archive (1969 Letter)",
+      sourceUrl: "https://warren-buffett-archive.vercel.app/doc/1969-berkshire-hathaway-shareholder-letter",
       featured: false
     },
     {
@@ -4499,8 +4499,8 @@
       year: 1971,
       topics: ["Capital Allocation", "Economic Moats"],
       summary: "Details Berkshire's rapidly expanding reinsurance division under George Young alongside Illinois National Bank's industry-leading return on deposits.",
-      sourceName: "12mv2 Compendium (p. 163)",
-      sourceUrl: "https://12mv2.com/wp-content/uploads/2023/05/web_v31.pdf#page=163",
+      sourceName: "The Buffett Archive (1971 Letter)",
+      sourceUrl: "https://warren-buffett-archive.vercel.app/doc/1971-berkshire-hathaway-shareholder-letter",
       featured: false
     },
     {
@@ -4511,8 +4511,8 @@
       year: 1972,
       topics: ["Capital Allocation", "Compounding"],
       summary: "Reports exceptional National Indemnity underwriting profits and the organic launch of Berkshire's regional 'Home State' insurance companies.",
-      sourceName: "12mv2 Compendium (p. 166)",
-      sourceUrl: "https://12mv2.com/wp-content/uploads/2023/05/web_v31.pdf#page=166",
+      sourceName: "The Buffett Archive (1972 Letter)",
+      sourceUrl: "https://warren-buffett-archive.vercel.app/doc/1972-berkshire-hathaway-shareholder-letter",
       featured: false
     },
     {
@@ -4523,8 +4523,8 @@
       year: 1973,
       topics: ["Capital Allocation", "Market Psychology"],
       summary: "Written during the onset of the 1973–74 bear market as Buffett acquires Berkshire's landmark stake in The Washington Post Co. and guards underwriting margins.",
-      sourceName: "12mv2 Compendium (p. 170)",
-      sourceUrl: "https://12mv2.com/wp-content/uploads/2023/05/web_v31.pdf#page=170",
+      sourceName: "The Buffett Archive (1973 Letter)",
+      sourceUrl: "https://warren-buffett-archive.vercel.app/doc/1973-berkshire-hathaway-shareholder-letter",
       featured: false
     },
     {
@@ -4535,8 +4535,8 @@
       year: 1974,
       topics: ["Market Psychology", "Capital Allocation"],
       summary: "Candid review of unsatisfactory 1974 operating results during double-digit inflation—explaining why Berkshire kept liquidity ready for historic equity bargains.",
-      sourceName: "12mv2 Compendium (p. 174)",
-      sourceUrl: "https://12mv2.com/wp-content/uploads/2023/05/web_v31.pdf#page=174",
+      sourceName: "The Buffett Archive (1974 Letter)",
+      sourceUrl: "https://warren-buffett-archive.vercel.app/doc/1974-berkshire-hathaway-shareholder-letter",
       featured: false
     },
     {
@@ -4547,8 +4547,8 @@
       year: 1975,
       topics: ["Capital Allocation", "Economic Moats"],
       summary: "Documents the Waumbec textile purchase (later acknowledged as a classic mistake) alongside underwriting resets at National Indemnity.",
-      sourceName: "12mv2 Compendium (p. 178)",
-      sourceUrl: "https://12mv2.com/wp-content/uploads/2023/05/web_v31.pdf#page=178",
+      sourceName: "The Buffett Archive (1975 Letter)",
+      sourceUrl: "https://warren-buffett-archive.vercel.app/doc/1975-berkshire-hathaway-shareholder-letter",
       featured: false
     },
     {
@@ -4559,8 +4559,8 @@
       year: 1976,
       topics: ["Economic Moats", "Capital Allocation", "Compounding"],
       summary: "The final pre-1977 unpublished letter—marking Berkshire's sharp rebound after two dismal years and the beginning of the legendary GEICO turnaround.",
-      sourceName: "12mv2 Compendium (p. 183)",
-      sourceUrl: "https://12mv2.com/wp-content/uploads/2023/05/web_v31.pdf#page=183",
+      sourceName: "The Buffett Archive (1976 Letter)",
+      sourceUrl: "https://warren-buffett-archive.vercel.app/doc/1976-berkshire-hathaway-shareholder-letter",
       featured: true
     },
 
@@ -4585,8 +4585,8 @@
       year: 1989,
       topics: ["Life & Ethics", "Psychology of Misjudgment", "Capital Allocation"],
       summary: "Includes Charlie Munger's blistering resignation letter withdrawing Mutual Savings from the U.S. League of Savings Institutions over reckless S&L lobbying and taxpayer bailouts.",
-      sourceName: "Wesco Letters Archive (PDF)",
-      sourceUrl: "https://rememberingtheobvious.files.wordpress.com/2012/08/wesco-charlie-munger-letters-1983-2009-collection.pdf",
+      sourceName: "Worldly Partners — Wesco 1989 Letter (PDF)",
+      sourceUrl: "https://worldlypartners.com/wp-content/uploads/2024/01/wesco-1989-letter-to-shareholders.pdf",
       featured: true
     },
     {
@@ -4633,8 +4633,8 @@
       year: 2008,
       topics: ["Market Psychology", "Psychology of Misjudgment", "Capital Allocation"],
       summary: "Munger's final Wesco chairman letters dissecting subprime leverage, Wall Street 'febezzlement', and why patient liquidity triumphs during systemic banking panics.",
-      sourceName: "Wesco Letters Archive (PDF)",
-      sourceUrl: "https://rememberingtheobvious.files.wordpress.com/2012/08/wesco-charlie-munger-letters-1983-2009-collection.pdf",
+      sourceName: "Worldly Partners — Wesco 2008 Letter (PDF)",
+      sourceUrl: "https://worldlypartners.com/wp-content/uploads/2024/01/wesco-2008-letter-to-shareholders.pdf",
       featured: true
     },
     {
@@ -4707,8 +4707,8 @@
       year: 1999,
       topics: ["Market Psychology", "Compounding"],
       summary: "The famed dot-com-peak keynote (adapted by Carol Loomis for Fortune) using 2,000 defunct carmakers and 300 aircraft makers to prove transformative tech rarely equals easy investor profits.",
-      sourceName: "12mv2 Compendium (p. 4473)",
-      sourceUrl: "https://12mv2.com/wp-content/uploads/2023/05/web_v31.pdf#page=4473",
+      sourceName: "The Buffett Archive (1999 Sun Valley / Fortune)",
+      sourceUrl: "https://warren-buffett-archive.vercel.app/doc/1999-11-22-mr-buffett-on-the-stock-market-fortune",
       featured: true
     },
     {
@@ -4731,8 +4731,8 @@
       year: 1957,
       topics: ["Compounding", "Market Psychology"],
       summary: "Buffett's inaugural partnership report explaining why beating the Dow by 18.8 points in a declining market (+10.4% vs. -8.4%) matters more than chasing bull-market fads.",
-      sourceName: "12mv2 Compendium (BPL 1957)",
-      sourceUrl: "https://12mv2.com/wp-content/uploads/2023/05/web_v31.pdf#page=7",
+      sourceName: "The Buffett Archive (Feb. 1958 Letter)",
+      sourceUrl: "https://warren-buffett-archive.vercel.app/doc/1958-02-buffett-partnership-letter",
       featured: true
     },
     {
@@ -4743,8 +4743,8 @@
       year: 1961,
       topics: ["Capital Allocation", "Circle of Competence"],
       summary: "Formalizes the three buckets of Buffett Partnership investing ('Generals', 'Workouts', and 'Controls'), introduces the Dempster Mill Manufacturing control purchase, and outlines measuring performance over 3-to-5-year cycles.",
-      sourceName: "12mv2 Compendium (BPL 1961)",
-      sourceUrl: "https://12mv2.com/wp-content/uploads/2023/05/web_v31.pdf#page=7",
+      sourceName: "The Buffett Archive (Jan. 24, 1962 Letter)",
+      sourceUrl: "https://warren-buffett-archive.vercel.app/doc/1962-01-24-buffett-partnership-letter",
       featured: false
     },
     {
@@ -4755,8 +4755,8 @@
       year: 1964,
       topics: ["Compounding", "Market Psychology"],
       summary: "Features Buffett's beloved compounding parables—calculating the implied IRR of the Mona Lisa, Queen Isabella funding Columbus, and Manhattan Island to demonstrate how small annual rate spreads build colossal fortunes.",
-      sourceName: "12mv2 Compendium (BPL 1964)",
-      sourceUrl: "https://12mv2.com/wp-content/uploads/2023/05/web_v31.pdf#page=7",
+      sourceName: "The Buffett Archive (Jan. 18, 1964 Letter)",
+      sourceUrl: "https://warren-buffett-archive.vercel.app/doc/1964-01-18-buffett-partnership-letter",
       featured: true
     },
     {
@@ -4767,8 +4767,8 @@
       year: 1965,
       topics: ["Capital Allocation", "Circle of Competence"],
       summary: "Documents taking control of Berkshire Hathaway and delivers Buffett's classic defense of portfolio concentration: putting 40% into a single deeply understood opportunity can be far less risky than owning 100 mediocre stocks.",
-      sourceName: "12mv2 Compendium (BPL 1965)",
-      sourceUrl: "https://12mv2.com/wp-content/uploads/2023/05/web_v31.pdf#page=7",
+      sourceName: "The Buffett Archive (Jan. 20, 1966 Letter)",
+      sourceUrl: "https://warren-buffett-archive.vercel.app/doc/1966-01-20-buffett-partnership-letter",
       featured: true
     },
     {
@@ -4779,8 +4779,8 @@
       year: 1966,
       topics: ["Market Psychology", "Capital Allocation"],
       summary: "Buffett closes Buffett Partnership Ltd. to new partners to protect returns from asset bloat and explains why macroeconomic predictions play zero role in rational business valuation.",
-      sourceName: "12mv2 Compendium (BPL 1966)",
-      sourceUrl: "https://12mv2.com/wp-content/uploads/2023/05/web_v31.pdf#page=7",
+      sourceName: "The Buffett Archive (Jan. 25, 1967 Letter)",
+      sourceUrl: "https://warren-buffett-archive.vercel.app/doc/1967-01-25-buffett-partnership-letter",
       featured: false
     },
     {
@@ -4791,8 +4791,8 @@
       year: 1967,
       topics: ["Market Psychology", "Economic Moats"],
       summary: "Warns partners that Wall Street's speculative 'Go-Go' craze has dried up cheap Graham bargains, while foreshadowing the transition from purely quantitative cigar-butts toward qualitative franchise economics.",
-      sourceName: "12mv2 Compendium (BPL 1967)",
-      sourceUrl: "https://12mv2.com/wp-content/uploads/2023/05/web_v31.pdf#page=7",
+      sourceName: "The Buffett Archive (Jan. 24, 1968 Letter)",
+      sourceUrl: "https://warren-buffett-archive.vercel.app/doc/1968-01-24-buffett-partnership-letter",
       featured: false
     },
     {
@@ -4803,8 +4803,8 @@
       year: 1968,
       topics: ["Market Psychology", "Compounding"],
       summary: "Achieves the Partnership's single greatest calendar gain (+58.8% gross vs. +7.7% Dow) while candidly warning partners that speculative fever has detached prices from underlying business value.",
-      sourceName: "12mv2 Compendium (BPL 1968)",
-      sourceUrl: "https://12mv2.com/wp-content/uploads/2023/05/web_v31.pdf#page=7",
+      sourceName: "The Buffett Archive (Jan. 22, 1969 Letter)",
+      sourceUrl: "https://warren-buffett-archive.vercel.app/doc/1969-01-22-buffett-partnership-letter",
       featured: false
     },
     {
@@ -4815,8 +4815,8 @@
       year: 1970,
       topics: ["Capital Allocation", "Life & Ethics"],
       summary: "Buffett's generous parting guide after liquidating the Partnership—offering partners a clear primer on tax-exempt municipal bonds alongside a personal introduction to Bill Ruane's new Sequoia Fund.",
-      sourceName: "12mv2 Compendium (BPL 1970)",
-      sourceUrl: "https://12mv2.com/wp-content/uploads/2023/05/web_v31.pdf#page=7",
+      sourceName: "The Buffett Archive (Feb. 25, 1970 Letter)",
+      sourceUrl: "https://warren-buffett-archive.vercel.app/doc/1970-02-25-buffett-partnership-letter",
       featured: false
     },
     {
@@ -4827,8 +4827,8 @@
       year: 1970,
       topics: ["Capital Allocation", "Economic Moats"],
       summary: "Completing the unbroken 1969–2025 Berkshire letter record—details National Indemnity's growing float, Eugene Abegg's exceptional Illinois National Bank in Rockford, and disciplined textile retrenchment.",
-      sourceName: "12mv2 Compendium (p. 162)",
-      sourceUrl: "https://12mv2.com/wp-content/uploads/2023/05/web_v31.pdf#page=162",
+      sourceName: "The Buffett Archive (1970 Letter)",
+      sourceUrl: "https://warren-buffett-archive.vercel.app/doc/1970-berkshire-hathaway-shareholder-letter",
       featured: false
     },
     {
@@ -4839,8 +4839,8 @@
       year: 1958,
       topics: ["Capital Allocation", "Compounding", "Market Psychology"],
       summary: "Explains Buffett's disciplined refusal to predict stock market direction during the 1958 bull surge (+40.9% gross gain) while revealing his concentrated deep-value purchase of Commonwealth Trust Co. at ~40% of intrinsic value.",
-      sourceName: "12mv2 Compendium (BPL 1958)",
-      sourceUrl: "https://12mv2.com/wp-content/uploads/2023/05/web_v31.pdf#page=11",
+      sourceName: "The Buffett Archive (Feb. 11, 1959 Letter)",
+      sourceUrl: "https://warren-buffett-archive.vercel.app/doc/1959-02-11-buffett-partnership-letter",
       featured: false
     },
     {
@@ -4851,8 +4851,8 @@
       year: 1959,
       topics: ["Capital Allocation", "Market Psychology"],
       summary: "Warns partners against 'blue-chip' complacency during late-1950s enthusiasm, outlines why beating the Dow in flat or declining years is the true test of skill, and builds the Partnership's landmark 35% position in Sanborn Map Co.",
-      sourceName: "12mv2 Compendium (BPL 1959)",
-      sourceUrl: "https://12mv2.com/wp-content/uploads/2023/05/web_v31.pdf#page=14",
+      sourceName: "The Buffett Archive (Feb. 20, 1960 Letter)",
+      sourceUrl: "https://warren-buffett-archive.vercel.app/doc/1960-02-20-buffett-partnership-letter",
       featured: false
     },
     {

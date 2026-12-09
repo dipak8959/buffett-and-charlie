@@ -498,8 +498,8 @@ window.ARCHIVE_CASE_STUDIES = [
       "A declining fire-insurance map business sat atop an investment portfolio worth far more than the company's entire stock market capitalization.",
     lesson:
       "Read the footnotes and balance sheet line by line; when market prices trade below liquid net assets, downside risk shrinks dramatically.",
-    sourceLabel: "Buffett Partnership Era",
-    sourceUrl: "https://openlibrary.org/search?q=Warren+Buffett%27s+Ground+Rules+Jeremy+Miller"
+    sourceLabel: "Jan. 30, 1961 Partnership Letter",
+    sourceUrl: "https://warren-buffett-archive.vercel.app/doc/1961-01-30-buffett-partnership-letter"
   },
   {
     id: "case-dempster",
@@ -512,8 +512,8 @@ window.ARCHIVE_CASE_STUDIES = [
       "A struggling Beatrice, Nebraska farm-equipment and windmill maker held bloated inventory and receivables; Buffett brought in Charlie Munger's friend Harry Bottle to liquidate excess stock, restore profitability, and build a securities portfolio.",
     lesson:
       "Classic Graham 'net-net' control workouts can yield huge returns on small capital, yet the exhausting operational friction convinced Buffett to seek self-compounding businesses instead.",
-    sourceLabel: "Ground Rules / 1962–63 Letters",
-    sourceUrl: "https://openlibrary.org/search?q=Warren+Buffett%27s+Ground+Rules+Jeremy+Miller"
+    sourceLabel: "Jan. 18, 1963 Partnership Letter",
+    sourceUrl: "https://warren-buffett-archive.vercel.app/doc/1963-01-18-buffett-partnership-letter"
   },
   {
     id: "case-amex",

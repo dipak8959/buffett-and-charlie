@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=25" />
+  <link rel="stylesheet" href="styles.css?v=26" />
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to content</a>
@@ -27,6 +27,7 @@
       <nav class="main-nav" id="main-nav" aria-label="Primary navigation">
         <a href="#buffett-tv" class="nav-link active" data-section="buffett-tv" aria-current="page">Buffett TV</a>
         <a href="#mental-models" class="nav-link" data-section="wisdom">Mental Models</a>
+        <a href="#financial-literacy" class="nav-link" data-section="literacy">Financial Literacy</a>
         <a href="#dojo" class="nav-link" data-section="study">Dojo</a>
         <a href="#workshop" class="nav-link" data-section="workshop">Workshop</a>
         <a href="#cases" class="nav-link" data-section="cases">Cases</a>
@@ -1324,6 +1325,52 @@
       </div>
     </section>
 
+    <!-- VIEW 8: Financial Literacy 101 ("Accounting Is the Language of Business") -->
+    <div class="subview-bar view-hidden" id="literacy-subview-bar" data-page-view="literacy">
+      <div class="container subview-bar-inner">
+        <span class="subview-bar-label">FINANCIAL LITERACY</span>
+        <div class="type-tabs" id="literacy-sub-tabs" role="tablist" aria-label="Switch between Financial Literacy modules">
+          <button type="button" class="filter-tab active" data-lit-sub="simulator" role="tab" aria-selected="true">3-Statement Live Simulator</button>
+          <button type="button" class="filter-tab" data-lit-sub="income" role="tab" aria-selected="false">1. Income Statement</button>
+          <button type="button" class="filter-tab" data-lit-sub="balance" role="tab" aria-selected="false">2. Balance Sheet</button>
+          <button type="button" class="filter-tab" data-lit-sub="cashflow" role="tab" aria-selected="false">3. Cash Flow Statement</button>
+          <button type="button" class="filter-tab" data-lit-sub="mastery" role="tab" aria-selected="false">How They Connect, Ratios &amp; Quiz</button>
+        </div>
+      </div>
+    </div>
+
+    <section class="section literacy-section view-hidden" id="financial-literacy" data-page-view="literacy">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <p class="section-kicker">ACCOUNTING IS THE LANGUAGE OF BUSINESS &middot; ZERO JARGON &middot; BUFFETT &amp; MUNGER LENS</p>
+            <h2 class="section-title">Financial Literacy 101: The Three Statements Made Intuitive</h2>
+          </div>
+          <div class="study-header-actions">
+            <button type="button" class="btn-outline btn-sm" id="lit-jump-10k-btn">Practice on Real 10-Ks &rarr;</button>
+          </div>
+        </div>
+
+        <!-- Always-available 30-Second Visual Mental Map (One Business, Three Cameras) -->
+        <div class="lit-cameras-grid" id="lit-cameras-grid" aria-label="Three financial statement mental models"></div>
+
+        <!-- Panel 0 (Default): Interactive Omaha Coffee & Candy Co. Live 3-Statement Simulator -->
+        <div class="lit-panel" id="lit-panel-simulator" data-lit-panel="simulator"></div>
+
+        <!-- Panel 1: Income Statement Waterfall Explorer -->
+        <div class="lit-panel" id="lit-panel-income" data-lit-panel="income" hidden></div>
+
+        <!-- Panel 2: Balance Sheet Fortress Scale Explorer -->
+        <div class="lit-panel" id="lit-panel-balance" data-lit-panel="balance" hidden></div>
+
+        <!-- Panel 3: Cash Flow Statement & Owner Earnings Explorer -->
+        <div class="lit-panel" id="lit-panel-cashflow" data-lit-panel="cashflow" hidden></div>
+
+        <!-- Panel 4: How All 3 Connect, 8 Essential Ratios, 6 Red Flags & 6-Question Intuition Check -->
+        <div class="lit-panel" id="lit-panel-mastery" data-lit-panel="mastery" hidden></div>
+      </div>
+    </section>
+
     <!-- VIEW 7: Charlie Munger's Mental Models & Worldly Wisdom Hub -->
     <div class="subview-bar view-hidden" id="wisdom-subview-bar" data-page-view="wisdom">
       <div class="container subview-bar-inner">
@@ -1618,11 +1665,11 @@
             <p>Direct corporate directory linking to Berkshire's wholly-owned operating companies worldwide.</p>
             <span class="card-action">berkshirehathaway.com &#8599;</span>
           </a>
-          <a href="https://12mv2.com/wp-content/uploads/2023/05/web_v31.pdf" target="_blank" rel="noopener noreferrer" class="vault-card">
-            <span class="mono-tag">4,839-PAGE COMPENDIUM</span>
-            <h3>Buffett Through the Years (12mv2)</h3>
-            <p>Non-commercial community anthology (v31, compiled by Kevin G) indexing 1957–1976 early letters, AGM notes, and rare op-eds.</p>
-            <span class="card-action">12mv2.com &#8599;</span>
+          <a href="https://warren-buffett-archive.vercel.app/library" target="_blank" rel="noopener noreferrer" class="vault-card">
+            <span class="mono-tag">252 PRIMARY DOCS (1951–2026)</span>
+            <h3>The Buffett Text Archive</h3>
+            <p>Open-access searchable text archive of 1956–1976 early letters, classic Fortune &amp; NYT op-eds, testimonies, and transcripts.</p>
+            <span class="card-action">warren-buffett-archive.vercel.app &#8599;</span>
           </a>
           <a href="https://worldlypartners.com/charlie-munger-archive/" target="_blank" rel="noopener noreferrer" class="vault-card">
             <span class="mono-tag">MUNGER COMPLETE</span>
@@ -1859,8 +1906,8 @@
         if (hadController) {
           navigator.serviceWorker.addEventListener("controllerchange", function () {
             try {
-              if (!sessionStorage.getItem("bm_sw_reloaded_v25")) {
-                sessionStorage.setItem("bm_sw_reloaded_v25", "1");
+              if (!sessionStorage.getItem("bm_sw_reloaded_v26")) {
+                sessionStorage.setItem("bm_sw_reloaded_v26", "1");
                 window.location.reload();
               }
             } catch (e) {}
@@ -1871,21 +1918,22 @@
   </script>
 
   <!-- Data & Application Scripts (version-locked to prevent mixed HTML/JS caches) -->
-  <script src="data/years.js?v=25"></script>
-  <script src="data/catalog.js?v=25"></script>
-  <script src="data/disciples.js?v=25"></script>
-  <script src="data/study.js?v=25"></script>
-  <script src="data/encyclopedia.js?v=25"></script>
-  <script src="data/performance.js?v=25"></script>
-  <script src="data/empire.js?v=25"></script>
-  <script src="data/dossiers.js?v=25"></script>
-  <script src="data/regimes.js?v=25"></script>
-  <script src="data/marathons.js?v=25"></script>
-  <script src="data/simulator.js?v=25"></script>
-  <script src="data/evolution.js?v=25"></script>
-  <script src="data/teardowns.js?v=25"></script>
-  <script src="data/mental_models.js?v=25"></script>
-  <script src="data/forensics.js?v=25"></script>
-  <script src="app.js?v=25"></script>
+  <script src="data/years.js?v=26"></script>
+  <script src="data/catalog.js?v=26"></script>
+  <script src="data/disciples.js?v=26"></script>
+  <script src="data/study.js?v=26"></script>
+  <script src="data/encyclopedia.js?v=26"></script>
+  <script src="data/performance.js?v=26"></script>
+  <script src="data/empire.js?v=26"></script>
+  <script src="data/dossiers.js?v=26"></script>
+  <script src="data/regimes.js?v=26"></script>
+  <script src="data/marathons.js?v=26"></script>
+  <script src="data/simulator.js?v=26"></script>
+  <script src="data/evolution.js?v=26"></script>
+  <script src="data/teardowns.js?v=26"></script>
+  <script src="data/mental_models.js?v=26"></script>
+  <script src="data/forensics.js?v=26"></script>
+  <script src="data/literacy.js?v=26"></script>
+  <script src="app.js?v=26"></script>
 </body>
 </html>

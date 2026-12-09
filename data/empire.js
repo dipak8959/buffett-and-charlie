@@ -837,6 +837,6 @@ window.ARCHIVE_SUBSIDIARIES = [
     sector: "Services & Logistics",
     dealNote: "Initial 38.6% stake in 2017; reached 80% in 2023 and 100% ownership in Jan. 2024.",
     moat: "750+ strategic interstate travel centers serving North America's commercial freight corridors.",
-    url: "https://pilotflyingj.com/"
+    url: "https://pilotcompany.com/"
   }
 ];

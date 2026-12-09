@@ -55,7 +55,7 @@ window.ARCHIVE_DISCIPLES = [
         year: 2023,
         summary: "Himalaya Capital's published reflections and tributes to Charlie Munger's character, multidisciplinary latticework, and decades of partnership.",
         sourceName: "Himalaya Capital",
-        sourceUrl: "https://www.himcap.com/"
+        sourceUrl: "https://www.himcap.com/publications"
       }
     ]
   },
@@ -137,7 +137,7 @@ window.ARCHIVE_DISCIPLES = [
         year: 2004,
         summary: "The foundational business model insight inspired by Charlie Munger's admiration for Costco—returning scale efficiencies to customers to build an unassailable moat.",
         sourceName: "IGY Foundation Archive",
-        sourceUrl: "https://igyfoundation.org.uk/"
+        sourceUrl: "https://igyfoundation.org.uk/wp-content/uploads/2021/04/Full_Collection_Nomad_Letters_.pdf"
       }
     ]
   },
@@ -312,7 +312,7 @@ window.ARCHIVE_DISCIPLES = [
         year: 2020,
         summary: "Akre Capital Management's official whitepapers on why selling great compounders too early is often the costliest mistake in investing.",
         sourceName: "Akre Capital Management",
-        sourceUrl: "https://www.akrecapital.com/insights/"
+        sourceUrl: "https://www.akrecapital.com/our-thinking/"
       }
     ]
   },
@@ -385,7 +385,7 @@ window.ARCHIVE_DISCIPLES = [
         year: 2024,
         summary: "Official archive of Rochon's annual letters—renowned for their clarity, 'Rule of Three', and annual 'Podium of Errors' lessons.",
         sourceName: "Giverny Capital",
-        sourceUrl: "https://www.givernycapital.com/en/annual-letters/"
+        sourceUrl: "https://givernycapital.com/en/letters-to-our-partners/"
       },
       {
         id: "disc-rochon-art-article",
@@ -426,7 +426,7 @@ window.ARCHIVE_DISCIPLES = [
         year: 2024,
         summary: "Official firm essays on global brand compounding, agency costs, family-controlled governance, and the 'Capacity to Suffer'.",
         sourceName: "Gardner Russo & Quinn",
-        sourceUrl: "https://www.gardnerrusso.com/"
+        sourceUrl: "https://www.dataroma.com/m/holdings.php?m=GR"
       }
     ]
   },
@@ -580,7 +580,7 @@ window.ARCHIVE_DISCIPLES = [
         year: 2025,
         summary: "Official Markel Group annual letters detailing specialty underwriting, long-term equity compounding, and decentralized culture.",
         sourceName: "Markel Group",
-        sourceUrl: "https://www.mklgroup.com/investor-relations"
+        sourceUrl: "https://www.mklgroup.com/who-we-are/shareholder-letters"
       },
       {
         id: "disc-gayner-four-lenses",
@@ -619,7 +619,7 @@ window.ARCHIVE_DISCIPLES = [
         year: 2024,
         summary: "Complete official corporate archive of Fairfax Financial annual reports and guiding principles.",
         sourceName: "Fairfax Financial",
-        sourceUrl: "https://www.fairfax.ca/financial-reports/"
+        sourceUrl: "https://www.fairfax.ca/investors/"
       }
     ]
   },
@@ -651,7 +651,7 @@ window.ARCHIVE_DISCIPLES = [
         year: 1984,
         summary: "Warren Buffett's Columbia Business School analysis showing Schloss's 28-year record beating the S&P 500 with diversified net-net and low-price-to-book bargains.",
         sourceName: "Columbia Business School",
-        sourceUrl: "https://www8.gsb.columbia.edu/articles/columbia-business/superinvestors"
+        sourceUrl: "https://warren-buffett-archive.vercel.app/doc/1984-05-17-the-superinvestors-of-graham-and-doddsville"
       }
     ]
   },
@@ -702,7 +702,7 @@ window.ARCHIVE_DISCIPLES = [
         year: 2024,
         summary: "Official Sequoia Fund archive continuing the concentrated Graham-Buffett research tradition established by Bill Ruane in 1970.",
         sourceName: "Sequoia Fund Official",
-        sourceUrl: "https://www.sequoiafund.com/"
+        sourceUrl: "https://www.sequoiaetf.com/resources/types/shareholder-letters/"
       },
       {
         id: "disc-ruane-superinvestors",
@@ -711,7 +711,7 @@ window.ARCHIVE_DISCIPLES = [
         year: 1984,
         summary: "Warren Buffett recounts referring his 1969 partnership clients to Bill Ruane and tracking Sequoia's dramatic outperformance over the S&P 500.",
         sourceName: "Columbia Business School",
-        sourceUrl: "https://www8.gsb.columbia.edu/articles/columbia-business/superinvestors"
+        sourceUrl: "https://warren-buffett-archive.vercel.app/doc/1984-05-17-the-superinvestors-of-graham-and-doddsville"
       }
     ]
   },
@@ -1194,8 +1194,8 @@ window.ARCHIVE_DISCIPLES = [
         type: "letter",
         year: 2025,
         summary: "John Huber's complete archive of client letters, ROIC deep-dives, and 'Importance of ROIC' essays applying Buffett and Munger's reinvestment math.",
-        sourceName: "sabercapitalmgt.com",
-        sourceUrl: "https://sabercapitalmgt.com/letters-and-notes/"
+        sourceName: "sabercapital.com",
+        sourceUrl: "https://sabercapital.com/letters-and-notes/"
       },
       {
         id: "disc-huber-enduring-2022",
@@ -1203,8 +1203,8 @@ window.ARCHIVE_DISCIPLES = [
         type: "article",
         year: 2022,
         summary: "Examines what makes select compounders widen their moats over decades while peers mean-revert.",
-        sourceName: "sabercapitalmgt.com",
-        sourceUrl: "https://sabercapitalmgt.com/sources-of-enduring-business-success/"
+        sourceName: "sabercapital.com",
+        sourceUrl: "https://sabercapital.com/sources-of-enduring-business-success/"
       },
       {
         id: "disc-huber-3engines-2023",
@@ -1597,7 +1597,7 @@ window.ARCHIVE_DISCIPLES = [
         year: 1984,
         summary: "Buffett's audited 1965–1983 benchmark table showing Rick Guerin compounding capital +22,200% vs. +316% for the S&P 500.",
         sourceName: "Columbia Business School",
-        sourceUrl: "https://www8.gsb.columbia.edu/articles/columbia-business/superinvestors"
+        sourceUrl: "https://warren-buffett-archive.vercel.app/doc/1984-05-17-the-superinvestors-of-graham-and-doddsville"
       },
       {
         id: "disc-guerin-leverage-lesson",
@@ -1627,7 +1627,7 @@ window.ARCHIVE_DISCIPLES = [
         year: 1984,
         summary: "Primary Columbia Business School table documenting Stan Perlmeter's 23.0% gross annual compounding across 18.2 years from Omaha.",
         sourceName: "Columbia Business School",
-        sourceUrl: "https://www8.gsb.columbia.edu/articles/columbia-business/superinvestors"
+        sourceUrl: "https://warren-buffett-archive.vercel.app/doc/1984-05-17-the-superinvestors-of-graham-and-doddsville"
       },
       {
         id: "disc-perlmeter-cnbc",

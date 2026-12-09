@@ -42,6 +42,7 @@
   const STRESS_SCENARIOS = window.ARCHIVE_STRESS_SCENARIOS || [];
   const CEO_CRITERIA = window.ARCHIVE_CEO_AUDIT_CRITERIA || [];
   const SCUTTLEBUTT_KIT = window.ARCHIVE_SCUTTLEBUTT_KIT || [];
+  const FINANCIAL_LITERACY = window.ARCHIVE_FINANCIAL_LITERACY || null;
 
   const STORAGE_BOOKMARKS = "bm_archive_bookmarks_v1";
   const STORAGE_THEME = "bm_archive_theme_v1";
@@ -260,7 +261,18 @@
     tvNoteDraftSec: 0,
     agmVaultDecade: "all",
     agmVaultSort: "desc",
-    agmVaultQuery: ""
+    agmVaultQuery: "",
+
+    // Financial Literacy 101 state
+    literacySubTab: "simulator", // "simulator" | "income" | "balance" | "cashflow" | "mastery"
+    litActiveEvents: new Set(["e1", "e2", "e3"]),
+    litLastEventId: "e3",
+    litSelectedLine: {
+      income: "inc-gp",
+      balance: "bs-def-line",
+      cashflow: "cf-sbc-line"
+    },
+    litQuizAnswers: {}
   };
 
   // YouTube IFrame Player API references
@@ -652,7 +664,15 @@
     dossierCloseBtn: document.getElementById("dossier-close-btn"),
     dossierBody: document.getElementById("dossier-body"),
     dossierPrevBtn: document.getElementById("dossier-prev-btn"),
-    dossierNextBtn: document.getElementById("dossier-next-btn")
+    dossierNextBtn: document.getElementById("dossier-next-btn"),
+    literacySubTabs: document.getElementById("literacy-sub-tabs"),
+    litCamerasGrid: document.getElementById("lit-cameras-grid"),
+    litPanelSimulator: document.getElementById("lit-panel-simulator"),
+    litPanelIncome: document.getElementById("lit-panel-income"),
+    litPanelBalance: document.getElementById("lit-panel-balance"),
+    litPanelCashflow: document.getElementById("lit-panel-cashflow"),
+    litPanelMastery: document.getElementById("lit-panel-mastery"),
+    litJump10kBtn: document.getElementById("lit-jump-10k-btn")
   };
 
   /* ========================================================================
@@ -1257,6 +1277,7 @@
   const VALID_SECTIONS = new Set([
     "buffett-tv",
     "wisdom",
+    "literacy",
     "study",
     "workshop",
     "cases",
@@ -1281,6 +1302,14 @@
     "books-shelf": "archive",
     disciples: "archive",
     "notable-disciples": "archive",
+    // Financial Literacy 101
+    literacy: "literacy",
+    "financial-literacy": "literacy",
+    accounting: "literacy",
+    "income-statement": "literacy",
+    "balance-sheet": "literacy",
+    "cash-flow": "literacy",
+    "three-statements": "literacy",
     // Apprentice's Dojo
     dojo: "study",
     scorecard: "study",
@@ -1318,6 +1347,30 @@
     lattice: "wisdom",
     latticework: "wisdom"
   };
+
+  function setLiteracySubTab(sub) {
+    const valid = new Set(["simulator", "income", "balance", "cashflow", "mastery"]);
+    const normalized = valid.has(sub) ? sub : "simulator";
+    state.literacySubTab = normalized;
+
+    if (els.literacySubTabs) {
+      els.literacySubTabs.querySelectorAll("[data-lit-sub]").forEach((btn) => {
+        const active = btn.dataset.litSub === normalized;
+        btn.classList.toggle("active", active);
+        btn.setAttribute("aria-selected", String(active));
+      });
+    }
+
+    document.querySelectorAll("[data-lit-panel]").forEach((panel) => {
+      panel.hidden = panel.dataset.litPanel !== normalized;
+    });
+
+    if (els.litCamerasGrid) {
+      els.litCamerasGrid.querySelectorAll("[data-lit-camera]").forEach((card) => {
+        card.classList.toggle("active", card.dataset.litCamera === normalized);
+      });
+    }
+  }
 
   function setLibrarySubTab(sub) {
     const valid = new Set(["catalog", "dossiers", "books", "disciples"]);
@@ -1620,6 +1673,14 @@
       setConcordanceMode("biases");
     } else if (rawKey === "lattice" || rawKey === "latticework") {
       setConcordanceMode("lattice");
+    } else if (rawKey === "income-statement") {
+      state.literacySubTab = "income";
+    } else if (rawKey === "balance-sheet") {
+      state.literacySubTab = "balance";
+    } else if (rawKey === "cash-flow") {
+      state.literacySubTab = "cashflow";
+    } else if (rawKey === "three-statements") {
+      state.literacySubTab = "simulator";
     }
 
     // Toggle all single-section views cleanly
@@ -1644,7 +1705,7 @@
       }
     });
 
-    // Keep sub-tabs synced when entering Buffett TV, Dojo, Library, Cases, or Mental Models
+    // Keep sub-tabs synced when entering Buffett TV, Dojo, Library, Cases, Mental Models, or Financial Literacy
     if (key === "buffett-tv") {
       setTvSubTab(state.tvSubTab);
     } else if (key === "study") {
@@ -1656,6 +1717,8 @@
       setCasesSubTab(state.casesSubTab);
     } else if (key === "wisdom") {
       setConcordanceMode(state.concordanceMode);
+    } else if (key === "literacy") {
+      setLiteracySubTab(state.literacySubTab);
     }
 
     // Keep Buffett TV visible, docked off-screen (when tuned in), or hidden
@@ -5112,7 +5175,7 @@
             <h3 class="superinvestors-title">The Superinvestors of Graham-and-Doddsville — Audited Track Record</h3>
             <p class="superinvestors-sub">Nine independent value managers sharing the same intellectual village—proving decades-long outperformance is rooted in margin-of-safety discipline rather than coin-flip luck.</p>
           </div>
-          <a href="https://www8.gsb.columbia.edu/articles/columbia-business/superinvestors" target="_blank" rel="noopener noreferrer" class="btn-outline btn-sm">
+          <a href="https://warren-buffett-archive.vercel.app/doc/1984-05-17-the-superinvestors-of-graham-and-doddsville" target="_blank" rel="noopener noreferrer" class="btn-outline btn-sm">
             Read 1984 Essay &#8599;
           </a>
         </div>
@@ -8883,6 +8946,71 @@
         keywords: "export download backup json save local data action",
         featured: false,
         action: () => exportJsonBackup()
+      },
+      {
+        id: "act:lit-simulator",
+        scope: "action",
+        badge: "FINANCIAL LITERACY",
+        title: "Open Financial Literacy 101: 3-Statement Live Simulator",
+        subtitle: "Watch Omaha Coffee & Candy Co. update Income, Balance Sheet & Cash Flow live",
+        keywords: "financial literacy accounting 101 three statements simulator coffee candy learn action",
+        featured: true,
+        action: () => {
+          state.literacySubTab = "simulator";
+          setActiveSection("literacy");
+        }
+      },
+      {
+        id: "act:lit-income",
+        scope: "action",
+        badge: "FINANCIAL LITERACY",
+        title: "Decode the Income Statement (P&L Waterfall)",
+        subtitle: "Revenue, COGS, Gross Margin, EBIT, Depreciation, Net Income & EPS in plain English",
+        keywords: "income statement p&l revenue cogs gross margin ebit net income eps accounting action",
+        featured: false,
+        action: () => {
+          state.literacySubTab = "income";
+          setActiveSection("literacy");
+        }
+      },
+      {
+        id: "act:lit-balance",
+        scope: "action",
+        badge: "FINANCIAL LITERACY",
+        title: "Decode the Balance Sheet (Assets = Liabilities + Equity)",
+        subtitle: "Cash, Receivables, Inventory, PP&E, Goodwill, Deferred Revenue Float, Debt & Retained Earnings",
+        keywords: "balance sheet assets liabilities equity goodwill debt retained earnings float accounting action",
+        featured: false,
+        action: () => {
+          state.literacySubTab = "balance";
+          setActiveSection("literacy");
+        }
+      },
+      {
+        id: "act:lit-cashflow",
+        scope: "action",
+        badge: "FINANCIAL LITERACY",
+        title: "Decode the Cash Flow Statement & Buffett Owner Earnings",
+        subtitle: "Operating, Investing, Financing Cash Flow, Stock-Based Comp, CapEx & Free Cash Flow",
+        keywords: "cash flow statement operating investing financing free cash flow capex owner earnings sbc accounting action",
+        featured: false,
+        action: () => {
+          state.literacySubTab = "cashflow";
+          setActiveSection("literacy");
+        }
+      },
+      {
+        id: "act:lit-mastery",
+        scope: "action",
+        badge: "FINANCIAL LITERACY",
+        title: "3-Statement Connections, 8 Buffett Ratios, Red Flags & Quiz",
+        subtitle: "See how all 3 statements wire together, spot accounting tricks & take the 6-question check",
+        keywords: "ratios roic roe red flags ebitda accounting tricks quiz financial literacy connections action",
+        featured: false,
+        action: () => {
+          state.literacySubTab = "mastery";
+          setActiveSection("literacy");
+        }
       }
     ].forEach((entry) => idx.push(entry));
 
@@ -15128,6 +15256,760 @@
     }
   }
 
+  /* ========================================================================
+     Financial Literacy 101 ("Accounting Is the Language of Business")
+     Interactive 3-Statement Simulator · Line-by-Line Decoders · Mastery Quiz
+     ======================================================================== */
+  function fmtLitK(val) {
+    const n = Number(val) || 0;
+    if (n === 0) return "$0";
+    if (n < 0) return `\u2212$${Math.abs(n)}k`;
+    return `$${n}k`;
+  }
+
+  function renderLitDecoderCard(line, statementBadge) {
+    if (!line) return "";
+    return `
+      <aside class="lit-decoder-card" aria-live="polite">
+        <div class="lit-decoder-head">
+          <span class="mono-tag">${escapeHtml(statementBadge)}</span>
+          <span class="lit-decoder-amt">${escapeHtml(line.amount)}</span>
+        </div>
+        <h4 class="lit-decoder-title">${escapeHtml(line.label)}</h4>
+        <div class="lit-decoder-block">
+          <span class="lit-decoder-label">IN PLAIN ENGLISH</span>
+          <p>${escapeHtml(line.plain)}</p>
+        </div>
+        <div class="lit-decoder-block lit-decoder-analogy">
+          <span class="lit-decoder-label">KITCHEN-TABLE ANALOGY</span>
+          <p>${escapeHtml(line.analogy)}</p>
+        </div>
+        <div class="lit-decoder-block lit-decoder-buffett">
+          <span class="lit-decoder-label">WARREN &amp; CHARLIE'S LENS</span>
+          <p>${escapeHtml(line.buffettCheck)}</p>
+        </div>
+        <div class="lit-decoder-block lit-decoder-flag">
+          <span class="lit-decoder-label">RED FLAG TO WATCH</span>
+          <p>${escapeHtml(line.redFlag)}</p>
+        </div>
+      </aside>
+    `;
+  }
+
+  function renderLitCameras() {
+    if (!els.litCamerasGrid || !FINANCIAL_LITERACY) return;
+    els.litCamerasGrid.innerHTML = FINANCIAL_LITERACY.cameras
+      .map((cam) => {
+        const isActive = state.literacySubTab === cam.id;
+        return `
+          <button type="button" class="lit-camera-card ${isActive ? "active" : ""}" data-lit-camera="${escapeHtml(
+          cam.id
+        )}" data-cam-tone="${escapeHtml(cam.id)}">
+            <div class="lit-camera-top">
+              <span class="mono-tag">${escapeHtml(cam.badge)}</span>
+              <span class="lit-camera-analogy">${escapeHtml(cam.analogyTitle)}</span>
+            </div>
+            <h3 class="lit-camera-title">${escapeHtml(cam.name)}</h3>
+            <p class="lit-camera-one">${escapeHtml(cam.oneLiner)}</p>
+            <div class="lit-camera-formula">${escapeHtml(cam.formula)}</div>
+            <span class="lit-camera-cta">Decode line by line &rarr;</span>
+          </button>
+        `;
+      })
+      .join("");
+
+    els.litCamerasGrid.querySelectorAll("[data-lit-camera]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        setLiteracySubTab(btn.dataset.litCamera);
+        const panel = document.querySelector(`[data-lit-panel="${CSS.escape(btn.dataset.litCamera)}"]`);
+        if (panel) {
+          const topOffset = window.innerWidth >= 1081 ? 132 : 82;
+          const rect = panel.getBoundingClientRect();
+          if (rect.top > window.innerHeight * 0.65 || rect.top < topOffset) {
+            window.scrollBy({ top: rect.top - topOffset, behavior: "smooth" });
+          }
+        }
+      });
+    });
+  }
+
+  function computeLitSimTotals() {
+    const events = FINANCIAL_LITERACY ? FINANCIAL_LITERACY.simulator.events : [];
+    const t = {
+      revenue: 0,
+      cogs: 0,
+      opex: 0,
+      depr: 0,
+      interest: 0,
+      tax: 0,
+      cash: 0,
+      ar: 0,
+      ppe: 0,
+      defRev: 0,
+      debt: 0,
+      paidIn: 0,
+      dividends: 0,
+      cfDepr: 0,
+      wcAr: 0,
+      wcDefRev: 0,
+      capex: 0,
+      cffEquity: 0,
+      cffDebt: 0,
+      cffDiv: 0
+    };
+    events.forEach((ev) => {
+      if (!state.litActiveEvents.has(ev.id)) return;
+      Object.keys(ev.impacts).forEach((k) => {
+        if (Object.prototype.hasOwnProperty.call(t, k)) {
+          t[k] += ev.impacts[k];
+        }
+      });
+    });
+
+    const grossProfit = t.revenue + t.cogs;
+    const ebit = grossProfit + t.opex + t.depr;
+    const netIncome = ebit + t.interest + t.tax;
+    const retainedEarnings = netIncome + t.dividends;
+    const totalAssets = t.cash + t.ar + t.ppe;
+    const totalLiabilities = t.defRev + t.debt;
+    const totalEquity = t.paidIn + retainedEarnings;
+    const totalLiabEq = totalLiabilities + totalEquity;
+
+    const wcTotal = t.wcAr + t.wcDefRev;
+    const cfo = netIncome + t.cfDepr + wcTotal;
+    const cfi = t.capex;
+    const cff = t.cffEquity + t.cffDebt + t.cffDiv;
+    const endingCash = cfo + cfi + cff;
+    // Buffett Owner Earnings estimate: Net Income + D&A - Maintenance CapEx (10k/yr replacement wear)
+    const maintCapex = state.litActiveEvents.has("e6") ? -10 : 0;
+    const ownerEarnings = netIncome + t.cfDepr + maintCapex;
+
+    return {
+      ...t,
+      grossProfit,
+      ebit,
+      netIncome,
+      retainedEarnings,
+      totalAssets,
+      totalLiabilities,
+      totalEquity,
+      totalLiabEq,
+      wcTotal,
+      cfo,
+      cfi,
+      cff,
+      endingCash,
+      ownerEarnings,
+      balanced: totalAssets === totalLiabEq && endingCash === t.cash
+    };
+  }
+
+  function renderLitSimulator() {
+    if (!els.litPanelSimulator || !FINANCIAL_LITERACY) return;
+    const sim = FINANCIAL_LITERACY.simulator;
+    const events = sim.events;
+    const totals = computeLitSimTotals();
+    const lastEv = events.find((e) => e.id === state.litLastEventId && state.litActiveEvents.has(e.id)) || null;
+    const hl = new Set(lastEv ? lastEv.highlight : []);
+    const litCls = (key) => (hl.has(key) ? " is-lit" : "");
+    const activeCount = state.litActiveEvents.size;
+    const nextUnplayed = events.find((e) => !state.litActiveEvents.has(e.id));
+
+    const eventsHtml = events
+      .map((ev) => {
+        const on = state.litActiveEvents.has(ev.id);
+        const isLast = lastEv && lastEv.id === ev.id;
+        return `
+          <button type="button" class="lit-event-btn ${on ? "active" : ""} ${isLast ? "is-spotlight" : ""}" data-lit-event="${escapeHtml(
+          ev.id
+        )}" aria-pressed="${on}">
+            <div class="lit-event-top">
+              <span class="lit-event-check" aria-hidden="true">${on ? "&#10003;" : "+"}</span>
+              <span class="mono-tag">${escapeHtml(ev.step)}</span>
+              <span class="lit-event-tag">${escapeHtml(ev.tag)}</span>
+            </div>
+            <div class="lit-event-title">${escapeHtml(ev.title)}</div>
+            <p class="lit-event-desc">${escapeHtml(ev.summary)}</p>
+          </button>
+        `;
+      })
+      .join("");
+
+    const narrativeHtml = lastEv
+      ? `
+        <div class="lit-sim-why">
+          <div class="lit-sim-why-top">
+            <span class="mono-tag">WHAT JUST HAPPENED &middot; ${escapeHtml(lastEv.step.toUpperCase())}</span>
+            <span class="lit-event-tag">${escapeHtml(lastEv.tag)}</span>
+          </div>
+          <h4>${escapeHtml(lastEv.title)}</h4>
+          <p>${escapeHtml(lastEv.why)}</p>
+        </div>
+      `
+      : `
+        <div class="lit-sim-why">
+          <div class="lit-sim-why-top">
+            <span class="mono-tag">BLANK SLATE &middot; DAY 0</span>
+          </div>
+          <h4>Click "Next Event &rarr;" or toggle any day on the left</h4>
+          <p>Start with Day 1 (Open the Shop) to watch how raising money, buying machines, selling on credit, collecting upfront float, and paying dividends ripple across all three statements simultaneously.</p>
+        </div>
+      `;
+
+    const maxBar = Math.max(Math.abs(totals.netIncome), Math.abs(totals.cfo), 1);
+    const niBarPct = Math.round((Math.abs(totals.netIncome) / maxBar) * 100);
+    const cfoBarPct = Math.round((Math.abs(totals.cfo) / maxBar) * 100);
+
+    els.litPanelSimulator.innerHTML = `
+      <div class="lit-sim-header">
+        <div>
+          <span class="mono-tag">INTERACTIVE 3-STATEMENT SANDBOX &middot; WATCH EVERY DOLLAR FLOW</span>
+          <h3 class="lit-sub-heading">${escapeHtml(sim.companyName)} — Year 1 Live Ledger</h3>
+          <p class="lit-sub-intro">${escapeHtml(sim.subtitle)}</p>
+        </div>
+        <div class="lit-sim-controls">
+          <span class="study-overall-pill">${activeCount} / ${events.length} events active</span>
+          <button type="button" class="btn-primary btn-sm" id="lit-sim-next-btn" ${nextUnplayed ? "" : "disabled"}>${
+      nextUnplayed ? `Next: ${escapeHtml(nextUnplayed.step)} &rarr;` : "All 7 Events Active &#10003;"
+    }</button>
+          <button type="button" class="btn-outline btn-sm" id="lit-sim-all-btn">Run Full Year</button>
+          <button type="button" class="btn-outline btn-sm" id="lit-sim-reset-btn">Reset to $0</button>
+        </div>
+      </div>
+
+      <div class="lit-sim-grid">
+        <div class="lit-sim-events" aria-label="Toggle business events">
+          ${eventsHtml}
+        </div>
+
+        <div class="lit-sim-right">
+          ${narrativeHtml}
+
+          <div class="lit-proof-ribbon">
+            <div class="lit-proof-pill ${totals.balanced ? "is-ok" : ""}">
+              <strong>Accounting Equation:</strong> Assets (${fmtLitK(totals.totalAssets)}) = Liab (${fmtLitK(
+      totals.totalLiabilities
+    )}) + Equity (${fmtLitK(totals.totalEquity)}) &#10003;
+            </div>
+            <div class="lit-proof-pill ${totals.balanced ? "is-ok" : ""}">
+              <strong>Cash Tie-Out:</strong> CF Ending Cash (${fmtLitK(totals.endingCash)}) = BS Cash (${fmtLitK(
+      totals.cash
+    )}) &#10003;
+            </div>
+          </div>
+
+          <div class="lit-trio-grid">
+            <!-- 1. Income Statement -->
+            <div class="lit-stmt-card" data-cam-tone="income">
+              <div class="lit-stmt-head">
+                <span class="mono-tag">1. INCOME STATEMENT</span>
+                <span class="lit-stmt-sub">Movie of Year 1</span>
+              </div>
+              <div class="lit-ledger-rows">
+                <div class="lit-row${litCls("is-rev")}"><span>Revenue (Sales)</span><strong>${fmtLitK(totals.revenue)}</strong></div>
+                <div class="lit-row${litCls("is-cogs")}"><span>&minus; Cost of Goods (COGS)</span><span>${fmtLitK(totals.cogs)}</span></div>
+                <div class="lit-row is-sub"><span>= Gross Profit</span><strong>${fmtLitK(totals.grossProfit)}</strong></div>
+                <div class="lit-row${litCls("is-opex")}"><span>&minus; Staff &amp; Rent (OpEx)</span><span>${fmtLitK(totals.opex)}</span></div>
+                <div class="lit-row${litCls("is-depr")}"><span>&minus; Depreciation (non-cash)</span><span>${fmtLitK(totals.depr)}</span></div>
+                <div class="lit-row is-sub"><span>= Operating Profit (EBIT)</span><strong>${fmtLitK(totals.ebit)}</strong></div>
+                <div class="lit-row${litCls("is-int")}"><span>&minus; Loan Interest</span><span>${fmtLitK(totals.interest)}</span></div>
+                <div class="lit-row${litCls("is-tax")}"><span>&minus; Income Taxes</span><span>${fmtLitK(totals.tax)}</span></div>
+                <div class="lit-row is-total${litCls("is-ni")}"><span>= Net Income (Profit)</span><strong>${fmtLitK(totals.netIncome)}</strong></div>
+              </div>
+            </div>
+
+            <!-- 2. Balance Sheet -->
+            <div class="lit-stmt-card" data-cam-tone="balance">
+              <div class="lit-stmt-head">
+                <span class="mono-tag">2. BALANCE SHEET</span>
+                <span class="lit-stmt-sub">Dec 31 Snapshot</span>
+              </div>
+              <div class="lit-ledger-rows">
+                <div class="lit-row-group">WHAT WE OWN (ASSETS)</div>
+                <div class="lit-row${litCls("bs-cash")}"><span>Cash in Bank</span><strong>${fmtLitK(totals.cash)}</strong></div>
+                <div class="lit-row${litCls("bs-ar")}"><span>Accounts Receivable (IOUs)</span><span>${fmtLitK(totals.ar)}</span></div>
+                <div class="lit-row${litCls("bs-ppe")}"><span>Machines / Net PP&amp;E</span><span>${fmtLitK(totals.ppe)}</span></div>
+                <div class="lit-row is-total"><span>Total Assets</span><strong>${fmtLitK(totals.totalAssets)}</strong></div>
+
+                <div class="lit-row-group">WHAT WE OWE &amp; KEEP (LIAB + EQUITY)</div>
+                <div class="lit-row${litCls("bs-defrev")}"><span>Deferred Revenue (Float!)</span><span>${fmtLitK(totals.defRev)}</span></div>
+                <div class="lit-row${litCls("bs-debt")}"><span>Bank Debt</span><span>${fmtLitK(totals.debt)}</span></div>
+                <div class="lit-row${litCls("bs-paidin")}"><span>Owner Seed Capital</span><span>${fmtLitK(totals.paidIn)}</span></div>
+                <div class="lit-row${litCls("bs-re")}"><span>Retained Earnings (NI &minus; Div)</span><span>${fmtLitK(totals.retainedEarnings)}</span></div>
+                <div class="lit-row is-total"><span>Total Liab + Equity</span><strong>${fmtLitK(totals.totalLiabEq)}</strong></div>
+              </div>
+            </div>
+
+            <!-- 3. Cash Flow Statement -->
+            <div class="lit-stmt-card" data-cam-tone="cashflow">
+              <div class="lit-stmt-head">
+                <span class="mono-tag">3. CASH FLOW</span>
+                <span class="lit-stmt-sub">Real Bank Register</span>
+              </div>
+              <div class="lit-ledger-rows">
+                <div class="lit-row-group">OPERATING (THE ENGINE)</div>
+                <div class="lit-row${litCls("is-ni")}"><span>Start: Net Income</span><span>${fmtLitK(totals.netIncome)}</span></div>
+                <div class="lit-row${litCls("cf-depr")}"><span>+ Non-Cash Depreciation</span><span>${fmtLitK(totals.cfDepr)}</span></div>
+                <div class="lit-row${litCls("cf-wc")}"><span>&plusmn; Working Cap (AR &amp; Float)</span><span>${fmtLitK(totals.wcTotal)}</span></div>
+                <div class="lit-row is-sub${litCls("cf-cfo")}"><span>= Operating Cash Flow</span><strong>${fmtLitK(totals.cfo)}</strong></div>
+
+                <div class="lit-row-group">INVESTING &amp; FINANCING</div>
+                <div class="lit-row${litCls("cf-capex")}${litCls("cf-cfi")}"><span>Investing (Machine CapEx)</span><span>${fmtLitK(totals.cfi)}</span></div>
+                <div class="lit-row${litCls("cf-cff")}"><span>Financing (Equity/Debt/Div)</span><span>${fmtLitK(totals.cff)}</span></div>
+                <div class="lit-row is-total${litCls("bs-cash")}"><span>= Ending Cash Balance</span><strong>${fmtLitK(totals.endingCash)}</strong></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="lit-truth-bar">
+            <div class="lit-truth-col">
+              <div class="lit-truth-meta">
+                <span>Accounting Profit (Net Income)</span>
+                <strong>${fmtLitK(totals.netIncome)}</strong>
+              </div>
+              <div class="lit-mini-track"><div class="lit-mini-fill is-income" style="width:${niBarPct}%"></div></div>
+            </div>
+            <div class="lit-truth-col">
+              <div class="lit-truth-meta">
+                <span>Real Operating Cash Flow (CFO)</span>
+                <strong>${fmtLitK(totals.cfo)}</strong>
+              </div>
+              <div class="lit-mini-track"><div class="lit-mini-fill is-cash" style="width:${cfoBarPct}%"></div></div>
+            </div>
+            <div class="lit-truth-note">
+              <strong>Buffett Takeaway:</strong> Try toggling <em>Month 10 (Credit Order)</em> vs. <em>Month 11 (Prepaid Coffee Passes)</em> to see why Profit and Cash Flow diverge!
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+
+    els.litPanelSimulator.querySelectorAll("[data-lit-event]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const id = btn.dataset.litEvent;
+        if (state.litActiveEvents.has(id)) {
+          state.litActiveEvents.delete(id);
+          if (state.litLastEventId === id) {
+            const remaining = events.filter((e) => state.litActiveEvents.has(e.id));
+            state.litLastEventId = remaining.length ? remaining[remaining.length - 1].id : null;
+          }
+        } else {
+          state.litActiveEvents.add(id);
+          state.litLastEventId = id;
+        }
+        renderLitSimulator();
+      });
+    });
+
+    const nextBtn = document.getElementById("lit-sim-next-btn");
+    if (nextBtn) {
+      nextBtn.addEventListener("click", () => {
+        const nextEv = events.find((e) => !state.litActiveEvents.has(e.id));
+        if (!nextEv) return;
+        state.litActiveEvents.add(nextEv.id);
+        state.litLastEventId = nextEv.id;
+        renderLitSimulator();
+      });
+    }
+
+    const allBtn = document.getElementById("lit-sim-all-btn");
+    if (allBtn) {
+      allBtn.addEventListener("click", () => {
+        events.forEach((e) => state.litActiveEvents.add(e.id));
+        state.litLastEventId = events[events.length - 1].id;
+        renderLitSimulator();
+      });
+    }
+
+    const resetBtn = document.getElementById("lit-sim-reset-btn");
+    if (resetBtn) {
+      resetBtn.addEventListener("click", () => {
+        state.litActiveEvents.clear();
+        state.litLastEventId = null;
+        renderLitSimulator();
+      });
+    }
+  }
+
+  function renderLitIncome() {
+    if (!els.litPanelIncome || !FINANCIAL_LITERACY) return;
+    const data = FINANCIAL_LITERACY.statements.income;
+    const selected = data.lines.find((l) => l.id === state.litSelectedLine.income) || data.lines[0];
+
+    const rowsHtml = data.lines
+      .map((line) => {
+        const active = line.id === selected.id;
+        const barKind = line.kind === "minus" ? "is-minus" : line.kind === "final" ? "is-final" : "is-pos";
+        return `
+          <button type="button" class="lit-wf-row kind-${escapeHtml(line.kind)} ${active ? "active" : ""}" data-lit-line-income="${escapeHtml(
+          line.id
+        )}">
+            <div class="lit-wf-top">
+              <span class="lit-wf-label">${escapeHtml(line.label)}</span>
+              <strong class="lit-wf-amt">${escapeHtml(line.amount)}</strong>
+            </div>
+            <div class="lit-wf-bar-wrap" aria-hidden="true">
+              <div class="lit-wf-bar ${barKind}" style="width:${Math.max(4, line.pctOfRev)}%"></div>
+            </div>
+          </button>
+        `;
+      })
+      .join("");
+
+    els.litPanelIncome.innerHTML = `
+      <div class="lit-explorer-head">
+        <span class="mono-tag">${escapeHtml(data.kicker)}</span>
+        <h3 class="lit-sub-heading">${escapeHtml(data.title)}</h3>
+        <p class="lit-sub-intro">${escapeHtml(data.intro)}</p>
+      </div>
+      <div class="lit-explorer-split">
+        <div class="lit-explorer-ledger">
+          <div class="lit-ledger-banner">
+            <span>${escapeHtml(data.sampleCompany)}</span>
+            <span class="mono-tag">CLICK ANY LINE TO DECODE</span>
+          </div>
+          <div class="lit-wf-list">${rowsHtml}</div>
+        </div>
+        ${renderLitDecoderCard(selected, "INCOME STATEMENT LINE")}
+      </div>
+    `;
+
+    els.litPanelIncome.querySelectorAll("[data-lit-line-income]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.litSelectedLine.income = btn.dataset.litLineIncome;
+        renderLitIncome();
+      });
+    });
+  }
+
+  function renderLitBalance() {
+    if (!els.litPanelBalance || !FINANCIAL_LITERACY) return;
+    const data = FINANCIAL_LITERACY.statements.balance;
+    const allLines = [...data.sides.assets, ...data.sides.claims];
+    const selected = allLines.find((l) => l.id === state.litSelectedLine.balance) || allLines[0];
+
+    const renderSide = (items) =>
+      items
+        .map((line) => {
+          const active = line.id === selected.id;
+          return `
+            <button type="button" class="lit-bs-row ${active ? "active" : ""}" data-lit-line-balance="${escapeHtml(
+            line.id
+          )}">
+              <div>
+                <span class="lit-bs-group">${escapeHtml(line.group)}</span>
+                <span class="lit-bs-name">${escapeHtml(line.label)}</span>
+              </div>
+              <strong class="lit-wf-amt">${escapeHtml(line.amount)}</strong>
+            </button>
+          `;
+        })
+        .join("");
+
+    els.litPanelBalance.innerHTML = `
+      <div class="lit-explorer-head">
+        <span class="mono-tag">${escapeHtml(data.kicker)}</span>
+        <h3 class="lit-sub-heading">${escapeHtml(data.title)}</h3>
+        <p class="lit-sub-intro">${escapeHtml(data.intro)}</p>
+      </div>
+
+      <div class="lit-scale-visual" aria-label="Visual balance sheet scale">
+        <div class="lit-scale-side is-assets">
+          <span class="mono-tag">WHAT WE OWN (ASSETS)</span>
+          <strong>$1,200M (100%)</strong>
+        </div>
+        <span class="lit-scale-eq" aria-hidden="true">=</span>
+        <div class="lit-scale-side is-liab">
+          <span class="mono-tag">WHAT WE OWE (LIABILITIES)</span>
+          <strong>$450M (37.5%)</strong>
+        </div>
+        <span class="lit-scale-eq" aria-hidden="true">+</span>
+        <div class="lit-scale-side is-eq">
+          <span class="mono-tag">OWNERS' STAKE (EQUITY)</span>
+          <strong>$750M (62.5%)</strong>
+        </div>
+      </div>
+
+      <div class="lit-explorer-split">
+        <div class="lit-explorer-ledger">
+          <div class="lit-ledger-banner">
+            <span>${escapeHtml(data.sampleCompany)}</span>
+            <span class="mono-tag">CLICK ANY LINE TO DECODE</span>
+          </div>
+          <div class="lit-bs-columns">
+            <div class="lit-bs-col">
+              <div class="lit-bs-col-title">Assets &middot; $1,200M</div>
+              ${renderSide(data.sides.assets)}
+            </div>
+            <div class="lit-bs-col">
+              <div class="lit-bs-col-title">Liabilities ($450M) + Equity ($750M)</div>
+              ${renderSide(data.sides.claims)}
+            </div>
+          </div>
+        </div>
+        ${renderLitDecoderCard(selected, "BALANCE SHEET LINE")}
+      </div>
+    `;
+
+    els.litPanelBalance.querySelectorAll("[data-lit-line-balance]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.litSelectedLine.balance = btn.dataset.litLineBalance;
+        renderLitBalance();
+      });
+    });
+  }
+
+  function renderLitCashflow() {
+    if (!els.litPanelCashflow || !FINANCIAL_LITERACY) return;
+    const data = FINANCIAL_LITERACY.statements.cashflow;
+    const selected = data.lines.find((l) => l.id === state.litSelectedLine.cashflow) || data.lines[0];
+
+    let lastBucket = "";
+    const rowsHtml = data.lines
+      .map((line) => {
+        const active = line.id === selected.id;
+        const header =
+          line.bucket !== lastBucket
+            ? `<div class="lit-cf-bucket-head">${escapeHtml(line.bucket)}</div>`
+            : "";
+        lastBucket = line.bucket;
+        return `
+          ${header}
+          <button type="button" class="lit-cf-row kind-${escapeHtml(line.kind)} ${active ? "active" : ""}" data-lit-line-cf="${escapeHtml(
+          line.id
+        )}">
+            <span class="lit-wf-label">${escapeHtml(line.label)}</span>
+            <strong class="lit-wf-amt">${escapeHtml(line.amount)}</strong>
+          </button>
+        `;
+      })
+      .join("");
+
+    const oe = data.ownerEarningsBridge;
+
+    els.litPanelCashflow.innerHTML = `
+      <div class="lit-explorer-head">
+        <span class="mono-tag">${escapeHtml(data.kicker)}</span>
+        <h3 class="lit-sub-heading">${escapeHtml(data.title)}</h3>
+        <p class="lit-sub-intro">${escapeHtml(data.intro)}</p>
+      </div>
+      <div class="lit-explorer-split">
+        <div class="lit-explorer-ledger">
+          <div class="lit-ledger-banner">
+            <span>${escapeHtml(data.sampleCompany)}</span>
+            <span class="mono-tag">CLICK ANY LINE TO DECODE</span>
+          </div>
+          <div class="lit-cf-list">${rowsHtml}</div>
+          <div class="lit-oe-bridge">
+            <span class="mono-tag">THE OMAHA GOLD STANDARD</span>
+            <h4>${escapeHtml(oe.title)}</h4>
+            <div class="lit-oe-formula">${escapeHtml(oe.formulaFcf)}</div>
+            <div class="lit-oe-formula is-omaha">${escapeHtml(oe.formulaOe)}</div>
+            <p>${escapeHtml(oe.explanation)}</p>
+          </div>
+        </div>
+        ${renderLitDecoderCard(selected, "CASH FLOW LINE")}
+      </div>
+    `;
+
+    els.litPanelCashflow.querySelectorAll("[data-lit-line-cf]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.litSelectedLine.cashflow = btn.dataset.litLineCf;
+        renderLitCashflow();
+      });
+    });
+  }
+
+  function renderLitMastery() {
+    if (!els.litPanelMastery || !FINANCIAL_LITERACY) return;
+    const { connections, ratios, redFlags, quiz } = FINANCIAL_LITERACY;
+
+    const answeredIds = Object.keys(state.litQuizAnswers);
+    const correctCount = quiz.filter((q) => state.litQuizAnswers[q.id] === q.answer).length;
+
+    const connHtml = connections
+      .map(
+        (c) => `
+        <article class="lit-conn-card">
+          <span class="mono-tag">THREAD ${escapeHtml(c.num)}</span>
+          <h4>${escapeHtml(c.title)}</h4>
+          <div class="lit-conn-route">
+            <span>${escapeHtml(c.from)}</span>
+            <span class="lit-conn-arrow" aria-hidden="true">&rarr;</span>
+            <span>${escapeHtml(c.to)}</span>
+          </div>
+          <p>${escapeHtml(c.plain)}</p>
+        </article>
+      `
+      )
+      .join("");
+
+    const ratiosHtml = ratios
+      .map(
+        (r) => `
+        <article class="lit-ratio-card">
+          <h4>${escapeHtml(r.name)}</h4>
+          <div class="lit-ratio-formula">${escapeHtml(r.formula)}</div>
+          <p class="lit-ratio-plain">${escapeHtml(r.plain)}</p>
+          <p class="lit-ratio-target"><strong>Omaha Lens:</strong> ${escapeHtml(r.omahaTarget)}</p>
+        </article>
+      `
+      )
+      .join("");
+
+    const flagsHtml = redFlags
+      .map(
+        (f) => `
+        <article class="lit-flag-card">
+          <span class="mono-tag">RED FLAG</span>
+          <h4>${escapeHtml(f.title)}</h4>
+          <p class="lit-flag-clue"><strong>Spotting it:</strong> ${escapeHtml(f.clue)}</p>
+          <p class="lit-flag-say">${escapeHtml(f.charlieSay)}</p>
+        </article>
+      `
+      )
+      .join("");
+
+    const quizHtml = quiz
+      .map((q, qi) => {
+        const chosen = state.litQuizAnswers[q.id];
+        const isAnswered = chosen !== undefined;
+        const isCorrect = chosen === q.answer;
+        const optsHtml = q.options
+          .map((opt, oi) => {
+            let cls = "";
+            if (isAnswered) {
+              if (oi === q.answer) cls = "is-correct";
+              else if (oi === chosen) cls = "is-wrong";
+            }
+            return `
+              <button type="button" class="lit-quiz-opt ${cls}" data-lit-q="${escapeHtml(
+              q.id
+            )}" data-lit-opt="${oi}" ${isAnswered ? "disabled" : ""}>
+                <span class="lit-quiz-letter">${String.fromCharCode(65 + oi)}</span>
+                <span>${escapeHtml(opt)}</span>
+              </button>
+            `;
+          })
+          .join("");
+        return `
+          <article class="lit-quiz-card">
+            <span class="mono-tag">SCENARIO ${qi + 1} OF ${quiz.length}</span>
+            <p class="lit-quiz-q">${escapeHtml(q.scenario)}</p>
+            <div class="lit-quiz-opts">${optsHtml}</div>
+            ${
+              isAnswered
+                ? `<div class="lit-quiz-feedback ${isCorrect ? "is-correct" : "is-wrong"}">
+                    <strong>${isCorrect ? "Spot on!" : "Not quite — here is why:"}</strong> ${escapeHtml(
+                    q.explanation
+                  )}
+                  </div>`
+                : ""
+            }
+          </article>
+        `;
+      })
+      .join("");
+
+    els.litPanelMastery.innerHTML = `
+      <div class="lit-mastery-block">
+        <span class="mono-tag">THE 3 GOLDEN THREADS</span>
+        <h3 class="lit-sub-heading">How All Three Statements Wire Together</h3>
+        <div class="lit-conn-grid">${connHtml}</div>
+      </div>
+
+      <div class="lit-mastery-block">
+        <span class="mono-tag">8 NUMBERS THAT TELL 90% OF THE STORY</span>
+        <h3 class="lit-sub-heading">Essential Ratios in Plain English</h3>
+        <div class="lit-ratios-grid">${ratiosHtml}</div>
+      </div>
+
+      <div class="lit-mastery-block">
+        <span class="mono-tag">INVERSION &amp; SELF-DEFENSE</span>
+        <h3 class="lit-sub-heading">6 Accounting Tricks Charlie Munger Hates</h3>
+        <div class="lit-flags-grid">${flagsHtml}</div>
+      </div>
+
+      <div class="lit-mastery-block">
+        <div class="lit-quiz-head">
+          <div>
+            <span class="mono-tag">INTUITION CHECK &middot; NO MEMORIZATION REQUIRED</span>
+            <h3 class="lit-sub-heading">Spot the Truth: 6 Real-World Scenarios</h3>
+          </div>
+          <div class="lit-sim-controls">
+            <span class="study-overall-pill">${correctCount} / ${quiz.length} correct (${answeredIds.length} answered)</span>
+            ${
+              answeredIds.length > 0
+                ? `<button type="button" class="btn-outline btn-sm" id="lit-quiz-reset-btn">Reset Quiz</button>`
+                : ""
+            }
+            <button type="button" class="btn-primary btn-sm" id="lit-mastery-go-10k">Apply in 10-K Lab &rarr;</button>
+          </div>
+        </div>
+        <div class="lit-quiz-grid">${quizHtml}</div>
+      </div>
+    `;
+
+    els.litPanelMastery.querySelectorAll("[data-lit-q]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const qId = btn.dataset.litQ;
+        const optIdx = Number(btn.dataset.litOpt);
+        state.litQuizAnswers[qId] = optIdx;
+        if (typeof recordPracticeRep === "function") {
+          recordPracticeRep("literacy_quiz");
+        }
+        renderLitMastery();
+      });
+    });
+
+    const resetQuizBtn = document.getElementById("lit-quiz-reset-btn");
+    if (resetQuizBtn) {
+      resetQuizBtn.addEventListener("click", () => {
+        state.litQuizAnswers = {};
+        renderLitMastery();
+      });
+    }
+
+    const go10kBtn = document.getElementById("lit-mastery-go-10k");
+    if (go10kBtn) {
+      go10kBtn.addEventListener("click", () => {
+        state.dojoSubTab = "teardowns";
+        state.tdMode = "scratchpad";
+        setActiveSection("study");
+        renderTeardownLab();
+      });
+    }
+  }
+
+  function renderFinancialLiteracy() {
+    if (!FINANCIAL_LITERACY) return;
+    renderLitCameras();
+    renderLitSimulator();
+    renderLitIncome();
+    renderLitBalance();
+    renderLitCashflow();
+    renderLitMastery();
+    setLiteracySubTab(state.literacySubTab);
+  }
+
+  function bindFinancialLiteracyEvents() {
+    if (els.literacySubTabs) {
+      els.literacySubTabs.querySelectorAll("[data-lit-sub]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          setLiteracySubTab(btn.dataset.litSub);
+        });
+      });
+    }
+    if (els.litJump10kBtn) {
+      els.litJump10kBtn.addEventListener("click", () => {
+        state.dojoSubTab = "teardowns";
+        state.tdMode = "scratchpad";
+        setActiveSection("study");
+        renderTeardownLab();
+      });
+    }
+  }
+
   function init() {
     runSafe("initTheme", initTheme);
     runSafe("buildFlashcardBank", buildFlashcardBank);
@@ -15142,11 +16024,13 @@
 
     // Bind navigation, modals, search & controls EARLY so menu clicks are always live
     runSafe("bindEvents", bindEvents);
+    runSafe("bindFinancialLiteracyEvents", bindFinancialLiteracyEvents);
     runSafe("setupMiniPlayerObserver", setupMiniPlayerObserver);
     runSafe("registerServiceWorker", registerServiceWorker);
 
     // Render all secondary views with per-module error isolation
     runSafe("renderCatalog", renderCatalog);
+    runSafe("renderFinancialLiteracy", renderFinancialLiteracy);
     runSafe("renderDojoScorecard", renderDojoScorecard);
     runSafe("setCircleSubTab", () => setCircleSubTab("atlas"));
     runSafe("renderReadingLog", renderReadingLog);
