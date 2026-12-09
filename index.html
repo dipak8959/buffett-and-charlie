@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=26" />
+  <link rel="stylesheet" href="styles.css?v=27" />
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to content</a>
@@ -28,6 +28,7 @@
         <a href="#buffett-tv" class="nav-link active" data-section="buffett-tv" aria-current="page">Buffett TV</a>
         <a href="#mental-models" class="nav-link" data-section="wisdom">Mental Models</a>
         <a href="#financial-literacy" class="nav-link" data-section="literacy">Financial Literacy</a>
+        <a href="#primers" class="nav-link" data-section="primers">Primers</a>
         <a href="#dojo" class="nav-link" data-section="study">Dojo</a>
         <a href="#workshop" class="nav-link" data-section="workshop">Workshop</a>
         <a href="#cases" class="nav-link" data-section="cases">Cases</a>
@@ -1347,6 +1348,7 @@
             <h2 class="section-title">Financial Literacy 101: The Three Statements Made Intuitive</h2>
           </div>
           <div class="study-header-actions">
+            <button type="button" class="btn-outline btn-sm" id="lit-jump-primers-btn">Sector Primers &rarr;</button>
             <button type="button" class="btn-outline btn-sm" id="lit-jump-10k-btn">Practice on Real 10-Ks &rarr;</button>
           </div>
         </div>
@@ -1368,6 +1370,73 @@
 
         <!-- Panel 4: How All 3 Connect, 8 Essential Ratios, 6 Red Flags & 6-Question Intuition Check -->
         <div class="lit-panel" id="lit-panel-mastery" data-lit-panel="mastery" hidden></div>
+      </div>
+    </section>
+
+    <!-- VIEW 9: Sector Primer Encyclopedia (18 Core Market Sectors + 6 Universal Cross-Sector Primers) -->
+    <div class="subview-bar view-hidden" id="primers-subview-bar" data-page-view="primers">
+      <div class="container subview-bar-inner">
+        <span class="subview-bar-label">SECTOR PRIMERS</span>
+        <div class="type-tabs" id="primers-cat-tabs" role="tablist" aria-label="Filter sector primer encyclopedia by market super-sector">
+          <button type="button" class="filter-tab active" data-primer-cat="all" role="tab" aria-selected="true">All 18 Sectors</button>
+          <button type="button" class="filter-tab" data-primer-cat="financials" role="tab" aria-selected="false">Financials &amp; Insurance (4)</button>
+          <button type="button" class="filter-tab" data-primer-cat="consumer" role="tab" aria-selected="false">Consumer &amp; Retail (3)</button>
+          <button type="button" class="filter-tab" data-primer-cat="tech" role="tab" aria-selected="false">Tech &amp; Telecom (4)</button>
+          <button type="button" class="filter-tab" data-primer-cat="industrials" role="tab" aria-selected="false">Industrials &amp; Energy (4)</button>
+          <button type="button" class="filter-tab" data-primer-cat="real-assets" role="tab" aria-selected="false">Healthcare, Real Estate &amp; Materials (3)</button>
+        </div>
+      </div>
+    </div>
+
+    <section class="section primers-section view-hidden" id="sector-primers" data-page-view="primers">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <p class="section-kicker">78 OPEN-ACCESS PRIMERS &middot; 18 SECTORS &middot; ZERO PAYWALLS</p>
+            <h2 class="section-title">Sector Primer Encyclopedia</h2>
+          </div>
+          <div class="study-header-actions">
+            <span class="study-overall-pill" id="primers-studied-pill">0 / 18 studied</span>
+            <span class="study-overall-pill" id="primers-count-pill">18 of 18 sectors</span>
+            <div class="speaker-toggle" id="primers-density-toggle" role="group" aria-label="Switch Sector Primers layout">
+              <button type="button" class="seg-btn active" data-primers-density="index">Index Grid</button>
+              <button type="button" class="seg-btn" data-primers-density="expanded">Full Cards</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Master Cross-Sector Primers Shelf (Porter, Damodaran, Buffett, Munger) -->
+        <div class="master-primers-wrap" id="master-primers-wrap">
+          <div class="master-primers-head">
+            <div>
+              <span class="mono-tag">START HERE &middot; 6 UNIVERSAL PRIMERS</span>
+              <h3 class="master-primers-title">Canonical Guides to Dissecting Any Industry</h3>
+            </div>
+            <button type="button" class="btn-outline btn-xs" id="master-primers-toggle" aria-expanded="true">Collapse Shelf</button>
+          </div>
+          <div class="master-primers-grid" id="master-primers-grid"></div>
+        </div>
+
+        <!-- Sector Search & Filter Controls -->
+        <div class="primers-toolbar">
+          <div class="primers-search-wrap">
+            <input
+              type="search"
+              id="primers-search"
+              class="bias-search-input primers-search-input"
+              placeholder="Search sector, ticker, KPI, or published primer (e.g. Combined Ratio, SaaS, FFO, Costco, BNSF, Damodaran)..."
+              aria-label="Search 18 sector primers and published reports"
+              autocomplete="off"
+            />
+          </div>
+          <div class="primers-toolbar-actions">
+            <button type="button" class="btn-outline btn-sm" id="primers-unstudied-btn" aria-pressed="false">Unstudied Only</button>
+            <button type="button" class="btn-outline btn-sm" id="primers-jump-circle-btn">Circle of Competence &rarr;</button>
+          </div>
+        </div>
+
+        <!-- 18-Sector Encyclopedia Grid -->
+        <div class="primers-grid is-index" id="primers-grid" aria-live="polite"></div>
       </div>
     </section>
 
@@ -1858,6 +1927,7 @@
     <div class="cmd-scopes" id="cmd-scopes" role="tablist" aria-label="Filter universal search scope">
       <button type="button" class="cmd-scope-btn active" data-cmd-scope="all" role="tab" aria-selected="true">All</button>
       <button type="button" class="cmd-scope-btn" data-cmd-scope="action" role="tab" aria-selected="false">Actions</button>
+      <button type="button" class="cmd-scope-btn" data-cmd-scope="primer" role="tab" aria-selected="false">Sector Primers</button>
       <button type="button" class="cmd-scope-btn" data-cmd-scope="wisdom" role="tab" aria-selected="false">Models</button>
       <button type="button" class="cmd-scope-btn" data-cmd-scope="bias" role="tab" aria-selected="false">25 Biases</button>
       <button type="button" class="cmd-scope-btn" data-cmd-scope="case" role="tab" aria-selected="false">Cases &amp; Dojo</button>
@@ -1906,8 +1976,8 @@
         if (hadController) {
           navigator.serviceWorker.addEventListener("controllerchange", function () {
             try {
-              if (!sessionStorage.getItem("bm_sw_reloaded_v26")) {
-                sessionStorage.setItem("bm_sw_reloaded_v26", "1");
+              if (!sessionStorage.getItem("bm_sw_reloaded_v27")) {
+                sessionStorage.setItem("bm_sw_reloaded_v27", "1");
                 window.location.reload();
               }
             } catch (e) {}
@@ -1918,22 +1988,23 @@
   </script>
 
   <!-- Data & Application Scripts (version-locked to prevent mixed HTML/JS caches) -->
-  <script src="data/years.js?v=26"></script>
-  <script src="data/catalog.js?v=26"></script>
-  <script src="data/disciples.js?v=26"></script>
-  <script src="data/study.js?v=26"></script>
-  <script src="data/encyclopedia.js?v=26"></script>
-  <script src="data/performance.js?v=26"></script>
-  <script src="data/empire.js?v=26"></script>
-  <script src="data/dossiers.js?v=26"></script>
-  <script src="data/regimes.js?v=26"></script>
-  <script src="data/marathons.js?v=26"></script>
-  <script src="data/simulator.js?v=26"></script>
-  <script src="data/evolution.js?v=26"></script>
-  <script src="data/teardowns.js?v=26"></script>
-  <script src="data/mental_models.js?v=26"></script>
-  <script src="data/forensics.js?v=26"></script>
-  <script src="data/literacy.js?v=26"></script>
-  <script src="app.js?v=26"></script>
+  <script src="data/years.js?v=27"></script>
+  <script src="data/catalog.js?v=27"></script>
+  <script src="data/disciples.js?v=27"></script>
+  <script src="data/study.js?v=27"></script>
+  <script src="data/encyclopedia.js?v=27"></script>
+  <script src="data/performance.js?v=27"></script>
+  <script src="data/empire.js?v=27"></script>
+  <script src="data/dossiers.js?v=27"></script>
+  <script src="data/regimes.js?v=27"></script>
+  <script src="data/marathons.js?v=27"></script>
+  <script src="data/simulator.js?v=27"></script>
+  <script src="data/evolution.js?v=27"></script>
+  <script src="data/teardowns.js?v=27"></script>
+  <script src="data/mental_models.js?v=27"></script>
+  <script src="data/forensics.js?v=27"></script>
+  <script src="data/literacy.js?v=27"></script>
+  <script src="data/primers.js?v=27"></script>
+  <script src="app.js?v=27"></script>
 </body>
 </html>

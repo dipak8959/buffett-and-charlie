@@ -7,8 +7,8 @@
  * Never intercepts third-party hosts (YouTube, Google Fonts, external links).
  */
 
-const CACHE_NAME = "bm-archive-v26";
-const ASSET_VER = "26";
+const CACHE_NAME = "bm-archive-v27";
+const ASSET_VER = "27";
 const STATIC_ASSETS = [
   "./",
   "./index.html",
@@ -31,7 +31,8 @@ const STATIC_ASSETS = [
   `./data/teardowns.js?v=${ASSET_VER}`,
   `./data/mental_models.js?v=${ASSET_VER}`,
   `./data/forensics.js?v=${ASSET_VER}`,
-  `./data/literacy.js?v=${ASSET_VER}`
+  `./data/literacy.js?v=${ASSET_VER}`,
+  `./data/primers.js?v=${ASSET_VER}`
 ];
 
 self.addEventListener("install", (event) => {

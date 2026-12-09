@@ -43,6 +43,9 @@
   const CEO_CRITERIA = window.ARCHIVE_CEO_AUDIT_CRITERIA || [];
   const SCUTTLEBUTT_KIT = window.ARCHIVE_SCUTTLEBUTT_KIT || [];
   const FINANCIAL_LITERACY = window.ARCHIVE_FINANCIAL_LITERACY || null;
+  const SECTOR_PRIMERS = window.ARCHIVE_SECTOR_PRIMERS || null;
+  const PRIMER_SECTORS = (SECTOR_PRIMERS && Array.isArray(SECTOR_PRIMERS.sectors)) ? SECTOR_PRIMERS.sectors : [];
+  const MASTER_PRIMERS = (SECTOR_PRIMERS && Array.isArray(SECTOR_PRIMERS.masterPrimers)) ? SECTOR_PRIMERS.masterPrimers : [];
 
   const STORAGE_BOOKMARKS = "bm_archive_bookmarks_v1";
   const STORAGE_THEME = "bm_archive_theme_v1";
@@ -66,6 +69,7 @@
   const STORAGE_EXAM = "bm_archive_exam_v1";
   const STORAGE_STRESS = "bm_archive_stress_v1";
   const STORAGE_STUDIED_MODELS = "bm_archive_studied_models_v1";
+  const STORAGE_STUDIED_PRIMERS = "bm_archive_studied_primers_v1";
   const STORAGE_ACTIVITY = "bm_archive_activity_v1";
   const STORAGE_CMD_RECENT = "bm_archive_cmd_recent_v1";
   const TV_SPEEDS = [1, 1.25, 1.5, 1.75, 2];
@@ -272,7 +276,15 @@
       balance: "bs-def-line",
       cashflow: "cf-sbc-line"
     },
-    litQuizAnswers: {}
+    litQuizAnswers: {},
+
+    // Sector Primer Encyclopedia state (v27)
+    primersCategory: "all",
+    primersSearchQuery: "",
+    primersDensity: "index", // "index" | "expanded"
+    primersUnstudiedOnly: false,
+    masterPrimersOpen: true,
+    studiedPrimers: loadStudiedPrimers()
   };
 
   // YouTube IFrame Player API references
@@ -672,7 +684,19 @@
     litPanelBalance: document.getElementById("lit-panel-balance"),
     litPanelCashflow: document.getElementById("lit-panel-cashflow"),
     litPanelMastery: document.getElementById("lit-panel-mastery"),
-    litJump10kBtn: document.getElementById("lit-jump-10k-btn")
+    litJump10kBtn: document.getElementById("lit-jump-10k-btn"),
+    litJumpPrimersBtn: document.getElementById("lit-jump-primers-btn"),
+    primersCatTabs: document.getElementById("primers-cat-tabs"),
+    primersStudiedPill: document.getElementById("primers-studied-pill"),
+    primersCountPill: document.getElementById("primers-count-pill"),
+    primersDensityToggle: document.getElementById("primers-density-toggle"),
+    masterPrimersWrap: document.getElementById("master-primers-wrap"),
+    masterPrimersToggle: document.getElementById("master-primers-toggle"),
+    masterPrimersGrid: document.getElementById("master-primers-grid"),
+    primersSearch: document.getElementById("primers-search"),
+    primersUnstudiedBtn: document.getElementById("primers-unstudied-btn"),
+    primersJumpCircleBtn: document.getElementById("primers-jump-circle-btn"),
+    primersGrid: document.getElementById("primers-grid")
   };
 
   /* ========================================================================
@@ -1019,6 +1043,16 @@
     try { localStorage.setItem(STORAGE_STUDIED_MODELS, JSON.stringify(Array.from(state.studiedModels || []))); } catch {}
   }
 
+  function loadStudiedPrimers() {
+    try {
+      const raw = localStorage.getItem(STORAGE_STUDIED_PRIMERS);
+      return raw ? new Set(JSON.parse(raw)) : new Set();
+    } catch { return new Set(); }
+  }
+  function saveStudiedPrimers() {
+    try { localStorage.setItem(STORAGE_STUDIED_PRIMERS, JSON.stringify(Array.from(state.studiedPrimers || []))); } catch {}
+  }
+
   function loadActivityLog() {
     try {
       const raw = localStorage.getItem(STORAGE_ACTIVITY);
@@ -1278,6 +1312,7 @@
     "buffett-tv",
     "wisdom",
     "literacy",
+    "primers",
     "study",
     "workshop",
     "cases",
@@ -1310,6 +1345,12 @@
     "balance-sheet": "literacy",
     "cash-flow": "literacy",
     "three-statements": "literacy",
+    // Sector Primer Encyclopedia (v27)
+    primers: "primers",
+    "sector-primers": "primers",
+    "primer-encyclopedia": "primers",
+    sectors: "primers",
+    industries: "primers",
     // Apprentice's Dojo
     dojo: "study",
     scorecard: "study",
@@ -1794,6 +1835,13 @@
         if (found) openCaseDossier(found.id);
         return;
       }
+      if (raw.startsWith("primers/") || raw.startsWith("sector-primers/")) {
+        const slug = raw.split("/")[1] || "";
+        const found = PRIMER_SECTORS.find((s) => s.id === slug || s.id.includes(slug));
+        setActiveSection("primers", { skipHash: true });
+        if (found) openPrimerDossier(found.id);
+        return;
+      }
       if (SECTION_ALIASES[raw] || VALID_SECTIONS.has(raw)) {
         setActiveSection(raw, { skipHash: true });
       }
@@ -1846,6 +1894,17 @@
       setActiveSection("wisdom", { skipHash: true, preserveParamHash: true });
       renderMentalModels();
       openModelDossier(modelParam);
+      activatedSection = true;
+    }
+
+    const primerParam = params.get("primer") || params.get("sector");
+    if (primerParam && PRIMER_SECTORS.some((s) => s.id === primerParam)) {
+      state.primersCategory = "all";
+      state.primersSearchQuery = "";
+      if (els.primersSearch) els.primersSearch.value = "";
+      setActiveSection("primers", { skipHash: true, preserveParamHash: true });
+      renderSectorPrimers();
+      openPrimerDossier(primerParam);
       activatedSection = true;
     }
 
@@ -3864,6 +3923,7 @@
       examHistory: state.examHistory || [],
       stressResults: state.stressResults || {},
       studiedModels: Array.from(state.studiedModels || []),
+      studiedPrimers: Array.from(state.studiedPrimers || []),
       activityLog: state.activityLog || {},
       cmdRecentIds: state.cmdRecentIds || []
     };
@@ -4079,6 +4139,12 @@
         const validM = new Set(MENTAL_MODELS.map((m) => m.id));
         state.studiedModels = new Set(data.studiedModels.filter((id) => typeof id === "string" && validM.has(id)));
         saveStudiedModels();
+      }
+      if (Array.isArray(data.studiedPrimers)) {
+        const validP = new Set(PRIMER_SECTORS.map((s) => s.id));
+        state.studiedPrimers = new Set(data.studiedPrimers.filter((id) => typeof id === "string" && validP.has(id)));
+        saveStudiedPrimers();
+        renderSectorPrimers();
       }
       if (data.activityLog && typeof data.activityLog === "object" && !Array.isArray(data.activityLog)) {
         const cleanedAct = {};
@@ -9011,8 +9077,57 @@
           state.literacySubTab = "mastery";
           setActiveSection("literacy");
         }
+      },
+      {
+        id: "act:sector-primers",
+        scope: "action",
+        badge: "SECTOR PRIMERS",
+        title: "Open Sector Primer Encyclopedia (18 Sectors · 78 Open-Access Primers)",
+        subtitle: "Canonical published industry primers (Porter, Damodaran, Stanford, MIT, Swiss Re, Fed, Nareit, Bessemer & Buffett)",
+        keywords: "sector primers encyclopedia industry primer guide pdf open access kpi moat action",
+        featured: true,
+        action: () => {
+          setActiveSection("primers");
+        }
       }
     ].forEach((entry) => idx.push(entry));
+
+    // Index all 6 Master Cross-Sector Primers & 18 Sector Primers
+    MASTER_PRIMERS.forEach((mp) => {
+      idx.push({
+        id: `primer:master:${mp.id}`,
+        scope: "primer",
+        badge: `UNIVERSAL PRIMER · ${mp.format}`,
+        title: mp.title,
+        subtitle: `${mp.author} · ${mp.tag}`,
+        keywords: `master universal primer cross-sector ${mp.title} ${mp.author} ${mp.tag} ${mp.takeaway}`,
+        featured: false,
+        action: () => {
+          state.masterPrimersOpen = true;
+          renderMasterPrimers();
+          setActiveSection("primers");
+        }
+      });
+    });
+
+    PRIMER_SECTORS.forEach((sec) => {
+      const kpiText = (sec.keyMetrics || []).map((k) => k.name).join(" ");
+      const primerText = (sec.primers || []).map((p) => `${p.title} ${p.author}`).join(" ");
+      const comps = (sec.representativeCompanies || []).join(" · ");
+      idx.push({
+        id: `primer:${sec.id}`,
+        scope: "primer",
+        badge: `${sec.code} · ${sec.categoryLabel.toUpperCase()}`,
+        title: sec.name,
+        subtitle: `${sec.archetype} · ${comps} · ${(sec.primers || []).length} Published Primers`,
+        keywords: `sector primer industry ${sec.name} ${sec.categoryLabel} ${sec.archetype} ${sec.gics} ${comps} ${sec.oneLiner} ${kpiText} ${primerText}`,
+        featured: sec.id === "pc-insurance" || sec.id === "enterprise-saas",
+        action: () => {
+          setActiveSection("primers");
+          openPrimerDossier(sec.id);
+        }
+      });
+    });
 
     // One-click 10-K Preset actions
     SCRATCHPAD_PRESETS.forEach((p) => {
@@ -12638,6 +12753,17 @@
     openDossier("case", pool, idx);
   }
 
+  function openPrimerDossier(sectorId, list) {
+    const pool = Array.isArray(list) && list.length > 0 ? list : PRIMER_SECTORS;
+    let idx = pool.findIndex((s) => s.id === sectorId);
+    if (idx === -1) {
+      idx = Math.max(0, PRIMER_SECTORS.findIndex((s) => s.id === sectorId));
+      openDossier("primer", PRIMER_SECTORS, idx);
+      return;
+    }
+    openDossier("primer", pool, idx);
+  }
+
   function renderDossier() {
     if (!els.dossierBody || !state.dossierList.length) return;
     const item = state.dossierList[state.dossierIdx];
@@ -12832,6 +12958,192 @@
 
       els.dossierBody.querySelectorAll("[data-dossier-model]").forEach((btn) => {
         btn.addEventListener("click", () => openModelDossier(btn.dataset.dossierModel));
+      });
+    } else if (state.dossierType === "primer") {
+      const sec = item;
+      const isStudied = state.studiedPrimers.has(sec.id);
+      const linkedCases = (sec.relatedCaseIds || [])
+        .map((id) => CASE_STUDIES.find((c) => c.id === id))
+        .filter(Boolean);
+      const linkedModels = (sec.relatedModelIds || [])
+        .map((id) => MENTAL_MODELS.find((m) => m.id === id))
+        .filter(Boolean);
+      const peerSectors = PRIMER_SECTORS.filter((x) => x.category === sec.category && x.id !== sec.id);
+
+      if (els.dossierEyebrow) {
+        els.dossierEyebrow.textContent = `${sec.code} · ${sec.categoryLabel.toUpperCase()}`;
+      }
+
+      const primersListHtml = (sec.primers || [])
+        .map(
+          (p) => `
+            <a href="${escapeHtml(p.url)}" target="_blank" rel="noopener noreferrer" class="primer-source-row">
+              <div class="primer-source-top">
+                <span class="primer-fmt-badge fmt-${escapeHtml(String(p.format || "GUIDE").toLowerCase())}">${escapeHtml(p.format || "GUIDE")}</span>
+                <span class="primer-source-meta">${escapeHtml(p.author)} &middot; ${escapeHtml(p.year)}</span>
+                <span class="primer-source-ext" aria-hidden="true">Open &#8599;</span>
+              </div>
+              <div class="primer-source-title">${escapeHtml(p.title)}</div>
+              <p class="primer-source-takeaway">${escapeHtml(p.takeaway)}</p>
+            </a>
+          `
+        )
+        .join("");
+
+      const kpiHtml = (sec.keyMetrics || [])
+        .map(
+          (k) => `
+            <div class="primer-kpi-row">
+              <div class="primer-kpi-head">
+                <strong class="primer-kpi-name">${escapeHtml(k.name)}</strong>
+                <span class="primer-kpi-bench">${escapeHtml(k.benchmark)}</span>
+              </div>
+              <p class="primer-kpi-plain">${escapeHtml(k.plain)}</p>
+            </div>
+          `
+        )
+        .join("");
+
+      const moatHtml = (sec.moatDrivers || [])
+        .map((b) => `<li>${escapeHtml(b)}</li>`)
+        .join("");
+
+      const trapsHtml = (sec.capitalDestroyers || [])
+        .map((b) => `<li>${escapeHtml(b)}</li>`)
+        .join("");
+
+      els.dossierBody.innerHTML = `
+        <div class="dossier-meta-row">
+          <span class="primer-cat-pill cat-${escapeHtml(sec.category)}">${escapeHtml(sec.categoryLabel)}</span>
+          <span class="primer-arch-pill">${escapeHtml(sec.archetype)}</span>
+          <span class="mm-origin">${escapeHtml(sec.gics)}</span>
+        </div>
+        <h2 class="dossier-title">${escapeHtml(sec.name)}</h2>
+        <p class="dossier-tagline">${escapeHtml(sec.oneLiner)}</p>
+
+        <div class="primer-company-chips" aria-label="Representative sector companies">
+          ${(sec.representativeCompanies || [])
+            .map((c) => `<span class="primer-company-chip">${escapeHtml(c)}</span>`)
+            .join("")}
+        </div>
+
+        <div class="dossier-actions-row">
+          <button type="button" class="btn-outline btn-sm dossier-studied-btn ${isStudied ? "is-studied" : ""}" id="dossier-primer-studied">
+            ${isStudied ? "&#10003; Studied Sector" : "Mark Sector Studied"}
+          </button>
+          <button type="button" class="btn-outline btn-sm" id="dossier-primer-circle">Map in Circle Atlas &rarr;</button>
+          <button type="button" class="btn-outline btn-sm" id="dossier-primer-literacy">Financial Literacy 101 &rarr;</button>
+        </div>
+
+        <div class="dossier-section-card">
+          <span class="dossier-label">How This Sector Makes Money (Plain English)</span>
+          <p class="dossier-prose">${escapeHtml(sec.howItMakesMoney)}</p>
+        </div>
+
+        <div class="dossier-section-card is-primers-box">
+          <span class="dossier-label">Canonical Published Primers &middot; ${(sec.primers || []).length} Verified Open-Access Sources</span>
+          <div class="primer-sources-list">${primersListHtml}</div>
+        </div>
+
+        <div class="dossier-section-card">
+          <span class="dossier-label">5 Must-Watch Sector KPIs &amp; Unit Economics</span>
+          <div class="primer-kpi-list">${kpiHtml}</div>
+        </div>
+
+        <div class="dossier-section-card is-investing">
+          <span class="dossier-label">What Builds a Durable Moat</span>
+          <ul class="primer-bullet-list">${moatHtml}</ul>
+        </div>
+
+        <div class="dossier-section-card is-warning">
+          <span class="dossier-label">How Capital Gets Destroyed &middot; Munger Inversion Traps</span>
+          <ul class="primer-bullet-list">${trapsHtml}</ul>
+        </div>
+
+        <div class="dossier-section-card is-everyday">
+          <span class="dossier-label">Buffett &amp; Munger's Omaha Verdict</span>
+          <p class="dossier-prose">${escapeHtml(sec.buffettMungerLens)}</p>
+          ${
+            linkedCases.length > 0 || linkedModels.length > 0
+              ? `<div class="dossier-related-chips" style="margin-top:12px;">
+                  ${linkedCases
+                    .map(
+                      (cs) =>
+                        `<button type="button" class="dossier-related-chip" data-dossier-case="${escapeHtml(cs.id)}">Case: ${escapeHtml(cs.company)}</button>`
+                    )
+                    .join("")}
+                  ${linkedModels
+                    .map(
+                      (m) =>
+                        `<button type="button" class="dossier-related-chip" data-dossier-model="${escapeHtml(m.id)}">#${String(m.num).padStart(2, "0")} ${escapeHtml(m.name)}</button>`
+                    )
+                    .join("")}
+                </div>`
+              : ""
+          }
+        </div>
+
+        ${
+          peerSectors.length > 0
+            ? `<div class="dossier-section-card">
+                <span class="dossier-label">Related Sectors in ${escapeHtml(sec.categoryLabel)}</span>
+                <div class="dossier-related-chips">
+                  ${peerSectors
+                    .map(
+                      (ps) =>
+                        `<button type="button" class="dossier-related-chip" data-dossier-primer="${escapeHtml(ps.id)}">${escapeHtml(ps.code)} ${escapeHtml(ps.name)}</button>`
+                    )
+                    .join("")}
+                </div>
+              </div>`
+            : ""
+        }
+      `;
+
+      const studiedBtn = els.dossierBody.querySelector("#dossier-primer-studied");
+      if (studiedBtn) {
+        studiedBtn.addEventListener("click", () => {
+          if (state.studiedPrimers.has(sec.id)) {
+            state.studiedPrimers.delete(sec.id);
+          } else {
+            state.studiedPrimers.add(sec.id);
+            recordPracticeRep(1);
+          }
+          saveStudiedPrimers();
+          renderSectorPrimers();
+          renderDossier();
+        });
+      }
+
+      const circleBtn = els.dossierBody.querySelector("#dossier-primer-circle");
+      if (circleBtn) {
+        circleBtn.addEventListener("click", () => {
+          closeDossier();
+          state.dojoSubTab = "scorecard";
+          state.circleSubTab = "atlas";
+          setActiveSection("study");
+          const heading = document.getElementById("dojo-circle-heading");
+          if (heading) heading.scrollIntoView({ behavior: "smooth", block: "start" });
+        });
+      }
+
+      const litBtn = els.dossierBody.querySelector("#dossier-primer-literacy");
+      if (litBtn) {
+        litBtn.addEventListener("click", () => {
+          closeDossier();
+          state.literacySubTab = "simulator";
+          setActiveSection("literacy");
+        });
+      }
+
+      els.dossierBody.querySelectorAll("[data-dossier-case]").forEach((btn) => {
+        btn.addEventListener("click", () => openCaseDossier(btn.dataset.dossierCase));
+      });
+      els.dossierBody.querySelectorAll("[data-dossier-model]").forEach((btn) => {
+        btn.addEventListener("click", () => openModelDossier(btn.dataset.dossierModel));
+      });
+      els.dossierBody.querySelectorAll("[data-dossier-primer]").forEach((btn) => {
+        btn.addEventListener("click", () => openPrimerDossier(btn.dataset.dossierPrimer));
       });
     }
   }
@@ -16008,6 +16320,263 @@
         renderTeardownLab();
       });
     }
+    if (els.litJumpPrimersBtn) {
+      els.litJumpPrimersBtn.addEventListener("click", () => {
+        setActiveSection("primers");
+      });
+    }
+  }
+
+  /* ========================================================================
+     v27: SECTOR PRIMER ENCYCLOPEDIA (18 Core Market Sectors + 6 Universal)
+     ======================================================================== */
+  function renderMasterPrimers() {
+    if (!els.masterPrimersGrid || MASTER_PRIMERS.length === 0) return;
+    els.masterPrimersGrid.hidden = !state.masterPrimersOpen;
+    if (els.masterPrimersToggle) {
+      els.masterPrimersToggle.setAttribute("aria-expanded", String(state.masterPrimersOpen));
+      els.masterPrimersToggle.textContent = state.masterPrimersOpen ? "Collapse Shelf" : "Show 6 Universal Primers";
+    }
+    if (!state.masterPrimersOpen) return;
+
+    els.masterPrimersGrid.innerHTML = MASTER_PRIMERS.map(
+      (mp) => `
+        <a href="${escapeHtml(mp.url)}" target="_blank" rel="noopener noreferrer" class="master-primer-card">
+          <div class="master-primer-top">
+            <span class="primer-fmt-badge fmt-${escapeHtml(String(mp.format || "GUIDE").toLowerCase())}">${escapeHtml(mp.format)}</span>
+            <span class="master-primer-tag">${escapeHtml(mp.tag)}</span>
+            <span class="master-primer-ext" aria-hidden="true">&#8599;</span>
+          </div>
+          <h4 class="master-primer-title">${escapeHtml(mp.title)}</h4>
+          <p class="master-primer-author">${escapeHtml(mp.author)} &middot; ${escapeHtml(mp.year)}</p>
+          <p class="master-primer-takeaway">${escapeHtml(mp.takeaway)}</p>
+        </a>
+      `
+    ).join("");
+  }
+
+  function getFilteredPrimerSectors() {
+    const q = (state.primersSearchQuery || "").trim().toLowerCase();
+    return PRIMER_SECTORS.filter((sec) => {
+      if (state.primersCategory !== "all" && sec.category !== state.primersCategory) return false;
+      if (state.primersUnstudiedOnly && state.studiedPrimers.has(sec.id)) return false;
+      if (!q) return true;
+      const kpis = (sec.keyMetrics || []).map((k) => `${k.name} ${k.plain} ${k.benchmark}`).join(" ");
+      const primers = (sec.primers || []).map((p) => `${p.title} ${p.author} ${p.takeaway}`).join(" ");
+      const hay = `${sec.code} ${sec.name} ${sec.categoryLabel} ${sec.gics} ${sec.archetype} ${(sec.representativeCompanies || []).join(" ")} ${sec.oneLiner} ${sec.howItMakesMoney} ${sec.buffettMungerLens} ${kpis} ${primers}`.toLowerCase();
+      return hay.includes(q);
+    });
+  }
+
+  function renderSectorPrimers() {
+    if (!els.primersGrid || PRIMER_SECTORS.length === 0) return;
+    const filtered = getFilteredPrimerSectors();
+
+    if (els.primersStudiedPill) {
+      els.primersStudiedPill.textContent = `${state.studiedPrimers.size} / ${PRIMER_SECTORS.length} studied`;
+    }
+    if (els.primersCountPill) {
+      els.primersCountPill.textContent = `${filtered.length} of ${PRIMER_SECTORS.length} sectors`;
+    }
+
+    const isIndex = state.primersDensity !== "expanded";
+    els.primersGrid.classList.toggle("is-index", isIndex);
+    els.primersGrid.classList.toggle("is-expanded", !isIndex);
+
+    if (filtered.length === 0) {
+      els.primersGrid.innerHTML = `
+        <div class="empty-state" style="grid-column:1 / -1;">
+          <h3>No sector primers match your current filter</h3>
+          <p>Try searching "Combined Ratio", "SaaS", "FFO", "Costco", "Semiconductors", "BNSF", or reset category filters.</p>
+          <button type="button" class="btn-outline btn-sm" id="primers-reset-filter-btn" style="margin-top:10px;">Reset Sector Filters</button>
+        </div>
+      `;
+      const resetBtn = els.primersGrid.querySelector("#primers-reset-filter-btn");
+      if (resetBtn) {
+        resetBtn.addEventListener("click", () => {
+          state.primersCategory = "all";
+          state.primersSearchQuery = "";
+          state.primersUnstudiedOnly = false;
+          if (els.primersSearch) els.primersSearch.value = "";
+          if (els.primersUnstudiedBtn) {
+            els.primersUnstudiedBtn.classList.remove("active");
+            els.primersUnstudiedBtn.setAttribute("aria-pressed", "false");
+          }
+          if (els.primersCatTabs) {
+            els.primersCatTabs.querySelectorAll("[data-primer-cat]").forEach((b) => {
+              const active = b.dataset.primerCat === "all";
+              b.classList.toggle("active", active);
+              b.setAttribute("aria-selected", String(active));
+            });
+          }
+          renderSectorPrimers();
+        });
+      }
+      return;
+    }
+
+    if (isIndex) {
+      els.primersGrid.innerHTML = filtered
+        .map((sec) => {
+          const studied = state.studiedPrimers.has(sec.id);
+          const comps = (sec.representativeCompanies || []).slice(0, 3).join(" · ");
+          const primerCnt = (sec.primers || []).length;
+          return `
+            <button type="button" class="primer-index-card ${studied ? "is-studied" : ""}" data-primer-open="${escapeHtml(sec.id)}" aria-label="Open sector dossier for ${escapeHtml(sec.name)}">
+              <div class="primer-index-top">
+                <span class="primer-index-cat">
+                  <span class="primer-cat-dot cat-${escapeHtml(sec.category)}" aria-hidden="true"></span>
+                  ${escapeHtml(sec.code)} &middot; ${escapeHtml(sec.categoryLabel)}
+                </span>
+                ${studied ? `<span class="mm-index-check" title="Studied">&#10003;</span>` : `<span class="primer-index-cnt">${primerCnt} Primers &rarr;</span>`}
+              </div>
+              <h3 class="primer-index-title">${escapeHtml(sec.name)}</h3>
+              <div class="primer-index-sub">
+                <span class="primer-arch-tag">${escapeHtml(sec.archetype)}</span>
+                <span class="primer-tickers">${escapeHtml(comps)}</span>
+              </div>
+              <p class="primer-index-essence">${escapeHtml(sec.oneLiner)}</p>
+            </button>
+          `;
+        })
+        .join("");
+
+      els.primersGrid.querySelectorAll("[data-primer-open]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          openPrimerDossier(btn.dataset.primerOpen, filtered);
+        });
+      });
+      return;
+    }
+
+    els.primersGrid.innerHTML = filtered
+      .map((sec) => {
+        const studied = state.studiedPrimers.has(sec.id);
+        const topKpis = (sec.keyMetrics || []).slice(0, 3);
+        const primerLinks = (sec.primers || [])
+          .map(
+            (p) => `
+              <a href="${escapeHtml(p.url)}" target="_blank" rel="noopener noreferrer" class="primer-inline-link">
+                <span class="primer-fmt-badge fmt-${escapeHtml(String(p.format || "GUIDE").toLowerCase())}">${escapeHtml(p.format)}</span>
+                <span class="primer-inline-text"><strong>${escapeHtml(p.title)}</strong> <em>&mdash; ${escapeHtml(p.author)}</em></span>
+                <span class="primer-inline-arrow" aria-hidden="true">&#8599;</span>
+              </a>
+            `
+          )
+          .join("");
+        return `
+          <article class="primer-full-card ${studied ? "is-studied" : ""}">
+            <div class="primer-full-head">
+              <span class="primer-cat-pill cat-${escapeHtml(sec.category)}">${escapeHtml(sec.code)} &middot; ${escapeHtml(sec.categoryLabel)}</span>
+              <span class="primer-arch-pill">${escapeHtml(sec.archetype)}</span>
+            </div>
+            <h3 class="primer-full-title">${escapeHtml(sec.name)}</h3>
+            <p class="primer-full-lead">${escapeHtml(sec.oneLiner)}</p>
+            <div class="primer-company-chips">
+              ${(sec.representativeCompanies || [])
+                .map((c) => `<span class="primer-company-chip">${escapeHtml(c)}</span>`)
+                .join("")}
+            </div>
+            <div class="primer-full-kpis">
+              ${topKpis
+                .map((k) => `<span class="primer-kpi-pill"><strong>${escapeHtml(k.name)}:</strong> ${escapeHtml(k.benchmark)}</span>`)
+                .join("")}
+            </div>
+            <div class="primer-inline-list">
+              <span class="primer-inline-label">Verified Open-Access Published Primers</span>
+              ${primerLinks}
+            </div>
+            <div class="primer-full-footer">
+              <button type="button" class="btn-outline btn-xs dossier-studied-btn ${studied ? "is-studied" : ""}" data-primer-toggle="${escapeHtml(sec.id)}">
+                ${studied ? "&#10003; Studied" : "Mark Studied"}
+              </button>
+              <button type="button" class="btn-primary btn-xs" data-primer-open="${escapeHtml(sec.id)}">Open Full Dossier (KPIs &amp; Moats) &rarr;</button>
+            </div>
+          </article>
+        `;
+      })
+      .join("");
+
+    els.primersGrid.querySelectorAll("[data-primer-open]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        openPrimerDossier(btn.dataset.primerOpen, filtered);
+      });
+    });
+
+    els.primersGrid.querySelectorAll("[data-primer-toggle]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const id = btn.dataset.primerToggle;
+        if (state.studiedPrimers.has(id)) {
+          state.studiedPrimers.delete(id);
+        } else {
+          state.studiedPrimers.add(id);
+          recordPracticeRep(1);
+        }
+        saveStudiedPrimers();
+        renderSectorPrimers();
+      });
+    });
+  }
+
+  function bindSectorPrimersEvents() {
+    if (els.primersCatTabs) {
+      els.primersCatTabs.querySelectorAll("[data-primer-cat]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.primersCategory = btn.dataset.primerCat || "all";
+          els.primersCatTabs.querySelectorAll("[data-primer-cat]").forEach((b) => {
+            const active = b.dataset.primerCat === state.primersCategory;
+            b.classList.toggle("active", active);
+            b.setAttribute("aria-selected", String(active));
+          });
+          renderSectorPrimers();
+        });
+      });
+    }
+
+    if (els.primersDensityToggle) {
+      els.primersDensityToggle.querySelectorAll("[data-primers-density]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.primersDensity = btn.dataset.primersDensity === "expanded" ? "expanded" : "index";
+          els.primersDensityToggle.querySelectorAll("[data-primers-density]").forEach((b) => {
+            b.classList.toggle("active", b.dataset.primersDensity === state.primersDensity);
+          });
+          renderSectorPrimers();
+        });
+      });
+    }
+
+    if (els.masterPrimersToggle) {
+      els.masterPrimersToggle.addEventListener("click", () => {
+        state.masterPrimersOpen = !state.masterPrimersOpen;
+        renderMasterPrimers();
+      });
+    }
+
+    if (els.primersSearch) {
+      els.primersSearch.addEventListener("input", () => {
+        state.primersSearchQuery = els.primersSearch.value || "";
+        renderSectorPrimers();
+      });
+    }
+
+    if (els.primersUnstudiedBtn) {
+      els.primersUnstudiedBtn.addEventListener("click", () => {
+        state.primersUnstudiedOnly = !state.primersUnstudiedOnly;
+        els.primersUnstudiedBtn.classList.toggle("active", state.primersUnstudiedOnly);
+        els.primersUnstudiedBtn.setAttribute("aria-pressed", String(state.primersUnstudiedOnly));
+        renderSectorPrimers();
+      });
+    }
+
+    if (els.primersJumpCircleBtn) {
+      els.primersJumpCircleBtn.addEventListener("click", () => {
+        state.dojoSubTab = "scorecard";
+        state.circleSubTab = "atlas";
+        setActiveSection("study");
+        const heading = document.getElementById("dojo-circle-heading");
+        if (heading) heading.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+    }
   }
 
   function init() {
@@ -16025,12 +16594,15 @@
     // Bind navigation, modals, search & controls EARLY so menu clicks are always live
     runSafe("bindEvents", bindEvents);
     runSafe("bindFinancialLiteracyEvents", bindFinancialLiteracyEvents);
+    runSafe("bindSectorPrimersEvents", bindSectorPrimersEvents);
     runSafe("setupMiniPlayerObserver", setupMiniPlayerObserver);
     runSafe("registerServiceWorker", registerServiceWorker);
 
     // Render all secondary views with per-module error isolation
     runSafe("renderCatalog", renderCatalog);
     runSafe("renderFinancialLiteracy", renderFinancialLiteracy);
+    runSafe("renderMasterPrimers", renderMasterPrimers);
+    runSafe("renderSectorPrimers", renderSectorPrimers);
     runSafe("renderDojoScorecard", renderDojoScorecard);
     runSafe("setCircleSubTab", () => setCircleSubTab("atlas"));
     runSafe("renderReadingLog", renderReadingLog);
