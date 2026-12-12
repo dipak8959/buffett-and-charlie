@@ -368,7 +368,7 @@ var QUOTES={
 var TRIM={"Apple":2024.1,"Bank of America":2024.55};
 
 /* ---- 13F layer: every position Berkshire reported from Q2 2013 on ---- */
-var F13=(window.BERKSHIRE_13F||{rows:[]}).rows;
+var F13=(window.BERKSHIRE_13F||{rows:[]}).rows, PERF=(window.BERKSHIRE_13F||{}).perf||{};
 function qStart(q){return +q.slice(0,4)+(+q.slice(5)-1)/4}
 function qMid(q){return qStart(q)+0.125}
 function qLab(q){return "Q"+q.slice(5)+" "+q.slice(0,4)}
@@ -386,17 +386,17 @@ function trailOf(r,tag){
 F13.forEach(function(r){
   var cn=COVERED[r[0]];
   if(cn){var c=DATA.filter(function(x){return x.n===cn})[0];if(c){c.trail=(c.trail||[]).concat(trailOf(r,COVER[cn].length>1));c.src13=1;}return;}
-  var pre=r[2]==="2013Q2",held=r[4]==="held",m=r[6]/r[5],ev=r[9];
+  var pf=PERF[r[0]]||[r[5],r[6]/r[5]],pre=r[2]==="2013Q2",held=r[4]==="held",m=pf[1],ev=r[9];
   var exitEv=null;ev.forEach(function(e){if(e[1]===-100)exitEv=e});
   var firstNeg=null;ev.forEach(function(e){if(!firstNeg&&typeof e[1]==="number"&&e[1]<0&&e[1]>-100)firstNeg=e});
   var s0=pre?2013.25:qMid(r[2]), e0=held?null:qMid(exitEv?exitEv[0]:nextQ(r[3]));
   var yrs=((e0==null?NOW:e0)-s0);
   var x={k:"s",src:"13F",st:held?(firstNeg&&ev.length&&typeof ev[ev.length-1][1]==="number"&&ev[ev.length-1][1]<0?"trim":"held"):"sold",
-    s:s0,e:e0,d:pre?"By Q2 2013":qLab(r[2]),n:r[1]+(SUFFIX[r[0]]||""),tkr:r[0],
-    cost:(pre?"Already held when the 13F series starts, ≈ $":"≈ $")+r[5]+" a share",
-    out:held?"Q3 2026 filing: "+r[8]+"M shares ≈ "+usd(r[8]*r[6]):"Last held "+qLab(r[3])+" at ≈ $"+r[6]+" a share",
+    s:s0,e:e0,d:pre?"Q2 2013 or earlier":qLab(r[2]),n:r[1]+(SUFFIX[r[0]]||""),tkr:r[0],
+    cost:"≈ $"+pf[0]+" a share on average (est."+(pre?", counted from Q2 2013":"")+")",lab:"Est. cost",
+    out:held?"Q3 2026 filing: "+r[8]+"M shares ≈ "+usd(r[8]*r[6])+", ≈ "+(m>=1?"+":"−")+fmt(Math.abs(m-1)*100)+"% on estimated cost":"Last held "+qLab(r[3])+" at ≈ $"+r[6]+" a share, ≈ "+(m>=1?"+":"−")+fmt(Math.abs(m-1)*100)+"% on estimated cost",
     m:m,c:(yrs>=1&&m>0?"≈ "+(Math.round((Math.pow(m,1/yrs)-1)*1000)/10)+"% a year, price only":""),f:0,
-    t:(pre?"In the portfolio when the 13F series begins, so the return is measured from Q2 2013. ":"First reported in the "+qLab(r[2])+" 13F. ")+"Peak position about "+usd(r[7])+". Prices are quarter-end values from the filings, before dividends.",
+    t:(pre?"In the portfolio when the 13F series begins, so the return is measured from Q2 2013. ":"First reported in the "+qLab(r[2])+" 13F. ")+"Peak position about "+usd(r[7])+". Return is a money multiple on estimated buys and sales at quarter-end prices, before dividends.",
     trail:trailOf(r,false)};
   if(x.st==="trim"&&firstNeg)x.tr=qMid(firstNeg[0]);
   DATA.push(x);
@@ -405,11 +405,11 @@ F13.forEach(function(r){
 function C(n){return DATA.filter(function(x){return x.n===n})[0]||{}}
 (function(){
   var w=C("Wells Fargo");w.e=2022.2;
-  var a=C("Apple");a.out="≈ $76B (228M shares) in the Q3 2026 filing, from a peak near $177B";a.m=8.5;a.c="≈ 22% a year on average cost, price only";
+  var a=C("Apple");a.out="≈ $76B (228M shares) in the Q3 2026 filing, from a peak near $177B";a.m=5.5;a.c="≈ 5.5× on estimated average cost, price only";
   var u=C("UnitedHealth");u.st="sold";u.e=2026.125;u.out="Gone from the Q1 2026 filing, ≈ +6% on quarter-end prices";u.m=1.06;u.h=null;u.t="Bought into the sell-off in Q2 2025, then sold out within three quarters.";
-  var g=C("Alphabet");g.out="Grew to ≈ 106M shares (≈ $36B) by the Q3 2026 filing";g.m=1.41;g.c="≈ +41% on quarter-end prices";g.t="First reported in Q3 2025, then more than tripled in 2026 to become one of the largest holdings.";g.cost="≈ $4.3B first, far more since";
+  var g=C("Alphabet");g.out="106M shares (≈ $36B) in the Q3 2026 filing, ≈ +10% on estimated cost";g.m=1.10;g.c="average cost ≈ $311 a share, est.";g.t="First reported in Q3 2025 with 17.8M shares (≈ $4.3B at quarter-end). The share count rose about 6× by Q2 2026, so most of it was bought in 2026 at higher prices. Third-largest holding by value in the Q3 2026 filing.";g.cost="17.8M shares worth ≈ $4.3B at Q3 2025 quarter-end";g.lab="First reported";
   var k=C("Heinz → Kraft Heinz");k.out="Preferred redeemed at a profit. 325.6M common shares still held, ≈ −68% on quarter-end prices since 2015";k.m=0.32;
-  var c=C("Chubb");c.out="34M shares, ≈ +56% on quarter-end prices since Q3 2023";c.m=1.56;
+  var c=C("Chubb");c.out="34M shares, ≈ +34% on estimated cost";c.m=1.34;
   var al=C("US airlines");al.t+=" Delta came back in Q1 2026 and had grown to 64M shares by Q3 2026.";
 })();
 DATA.sort(function(a,b){return a.s-b.s}); DATA.forEach(function(x,i){x.i=i;var q=QUOTES[x.n];if(q){x.qb=q.b;x.qs=q.s;}if(TRIM[x.n])x.tr=TRIM[x.n];});
@@ -433,7 +433,7 @@ function buyCard(x){
   var tail=held?('<div class="ret"><span class="big '+o+'">'+esc(b.t)+'</span><span class="sub">'+esc(b.s)+(x.c?' · '+esc(x.c):'')+'</span></div>'+gauge(x)):'';
   var inner='<div class="top2"><span class="pill buy">Buy</span>'+(x.src||x.src13?'<span class="pill s13">13F</span>':'')+(held?'<span class="pill held">'+(x.tr?'Partly sold':'Still held')+'</span>':'')+'<span class="kind">'+KL[x.k]+'</span>'+(x.f?'':'<span class="est">est.</span>')+'</div>'+
    '<h3><span class="yrm">'+esc(x.d)+'</span> '+esc(x.n)+'</h3>'+
-   '<p class="flow">Paid <b>'+esc(x.cost)+'</b>'+(held?'<br>Now <b>'+esc(x.out)+'</b>':'')+'</p>'+
+   '<p class="flow">'+(x.lab||'Paid')+' <b>'+esc(x.cost)+'</b>'+(held?'<br>Now <b>'+esc(x.out)+'</b>':'')+'</p>'+
    tail+life(x)+'<p class="story">'+esc(x.t)+'</p>'+trailHtml(x)+qHtml(x.qb,held?'On holding':'On buying')+end;
   return shell("buy",x,x.s,held?"held":"buy",'<span class="yr">'+esc(x.d)+'</span><span class="dur">Bought</span>',inner);
 }
