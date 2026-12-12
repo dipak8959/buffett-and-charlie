@@ -132,6 +132,11 @@ h3{margin:0 0 2px;font:500 22px/1.15 var(--f-disp);letter-spacing:-.015em;text-w
 .quote p{margin:0;font:italic 400 17px/1.35 var(--f-disp)}
 .quote.para p{font:400 14px/1.4 var(--f-body);font-style:italic;color:var(--muted)}
 .quote cite{display:block;font:400 12px var(--f-body);color:var(--muted);margin-top:3px;font-style:normal}
+.avg{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin:0 0 10px}
+.avg>div{background:var(--chip);border-radius:var(--radius-sm);padding:7px 10px;min-width:0}
+.avg span{display:block;font:600 10px var(--f-mono);text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.avg b{display:block;font:600 17px/1.25 var(--f-mono);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.avg i{display:block;font:400 12px var(--f-body);color:var(--muted);font-style:normal;margin-top:1px}
 .later{margin:10px 0 0;font-size:13px;color:var(--muted)}
 .jump{font:500 13px var(--f-body);color:var(--blue);background:none;border:0;padding:0;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 .item.flash .card{animation:flash 1.6s ease-out}
@@ -238,7 +243,7 @@ footer h2{font:500 22px var(--f-disp);color:var(--ink);margin:0 0 6px}
       <span><i style="border-color:var(--held)"></i> Still held (pulsing)</span>
       <span><i style="border-radius:2px;transform:rotate(45deg)"></i> Closed, redeemed or merged away</span>
     </div>
-    <p>The bar under each return runs from a full loss on the left, through break-even at the centre line, to 1,000× on the right, on a log scale for gains. The blue strip is the holding period against 1951–2026. "Est." marks figures I rebuilt from rounded public numbers. Quotes in marks are word-for-word; lines marked "paraphrased" summarise what he said and are not exact. Exit dates are often approximate, to the year.</p>
+    <p>The bar under each return runs from a full loss on the left, through break-even at the centre line, to 1,000× on the right, on a log scale for gains. The blue strip is the holding period against 1951–2026. Average purchase and sale prices on 13F cards are estimates: the weighted average of each quarter's buys and sales at that quarter-end price, so real fills differ. "Est." marks figures I rebuilt from rounded public numbers. Quotes in marks are word-for-word; lines marked "paraphrased" summarise what he said and are not exact. Exit dates are often approximate, to the year.</p>
     <p>Returns are price or stated-profit versus cost, usually before dividends and tax, so they are not a precise annualised result. Sources are Berkshire's shareholder letters, SEC 13F and 10-K filings, and press reports. From Q2 2013 to Q3 2026, positions come from Berkshire's 13F filings (via Bigdata.com): dates are the quarter, prices are quarter-end values implied by the filing, a sale is dated to the quarter the position disappeared, and only changes of 10% or more are listed. 13F covers US-listed securities only, so whole-company deals, bonds, preferred stock and foreign holdings such as BYD stay hand-entered, and confidential positions can show up late. A position missing from a filing is treated as sold. This is a history lesson, not investment advice.</p>
   </footer>
 </main>
@@ -368,7 +373,7 @@ var QUOTES={
 var TRIM={"Apple":2024.1,"Bank of America":2024.55};
 
 /* ---- 13F layer: every position Berkshire reported from Q2 2013 on ---- */
-var F13=(window.BERKSHIRE_13F||{rows:[]}).rows, PERF=(window.BERKSHIRE_13F||{}).perf||{};
+var F13=(window.BERKSHIRE_13F||{rows:[]}).rows, PERF=(window.BERKSHIRE_13F||{}).perf||{}, AVG=(window.BERKSHIRE_13F||{}).avg||{};
 function qStart(q){return +q.slice(0,4)+(+q.slice(5)-1)/4}
 function qMid(q){return qStart(q)+0.125}
 function qLab(q){return "Q"+q.slice(5)+" "+q.slice(0,4)}
@@ -398,6 +403,7 @@ F13.forEach(function(r){
     m:m,c:(yrs>=1&&m>0?"≈ "+(Math.round((Math.pow(m,1/yrs)-1)*1000)/10)+"% a year, price only":""),f:0,
     t:(pre?"In the portfolio when the 13F series begins, so the return is measured from Q2 2013. ":"First reported in the "+qLab(r[2])+" 13F. ")+"Peak position about "+usd(r[7])+". Return is a money multiple on estimated buys and sales at quarter-end prices, before dividends.",
     trail:trailOf(r,false)};
+  var av=AVG[r[0]];if(av){x.ap="≈ $"+av[0]+" a share";x.apn=fmt(av[2]*10)/10+"M shares bought"+(pre?", counted from Q2 2013":"");if(av[1]){x.as="≈ $"+av[1]+" a share";x.asn="on "+(Math.round(av[3]*10)/10)+"M shares sold";x.g=av[1]/av[0]-1;}}
   if(x.st==="trim"&&firstNeg)x.tr=qMid(firstNeg[0]);
   DATA.push(x);
 });
@@ -412,6 +418,28 @@ function C(n){return DATA.filter(function(x){return x.n===n})[0]||{}}
   var c=C("Chubb");c.out="34M shares, ≈ +34% on estimated cost";c.m=1.34;
   var al=C("US airlines");al.t+=" Delta came back in Q1 2026 and had grown to 64M shares by Q3 2026.";
 })();
+function avgLine(t){var av=AVG[t];return av?{p:"$"+av[0],s:av[1]?"$"+av[1]:null}:null}
+(function(){
+  var set=function(n,o){var c=C(n);for(var k in o)c[k]=o[k]};
+  var one=function(n,t,note){var av=AVG[t];if(!av)return;var o={ap:"≈ $"+av[0]+" a share",apn:note||"estimated from the 13Fs"};if(av[1]){o.as="≈ $"+av[1]+" a share";o.asn="on "+(Math.round(av[3]*10)/10)+"M shares sold";o.g=av[1]/av[0]-1}set(n,o)};
+  one("Apple","AAPL","split-adjusted, estimated from the 13Fs");
+  one("Bank of America","BAC","common shares only; the 2011 warrants struck at $7.14");
+  one("IBM","IBM","from Q2 2013, when the 13F series starts");
+  one("Wells Fargo","WFC","from Q2 2013, when the 13F series starts");
+  one("Heinz → Kraft Heinz","KHC","at the 2015 merger");
+  one("Occidental Petroleum","OXY","common shares only, from the 13Fs");
+  one("Chubb","CB");one("Alphabet","GOOGL","about 83% of the shares were bought in 2026");one("UnitedHealth","UNH");
+  var al=["AAL","DAL","UAL","LUV"],ab=al.map(function(t){return t+" $"+AVG[t][0]}).join(" · "),as=al.map(function(t){return t+" $"+AVG[t][1]}).join(" · ");
+  set("US airlines",{ap:ab,apn:"per share, estimated from the 13Fs",as:as,asn:"per share, 2020 sale",g:null});
+  set("Coca-Cola",{ap:"$3.25 a share",apn:"≈ $1.3B cost ÷ 400M shares, per Berkshire's reports"});
+  set("American Express",{ap:"$8.49 a share",apn:"≈ $1.29B cost ÷ 151.6M shares, per Berkshire's reports"});
+  set("Capital Cities / ABC",{ap:"$172.50 a share",apn:"the 1986 price for 3M shares"});
+  set("GEICO, first purchase",{ap:"$29.38 a share",apn:"$10,282 for 350 shares",as:"$43.60 a share",asn:"$15,259 for 350 shares",g:0.484});
+  set("The Washington Post",{ap:"≈ $6 a share",apn:"≈ $10.6M for ≈ 1.7M shares"});
+  set("BYD",{ap:"HK$8 a share (≈ US$1)",apn:"≈ $232M for ≈ 225M shares"});
+  set("Berkshire Hathaway shares",{ap:"≈ $7.50 a share",apn:"in 1962; never sold"});
+})();
+
 DATA.sort(function(a,b){return a.s-b.s}); DATA.forEach(function(x,i){x.i=i;var q=QUOTES[x.n];if(q){x.qb=q.b;x.qs=q.s;}if(TRIM[x.n])x.tr=TRIM[x.n];});
 
 function qHtml(q,label){
@@ -420,6 +448,12 @@ function qHtml(q,label){
   return '<blockquote class="quote'+(para?' para':'')+'"><span class="ql">'+label+(para?' · paraphrased':'')+'</span><p>'+(para?'':'“')+esc(q[0])+(para?'':'”')+'</p><cite>'+esc(q[1])+'</cite></blockquote>';
 }
 function trailHtml(x){if(!x.trail||!x.trail.length)return "";return '<div class="trail"><span class="ql">13F trail, every change of 10% or more</span><p>'+x.trail.map(function(t){return '<span>'+esc(t)+'</span>'}).join('')+'</p></div>';}
+function avgHtml(x,sell){
+  if(!x.ap)return "";
+  var h='<div class="avg"><div><span>Avg purchase price</span><b>'+esc(x.ap)+'</b><i>'+esc(x.apn||"")+'</i></div>';
+  if(x.as&&(sell||x.e!=null||x.tr)){h+='<div><span>Avg sale price</span><b>'+esc(x.as)+'</b><i>'+esc(x.asn||"")+(x.g!=null?' · '+(x.g>=0?'+':'−')+fmt(Math.abs(x.g)*100)+'% per share vs purchase':'')+'</i></div>';}
+  return h+'</div>';
+}
 function yrs(x){return Math.round((x.e==null?NOW:x.e)-x.s)}
 function sellNode(x){var o=outcome(x);return (o==="win"?"win":o==="lose"?"lose":"unk")+(x.st==="closed"?" closed":"");}
 function shell(t,x,at,node,when,inner){
@@ -434,7 +468,7 @@ function buyCard(x){
   var inner='<div class="top2"><span class="pill buy">Buy</span>'+(x.src||x.src13?'<span class="pill s13">13F</span>':'')+(held?'<span class="pill held">'+(x.tr?'Partly sold':'Still held')+'</span>':'')+'<span class="kind">'+KL[x.k]+'</span>'+(x.f?'':'<span class="est">est.</span>')+'</div>'+
    '<h3><span class="yrm">'+esc(x.d)+'</span> '+esc(x.n)+'</h3>'+
    '<p class="flow">'+(x.lab||'Paid')+' <b>'+esc(x.cost)+'</b>'+(held?'<br>Now <b>'+esc(x.out)+'</b>':'')+'</p>'+
-   tail+life(x)+'<p class="story">'+esc(x.t)+'</p>'+trailHtml(x)+qHtml(x.qb,held?'On holding':'On buying')+end;
+   avgHtml(x,false)+tail+life(x)+'<p class="story">'+esc(x.t)+'</p>'+trailHtml(x)+qHtml(x.qb,held?'On holding':'On buying')+end;
   return shell("buy",x,x.s,held?"held":"buy",'<span class="yr">'+esc(x.d)+'</span><span class="dur">Bought</span>',inner);
 }
 function sellCard(x,trim){
@@ -443,7 +477,7 @@ function sellCard(x,trim){
   var inner='<div class="top2"><span class="pill '+(trim?'trim':'sell '+(o==="lose"?'lose':o==="win"?'win':''))+'">'+lab+'</span><span class="kind">'+KL[x.k]+'</span>'+(x.f?'':'<span class="est">est.</span>')+'</div>'+
    '<h3><span class="yrm">'+Math.floor(at)+'</span> '+esc(x.n)+'</h3>'+
    '<p class="flow">Bought <b>'+esc(x.d)+'</b> for <b>'+esc(x.cost)+'</b><br>'+(trim?'Result so far':'Result')+' <b>'+esc(x.out)+'</b></p>'+
-   '<div class="ret"><span class="big '+o+'">'+esc(b.t)+'</span><span class="sub">'+esc(b.s)+(x.c?' · '+esc(x.c):'')+'</span></div>'+gauge(x)+
+   avgHtml(x,true)+'<div class="ret"><span class="big '+o+'">'+esc(b.t)+'</span><span class="sub">'+esc(b.s)+(x.c?' · '+esc(x.c):'')+'</span></div>'+gauge(x)+
    qHtml(x.qs,trim?'On trimming':'On the exit')+
    '<p class="later"><button type="button" class="jump" data-to="ev-buy-'+x.i+'">↑ back to the purchase, '+esc(x.d)+'</button></p>';
   return shell(t,x,at,trim?"trim":sellNode(x),'<span class="yr">'+Math.floor(at)+'</span><span class="dur">'+(trim?'Still holding the rest':lab+' after '+yrs(x)+' yr'+(yrs(x)===1?'':'s'))+'</span>',inner);
@@ -454,7 +488,7 @@ function card(x){
   return '<article class="item '+(x.k==="b"?"biz":"")+'" data-i="'+x.i+'" data-at="'+x.s+'"><div class="node"></div><div class="when"></div><div class="card">'+
    '<div class="top2"><span class="pill '+x.st+'">'+STL[x.st]+'</span><span class="kind">'+KL[x.k]+'</span>'+(x.f?'':'<span class="est">est.</span>')+'</div>'+
    '<h3>'+esc(x.n)+'</h3><p class="flow">Bought <b>'+esc(x.d)+'</b> for <b>'+esc(x.cost)+'</b><br>Result <b>'+esc(x.out)+'</b></p>'+
-   '<div class="ret"><span class="big '+o+'">'+esc(b.t)+'</span><span class="sub">'+esc(b.s)+(x.c?' · '+esc(x.c):'')+'</span></div>'+gauge(x)+life(x)+
+   avgHtml(x,true)+'<div class="ret"><span class="big '+o+'">'+esc(b.t)+'</span><span class="sub">'+esc(b.s)+(x.c?' · '+esc(x.c):'')+'</span></div>'+gauge(x)+life(x)+
    '<p class="story">'+esc(x.t)+'</p>'+trailHtml(x)+qHtml(x.qb,'On holding')+qHtml(x.qs,'On the exit')+'</div></article>';
 }
 function pass(x){
