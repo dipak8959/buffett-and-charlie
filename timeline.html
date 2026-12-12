@@ -119,6 +119,23 @@ h3{margin:0 0 2px;font:500 22px/1.15 var(--f-disp);letter-spacing:-.015em;text-w
 .ll{display:flex;justify-content:space-between;font:400 10px var(--f-mono);color:var(--muted)}
 .story{margin:10px 0 0;font-size:14.5px}
 .gaugeh,.lifeh{font:600 10px var(--f-mono);text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin-top:8px}
+
+.pill.buy{background:var(--accent-primary-soft);color:var(--accent-primary)}
+.pill.sell{background:var(--chip);color:var(--ink)}
+.pill.sell.win{background:color-mix(in srgb,var(--gain) 16%,transparent);color:var(--gain)}
+.pill.sell.lose{background:color-mix(in srgb,var(--loss) 16%,transparent);color:var(--loss)}
+.pill.trim{background:var(--heldbg);color:var(--held)}
+.node.buy{border-color:var(--blue)}
+.node.trim{border-color:var(--held);background:linear-gradient(90deg,var(--held) 50%,var(--paper) 50%)}
+.quote{margin:12px 0 0;padding:8px 12px;border-left:3px solid var(--held);background:var(--accent-brass-soft);border-radius:0 var(--radius-sm) var(--radius-sm) 0}
+.quote .ql{display:block;font:600 10px var(--f-mono);text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin-bottom:2px}
+.quote p{margin:0;font:italic 400 17px/1.35 var(--f-disp)}
+.quote.para p{font:400 14px/1.4 var(--f-body);font-style:italic;color:var(--muted)}
+.quote cite{display:block;font:400 12px var(--f-body);color:var(--muted);margin-top:3px;font-style:normal}
+.later{margin:10px 0 0;font-size:13px;color:var(--muted)}
+.jump{font:500 13px var(--f-body);color:var(--blue);background:none;border:0;padding:0;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.item.flash .card{animation:flash 1.6s ease-out}
+@keyframes flash{0%,40%{box-shadow:0 0 0 3px var(--held)}100%{box-shadow:var(--shadow-sm)}}
 .empty{position:relative;z-index:2;text-align:center;padding:40px 0;color:var(--muted)}
 .rank .item{grid-template-columns:1fr}
 .rank .item .card,.rank .item.biz .card{grid-column:1}
@@ -174,7 +191,7 @@ footer h2{font:500 22px var(--f-disp);color:var(--ink);margin:0 0 6px}
   <header class="top">
     <div class="eyebrow">Berkshire Hathaway · 1951 – 2025</div>
     <h1>The Berkshire <em>Line</em></h1>
-    <p class="lede">Every major stake, takeover and blunder on one track, in date order. Each stop says whether Berkshire still holds it, when it let go, and what came back. Stakes in the market sit on the left; companies bought outright sit on the right.</p>
+    <p class="lede">Every major stake, takeover and blunder on one track, in date order. Every position has a buy stop on the day Berkshire bought and, if it let go, a separate sell stop on the day it left, with the return and a memorable quote. Still-held positions have only a buy stop. Stakes in the market sit on the left; companies bought outright sit on the right.</p>
     <div class="tiles" id="tiles" aria-label="Summary"></div>
   </header>
 </div>
@@ -182,6 +199,7 @@ footer h2{font:500 22px var(--f-disp);color:var(--ink);margin:0 0 6px}
 <div class="controls">
   <div class="wrap">
     <div class="crow">
+      <div class="grp" id="gShow" role="group" aria-label="Show"><span>Show</span></div>
       <div class="grp" id="gStatus" role="group" aria-label="Status"><span>Status</span></div>
       <div class="grp" id="gKind" role="group" aria-label="Type"><span>Type</span></div>
       <div class="grp" id="gRes" role="group" aria-label="Result"><span>Result</span></div>
@@ -202,7 +220,7 @@ footer h2{font:500 22px var(--f-disp);color:var(--ink);margin:0 0 6px}
       <span><i style="border-color:var(--held)"></i> Still held (pulsing)</span>
       <span><i style="border-radius:2px;transform:rotate(45deg)"></i> Closed, redeemed or merged away</span>
     </div>
-    <p>The bar under each return runs from a full loss on the left, through break-even at the centre line, to 1,000× on the right, on a log scale for gains. The blue strip is the holding period against 1951–2026. "Est." marks figures I rebuilt from rounded public numbers.</p>
+    <p>The bar under each return runs from a full loss on the left, through break-even at the centre line, to 1,000× on the right, on a log scale for gains. The blue strip is the holding period against 1951–2026. "Est." marks figures I rebuilt from rounded public numbers. Quotes in marks are word-for-word; lines marked "paraphrased" summarise what he said and are not exact. Exit dates are often approximate, to the year.</p>
     <p>Returns are price or stated-profit versus cost, usually before dividends and tax, so they are not a precise annualised result. Sources are Berkshire's shareholder letters, SEC 13F and 10-K filings, and press reports. Holdings data stops at Berkshire's late-2025 filings, so check the latest 13F for anything newer. This is a history lesson, not investment advice.</p>
   </footer>
 </main>
@@ -278,7 +296,7 @@ var MARKS = [
 ];
 var STL = {held:"Held",trim:"Partly sold",sold:"Sold",closed:"Closed"};
 var KL = {s:"Stock stake",b:"Whole company",d:"Structured deal",o:"Other"};
-var ST = {status:"all",kind:"all",res:"all",sort:"time",q:""};
+var ST = {show:"all",status:"all",kind:"all",res:"all",sort:"time",q:""};
 
 function fmt(n){return n.toLocaleString("en-US",{maximumFractionDigits:0})}
 function outcome(x){ if(x.m==null) return "unk"; return x.m>=1?"win":"lose"; }
@@ -305,27 +323,74 @@ function dur(x){
   if(y<1) return (x.e==null?"Holding":"Held")+" under a year";
   return (x.e==null?"Holding ":"Held ")+y+" yr"+(y===1?"":"s");
 }
-function nodeClass(x){
-  if(x.st==="held"||x.st==="trim") return "held";
-  var o=outcome(x); var c=o==="win"?"win":o==="lose"?"lose":"unk";
-  return c+(x.st==="closed"?" closed":"");
-}
-function card(x){
-  var b=big(x),o=outcome(x),end=x.e==null?"":(x.st==="sold"?"Sold ":"Closed ")+Math.floor(x.e);
-  return '<article class="item '+(x.k==="b"?"biz":"")+'" data-i="'+x.i+'">'+
-   '<div class="node '+nodeClass(x)+'"></div>'+
-   '<div class="when"><span class="yr">'+esc(x.d)+'</span><span class="dur">'+(end?end+" · ":"")+dur(x)+'</span></div>'+
-   '<div class="card">'+
-    '<div class="top2"><span class="pill '+x.st+'">'+STL[x.st]+'</span><span class="kind">'+KL[x.k]+'</span>'+(x.f?'':'<span class="est">est.</span>')+'</div>'+
-    '<h3><span class="yrm">'+esc(x.d)+'</span> '+esc(x.n)+'</h3>'+
-    '<p class="flow">In <b>'+esc(x.cost)+'</b><br>Out <b>'+esc(x.out)+'</b></p>'+
-    '<div class="ret"><span class="big '+o+'">'+esc(b.t)+'</span><span class="sub">'+esc(b.s)+(x.c?' · '+esc(x.c):'')+'</span></div>'+
-    gauge(x)+life(x)+
-    '<p class="story">'+esc(x.t)+'</p>'+
-   '</div></article>';
-}
-DATA.sort(function(a,b){return a.s-b.s}); DATA.forEach(function(x,i){x.i=i});
+var QUOTES={
+"See's Candies":{b:["It's far better to buy a wonderful company at a fair price than a fair company at a wonderful price.","1989 shareholder letter"]},
+"Coca-Cola":{b:["Our favorite holding period is forever.","1988 shareholder letter"]},
+"American Express":{b:["Time is the friend of the wonderful business, the enemy of the mediocre.","1989 shareholder letter"]},
+"Berkshire Hathaway shares":{b:["Price is what you pay; value is what you get.","2008 shareholder letter, quoting Ben Graham"]},
+"American Express, salad-oil scandal":{b:["We simply attempt to be fearful when others are greedy and to be greedy only when others are fearful.","1986 shareholder letter"]},
+"Goldman Sachs":{b:["Be fearful when others are greedy, and be greedy when others are fearful.","New York Times op-ed, October 2008"]},
+"BNSF Railway":{b:["It's an all-in wager on the economic future of the United States. I love these bets.","On announcing the deal, November 2009"]},
+"Berkshire textile mills":{s:["When a management with a reputation for brilliance tackles a business with a reputation for bad economics, it is the reputation of the business that remains intact.","1980 shareholder letter"]},
+"Dexter Shoe":{s:["To date, Dexter is the worst deal that I've made.","2007 shareholder letter"]},
+"General Re":{b:["Only when the tide goes out do you discover who's been swimming naked.","2001 shareholder letter"]},
+"Salomon Brothers":{b:["Lose money for the firm, even a lot of money, and I will be understanding. Lose a shred of reputation for the firm, and I will be ruthless.","Testimony to Congress, 1991"]},
+"Heinz → Kraft Heinz":{b:["We overpaid for Kraft.","CNBC interview, February 2019"]},
+"Gillette":{b:["He has often said he sleeps well knowing billions of men will still shave tomorrow.","Paraphrase of a recurring remark",1]},
+"BYD":{b:["A combination of Thomas Edison and Jack Welch.","Charlie Munger on founder Wang Chuanfu"]},
+"US airlines":{s:["Told the 2020 annual meeting he had sold all four airlines and that the business had changed in ways he did not understand.","Paraphrase of May 2020 remarks",1]},
+"IBM":{s:["Said in 2018 he no longer valued IBM the way he did when he started buying it.","Paraphrase of CNBC remarks, 2018",1]},
+"Precision Castparts":{b:["In his 2020 letter he said he paid too much for Precision Castparts.","Paraphrase of the 2020 shareholder letter",1]},
+"Tesco":{s:["Called the Tesco purchase a huge mistake in his 2014 letter.","Paraphrase of the 2014 shareholder letter",1]},
+"Apple":{s:["Said Apple is a better business than any Berkshire owns outright, and tied the trim partly to expected higher tax rates.","Paraphrase of 2024 annual meeting remarks",1]},
+"PetroChina":{s:["Explained he sold because the market valued PetroChina at roughly $275 billion, well above his own estimate near $100 billion.","Paraphrase of 2007–08 remarks",1]},
+"Energy Future Holdings bonds":{s:["Admitted the bond purchase was a mistake and that he made it without asking Charlie.","Paraphrase of the 2010 shareholder letter",1]}
+};
+var TRIM={"Apple":2023.9,"Bank of America":2024.55};
+DATA.sort(function(a,b){return a.s-b.s}); DATA.forEach(function(x,i){x.i=i;var q=QUOTES[x.n];if(q){x.qb=q.b;x.qs=q.s;}if(TRIM[x.n])x.tr=TRIM[x.n];});
 
+function qHtml(q,label){
+  if(!q) return "";
+  var para=q[2]?1:0;
+  return '<blockquote class="quote'+(para?' para':'')+'"><span class="ql">'+label+(para?' · paraphrased':'')+'</span><p>'+(para?'':'“')+esc(q[0])+(para?'':'”')+'</p><cite>'+esc(q[1])+'</cite></blockquote>';
+}
+function yrs(x){return Math.round((x.e==null?NOW:x.e)-x.s)}
+function sellNode(x){var o=outcome(x);return (o==="win"?"win":o==="lose"?"lose":"unk")+(x.st==="closed"?" closed":"");}
+function shell(t,x,at,node,when,inner){
+  return '<article class="item ev-'+t+(x.k==="b"?" biz":"")+'" id="ev-'+t+'-'+x.i+'" data-i="'+x.i+'" data-at="'+at+'">'+
+   '<div class="node '+node+'"></div><div class="when">'+when+'</div><div class="card">'+inner+'</div></article>';
+}
+function buyCard(x){
+  var held=x.e==null, o=outcome(x), b=big(x), end="";
+  if(!held) end='<p class="later">Later: <button type="button" class="jump" data-to="ev-sell-'+x.i+'">'+(x.st==="sold"?"sold ":"closed ")+Math.floor(x.e)+' · '+esc(b.t)+' ↓</button></p>';
+  else if(x.tr) end='<p class="later">Later: <button type="button" class="jump" data-to="ev-trim-'+x.i+'">trimming began '+Math.floor(x.tr)+' ↓</button></p>';
+  var tail=held?('<div class="ret"><span class="big '+o+'">'+esc(b.t)+'</span><span class="sub">'+esc(b.s)+(x.c?' · '+esc(x.c):'')+'</span></div>'+gauge(x)):'';
+  var inner='<div class="top2"><span class="pill buy">Buy</span>'+(held?'<span class="pill held">'+(x.tr?'Partly sold':'Still held')+'</span>':'')+'<span class="kind">'+KL[x.k]+'</span>'+(x.f?'':'<span class="est">est.</span>')+'</div>'+
+   '<h3><span class="yrm">'+esc(x.d)+'</span> '+esc(x.n)+'</h3>'+
+   '<p class="flow">Paid <b>'+esc(x.cost)+'</b>'+(held?'<br>Now <b>'+esc(x.out)+'</b>':'')+'</p>'+
+   tail+life(x)+'<p class="story">'+esc(x.t)+'</p>'+qHtml(x.qb,held?'On holding':'On buying')+end;
+  return shell("buy",x,x.s,held?"held":"buy",'<span class="yr">'+esc(x.d)+'</span><span class="dur">Bought</span>',inner);
+}
+function sellCard(x,trim){
+  var at=trim?x.tr:x.e, o=outcome(x), b=big(x), t=trim?"trim":"sell";
+  var lab=trim?"Trimming begins":(x.st==="sold"?"Sold":"Closed");
+  var inner='<div class="top2"><span class="pill '+(trim?'trim':'sell '+(o==="lose"?'lose':o==="win"?'win':''))+'">'+lab+'</span><span class="kind">'+KL[x.k]+'</span>'+(x.f?'':'<span class="est">est.</span>')+'</div>'+
+   '<h3><span class="yrm">'+Math.floor(at)+'</span> '+esc(x.n)+'</h3>'+
+   '<p class="flow">Bought <b>'+esc(x.d)+'</b> for <b>'+esc(x.cost)+'</b><br>'+(trim?'Result so far':'Result')+' <b>'+esc(x.out)+'</b></p>'+
+   '<div class="ret"><span class="big '+o+'">'+esc(b.t)+'</span><span class="sub">'+esc(b.s)+(x.c?' · '+esc(x.c):'')+'</span></div>'+gauge(x)+
+   qHtml(x.qs,trim?'On trimming':'On the exit')+
+   '<p class="later"><button type="button" class="jump" data-to="ev-buy-'+x.i+'">↑ back to the purchase, '+esc(x.d)+'</button></p>';
+  return shell(t,x,at,trim?"trim":sellNode(x),'<span class="yr">'+Math.floor(at)+'</span><span class="dur">'+(trim?'Still holding the rest':lab+' after '+yrs(x)+' yr'+(yrs(x)===1?'':'s'))+'</span>',inner);
+}
+/* ranking view: one combined card per position */
+function card(x){
+  var b=big(x),o=outcome(x);
+  return '<article class="item '+(x.k==="b"?"biz":"")+'" data-i="'+x.i+'" data-at="'+x.s+'"><div class="node"></div><div class="when"></div><div class="card">'+
+   '<div class="top2"><span class="pill '+x.st+'">'+STL[x.st]+'</span><span class="kind">'+KL[x.k]+'</span>'+(x.f?'':'<span class="est">est.</span>')+'</div>'+
+   '<h3>'+esc(x.n)+'</h3><p class="flow">Bought <b>'+esc(x.d)+'</b> for <b>'+esc(x.cost)+'</b><br>Result <b>'+esc(x.out)+'</b></p>'+
+   '<div class="ret"><span class="big '+o+'">'+esc(b.t)+'</span><span class="sub">'+esc(b.s)+(x.c?' · '+esc(x.c):'')+'</span></div>'+gauge(x)+life(x)+
+   '<p class="story">'+esc(x.t)+'</p>'+qHtml(x.qb,'On holding')+qHtml(x.qs,'On the exit')+'</div></article>';
+}
 function pass(x){
   if(ST.status!=="all"&&x.st!==ST.status) return false;
   if(ST.kind!=="all"&&x.k!==ST.kind) return false;
@@ -341,33 +406,44 @@ function render(){
     list=list.filter(function(x){return x.m!=null}).sort(function(a,b){return b.m-a.m});
     list.forEach(function(x){h+=card(x)});
   }else{
-    if(ST.sort==="new") list=list.slice().reverse();
-    var items=list.map(function(x){return {s:x.s,h:card(x)}});
-    if(ST.status==="all"&&ST.kind==="all"&&ST.res==="all"&&!ST.q){
-      MARKS.forEach(function(m){items.push({s:m.s,h:'<div class="mark"><b>'+esc(m.b)+'</b><p>'+esc(m.p)+'</p></div>'})});
-      ERAS.forEach(function(e){items.push({s:e.s-0.001,h:'<div class="era">'+esc(e.t)+'<small>'+esc(e.sub)+'</small></div>',era:1})});
-      items.sort(function(a,b){return ST.sort==="new"?b.s-a.s:a.s-b.s});
+    var items=[];
+    list.forEach(function(x){
+      if(ST.show!=="sell") items.push({s:x.s,o:0,h:buyCard(x)});
+      if(ST.show!=="buy"){
+        if(x.e!=null) items.push({s:x.e,o:1,h:sellCard(x,false)});
+        if(x.tr) items.push({s:x.tr,o:1,h:sellCard(x,true)});
+      }
+    });
+    if(ST.status==="all"&&ST.kind==="all"&&ST.res==="all"&&!ST.q&&ST.show==="all"){
+      MARKS.forEach(function(m){items.push({s:m.s,o:2,h:'<div class="mark"><b>'+esc(m.b)+'</b><p>'+esc(m.p)+'</p></div>'})});
+      ERAS.forEach(function(e){items.push({s:e.s-0.001,o:-1,h:'<div class="era">'+esc(e.t)+'<small>'+esc(e.sub)+'</small></div>'})});
     }
+    items.sort(function(a,b){var d=a.s-b.s||a.o-b.o;return ST.sort==="new"?-d:d});
     items.forEach(function(i){h+=i.h});
   }
   tr.innerHTML=h||'<p class="empty">Nothing matches those filters.</p>';
-  document.getElementById("wBar").style.width="0";
   locate();
 }
 function locate(){
-  if(ST.sort==="best"){document.getElementById("where").style.display="none";return;}
-  document.getElementById("where").style.display="";
+  var w=document.getElementById("where");
+  if(ST.sort==="best"){w.style.display="none";return;}
+  w.style.display="";
   var cards=document.querySelectorAll(".item"),cur=null,y=window.innerHeight*0.38;
   for(var i=0;i<cards.length;i++){if(cards[i].getBoundingClientRect().top<y)cur=cards[i];else if(ST.sort!=="new")break;}
   if(!cur)cur=cards[0]; if(!cur)return;
-  var x=DATA[+cur.dataset.i], era=ERAS[0];
-  ERAS.forEach(function(e){if(x.s>=e.s-0.01)era=e});
-  var opened=DATA.filter(function(d){return d.s<=x.s}).length,held=DATA.filter(function(d){return d.s<=x.s&&(d.e==null||d.e>x.s)}).length;
-  document.getElementById("wYear").textContent=Math.floor(x.s);
+  var at=parseFloat(cur.dataset.at), era=ERAS[0];
+  ERAS.forEach(function(e){if(at>=e.s-0.01)era=e});
+  var opened=DATA.filter(function(d){return d.s<=at}).length,held=DATA.filter(function(d){return d.s<=at&&(d.e==null||d.e>at)}).length;
+  document.getElementById("wYear").textContent=Math.floor(at);
   document.getElementById("wEra").textContent=era.t;
   document.getElementById("wCount").textContent=opened+" of "+DATA.length+" positions opened · "+held+" held then";
   document.getElementById("wBar").style.width=(opened/DATA.length*100)+"%";
 }
+document.getElementById("track").addEventListener("click",function(e){
+  var j=e.target.closest(".jump"); if(!j) return;
+  var go=function(){var t=document.getElementById(j.dataset.to);if(!t)return false;t.scrollIntoView({block:"center",behavior:"smooth"});t.classList.remove("flash");void t.offsetWidth;t.classList.add("flash");return true;};
+  if(!go()){var all=document.querySelector("#gShow .btn");if(all){all.click();setTimeout(go,50);}}
+});
 function chips(id,key,opts){
   var g=document.getElementById(id);
   opts.forEach(function(o){
@@ -377,6 +453,7 @@ function chips(id,key,opts){
     g.appendChild(b);
   });
 }
+chips("gShow","show",[["all","Buys and sells"],["buy","Buys"],["sell","Sells"]]);
 chips("gStatus","status",[["all","All"],["held","Held"],["trim","Partly sold"],["sold","Sold"],["closed","Closed"]]);
 chips("gKind","kind",[["all","All"],["s","Stocks"],["b","Companies"],["d","Deals"],["o","Other"]]);
 chips("gRes","res",[["all","All"],["win","Winners"],["lose","Losers"]]);
@@ -389,7 +466,7 @@ document.getElementById("q").addEventListener("input",function(e){ST.q=e.target.
   var best=meas.slice().sort(function(a,b){return b.m-a.m})[0];
   var worst=DATA.filter(function(x){return x.m!=null&&x.m<1}).sort(function(a,b){return a.m-b.m})[0];
   var wins=meas.filter(function(x){return x.m>=1}).length;
-  var t=[["",DATA.length,"stops on the line"],["h",held,"still held or partly held"],["",gone,"sold, redeemed or closed"],
+  var t=[["",DATA.length,"positions on the line"],["h",held,"still held or partly held"],["",gone,"sold, redeemed or closed"],
    ["g",best?"≈ "+fmt(best.m)+"×":"–","best exit: "+(best?best.n:"")],["l",worst?"−"+fmt((1-worst.m)*100)+"%":"–","worst: "+(worst?worst.n:"")],
    ["g",wins+" of "+meas.length,"measurable exits made money"]];
   document.getElementById("tiles").innerHTML=t.map(function(a){return '<div class="tile '+a[0]+'"><b>'+esc(a[1])+'</b><span>'+esc(a[2])+'</span></div>'}).join("");
