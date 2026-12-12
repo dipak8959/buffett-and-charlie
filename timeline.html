@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Berkshire Line</title>
+<meta name="claude:search" content="A vertical railway-style timeline of Berkshire Hathaway's major stock purchases, acquisitions, structured deals and mistakes from 1951 to 2025. Each stop shows the date, whether the position is still held, sold or closed, and the return as a percentage or multiple, with filters, search and a best-return ranking. Also known as Warren Buffett's investment history or Berkshire portfolio timeline.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800&family=IBM+Plex+Mono:wght@400;500;600&family=Public+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Plan: a single steel railway track runs down the page, one station per deal.
+   Left of the track: stakes bought in the market. Right: companies bought outright.
+   Fonts: Big Shoulders (station signage), Plex Mono (figures), Public Sans (text). */
+:root{
+  --bg:#eaeef2; --paper:#ffffff; --ink:#13202b; --muted:#566471; --line:#cbd4dc;
+  --rail:#33414e; --tie:#9aa7b3; --blue:#0b4f8a; --gain:#0d7a47; --loss:#b3261e; --held:#c27a07;
+  --gainbg:#e1f3ea; --lossbg:#fbe6e4; --heldbg:#fdf0d8; --chip:#e4e9ee;
+  --f-disp:"Big Shoulders Display","Arial Narrow",Impact,sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+  --f-body:"Public Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0e161d; --paper:#16212a; --ink:#e7edf2; --muted:#93a2af; --line:#2b3a46;
+    --rail:#8da0b0; --tie:#3a4b59; --blue:#6db3f2; --gain:#4ccf92; --loss:#ff7f75; --held:#f0b04a;
+    --gainbg:#12352a; --lossbg:#3b1d1b; --heldbg:#3a2b0e; --chip:#22303b; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0e161d; --paper:#16212a; --ink:#e7edf2; --muted:#93a2af; --line:#2b3a46;
+  --rail:#8da0b0; --tie:#3a4b59; --blue:#6db3f2; --gain:#4ccf92; --loss:#ff7f75; --held:#f0b04a;
+  --gainbg:#12352a; --lossbg:#3b1d1b; --heldbg:#3a2b0e; --chip:#22303b; color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 var(--f-body)}
+a{color:var(--blue)}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+
+/* header */
+header.top{padding:40px 0 20px}
+.eyebrow{font:600 12px var(--f-mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+h1{font:800 clamp(44px,8vw,92px)/.92 var(--f-disp);text-transform:uppercase;margin:6px 0 12px;letter-spacing:.01em;text-wrap:balance}
+h1 em{font-style:normal;color:var(--blue)}
+.lede{max-width:62ch;color:var(--muted);margin:0}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:26px 0 8px}
+.tile{background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:12px 14px;border-top:4px solid var(--rail)}
+.tile b{display:block;font:600 26px/1.1 var(--f-mono);font-variant-numeric:tabular-nums}
+.tile span{font-size:13px;color:var(--muted)}
+.tile.g{border-top-color:var(--gain)}.tile.l{border-top-color:var(--loss)}.tile.h{border-top-color:var(--held)}
+
+/* controls */
+.controls{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 0}
+.crow{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center}
+.grp{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.grp>span{font:600 11px var(--f-mono);text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin-right:4px}
+.btn{font:500 13px var(--f-body);background:var(--chip);color:var(--ink);border:1px solid transparent;border-radius:999px;padding:5px 11px;cursor:pointer}
+.btn:hover{border-color:var(--rail)}
+.btn[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+#q{font:400 14px var(--f-body);padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--paper);color:var(--ink);min-width:170px}
+.where{display:flex;gap:12px;align-items:baseline;margin-top:8px;font:500 13px var(--f-mono);color:var(--muted);font-variant-numeric:tabular-nums;flex-wrap:wrap}
+.where b{font:800 26px/1 var(--f-disp);color:var(--ink);letter-spacing:.02em}
+.where .bar{flex:1;min-width:80px;height:4px;background:var(--line);border-radius:2px;overflow:hidden;align-self:center}
+.where .bar i{display:block;height:100%;width:0;background:var(--blue)}
+
+/* track */
+.track{position:relative;padding:34px 0 60px}
+.track.rail::before{content:"";position:absolute;top:0;bottom:0;left:50%;width:14px;transform:translateX(-50%);
+  border-left:2px solid var(--rail);border-right:2px solid var(--rail);
+  background:repeating-linear-gradient(180deg,var(--tie) 0 3px,transparent 3px 11px)}
+.era{position:relative;z-index:2;margin:34px auto 22px;width:max-content;max-width:100%;text-align:center;background:var(--rail);color:var(--bg);
+  padding:10px 22px;border-radius:4px;font:800 22px/1.1 var(--f-disp);text-transform:uppercase;letter-spacing:.05em}
+.era small{display:block;font:500 12px var(--f-body);text-transform:none;letter-spacing:0;opacity:.85;margin-top:3px}
+.mark{position:relative;z-index:2;margin:20px auto;max-width:520px;text-align:center;background:var(--paper);border:2px dashed var(--rail);border-radius:6px;padding:10px 16px}
+.mark b{font:800 20px var(--f-disp);text-transform:uppercase;letter-spacing:.04em}
+.mark p{margin:2px 0 0;font-size:14px;color:var(--muted)}
+
+.item{display:grid;grid-template-columns:1fr 64px 1fr;align-items:start;margin:0 0 26px;position:relative;z-index:2}
+.item[hidden]{display:none}
+.item .card{grid-column:1;grid-row:1}
+.item.biz .card{grid-column:3}
+.item .when{grid-row:1;grid-column:3;padding:6px 0 0 6px;align-self:start}
+.item.biz .when{grid-column:1;text-align:right;padding:6px 6px 0 0}
+.node{grid-column:2;grid-row:1;justify-self:center;margin-top:12px;width:22px;height:22px;border-radius:50%;
+  background:var(--paper);border:5px solid var(--rail);position:relative}
+.node.win{background:var(--gain);border-color:var(--gain)}
+.node.lose{background:var(--loss);border-color:var(--loss)}
+.node.held{background:var(--paper);border-color:var(--held);box-shadow:0 0 0 0 var(--held);animation:pulse 2.4s infinite}
+.node.closed{border-radius:3px;transform:rotate(45deg)}
+.node.unk{border-color:var(--rail)}
+@keyframes pulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--held) 55%,transparent)}70%,100%{box-shadow:0 0 0 12px transparent}}
+@media (prefers-reduced-motion:reduce){.node.held{animation:none}html{scroll-behavior:auto}}
+.when .yr{font:800 40px/1 var(--f-disp);letter-spacing:.02em}
+.when .dur{display:block;font:500 12px var(--f-mono);color:var(--muted);margin-top:3px}
+
+.card{background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:14px 16px 14px;position:relative;min-width:0}
+.card::after{content:"";position:absolute;top:19px;width:14px;height:2px;background:var(--rail)}
+.item:not(.biz) .card::after{right:-15px}
+.item.biz .card::after{left:-15px}
+.top2{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:6px}
+.pill{font:600 11px var(--f-mono);text-transform:uppercase;letter-spacing:.07em;padding:3px 8px;border-radius:3px}
+.pill.held{background:var(--heldbg);color:var(--held)}
+.pill.sold,.pill.closed{background:var(--chip);color:var(--ink)}
+.pill.trim{background:var(--heldbg);color:var(--held)}
+.kind{font:500 11px var(--f-mono);color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+.est{font:500 11px var(--f-mono);color:var(--muted);border:1px solid var(--line);border-radius:3px;padding:1px 5px}
+h3{margin:0 0 2px;font:800 24px/1.05 var(--f-disp);text-transform:uppercase;letter-spacing:.02em;text-wrap:balance}
+.flow{font-size:14px;color:var(--muted);margin:0 0 10px}
+.flow b{color:var(--ink);font-weight:600}
+.ret{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.big{font:600 30px/1 var(--f-mono);font-variant-numeric:tabular-nums}
+.big.win{color:var(--gain)}.big.lose{color:var(--loss)}.big.unk{font-size:20px;color:var(--ink)}
+.sub{font:500 13px var(--f-mono);color:var(--muted)}
+.gauge{position:relative;height:10px;background:var(--chip);border-radius:5px;margin:8px 0 2px}
+.gauge .mid{position:absolute;left:50%;top:-3px;bottom:-3px;width:2px;background:var(--rail)}
+.gauge .fill{position:absolute;top:0;bottom:0;border-radius:5px}
+.gauge .fill.win{background:var(--gain)}.gauge .fill.lose{background:var(--loss)}
+.gauge.unk{background:repeating-linear-gradient(90deg,var(--chip) 0 6px,transparent 6px 10px)}
+.gl{display:flex;justify-content:space-between;font:400 10px var(--f-mono);color:var(--muted)}
+.life{position:relative;height:6px;border-radius:3px;background:var(--chip);margin:12px 0 2px}
+.life i{position:absolute;top:0;bottom:0;border-radius:3px;background:var(--blue)}
+.life i.open{background:linear-gradient(90deg,var(--blue),var(--held))}
+.ll{display:flex;justify-content:space-between;font:400 10px var(--f-mono);color:var(--muted)}
+.story{margin:10px 0 0;font-size:14.5px}
+.gaugeh,.lifeh{font:600 10px var(--f-mono);text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin-top:8px}
+.empty{position:relative;z-index:2;text-align:center;padding:40px 0;color:var(--muted)}
+.rank .item{grid-template-columns:1fr}
+.rank .item .card,.rank .item.biz .card{grid-column:1}
+.rank .when,.rank .node,.rank .card::after,.rank .era,.rank .mark{display:none}
+.rank .track{max-width:760px;margin:0 auto}
+.rank .item .card{display:grid}
+footer{padding:10px 0 60px;color:var(--muted);font-size:13px;max-width:78ch}
+footer h2{font:800 20px var(--f-disp);text-transform:uppercase;color:var(--ink);margin:0 0 6px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--muted);margin:12px 0 0}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{display:inline-block;width:12px;height:12px;border:3px solid var(--rail);border-radius:50%}
+
+@media (max-width:820px){
+  .controls{position:static}
+  .track.rail::before{left:20px;transform:none}
+  .era{margin-left:44px;width:auto;text-align:left}
+  .mark{margin-left:44px;max-width:none}
+  .item,.item.biz{grid-template-columns:44px 1fr}
+  .node{grid-column:1;justify-self:start;margin-left:3px}
+  .item .card,.item.biz .card{grid-column:2;grid-row:1}
+  .item .when,.item.biz .when{display:none}
+  .card::after,.item:not(.biz) .card::after,.item.biz .card::after{left:-13px;right:auto;width:12px}
+  .yrm{display:inline}
+}
+.yrm{display:none;font:800 20px var(--f-disp);letter-spacing:.03em;margin-right:4px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="eyebrow">Berkshire Hathaway · 1951 – 2025</div>
+    <h1>The Berkshire <em>Line</em></h1>
+    <p class="lede">Every major stake, takeover and blunder on one track, in date order. Each stop says whether Berkshire still holds it, when it let go, and what came back. Stakes in the market sit on the left; companies bought outright sit on the right.</p>
+    <div class="tiles" id="tiles" aria-label="Summary"></div>
+  </header>
+</div>
+
+<div class="controls">
+  <div class="wrap">
+    <div class="crow">
+      <div class="grp" id="gStatus" role="group" aria-label="Status"><span>Status</span></div>
+      <div class="grp" id="gKind" role="group" aria-label="Type"><span>Type</span></div>
+      <div class="grp" id="gRes" role="group" aria-label="Result"><span>Result</span></div>
+      <div class="grp" id="gSort" role="group" aria-label="Order"><span>Order</span></div>
+      <input id="q" type="search" placeholder="Search a company or year" aria-label="Search">
+    </div>
+    <div class="where" id="where" aria-live="off"><b id="wYear">1951</b><span id="wEra"></span><span id="wCount"></span><div class="bar"><i id="wBar"></i></div></div>
+  </div>
+</div>
+
+<main class="wrap">
+  <div class="track rail" id="track"></div>
+  <footer>
+    <h2>How to read it</h2>
+    <div class="legend">
+      <span><i style="background:var(--gain);border-color:var(--gain)"></i> Sold or closed at a gain</span>
+      <span><i style="background:var(--loss);border-color:var(--loss)"></i> Sold or closed at a loss</span>
+      <span><i style="border-color:var(--held)"></i> Still held (pulsing)</span>
+      <span><i style="border-radius:2px;transform:rotate(45deg)"></i> Closed, redeemed or merged away</span>
+    </div>
+    <p>The bar under each return runs from a full loss on the left, through break-even at the centre line, to 1,000× on the right, on a log scale for gains. The blue strip is the holding period against 1951–2026. "Est." marks figures I rebuilt from rounded public numbers.</p>
+    <p>Returns are price or stated-profit versus cost, usually before dividends and tax, so they are not a precise annualised result. Sources are Berkshire's shareholder letters, SEC 13F and 10-K filings, and press reports. Holdings data stops at Berkshire's late-2025 filings, so check the latest 13F for anything newer. This is a history lesson, not investment advice.</p>
+  </footer>
+</main>
+
+<script>
+/* k: s stock / b business / d structured deal / o other. st: held, trim (partly sold), sold, closed.
+   s,e: decimal years. m: end value ÷ cost (null if no clean multiple). f: 1 = firm figure, 0 = estimate. */
+var NOW = 2026.95, FIRST = 1951, SPAN = NOW - FIRST;
+var DATA = [
+{k:"s",st:"sold",s:1951.0,e:1952.0,d:"1951",n:"GEICO, first purchase",cost:"$10.3K",out:"$15.3K",m:1.48,c:"",f:1,t:"Bought 350 shares with most of his net worth after knocking on GEICO's door on a Saturday. Sold a year later for about a 50% gain, then watched it compound for decades."},
+{k:"o",st:"closed",s:1956.35,e:1970.0,d:"May 1956",n:"Buffett Partnership",cost:"$105K from 7 partners",out:"+2,610% net, 1957–68 (Dow +186%)",m:27.1,c:"≈ 24% a year net, 29.5% gross",f:1,t:"Beat the Dow every year it ran. Wound up in 1969 because he could no longer find bargains."},
+{k:"s",st:"held",s:1962.0,e:null,d:"1962",n:"Berkshire Hathaway shares",cost:"≈ $7.50 a share",out:"≈ $700K+ per Class A share",m:93000,c:"≈ 19.9% a year, 1965–2024",f:0,t:"Started buying a struggling New England textile company at about $7.50. He has never sold a share."},
+{k:"s",st:"sold",s:1964.0,e:1968.0,d:"1964",n:"American Express, salad-oil scandal",cost:"≈ $13M, about 40% of the Partnership",out:"≈ 2× in about three years",m:2,c:"",f:0,t:"A fraud at a warehouse subsidiary crushed the stock. Buffett checked that restaurants and shops still took the card, then went all in."},
+{k:"b",st:"closed",s:1965.4,e:1985.5,d:"May 1965",n:"Berkshire textile mills",cost:"Control of a dying mill",out:"Shut down in 1985",m:null,h:"Dead mill",c:"",f:1,t:"A cigar-butt purchase that became 20 years of losing to foreign competition. He calls it a mistake: the capital sat stuck while better businesses went unbought."},
+{k:"b",st:"held",s:1967.2,e:null,d:"Mar 1967",n:"National Indemnity",cost:"$8.6M",out:"Seed of an insurance float now ≈ $170B",m:null,h:"Float engine",c:"",f:0,t:"Bought from Jack Ringwalt. Premiums arrive before claims are paid, and that float funded nearly everything below."},
+{k:"b",st:"closed",s:1969.0,e:1980.0,d:"1969",n:"Illinois National Bank",cost:"$15.5M",out:"Spun off to shareholders, 1980",m:null,h:"Spun out",c:"",f:1,t:"Rockford, Illinois. A new federal law on bank holding companies forced Berkshire to hand it to shareholders."},
+{k:"b",st:"held",s:1972.0,e:null,d:"Jan 1972",n:"See's Candies",cost:"$25M",out:"≈ $2B+ in cumulative pre-tax earnings",m:80,c:"≈ 80× cost in earnings, not price",f:0,t:"Paid roughly three times book value, a price Ben Graham would have refused. It needed almost no new capital, so profits flowed to Omaha. Munger's first big push toward quality."},
+{k:"s",st:"closed",s:1973.4,e:2014.0,d:"1973",n:"The Washington Post",cost:"$10.6M",out:"≈ $1.4B at the peak",m:132,c:"≈ 15% a year to 2007",f:0,t:"Bought in a bear market at a fraction of its value. Swapped out in 2014 for a TV station and cash through Graham Holdings."},
+{k:"b",st:"held",s:1976.0,e:null,d:"1976",n:"GEICO, the rescue",cost:"$47M (1976–80), then $2.3B for the rest (1996)",out:"100% owned. The early stake was ≈ 40× by 1995",m:40,c:"≈ 21% a year to 1995",f:0,t:"Bought while it teetered near bankruptcy, backing Jack Byrne's turnaround. Berkshire bought the other half in 1996."},
+{k:"b",st:"sold",s:1977.5,e:2020.0,d:"1977",n:"Buffalo Evening News",cost:"$32.5M",out:"Sold with ≈ 30 papers to Lee for ≈ $140M (2020)",m:null,h:"Faded",c:"",f:0,t:"A newspaper war nearly sank it. Decades of print decline ended in a sale."},
+{k:"b",st:"held",s:1983.9,e:null,d:"1983",n:"Nebraska Furniture Mart",cost:"≈ $55M for 80%",out:"Still run by the Blumkin family",m:null,h:"Handshake deal",c:"",f:0,t:"Mrs. B, then 89, sold on a handshake with no audit, and kept working in the store."},
+{k:"s",st:"closed",s:1986.2,e:1996.1,d:"Mar 1986",n:"Capital Cities / ABC",cost:"$517M for 18%",out:"≈ 6× when Disney bought it in 1996",m:6,c:"≈ 20% a year",f:0,t:"Backed Tom Murphy's takeover of ABC. Became Disney shares in 1996."},
+{k:"b",st:"held",s:1986.0,e:null,d:"1986",n:"Scott Fetzer",cost:"$315M",out:"Kirby, World Book and a dozen more",m:null,h:"Cash cow",c:"",f:0,t:"Kirby vacuums, World Book and others. Needs little reinvestment, so the cash flows to Omaha."},
+{k:"d",st:"closed",s:1987.7,e:1997.7,d:"Sep 1987",n:"Salomon Brothers",cost:"$700M, 9% convertible preferred",out:"9% coupon, redeemed after the Travelers merger",m:null,h:"≈ 9% a year",c:"",f:0,t:"White knight against a hostile raid. In the 1991 Treasury scandal he became interim chair and told staff he would forgive losing money but not losing reputation."},
+{k:"s",st:"held",s:1988.5,e:null,d:"1988",n:"Coca-Cola",cost:"$1.3B, 1988–94",out:"≈ $28B stake today",m:21,c:"≈ 8% a year plus ≈ $0.8B in yearly dividends",f:0,t:"Bought the world's strongest brand after the 1987 crash. The yearly dividend now equals about 60% of what he paid."},
+{k:"d",st:"closed",s:1989.5,e:2005.8,d:"Jul 1989",n:"Gillette",cost:"$600M convertible preferred",out:"≈ $5.6B in P&G stock by 2005",m:9.3,c:"≈ 15% a year",f:0,t:"A preferred that converted into about 11% of Gillette. P&G bought Gillette in 2005 and Berkshire's P&G shares were wound down later."},
+{k:"s",st:"sold",s:1989.3,e:2022.9,d:"1989",n:"Wells Fargo",cost:"$289M for ≈ 5%, added to over time",out:"≈ 4× before dividends, sold 2020–22",m:4,c:"",f:0,t:"One of his longest holds. The exit followed the 2016 fake-accounts scandal and the Fed's 2018 asset cap."},
+{k:"s",st:"held",s:1991.0,e:null,d:"1991",n:"American Express",cost:"≈ $1.3B (preferred 1991, shares in the 1990s)",out:"≈ $45B stake today",m:35,c:"≈ 11% a year plus dividends",f:0,t:"Held through card-network threats and the 2008 crash. Same share count for three decades."},
+{k:"b",st:"closed",s:1993.8,e:2001.9,d:"Oct 1993",n:"Dexter Shoe",cost:"$433M, paid in Berkshire stock",out:"Worth ≈ $0",m:0,c:"",f:1,t:"Imports wiped out the footwear maker. He paid with Berkshire shares, so the true cost is far higher today. His own worst deal."},
+{k:"b",st:"held",s:1998.5,e:null,d:"Jul 1998",n:"NetJets",cost:"$725M in cash and stock",out:"Largest fractional jet operator",m:null,h:"Frequent flyer",c:"",f:0,t:"Bought from founder Richard Santulli. Lost money for years after 2001, then recovered."},
+{k:"b",st:"held",s:1998.9,e:null,d:"Dec 1998",n:"General Re",cost:"$22B in stock",out:"Reinsurer, float of tens of billions",m:null,h:"Painful start",c:"",f:0,t:"Early underwriting losses and a derivatives unit that took until 2005 to unwind. Profitable since."},
+{k:"b",st:"held",s:2000.2,e:null,d:"Mar 2000",n:"MidAmerican / Berkshire Hathaway Energy",cost:"≈ $1.2B for ≈ 76%",out:"Now one of the largest US utility groups",m:null,h:"Utility empire",c:"",f:0,t:"The business Greg Abel ran before becoming CEO. Wildfire liabilities at PacifiCorp have cost billions since 2020."},
+{k:"o",st:"closed",s:2002.2,e:2006.9,d:"2002",n:"Bets against the US dollar",cost:"≈ $21B notional",out:"≈ +$2B pre-tax",m:null,h:"≈ +$2B",c:"",f:0,t:"His first foreign-currency positions. Closed once he judged the dollar's fall was priced in."},
+{k:"s",st:"sold",s:2002.3,e:2007.8,d:"2002–03",n:"PetroChina",cost:"$488M for 1.3%",out:"≈ $4B on sale",m:8.2,c:"≈ 47% a year",f:0,t:"Bought from the numbers in the annual report. Sold in 2007 once the price ran past his estimate of the value."},
+{k:"b",st:"held",s:2003.5,e:null,d:"Jul 2003",n:"Clayton Homes",cost:"$1.7B",out:"Largest US manufactured-housing builder and lender",m:null,h:"Main Street homes",c:"",f:0,t:"A lender and builder for buyers banks turned away. Buffett kept it through the housing bust."},
+{k:"b",st:"held",s:2006.4,e:null,d:"May 2006",n:"Iscar Metalworking",cost:"$4B for 80%, then $2.05B for the rest (2013)",out:"Israeli cutting-tool maker",m:null,h:"First big foreign buy",c:"",f:0,t:"Berkshire's first big deal outside the US. Bought out the remaining 20% from the Wertheimer family in 2013."},
+{k:"d",st:"sold",s:2007.8,e:2010.2,d:"Oct 2007",n:"Energy Future Holdings bonds",cost:"$2B of TXU bonds",out:"Sold at ≈ $873M pre-tax loss",m:0.56,c:"",f:1,t:"A leveraged buyout of a Texas utility. He later called it a mistake made without asking Charlie."},
+{k:"b",st:"held",s:2008.0,e:null,d:"2008",n:"Marmon Group",cost:"≈ $4.5B for 60%, rest bought by 2013",out:"100% owned. Dozens of industrial units",m:null,h:"Many small bets",c:"",f:0,t:"A Pritzker family holding. Berkshire took 60% in 2008 and the rest on a pre-set formula."},
+{k:"d",st:"closed",s:2008.7,e:2013.3,d:"Sep 2008",n:"Goldman Sachs",cost:"$5B, 10% preferred plus warrants",out:"≈ +$3.8B in coupons, premium and warrants",m:1.76,c:"≈ 13% a year",f:0,t:"Lent to Wall Street at the bottom of the panic. Goldman called the preferred at a 10% premium in 2011; warrants were exercised in 2013."},
+{k:"s",st:"sold",s:2008.7,e:2025.2,d:"Sep 2008",n:"BYD",cost:"≈ $232M for ≈ 10%",out:"≈ $7B across sales, 2022–25",m:30,c:"≈ 23% a year",f:0,t:"Munger pushed for it after meeting founder Wang Chuanfu. Berkshire began selling in 2022 and was out in 2025."},
+{k:"d",st:"closed",s:2008.8,e:2011.8,d:"Oct 2008",n:"General Electric",cost:"$3B, 10% preferred plus warrants",out:"Redeemed at 110%, warrants exercised 2013",m:null,h:"≈ 13% a year",c:"",f:0,t:"A crisis loan to a company needing cash. Collected the coupon, the premium and a warrant profit."},
+{k:"b",st:"held",s:2009.9,e:null,d:"Nov 2009",n:"BNSF Railway",cost:"$26.5B for the rest of it, ≈ $34B all in",out:"≈ $5B net profit a year",m:null,h:"≈ 15% a year on cost",c:"",f:0,t:"He called it an all-in wager on the future of the United States. Largest purchase Berkshire had made at the time."},
+{k:"b",st:"held",s:2011.2,e:null,d:"Mar 2011",n:"Lubrizol",cost:"$9B",out:"Specialty-chemicals maker",m:null,h:"Sokol scandal",c:"",f:0,t:"David Sokol had bought Lubrizol shares before pitching it, then resigned. The deal itself held up."},
+{k:"d",st:"trim",s:2011.6,e:null,d:"Aug 2011",n:"Bank of America",cost:"$5B, 6% preferred plus warrants",out:"≈ $20B by 2017, including dividends",m:4,c:"≈ 26% a year",f:0,t:"Buffett has said he dreamed up the deal in his bathtub. Warrants exercised in 2017. Berkshire has been trimming the shares since July 2024."},
+{k:"s",st:"sold",s:2011.0,e:2018.2,d:"2011",n:"IBM",cost:"≈ $13B for ≈ 8%",out:"Roughly break-even, dividends helped",m:0.95,c:"",f:0,t:"Broke his own tech rule. Later said he had overrated IBM's competitive position."},
+{k:"b",st:"held",s:2013.1,e:null,d:"Feb 2013",n:"Heinz → Kraft Heinz",cost:"$4B of equity plus $8B of 9% preferred, with 3G",out:"Preferred redeemed at a profit. Common ≈ −20% plus writedowns",m:0.8,c:"",f:0,t:"The preferred worked. The 2015 Kraft merger did not. Buffett said Berkshire overpaid."},
+{k:"s",st:"sold",s:2012.0,e:2014.7,d:"2012",n:"Tesco",cost:"≈ $2.3B for ≈ 5%",out:"≈ −$444M loss",m:0.81,c:"",f:1,t:"An accounting scandal hit the retailer in 2014. He called buying it a huge mistake."},
+{k:"b",st:"held",s:2014.9,e:null,d:"Nov 2014",n:"Duracell",cost:"$4.7B of P&G stock swapped, with $1.7B cash included",out:"Battery brand kept in the group",m:null,h:"Tax-smart swap",c:"",f:0,t:"Traded P&G shares for the company, which avoided a taxable sale of a big gain."},
+{k:"b",st:"held",s:2016.0,e:null,d:"Jan 2016",n:"Precision Castparts",cost:"$37.2B including debt",out:"≈ $10B written down in 2020",m:0.7,c:"",f:0,t:"Berkshire's largest-ever acquisition. Buffett said he paid too much; aerospace fell hard in 2020."},
+{k:"s",st:"trim",s:2016.1,e:null,d:"Q1 2016",n:"Apple",cost:"≈ $36B",out:"Peaked at ≈ $177B (2023). Cut by roughly two-thirds since",m:5,c:"≈ 18% a year",f:0,t:"Started by his lieutenants, then he bought hundreds of millions of shares. Trimmed since late 2023, partly over expected tax rates."},
+{k:"s",st:"sold",s:2016.9,e:2020.4,d:"2016–17",n:"US airlines",cost:"≈ $9B across Delta, United, American and Southwest",out:"Sold at a loss in Apr–May 2020",m:0.5,c:"",f:0,t:"Four airlines bought as a basket, dumped in the pandemic. Buffett said he made a mistake."},
+{k:"b",st:"held",s:2017.8,e:null,d:"Oct 2017",n:"Pilot Travel Centers",cost:"≈ $2.8B for 38.6%, then control in 2023",out:"Largest US truck-stop chain",m:null,h:"Truck stops",c:"",f:0,t:"Started as a minority stake with a pre-agreed path to 80%, which Berkshire took in 2023."},
+{k:"d",st:"held",s:2019.6,e:null,d:"Aug 2019",n:"Occidental Petroleum",cost:"$10B, 8% preferred plus warrants, then ≈ 28% of the shares",out:"Preferred and warrants paid well. Shares ≈ flat",m:null,h:"Preferred paid",c:"",f:0,t:"Financed Occidental's Anadarko purchase, then bought stock for years. People keep predicting a full takeover."},
+{k:"s",st:"held",s:2020.6,e:null,d:"Aug 2020",n:"Five Japanese trading houses",cost:"≈ $6B for ≈ 5% of each, since raised",out:"≈ 2–3× in value",m:2.5,c:"",f:0,t:"Itochu, Marubeni, Mitsubishi, Mitsui and Sumitomo, funded with cheap yen bonds that also hedge the currency."},
+{k:"b",st:"held",s:2022.3,e:null,d:"Mar 2022",n:"Alleghany",cost:"$11.6B",out:"Insurer and reinsurer",m:null,h:"Largest in years",c:"",f:0,t:"His biggest deal after the 2020 pandemic lull. Berkshire has said little about results."},
+{k:"s",st:"held",s:2022.9,e:null,d:"2022–23",n:"Chubb",cost:"≈ $6B for ≈ 8%",out:"≈ +40% so far, as of the last filing",m:1.4,c:"",f:0,t:"A property-and-casualty insurer, the business Buffett knows best, bought while he sold other stocks."},
+{k:"s",st:"held",s:2025.4,e:null,d:"Q2 2025",n:"UnitedHealth",cost:"≈ $1.6B",out:"Too new and too volatile to judge",m:null,h:"Too new",c:"",f:0,t:"Bought while the stock fell hard, in line with the old fearful-and-greedy rule."},
+{k:"s",st:"held",s:2025.7,e:null,d:"Q3 2025",n:"Alphabet",cost:"≈ $4.3B",out:"Too new to judge",m:null,h:"Too new",c:"",f:0,t:"A rare Big Tech purchase. Disclosed in the November 2025 filing."},
+{k:"b",st:"held",s:2025.8,e:null,d:"Oct 2025",n:"OxyChem",cost:"$9.7B in cash",out:"Announced Oct 2025, due to close by year-end",m:null,h:"Just bought",c:"",f:0,t:"Occidental's chemicals arm. The first big deal since Buffett announced he would step down as CEO."}
+];
+var ERAS = [
+ {s:1951,t:"The apprentice years",sub:"Partnership, first stocks, first control deals"},
+ {s:1965,t:"Float and first franchises",sub:"Insurance floats fund See's, GEICO, the Post"},
+ {s:1986,t:"The Big Four",sub:"Coke, American Express, Gillette, Wells Fargo"},
+ {s:1998,t:"Elephant gun",sub:"General Re, MidAmerican, PetroChina"},
+ {s:2007,t:"Crisis lender",sub:"Goldman, GE, BofA, BNSF"},
+ {s:2012,t:"Apple, Heinz and a few ugly cheques",sub:"Big deals and costly lessons"},
+ {s:2019,t:"Cash mountain",sub:"Japan, Occidental, trimming Apple, Abel takes over"}
+];
+var MARKS = [
+ {s:2025.88,b:"Late 2025: record cash pile",p:"Cash and Treasury bills past $380B as Berkshire sold more than it bought for several quarters."},
+ {s:2026.0,b:"1 Jan 2026: Greg Abel becomes CEO",p:"Buffett stays on as chairman."}
+];
+var STL = {held:"Held",trim:"Partly sold",sold:"Sold",closed:"Closed"};
+var KL = {s:"Stock stake",b:"Whole company",d:"Structured deal",o:"Other"};
+var ST = {status:"all",kind:"all",res:"all",sort:"time",q:""};
+
+function fmt(n){return n.toLocaleString("en-US",{maximumFractionDigits:0})}
+function outcome(x){ if(x.m==null) return "unk"; return x.m>=1?"win":"lose"; }
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;")}
+function big(x){
+  if(x.m==null) return {t:x.h||"n/a",s:"no clean % return"};
+  if(x.m>=10) return {t:"≈ "+fmt(x.m)+"×",s:"+"+fmt((x.m-1)*100)+"%"};
+  if(x.m>=1) return {t:"+"+fmt((x.m-1)*100)+"%",s:(Math.round(x.m*10)/10)+"×"};
+  return {t:"−"+fmt((1-x.m)*100)+"%",s:"of cost lost"};
+}
+function gauge(x){
+  var o=outcome(x); if(o==="unk") return '<div class="gauge unk"><i class="mid"></i></div>';
+  var w,l;
+  if(o==="lose"){w=(1-x.m)*50;l=50-w;}
+  else{w=Math.min(50,Math.log10(x.m)/3*50);l=50;if(w<1.5)w=1.5;}
+  return '<div class="gauge"><i class="mid"></i><i class="fill '+o+'" style="left:'+l+'%;width:'+w+'%"></i></div><div class="gl"><span>−100%</span><span>1×</span><span>1,000×</span></div>';
+}
+function life(x){
+  var a=(x.s-FIRST)/SPAN*100,e=(x.e==null?NOW:x.e),b=Math.max(1.2,(e-x.s)/SPAN*100);
+  return '<div class="life"><i class="'+(x.e==null?'open':'')+'" style="left:'+a+'%;width:'+Math.min(b,100-a)+'%"></i></div><div class="ll"><span>1951</span><span>2026</span></div>';
+}
+function dur(x){
+  var y=Math.round(((x.e==null?NOW:x.e)-x.s));
+  if(y<1) return (x.e==null?"Holding":"Held")+" under a year";
+  return (x.e==null?"Holding ":"Held ")+y+" yr"+(y===1?"":"s");
+}
+function nodeClass(x){
+  if(x.st==="held"||x.st==="trim") return "held";
+  var o=outcome(x); var c=o==="win"?"win":o==="lose"?"lose":"unk";
+  return c+(x.st==="closed"?" closed":"");
+}
+function card(x){
+  var b=big(x),o=outcome(x),end=x.e==null?"":(x.st==="sold"?"Sold ":"Closed ")+Math.floor(x.e);
+  return '<article class="item '+(x.k==="b"?"biz":"")+'" data-i="'+x.i+'">'+
+   '<div class="node '+nodeClass(x)+'"></div>'+
+   '<div class="when"><span class="yr">'+esc(x.d)+'</span><span class="dur">'+(end?end+" · ":"")+dur(x)+'</span></div>'+
+   '<div class="card">'+
+    '<div class="top2"><span class="pill '+x.st+'">'+STL[x.st]+'</span><span class="kind">'+KL[x.k]+'</span>'+(x.f?'':'<span class="est">est.</span>')+'</div>'+
+    '<h3><span class="yrm">'+esc(x.d)+'</span> '+esc(x.n)+'</h3>'+
+    '<p class="flow">In <b>'+esc(x.cost)+'</b><br>Out <b>'+esc(x.out)+'</b></p>'+
+    '<div class="ret"><span class="big '+o+'">'+esc(b.t)+'</span><span class="sub">'+esc(b.s)+(x.c?' · '+esc(x.c):'')+'</span></div>'+
+    gauge(x)+life(x)+
+    '<p class="story">'+esc(x.t)+'</p>'+
+   '</div></article>';
+}
+DATA.sort(function(a,b){return a.s-b.s}); DATA.forEach(function(x,i){x.i=i});
+
+function pass(x){
+  if(ST.status!=="all"&&x.st!==ST.status) return false;
+  if(ST.kind!=="all"&&x.k!==ST.kind) return false;
+  if(ST.res==="win"&&!(x.m!=null&&x.m>=1)) return false;
+  if(ST.res==="lose"&&!(x.m!=null&&x.m<1)) return false;
+  if(ST.q){var q=ST.q.toLowerCase();if((x.n+" "+x.d+" "+x.t+" "+x.out).toLowerCase().indexOf(q)<0) return false;}
+  return true;
+}
+function render(){
+  var list=DATA.filter(pass), tr=document.getElementById("track"), h="", rank=ST.sort==="best";
+  document.body.classList.toggle("rank",rank); tr.classList.toggle("rail",!rank);
+  if(rank){
+    list=list.filter(function(x){return x.m!=null}).sort(function(a,b){return b.m-a.m});
+    list.forEach(function(x){h+=card(x)});
+  }else{
+    if(ST.sort==="new") list=list.slice().reverse();
+    var items=list.map(function(x){return {s:x.s,h:card(x)}});
+    if(ST.status==="all"&&ST.kind==="all"&&ST.res==="all"&&!ST.q){
+      MARKS.forEach(function(m){items.push({s:m.s,h:'<div class="mark"><b>'+esc(m.b)+'</b><p>'+esc(m.p)+'</p></div>'})});
+      ERAS.forEach(function(e){items.push({s:e.s-0.001,h:'<div class="era">'+esc(e.t)+'<small>'+esc(e.sub)+'</small></div>',era:1})});
+      items.sort(function(a,b){return ST.sort==="new"?b.s-a.s:a.s-b.s});
+    }
+    items.forEach(function(i){h+=i.h});
+  }
+  tr.innerHTML=h||'<p class="empty">Nothing matches those filters.</p>';
+  document.getElementById("wBar").style.width="0";
+  locate();
+}
+function locate(){
+  if(ST.sort==="best"){document.getElementById("where").style.display="none";return;}
+  document.getElementById("where").style.display="";
+  var cards=document.querySelectorAll(".item"),cur=null,y=window.innerHeight*0.38;
+  for(var i=0;i<cards.length;i++){if(cards[i].getBoundingClientRect().top<y)cur=cards[i];else if(ST.sort!=="new")break;}
+  if(!cur)cur=cards[0]; if(!cur)return;
+  var x=DATA[+cur.dataset.i], era=ERAS[0];
+  ERAS.forEach(function(e){if(x.s>=e.s-0.01)era=e});
+  var opened=DATA.filter(function(d){return d.s<=x.s}).length,held=DATA.filter(function(d){return d.s<=x.s&&(d.e==null||d.e>x.s)}).length;
+  document.getElementById("wYear").textContent=Math.floor(x.s);
+  document.getElementById("wEra").textContent=era.t;
+  document.getElementById("wCount").textContent=opened+" of "+DATA.length+" positions opened · "+held+" held then";
+  document.getElementById("wBar").style.width=(opened/DATA.length*100)+"%";
+}
+function chips(id,key,opts){
+  var g=document.getElementById(id);
+  opts.forEach(function(o){
+    var b=document.createElement("button");b.type="button";b.className="btn";b.textContent=o[1];
+    b.setAttribute("aria-pressed",String(ST[key]===o[0]));
+    b.onclick=function(){ST[key]=o[0];g.querySelectorAll(".btn").forEach(function(c){c.setAttribute("aria-pressed","false")});b.setAttribute("aria-pressed","true");render();};
+    g.appendChild(b);
+  });
+}
+chips("gStatus","status",[["all","All"],["held","Held"],["trim","Partly sold"],["sold","Sold"],["closed","Closed"]]);
+chips("gKind","kind",[["all","All"],["s","Stocks"],["b","Companies"],["d","Deals"],["o","Other"]]);
+chips("gRes","res",[["all","All"],["win","Winners"],["lose","Losers"]]);
+chips("gSort","sort",[["time","Oldest first"],["new","Newest first"],["best","Best return"]]);
+document.getElementById("q").addEventListener("input",function(e){ST.q=e.target.value.trim();render();});
+
+(function tiles(){
+  var held=DATA.filter(function(x){return x.st==="held"||x.st==="trim"}).length;
+  var gone=DATA.length-held, meas=DATA.filter(function(x){return x.m!=null&&x.e!=null&&x.st!=="held"});
+  var best=meas.slice().sort(function(a,b){return b.m-a.m})[0];
+  var worst=DATA.filter(function(x){return x.m!=null&&x.m<1}).sort(function(a,b){return a.m-b.m})[0];
+  var wins=meas.filter(function(x){return x.m>=1}).length;
+  var t=[["",DATA.length,"stops on the line"],["h",held,"still held or partly held"],["",gone,"sold, redeemed or closed"],
+   ["g",best?"≈ "+fmt(best.m)+"×":"–","best exit: "+(best?best.n:"")],["l",worst?"−"+fmt((1-worst.m)*100)+"%":"–","worst: "+(worst?worst.n:"")],
+   ["g",wins+" of "+meas.length,"measurable exits made money"]];
+  document.getElementById("tiles").innerHTML=t.map(function(a){return '<div class="tile '+a[0]+'"><b>'+esc(a[1])+'</b><span>'+esc(a[2])+'</span></div>'}).join("");
+})();
+var tick=false;window.addEventListener("scroll",function(){if(!tick){tick=true;requestAnimationFrame(function(){locate();tick=false;});}},{passive:true});
+render();
+</script>
+</body>
+</html>
