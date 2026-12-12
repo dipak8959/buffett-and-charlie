@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -7,35 +7,28 @@
 <meta name="claude:search" content="A vertical railway-style timeline of Berkshire Hathaway's major stock purchases, acquisitions, structured deals and mistakes from 1951 to 2025. Each stop shows the date, whether the position is still held, sold or closed, and the return as a percentage or multiple, with filters, search and a best-return ranking. Also known as Warren Buffett's investment history or Berkshire portfolio timeline.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800&family=IBM+Plex+Mono:wght@400;500;600&family=Public+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<meta name="theme-color" content="#1F4E3D">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css?v=27">
+<script>(function(){var t=null;try{t=localStorage.getItem("bm_archive_theme_v1")}catch(e){}if(!t)t=window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.setAttribute("data-theme",t)})()</script>
 <style>
 /* Plan: a single steel railway track runs down the page, one station per deal.
    Left of the track: stakes bought in the market. Right: companies bought outright.
-   Fonts: Big Shoulders (station signage), Plex Mono (figures), Public Sans (text). */
+   Fonts: the archive's Newsreader, Inter and Plex Mono. */
+/* Page tokens alias the archive's own palette (styles.css), so light and evening themes match the site. */
 :root{
-  --bg:#eaeef2; --paper:#ffffff; --ink:#13202b; --muted:#566471; --line:#cbd4dc;
-  --rail:#33414e; --tie:#9aa7b3; --blue:#0b4f8a; --gain:#0d7a47; --loss:#b3261e; --held:#c27a07;
-  --gainbg:#e1f3ea; --lossbg:#fbe6e4; --heldbg:#fdf0d8; --chip:#e4e9ee;
-  --f-disp:"Big Shoulders Display","Arial Narrow",Impact,sans-serif;
-  --f-mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
-  --f-body:"Public Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
-  color-scheme:light;
+  --bg:var(--bg-canvas); --paper:var(--bg-surface); --ink:var(--ink-primary); --muted:var(--ink-secondary); --line:var(--border-hairline);
+  --rail:var(--ink-secondary); --tie:var(--border-strong); --blue:var(--accent-primary); --held:var(--accent-brass); --chip:var(--bg-surface-alt);
+  --gain:#2E7D5B; --loss:#A63D32; --heldbg:var(--accent-brass-soft);
+  --f-disp:var(--font-serif); --f-mono:var(--font-mono); --f-body:var(--font-sans);
 }
-@media (prefers-color-scheme:dark){
-  :root:not([data-theme="light"]){
-    --bg:#0e161d; --paper:#16212a; --ink:#e7edf2; --muted:#93a2af; --line:#2b3a46;
-    --rail:#8da0b0; --tie:#3a4b59; --blue:#6db3f2; --gain:#4ccf92; --loss:#ff7f75; --held:#f0b04a;
-    --gainbg:#12352a; --lossbg:#3b1d1b; --heldbg:#3a2b0e; --chip:#22303b; color-scheme:dark;
-  }
-}
-:root[data-theme="dark"]{
-  --bg:#0e161d; --paper:#16212a; --ink:#e7edf2; --muted:#93a2af; --line:#2b3a46;
-  --rail:#8da0b0; --tie:#3a4b59; --blue:#6db3f2; --gain:#4ccf92; --loss:#ff7f75; --held:#f0b04a;
-  --gainbg:#12352a; --lossbg:#3b1d1b; --heldbg:#3a2b0e; --chip:#22303b; color-scheme:dark;
-}
+[data-theme="dark"]{--gain:#5FB190;--loss:#E0857B}
+.masthead{padding-right:0}
+.nav-link[aria-current="page"]{color:var(--accent-primary);background:var(--accent-primary-soft);font-weight:600}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
-body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 var(--f-body)}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.55 var(--f-body)}
 a{color:var(--blue)}
 :focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 .wrap{max-width:1120px;margin:0 auto;padding:0 20px}
@@ -43,26 +36,26 @@ a{color:var(--blue)}
 /* header */
 header.top{padding:40px 0 20px}
 .eyebrow{font:600 12px var(--f-mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
-h1{font:800 clamp(44px,8vw,92px)/.92 var(--f-disp);text-transform:uppercase;margin:6px 0 12px;letter-spacing:.01em;text-wrap:balance}
-h1 em{font-style:normal;color:var(--blue)}
+h1{font:500 clamp(40px,6vw,68px)/1.02 var(--f-disp);margin:6px 0 12px;letter-spacing:-.02em;text-wrap:balance}
+h1 em{font-style:italic;color:var(--blue)}
 .lede{max-width:62ch;color:var(--muted);margin:0}
 .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:26px 0 8px}
-.tile{background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:12px 14px;border-top:4px solid var(--rail)}
+.tile{background:var(--paper);box-shadow:var(--shadow-sm);border:1px solid var(--line);border-radius:var(--radius-md);padding:12px 14px;border-top:4px solid var(--rail)}
 .tile b{display:block;font:600 26px/1.1 var(--f-mono);font-variant-numeric:tabular-nums}
 .tile span{font-size:13px;color:var(--muted)}
 .tile.g{border-top-color:var(--gain)}.tile.l{border-top-color:var(--loss)}.tile.h{border-top-color:var(--held)}
 
 /* controls */
-.controls{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 0}
+.controls{position:sticky;top:var(--header-height);z-index:20;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 0}
 .crow{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center}
 .grp{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
 .grp>span{font:600 11px var(--f-mono);text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin-right:4px}
-.btn{font:500 13px var(--f-body);background:var(--chip);color:var(--ink);border:1px solid transparent;border-radius:999px;padding:5px 11px;cursor:pointer}
+.btn{font:500 13px var(--f-body);background:var(--chip);color:var(--ink);border:1px solid var(--line);border-radius:var(--radius-sm);padding:5px 11px;cursor:pointer}
 .btn:hover{border-color:var(--rail)}
-.btn[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
-#q{font:400 14px var(--f-body);padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--paper);color:var(--ink);min-width:170px}
+.btn[aria-pressed="true"]{background:var(--accent-primary);border-color:var(--accent-primary);color:#FAF8F4}
+#q{font:400 14px var(--f-body);padding:6px 12px;border-radius:var(--radius-sm);border:1px solid var(--line);background:var(--paper);color:var(--ink);min-width:170px}
 .where{display:flex;gap:12px;align-items:baseline;margin-top:8px;font:500 13px var(--f-mono);color:var(--muted);font-variant-numeric:tabular-nums;flex-wrap:wrap}
-.where b{font:800 26px/1 var(--f-disp);color:var(--ink);letter-spacing:.02em}
+.where b{font:500 26px/1 var(--f-disp);color:var(--ink);letter-spacing:-.01em}
 .where .bar{flex:1;min-width:80px;height:4px;background:var(--line);border-radius:2px;overflow:hidden;align-self:center}
 .where .bar i{display:block;height:100%;width:0;background:var(--blue)}
 
@@ -71,11 +64,11 @@ h1 em{font-style:normal;color:var(--blue)}
 .track.rail::before{content:"";position:absolute;top:0;bottom:0;left:50%;width:14px;transform:translateX(-50%);
   border-left:2px solid var(--rail);border-right:2px solid var(--rail);
   background:repeating-linear-gradient(180deg,var(--tie) 0 3px,transparent 3px 11px)}
-.era{position:relative;z-index:2;margin:34px auto 22px;width:max-content;max-width:100%;text-align:center;background:var(--rail);color:var(--bg);
-  padding:10px 22px;border-radius:4px;font:800 22px/1.1 var(--f-disp);text-transform:uppercase;letter-spacing:.05em}
+.era{position:relative;z-index:2;margin:34px auto 22px;width:max-content;max-width:100%;text-align:center;background:var(--blue);color:#FAF8F4;
+  padding:10px 22px;border-radius:var(--radius-md);font:500 22px/1.15 var(--f-disp);letter-spacing:-.01em}
 .era small{display:block;font:500 12px var(--f-body);text-transform:none;letter-spacing:0;opacity:.85;margin-top:3px}
 .mark{position:relative;z-index:2;margin:20px auto;max-width:520px;text-align:center;background:var(--paper);border:2px dashed var(--rail);border-radius:6px;padding:10px 16px}
-.mark b{font:800 20px var(--f-disp);text-transform:uppercase;letter-spacing:.04em}
+.mark b{font:500 20px var(--f-disp);letter-spacing:-.01em}
 .mark p{margin:2px 0 0;font-size:14px;color:var(--muted)}
 
 .item{display:grid;grid-template-columns:1fr 64px 1fr;align-items:start;margin:0 0 26px;position:relative;z-index:2}
@@ -93,10 +86,10 @@ h1 em{font-style:normal;color:var(--blue)}
 .node.unk{border-color:var(--rail)}
 @keyframes pulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--held) 55%,transparent)}70%,100%{box-shadow:0 0 0 12px transparent}}
 @media (prefers-reduced-motion:reduce){.node.held{animation:none}html{scroll-behavior:auto}}
-.when .yr{font:800 40px/1 var(--f-disp);letter-spacing:.02em}
+.when .yr{font:500 38px/1 var(--f-disp);letter-spacing:-.02em}
 .when .dur{display:block;font:500 12px var(--f-mono);color:var(--muted);margin-top:3px}
 
-.card{background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:14px 16px 14px;position:relative;min-width:0}
+.card{background:var(--paper);box-shadow:var(--shadow-sm);border:1px solid var(--line);border-radius:var(--radius-md);padding:14px 16px 14px;position:relative;min-width:0}
 .card::after{content:"";position:absolute;top:19px;width:14px;height:2px;background:var(--rail)}
 .item:not(.biz) .card::after{right:-15px}
 .item.biz .card::after{left:-15px}
@@ -107,7 +100,7 @@ h1 em{font-style:normal;color:var(--blue)}
 .pill.trim{background:var(--heldbg);color:var(--held)}
 .kind{font:500 11px var(--f-mono);color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
 .est{font:500 11px var(--f-mono);color:var(--muted);border:1px solid var(--line);border-radius:3px;padding:1px 5px}
-h3{margin:0 0 2px;font:800 24px/1.05 var(--f-disp);text-transform:uppercase;letter-spacing:.02em;text-wrap:balance}
+h3{margin:0 0 2px;font:500 22px/1.15 var(--f-disp);letter-spacing:-.015em;text-wrap:balance}
 .flow{font-size:14px;color:var(--muted);margin:0 0 10px}
 .flow b{color:var(--ink);font-weight:600}
 .ret{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
@@ -133,7 +126,7 @@ h3{margin:0 0 2px;font:800 24px/1.05 var(--f-disp);text-transform:uppercase;lett
 .rank .track{max-width:760px;margin:0 auto}
 .rank .item .card{display:grid}
 footer{padding:10px 0 60px;color:var(--muted);font-size:13px;max-width:78ch}
-footer h2{font:800 20px var(--f-disp);text-transform:uppercase;color:var(--ink);margin:0 0 6px}
+footer h2{font:500 22px var(--f-disp);color:var(--ink);margin:0 0 6px}
 .legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--muted);margin:12px 0 0}
 .legend span{display:inline-flex;align-items:center;gap:6px}
 .legend i{display:inline-block;width:12px;height:12px;border:3px solid var(--rail);border-radius:50%}
@@ -150,13 +143,36 @@ footer h2{font:800 20px var(--f-disp);text-transform:uppercase;color:var(--ink);
   .card::after,.item:not(.biz) .card::after,.item.biz .card::after{left:-13px;right:auto;width:12px}
   .yrm{display:inline}
 }
-.yrm{display:none;font:800 20px var(--f-disp);letter-spacing:.03em;margin-right:4px}
+.yrm{display:none;font:500 18px var(--f-disp);margin-right:4px}
 </style>
 </head>
 <body>
+<a class="skip-link" href="#track">Skip to timeline</a>
+<header class="masthead" id="site-header">
+  <div class="masthead-inner">
+    <a href="index.html" class="wordmark"><span class="wordmark-monogram" aria-hidden="true">B&amp;M</span><span class="wordmark-text">The Buffett &amp; Munger Archive</span></a>
+    <nav class="main-nav" aria-label="Primary navigation">
+      <a href="index.html#buffett-tv" class="nav-link">Buffett TV</a>
+      <a href="index.html#mental-models" class="nav-link">Mental Models</a>
+      <a href="index.html#financial-literacy" class="nav-link">Financial Literacy</a>
+      <a href="index.html#primers" class="nav-link">Primers</a>
+      <a href="index.html#dojo" class="nav-link">Dojo</a>
+      <a href="index.html#workshop" class="nav-link">Workshop</a>
+      <a href="index.html#cases" class="nav-link">Cases</a>
+      <a href="index.html#library" class="nav-link">Library</a>
+      <a href="timeline.html" class="nav-link" aria-current="page">Berkshire Line</a>
+    </nav>
+    <div class="masthead-actions">
+      <button type="button" class="icon-btn" id="theme-toggle-btn" aria-label="Toggle evening reading theme" title="Toggle Light / Evening theme">
+        <svg class="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+        <svg class="icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
 <div class="wrap">
   <header class="top">
-    <div class="eyebrow"><a href="index.html" style="color:inherit">← The Buffett &amp; Munger Archive</a> · Berkshire Hathaway 1951 – 2025</div>
+    <div class="eyebrow">Berkshire Hathaway · 1951 – 2025</div>
     <h1>The Berkshire <em>Line</em></h1>
     <p class="lede">Every major stake, takeover and blunder on one track, in date order. Each stop says whether Berkshire still holds it, when it let go, and what came back. Stakes in the market sit on the left; companies bought outright sit on the right.</p>
     <div class="tiles" id="tiles" aria-label="Summary"></div>
@@ -177,7 +193,7 @@ footer h2{font:800 20px var(--f-disp);text-transform:uppercase;color:var(--ink);
 </div>
 
 <main class="wrap">
-  <div class="track rail" id="track"></div>
+  <div class="track rail" id="track" tabindex="-1"></div>
   <footer>
     <h2>How to read it</h2>
     <div class="legend">
@@ -378,6 +394,7 @@ document.getElementById("q").addEventListener("input",function(e){ST.q=e.target.
    ["g",wins+" of "+meas.length,"measurable exits made money"]];
   document.getElementById("tiles").innerHTML=t.map(function(a){return '<div class="tile '+a[0]+'"><b>'+esc(a[1])+'</b><span>'+esc(a[2])+'</span></div>'}).join("");
 })();
+document.getElementById("theme-toggle-btn").addEventListener("click",function(){var d=document.documentElement,n=d.getAttribute("data-theme")==="dark"?"light":"dark";d.setAttribute("data-theme",n);try{localStorage.setItem("bm_archive_theme_v1",n)}catch(e){}});
 var tick=false;window.addEventListener("scroll",function(){if(!tick){tick=true;requestAnimationFrame(function(){locate();tick=false;});}},{passive:true});
 render();
 </script>
