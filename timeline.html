@@ -136,6 +136,24 @@ h3{margin:0 0 2px;font:500 22px/1.15 var(--f-disp);letter-spacing:-.015em;text-w
 .jump{font:500 13px var(--f-body);color:var(--blue);background:none;border:0;padding:0;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 .item.flash .card{animation:flash 1.6s ease-out}
 @keyframes flash{0%,40%{box-shadow:0 0 0 3px var(--held)}100%{box-shadow:var(--shadow-sm)}}
+
+.pill.s13{background:var(--chip);color:var(--muted);border:1px solid var(--line)}
+.trail{margin-top:12px}
+.trail .ql{display:block;font:600 10px var(--f-mono);text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin-bottom:4px}
+.trail p{margin:0;display:flex;flex-wrap:wrap;gap:4px}
+.trail span:not(.ql){font:500 11px var(--f-mono);background:var(--chip);border:1px solid var(--line);border-radius:4px;padding:2px 6px;font-variant-numeric:tabular-nums}
+.ledger{max-width:900px;margin:0 auto}
+.lnote{color:var(--muted);font-size:14px;margin:0 0 10px}
+.tw{overflow-x:auto;background:var(--paper);border:1px solid var(--line);border-radius:var(--radius-md)}
+.ledger table{width:100%;border-collapse:collapse;font-size:14px}
+.ledger th{text-align:left;font:600 11px var(--f-mono);text-transform:uppercase;letter-spacing:.08em;color:var(--muted);padding:10px 12px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--paper)}
+.ledger td{padding:7px 12px;border-bottom:1px solid var(--line);vertical-align:baseline}
+.ledger tr.first td{border-top:2px solid var(--line)}
+.ledger td:first-child{font:500 13px var(--f-mono);white-space:nowrap;color:var(--muted)}
+.ledger td i{font:400 12px var(--f-mono);color:var(--muted);font-style:normal;margin-left:4px}
+.la{font:600 11px var(--f-mono);text-transform:uppercase;letter-spacing:.06em;padding:2px 7px;border-radius:3px}
+.lb .la{background:color-mix(in srgb,var(--gain) 16%,transparent);color:var(--gain)}
+.ls .la{background:color-mix(in srgb,var(--loss) 16%,transparent);color:var(--loss)}
 .empty{position:relative;z-index:2;text-align:center;padding:40px 0;color:var(--muted)}
 .rank .item{grid-template-columns:1fr}
 .rank .item .card,.rank .item.biz .card{grid-column:1}
@@ -191,7 +209,7 @@ footer h2{font:500 22px var(--f-disp);color:var(--ink);margin:0 0 6px}
   <header class="top">
     <div class="eyebrow">Berkshire Hathaway · 1951 – 2025</div>
     <h1>The Berkshire <em>Line</em></h1>
-    <p class="lede">Every major stake, takeover and blunder on one track, in date order. Every position has a buy stop on the day Berkshire bought and, if it let go, a separate sell stop on the day it left, with the return and a memorable quote. Still-held positions have only a buy stop. Stakes in the market sit on the left; companies bought outright sit on the right.</p>
+    <p class="lede">Every major stake, takeover and blunder on one track, in date order. Every position has a buy stop on the day Berkshire bought and, if it let go, a separate sell stop on the day it left, with the return and a memorable quote. Still-held positions have only a buy stop. From 2013 on, every position comes straight from Berkshire's quarterly 13F filings. Stakes in the market sit on the left; companies bought outright sit on the right.</p>
     <div class="tiles" id="tiles" aria-label="Summary"></div>
   </header>
 </div>
@@ -221,10 +239,11 @@ footer h2{font:500 22px var(--f-disp);color:var(--ink);margin:0 0 6px}
       <span><i style="border-radius:2px;transform:rotate(45deg)"></i> Closed, redeemed or merged away</span>
     </div>
     <p>The bar under each return runs from a full loss on the left, through break-even at the centre line, to 1,000× on the right, on a log scale for gains. The blue strip is the holding period against 1951–2026. "Est." marks figures I rebuilt from rounded public numbers. Quotes in marks are word-for-word; lines marked "paraphrased" summarise what he said and are not exact. Exit dates are often approximate, to the year.</p>
-    <p>Returns are price or stated-profit versus cost, usually before dividends and tax, so they are not a precise annualised result. Sources are Berkshire's shareholder letters, SEC 13F and 10-K filings, and press reports. Holdings data stops at Berkshire's late-2025 filings, so check the latest 13F for anything newer. This is a history lesson, not investment advice.</p>
+    <p>Returns are price or stated-profit versus cost, usually before dividends and tax, so they are not a precise annualised result. Sources are Berkshire's shareholder letters, SEC 13F and 10-K filings, and press reports. From Q2 2013 to Q3 2026, positions come from Berkshire's 13F filings (via Bigdata.com): dates are the quarter, prices are quarter-end values implied by the filing, a sale is dated to the quarter the position disappeared, and only changes of 10% or more are listed. 13F covers US-listed securities only, so whole-company deals, bonds, preferred stock and foreign holdings such as BYD stay hand-entered, and confidential positions can show up late. A position missing from a filing is treated as sold. This is a history lesson, not investment advice.</p>
   </footer>
 </main>
 
+<script src="data/berkshire13f.js"></script>
 <script>
 /* k: s stock / b business / d structured deal / o other. st: held, trim (partly sold), sold, closed.
    s,e: decimal years. m: end value ÷ cost (null if no clean multiple). f: 1 = firm figure, 0 = estimate. */
@@ -346,7 +365,53 @@ var QUOTES={
 "PetroChina":{s:["Explained he sold because the market valued PetroChina at roughly $275 billion, well above his own estimate near $100 billion.","Paraphrase of 2007–08 remarks",1]},
 "Energy Future Holdings bonds":{s:["Admitted the bond purchase was a mistake and that he made it without asking Charlie.","Paraphrase of the 2010 shareholder letter",1]}
 };
-var TRIM={"Apple":2023.9,"Bank of America":2024.55};
+var TRIM={"Apple":2024.1,"Bank of America":2024.55};
+
+/* ---- 13F layer: every position Berkshire reported from Q2 2013 on ---- */
+var F13=(window.BERKSHIRE_13F||{rows:[]}).rows;
+function qStart(q){return +q.slice(0,4)+(+q.slice(5)-1)/4}
+function qMid(q){return qStart(q)+0.125}
+function qLab(q){return "Q"+q.slice(5)+" "+q.slice(0,4)}
+function nextQ(q){var y=+q.slice(0,4),n=+q.slice(5);return n===4?(y+1)+"Q1":y+"Q"+(n+1)}
+function evTxt(e){return e[1]===-100?"sold out":e[1]==="re"?"re-bought":(e[1]>0?"+":"−")+fmt(Math.abs(e[1]))+"%"}
+function usd(m){return m>=1000?"$"+(m/1000).toFixed(m>=10000?0:1)+"B":"$"+Math.round(m)+"M"}
+var COVER={"American Express":["AXP"],"Coca-Cola":["KO"],"Apple":["AAPL"],"Bank of America":["BAC"],"IBM":["IBM"],"Wells Fargo":["WFC"],"Heinz → Kraft Heinz":["KHC"],"Occidental Petroleum":["OXY"],"Chubb":["CB"],"US airlines":["AAL","DAL","UAL","LUV"],"Alphabet":["GOOGL"],"UnitedHealth":["UNH"]};
+var COVERED={};Object.keys(COVER).forEach(function(n){COVER[n].forEach(function(t){COVERED[t]=n})});
+var SUFFIX={GS:" (common shares)",PCP:" (shares before the takeover)"};
+function trailOf(r,tag){
+  var t=[];t.push((tag?r[0]+" ":"")+(r[2]==="2013Q2"?"held by Q2 2013":"bought "+qLab(r[2])));
+  r[9].forEach(function(e){t.push((tag?r[0]+" ":"")+qLab(e[0])+" "+evTxt(e))});
+  return t;
+}
+F13.forEach(function(r){
+  var cn=COVERED[r[0]];
+  if(cn){var c=DATA.filter(function(x){return x.n===cn})[0];if(c){c.trail=(c.trail||[]).concat(trailOf(r,COVER[cn].length>1));c.src13=1;}return;}
+  var pre=r[2]==="2013Q2",held=r[4]==="held",m=r[6]/r[5],ev=r[9];
+  var exitEv=null;ev.forEach(function(e){if(e[1]===-100)exitEv=e});
+  var firstNeg=null;ev.forEach(function(e){if(!firstNeg&&typeof e[1]==="number"&&e[1]<0&&e[1]>-100)firstNeg=e});
+  var s0=pre?2013.25:qMid(r[2]), e0=held?null:qMid(exitEv?exitEv[0]:nextQ(r[3]));
+  var yrs=((e0==null?NOW:e0)-s0);
+  var x={k:"s",src:"13F",st:held?(firstNeg&&ev.length&&typeof ev[ev.length-1][1]==="number"&&ev[ev.length-1][1]<0?"trim":"held"):"sold",
+    s:s0,e:e0,d:pre?"By Q2 2013":qLab(r[2]),n:r[1]+(SUFFIX[r[0]]||""),tkr:r[0],
+    cost:(pre?"Already held when the 13F series starts, ≈ $":"≈ $")+r[5]+" a share",
+    out:held?"Q3 2026 filing: "+r[8]+"M shares ≈ "+usd(r[8]*r[6]):"Last held "+qLab(r[3])+" at ≈ $"+r[6]+" a share",
+    m:m,c:(yrs>=1&&m>0?"≈ "+(Math.round((Math.pow(m,1/yrs)-1)*1000)/10)+"% a year, price only":""),f:0,
+    t:(pre?"In the portfolio when the 13F series begins, so the return is measured from Q2 2013. ":"First reported in the "+qLab(r[2])+" 13F. ")+"Peak position about "+usd(r[7])+". Prices are quarter-end values from the filings, before dividends.",
+    trail:trailOf(r,false)};
+  if(x.st==="trim"&&firstNeg)x.tr=qMid(firstNeg[0]);
+  DATA.push(x);
+});
+/* corrections from the filings */
+function C(n){return DATA.filter(function(x){return x.n===n})[0]||{}}
+(function(){
+  var w=C("Wells Fargo");w.e=2022.2;
+  var a=C("Apple");a.out="≈ $76B (228M shares) in the Q3 2026 filing, from a peak near $177B";a.m=8.5;a.c="≈ 22% a year on average cost, price only";
+  var u=C("UnitedHealth");u.st="sold";u.e=2026.125;u.out="Gone from the Q1 2026 filing, ≈ +6% on quarter-end prices";u.m=1.06;u.h=null;u.t="Bought into the sell-off in Q2 2025, then sold out within three quarters.";
+  var g=C("Alphabet");g.out="Grew to ≈ 106M shares (≈ $36B) by the Q3 2026 filing";g.m=1.41;g.c="≈ +41% on quarter-end prices";g.t="First reported in Q3 2025, then more than tripled in 2026 to become one of the largest holdings.";g.cost="≈ $4.3B first, far more since";
+  var k=C("Heinz → Kraft Heinz");k.out="Preferred redeemed at a profit. 325.6M common shares still held, ≈ −68% on quarter-end prices since 2015";k.m=0.32;
+  var c=C("Chubb");c.out="34M shares, ≈ +56% on quarter-end prices since Q3 2023";c.m=1.56;
+  var al=C("US airlines");al.t+=" Delta came back in Q1 2026 and had grown to 64M shares by Q3 2026.";
+})();
 DATA.sort(function(a,b){return a.s-b.s}); DATA.forEach(function(x,i){x.i=i;var q=QUOTES[x.n];if(q){x.qb=q.b;x.qs=q.s;}if(TRIM[x.n])x.tr=TRIM[x.n];});
 
 function qHtml(q,label){
@@ -354,6 +419,7 @@ function qHtml(q,label){
   var para=q[2]?1:0;
   return '<blockquote class="quote'+(para?' para':'')+'"><span class="ql">'+label+(para?' · paraphrased':'')+'</span><p>'+(para?'':'“')+esc(q[0])+(para?'':'”')+'</p><cite>'+esc(q[1])+'</cite></blockquote>';
 }
+function trailHtml(x){if(!x.trail||!x.trail.length)return "";return '<div class="trail"><span class="ql">13F trail, every change of 10% or more</span><p>'+x.trail.map(function(t){return '<span>'+esc(t)+'</span>'}).join('')+'</p></div>';}
 function yrs(x){return Math.round((x.e==null?NOW:x.e)-x.s)}
 function sellNode(x){var o=outcome(x);return (o==="win"?"win":o==="lose"?"lose":"unk")+(x.st==="closed"?" closed":"");}
 function shell(t,x,at,node,when,inner){
@@ -365,10 +431,10 @@ function buyCard(x){
   if(!held) end='<p class="later">Later: <button type="button" class="jump" data-to="ev-sell-'+x.i+'">'+(x.st==="sold"?"sold ":"closed ")+Math.floor(x.e)+' · '+esc(b.t)+' ↓</button></p>';
   else if(x.tr) end='<p class="later">Later: <button type="button" class="jump" data-to="ev-trim-'+x.i+'">trimming began '+Math.floor(x.tr)+' ↓</button></p>';
   var tail=held?('<div class="ret"><span class="big '+o+'">'+esc(b.t)+'</span><span class="sub">'+esc(b.s)+(x.c?' · '+esc(x.c):'')+'</span></div>'+gauge(x)):'';
-  var inner='<div class="top2"><span class="pill buy">Buy</span>'+(held?'<span class="pill held">'+(x.tr?'Partly sold':'Still held')+'</span>':'')+'<span class="kind">'+KL[x.k]+'</span>'+(x.f?'':'<span class="est">est.</span>')+'</div>'+
+  var inner='<div class="top2"><span class="pill buy">Buy</span>'+(x.src||x.src13?'<span class="pill s13">13F</span>':'')+(held?'<span class="pill held">'+(x.tr?'Partly sold':'Still held')+'</span>':'')+'<span class="kind">'+KL[x.k]+'</span>'+(x.f?'':'<span class="est">est.</span>')+'</div>'+
    '<h3><span class="yrm">'+esc(x.d)+'</span> '+esc(x.n)+'</h3>'+
    '<p class="flow">Paid <b>'+esc(x.cost)+'</b>'+(held?'<br>Now <b>'+esc(x.out)+'</b>':'')+'</p>'+
-   tail+life(x)+'<p class="story">'+esc(x.t)+'</p>'+qHtml(x.qb,held?'On holding':'On buying')+end;
+   tail+life(x)+'<p class="story">'+esc(x.t)+'</p>'+trailHtml(x)+qHtml(x.qb,held?'On holding':'On buying')+end;
   return shell("buy",x,x.s,held?"held":"buy",'<span class="yr">'+esc(x.d)+'</span><span class="dur">Bought</span>',inner);
 }
 function sellCard(x,trim){
@@ -389,7 +455,7 @@ function card(x){
    '<div class="top2"><span class="pill '+x.st+'">'+STL[x.st]+'</span><span class="kind">'+KL[x.k]+'</span>'+(x.f?'':'<span class="est">est.</span>')+'</div>'+
    '<h3>'+esc(x.n)+'</h3><p class="flow">Bought <b>'+esc(x.d)+'</b> for <b>'+esc(x.cost)+'</b><br>Result <b>'+esc(x.out)+'</b></p>'+
    '<div class="ret"><span class="big '+o+'">'+esc(b.t)+'</span><span class="sub">'+esc(b.s)+(x.c?' · '+esc(x.c):'')+'</span></div>'+gauge(x)+life(x)+
-   '<p class="story">'+esc(x.t)+'</p>'+qHtml(x.qb,'On holding')+qHtml(x.qs,'On the exit')+'</div></article>';
+   '<p class="story">'+esc(x.t)+'</p>'+trailHtml(x)+qHtml(x.qb,'On holding')+qHtml(x.qs,'On the exit')+'</div></article>';
 }
 function pass(x){
   if(ST.status!=="all"&&x.st!==ST.status) return false;
@@ -399,7 +465,32 @@ function pass(x){
   if(ST.q){var q=ST.q.toLowerCase();if((x.n+" "+x.d+" "+x.t+" "+x.out).toLowerCase().indexOf(q)<0) return false;}
   return true;
 }
+
+function ledgerRows(){
+  var rows=[];
+  F13.forEach(function(r){
+    var nm=r[1]+(SUFFIX[r[0]]||"");
+    rows.push({q:r[2],a:r[2]==="2013Q2"?"Held":"Bought",t:r[0],n:nm,v:"first reported at ≈ $"+r[5],b:1});
+    r[9].forEach(function(e){
+      var ex=e[1]===-100,re=e[1]==="re",up=re||e[1]>0;
+      rows.push({q:e[0],a:re?"Re-bought":ex?"Sold out":up?"Added":"Trimmed",t:r[0],n:nm,v:re||ex?"":(up?"+":"−")+fmt(Math.abs(e[1]))+"% of shares",b:up?1:0});
+    });
+  });
+  rows.sort(function(a,b){return a.q<b.q?1:a.q>b.q?-1:(a.t<b.t?-1:1)});
+  return rows;
+}
+function renderLedger(){
+  var tr=document.getElementById("track"),q=ST.q.toLowerCase(),rows=ledgerRows().filter(function(r){
+    if(ST.show==="buy"&&!r.b)return false; if(ST.show==="sell"&&r.b)return false;
+    return !q||(r.n+" "+r.t+" "+qLab(r.q)+" "+r.q+" "+r.a).toLowerCase().indexOf(q)>=0;
+  });
+  var h='<div class="ledger"><p class="lnote">'+rows.length+' changes of 10% or more across '+54+' quarterly 13F filings, newest first. Each filing covers the quarter ending that date.</p><div class="tw"><table><thead><tr><th>Quarter</th><th>Action</th><th>Stock</th><th>Detail</th></tr></thead><tbody>';
+  var last="";
+  rows.forEach(function(r){h+='<tr class="'+(r.b?'lb':'ls')+(r.q!==last?' first':'')+'"><td>'+(r.q!==last?qLab(r.q):"")+'</td><td><span class="la">'+r.a+'</span></td><td><b>'+esc(r.n)+'</b> <i>'+esc(r.t)+'</i></td><td>'+esc(r.v)+'</td></tr>';last=r.q;});
+  tr.innerHTML=h+'</tbody></table></div></div>';
+}
 function render(){
+  if(ST.sort==="ledger"){document.body.classList.remove("rank");document.getElementById("track").classList.remove("rail");renderLedger();document.getElementById("where").style.display="none";return;}
   var list=DATA.filter(pass), tr=document.getElementById("track"), h="", rank=ST.sort==="best";
   document.body.classList.toggle("rank",rank); tr.classList.toggle("rail",!rank);
   if(rank){
@@ -426,7 +517,7 @@ function render(){
 }
 function locate(){
   var w=document.getElementById("where");
-  if(ST.sort==="best"){w.style.display="none";return;}
+  if(ST.sort==="best"||ST.sort==="ledger"){w.style.display="none";return;}
   w.style.display="";
   var cards=document.querySelectorAll(".item"),cur=null,y=window.innerHeight*0.38;
   for(var i=0;i<cards.length;i++){if(cards[i].getBoundingClientRect().top<y)cur=cards[i];else if(ST.sort!=="new")break;}
@@ -457,7 +548,7 @@ chips("gShow","show",[["all","Buys and sells"],["buy","Buys"],["sell","Sells"]])
 chips("gStatus","status",[["all","All"],["held","Held"],["trim","Partly sold"],["sold","Sold"],["closed","Closed"]]);
 chips("gKind","kind",[["all","All"],["s","Stocks"],["b","Companies"],["d","Deals"],["o","Other"]]);
 chips("gRes","res",[["all","All"],["win","Winners"],["lose","Losers"]]);
-chips("gSort","sort",[["time","Oldest first"],["new","Newest first"],["best","Best return"]]);
+chips("gSort","sort",[["time","Oldest first"],["new","Newest first"],["best","Best return"],["ledger","13F ledger"]]);
 document.getElementById("q").addEventListener("input",function(e){ST.q=e.target.value.trim();render();});
 
 (function tiles(){

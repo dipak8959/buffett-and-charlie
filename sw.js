@@ -12,6 +12,7 @@ const ASSET_VER = "27";
 const STATIC_ASSETS = [
   "./",
   "./index.html",
+  "./data/berkshire13f.js",
   "./timeline.html",
   `./styles.css?v=${ASSET_VER}`,
   `./app.js?v=${ASSET_VER}`,
