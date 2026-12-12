@@ -243,12 +243,14 @@ footer h2{font:500 22px var(--f-disp);color:var(--ink);margin:0 0 6px}
       <span><i style="border-color:var(--held)"></i> Still held (pulsing)</span>
       <span><i style="border-radius:2px;transform:rotate(45deg)"></i> Closed, redeemed or merged away</span>
     </div>
+    <p><strong>What was checked.</strong> 13F figures come from Berkshire's quarterly filings (Q2 2013 onward) and use quarter-end prices, so a position built or sold over several quarters shows each tranche. Takeovers and exchanges (DirecTV, Kraft, Precision Castparts, Monsanto, Red Hat, USG, Liberty SiriusXM, Graham Holdings) are labelled as deals, not market sales. Older hand-curated figures follow Berkshire's letters and press reports; a few were corrected or softened in this pass (Occidental ≈ 26.5%, Chubb ≈ $8B, Apple ≈ $31B by 2021, Gillette and IBM results), and any not independently verified are marked est. Pre-2013 positions have no 13F tranche data, and confidential-treatment positions appear late.</p>
     <p>The bar under each return runs from a full loss on the left, through break-even at the centre line, to 1,000× on the right, on a log scale for gains. The blue strip is the holding period against 1951–2026. Average purchase and sale prices on 13F cards are estimates: the weighted average of each quarter's buys and sales at that quarter-end price, so real fills differ. "Est." marks figures I rebuilt from rounded public numbers. Quotes in marks are word-for-word; lines marked "paraphrased" summarise what he said and are not exact. Exit dates are often approximate, to the year.</p>
     <p>Returns are price or stated-profit versus cost, usually before dividends and tax, so they are not a precise annualised result. Sources are Berkshire's shareholder letters, SEC 13F and 10-K filings, and press reports. From Q2 2013 to Q3 2026, positions come from Berkshire's 13F filings (via Bigdata.com): dates are the quarter, prices are quarter-end values implied by the filing, a sale is dated to the quarter the position disappeared, and only changes of 10% or more are listed. 13F covers US-listed securities only, so whole-company deals, bonds, preferred stock and foreign holdings such as BYD stay hand-entered, and confidential positions can show up late. A position missing from a filing is treated as sold. This is a history lesson, not investment advice.</p>
   </footer>
 </main>
 
 <script src="data/berkshire13f.js"></script>
+<script src="data/berkshire13f-moves.js"></script>
 <script>
 /* k: s stock / b business / d structured deal / o other. st: held, trim (partly sold), sold, closed.
    s,e: decimal years. m: end value ÷ cost (null if no clean multiple). f: 1 = firm figure, 0 = estimate. */
@@ -269,10 +271,10 @@ var DATA = [
 {k:"s",st:"closed",s:1986.2,e:1996.1,d:"Mar 1986",n:"Capital Cities / ABC",cost:"$517M for 18%",out:"≈ 6× when Disney bought it in 1996",m:6,c:"≈ 20% a year",f:0,t:"Backed Tom Murphy's takeover of ABC. Became Disney shares in 1996."},
 {k:"b",st:"held",s:1986.0,e:null,d:"1986",n:"Scott Fetzer",cost:"$315M",out:"Kirby, World Book and a dozen more",m:null,h:"Cash cow",c:"",f:0,t:"Kirby vacuums, World Book and others. Needs little reinvestment, so the cash flows to Omaha."},
 {k:"d",st:"closed",s:1987.7,e:1997.7,d:"Sep 1987",n:"Salomon Brothers",cost:"$700M, 9% convertible preferred",out:"9% coupon, redeemed after the Travelers merger",m:null,h:"≈ 9% a year",c:"",f:0,t:"White knight against a hostile raid. In the 1991 Treasury scandal he became interim chair and told staff he would forgive losing money but not losing reputation."},
-{k:"s",st:"held",s:1988.5,e:null,d:"1988",n:"Coca-Cola",cost:"$1.3B, 1988–94",out:"≈ $28B stake today",m:21,c:"≈ 8% a year plus ≈ $0.8B in yearly dividends",f:0,t:"Bought the world's strongest brand after the 1987 crash. The yearly dividend now equals about 60% of what he paid."},
-{k:"d",st:"closed",s:1989.5,e:2005.8,d:"Jul 1989",n:"Gillette",cost:"$600M convertible preferred",out:"≈ $5.6B in P&G stock by 2005",m:9.3,c:"≈ 15% a year",f:0,t:"A preferred that converted into about 11% of Gillette. P&G bought Gillette in 2005 and Berkshire's P&G shares were wound down later."},
+{k:"s",st:"held",s:1988.5,e:null,d:"1988",n:"Coca-Cola",cost:"$1.3B, 1988–94",out:"≈ $34B stake today (400M shares at ≈ $86, Q3 2026 filing)",m:26,c:"≈ 9% a year, price only, plus dividends",f:0,t:"Bought the world's strongest brand after the 1987 crash. The yearly dividend now pays back well over half of what he paid, every year."},
+{k:"d",st:"closed",s:1989.5,e:2005.8,d:"Jul 1989",n:"Gillette",cost:"$600M convertible preferred",out:"Became P&G shares when P&G bought Gillette in 2005; value then not verified",m:null,h:"Became P&G stock",c:"",f:0,t:"A convertible preferred that gave Berkshire a large block of Gillette. P&G bought Gillette in 2005 and Berkshire's P&G shares were wound down later."},
 {k:"s",st:"sold",s:1989.3,e:2022.9,d:"1989",n:"Wells Fargo",cost:"$289M for ≈ 5%, added to over time",out:"≈ 4× before dividends, sold 2020–22",m:4,c:"",f:0,t:"One of his longest holds. The exit followed the 2016 fake-accounts scandal and the Fed's 2018 asset cap."},
-{k:"s",st:"held",s:1991.0,e:null,d:"1991",n:"American Express",cost:"≈ $1.3B (preferred 1991, shares in the 1990s)",out:"≈ $45B stake today",m:35,c:"≈ 11% a year plus dividends",f:0,t:"Held through card-network threats and the 2008 crash. Same share count for three decades."},
+{k:"s",st:"held",s:1991.0,e:null,d:"1991",n:"American Express",cost:"≈ $1.3B (preferred 1991, shares in the 1990s)",out:"≈ $46B stake today (151.6M shares at ≈ $304, Q3 2026 filing)",m:36,c:"≈ 11% a year plus dividends",f:0,t:"Held through card-network threats and the 2008 crash. Same share count for three decades."},
 {k:"b",st:"closed",s:1993.8,e:2001.9,d:"Oct 1993",n:"Dexter Shoe",cost:"$433M, paid in Berkshire stock",out:"Worth ≈ $0",m:0,c:"",f:1,t:"Imports wiped out the footwear maker. He paid with Berkshire shares, so the true cost is far higher today. His own worst deal."},
 {k:"b",st:"held",s:1998.5,e:null,d:"Jul 1998",n:"NetJets",cost:"$725M in cash and stock",out:"Largest fractional jet operator",m:null,h:"Frequent flyer",c:"",f:0,t:"Bought from founder Richard Santulli. Lost money for years after 2001, then recovered."},
 {k:"b",st:"held",s:1998.9,e:null,d:"Dec 1998",n:"General Re",cost:"$22B in stock",out:"Reinsurer, float of tens of billions",m:null,h:"Painful start",c:"",f:0,t:"Early underwriting losses and a derivatives unit that took until 2005 to unwind. Profitable since."},
@@ -289,18 +291,18 @@ var DATA = [
 {k:"b",st:"held",s:2009.9,e:null,d:"Nov 2009",n:"BNSF Railway",cost:"$26.5B for the rest of it, ≈ $34B all in",out:"≈ $5B net profit a year",m:null,h:"≈ 15% a year on cost",c:"",f:0,t:"He called it an all-in wager on the future of the United States. Largest purchase Berkshire had made at the time."},
 {k:"b",st:"held",s:2011.2,e:null,d:"Mar 2011",n:"Lubrizol",cost:"$9B",out:"Specialty-chemicals maker",m:null,h:"Sokol scandal",c:"",f:0,t:"David Sokol had bought Lubrizol shares before pitching it, then resigned. The deal itself held up."},
 {k:"d",st:"trim",s:2011.6,e:null,d:"Aug 2011",n:"Bank of America",cost:"$5B, 6% preferred plus warrants",out:"≈ $20B by 2017, including dividends",m:4,c:"≈ 26% a year",f:0,t:"Buffett has said he dreamed up the deal in his bathtub. Warrants exercised in 2017. Berkshire has been trimming the shares since July 2024."},
-{k:"s",st:"sold",s:2011.0,e:2018.2,d:"2011",n:"IBM",cost:"≈ $13B for ≈ 8%",out:"Roughly break-even, dividends helped",m:0.95,c:"",f:0,t:"Broke his own tech rule. Later said he had overrated IBM's competitive position."},
+{k:"s",st:"sold",s:2011.0,e:2018.2,d:"2011",n:"IBM",cost:"≈ $13B for ≈ 8%",out:"Sold at a loss on the share price, partly offset by dividends",m:0.85,c:"",f:0,t:"Broke his own tech rule. Later said he had overrated IBM's competitive position."},
 {k:"b",st:"held",s:2013.1,e:null,d:"Feb 2013",n:"Heinz → Kraft Heinz",cost:"$4B of equity plus $8B of 9% preferred, with 3G",out:"Preferred redeemed at a profit. Common ≈ −20% plus writedowns",m:0.8,c:"",f:0,t:"The preferred worked. The 2015 Kraft merger did not. Buffett said Berkshire overpaid."},
 {k:"s",st:"sold",s:2012.0,e:2014.7,d:"2012",n:"Tesco",cost:"≈ $2.3B for ≈ 5%",out:"≈ −$444M loss",m:0.81,c:"",f:1,t:"An accounting scandal hit the retailer in 2014. He called buying it a huge mistake."},
 {k:"b",st:"held",s:2014.9,e:null,d:"Nov 2014",n:"Duracell",cost:"$4.7B of P&G stock swapped, with $1.7B cash included",out:"Battery brand kept in the group",m:null,h:"Tax-smart swap",c:"",f:0,t:"Traded P&G shares for the company, which avoided a taxable sale of a big gain."},
-{k:"b",st:"held",s:2016.0,e:null,d:"Jan 2016",n:"Precision Castparts",cost:"$37.2B including debt",out:"≈ $10B written down in 2020",m:0.7,c:"",f:0,t:"Berkshire's largest-ever acquisition. Buffett said he paid too much; aerospace fell hard in 2020."},
-{k:"s",st:"trim",s:2016.1,e:null,d:"Q1 2016",n:"Apple",cost:"≈ $36B",out:"Peaked at ≈ $177B (2023). Cut by roughly two-thirds since",m:5,c:"≈ 18% a year",f:0,t:"Started by his lieutenants, then he bought hundreds of millions of shares. Trimmed since late 2023, partly over expected tax rates."},
-{k:"s",st:"sold",s:2016.9,e:2020.4,d:"2016–17",n:"US airlines",cost:"≈ $9B across Delta, United, American and Southwest",out:"Sold at a loss in Apr–May 2020",m:0.5,c:"",f:0,t:"Four airlines bought as a basket, dumped in the pandemic. Buffett said he made a mistake."},
-{k:"b",st:"held",s:2017.8,e:null,d:"Oct 2017",n:"Pilot Travel Centers",cost:"≈ $2.8B for 38.6%, then control in 2023",out:"Largest US truck-stop chain",m:null,h:"Truck stops",c:"",f:0,t:"Started as a minority stake with a pre-agreed path to 80%, which Berkshire took in 2023."},
-{k:"d",st:"held",s:2019.6,e:null,d:"Aug 2019",n:"Occidental Petroleum",cost:"$10B, 8% preferred plus warrants, then ≈ 28% of the shares",out:"Preferred and warrants paid well. Shares ≈ flat",m:null,h:"Preferred paid",c:"",f:0,t:"Financed Occidental's Anadarko purchase, then bought stock for years. People keep predicting a full takeover."},
+{k:"b",st:"held",s:2016.0,e:null,d:"Jan 2016",n:"Precision Castparts",cost:"$37.2B including debt",out:"≈ $10B written down in 2020",m:0.7,c:"",f:0,t:"One of Berkshire's largest acquisitions (BNSF was bigger). Buffett said he paid too much; aerospace fell hard in 2020."},
+{k:"s",st:"trim",s:2016.1,e:null,d:"Q1 2016",n:"Apple",cost:"≈ $31B by end-2021, more bought 2022–23",out:"Peaked at ≈ $177B (2023). Cut by roughly two-thirds since",m:5,c:"≈ 18% a year",f:0,t:"Started by his lieutenants, then he bought hundreds of millions of shares. Trimmed since late 2023, partly over expected tax rates."},
+{k:"s",st:"sold",s:2016.9,e:2020.4,d:"2016–17",n:"US airlines",cost:"≈ $9B across Delta, United, American and Southwest (see 13F estimate)",out:"Sold at a loss in Apr–May 2020",m:0.5,c:"",f:0,t:"Four airlines bought as a basket, dumped in the pandemic. Buffett said he made a mistake."},
+{k:"b",st:"held",s:2017.8,e:null,d:"Oct 2017",n:"Pilot Travel Centers",cost:"38.6% stake (price not given in the filings checked), then control in 2023",out:"Largest US truck-stop chain",m:null,h:"Truck stops",c:"",f:0,t:"Started as a minority stake with a pre-agreed path to 80%, which Berkshire took in 2023."},
+{k:"d",st:"held",s:2019.6,e:null,d:"Aug 2019",n:"Occidental Petroleum",cost:"$10B, 8% preferred plus warrants, then ≈ 26.5% of the common (Q3 2026; peak near 29% in 2024)",out:"Preferred and warrants paid well. Shares ≈ flat",m:null,h:"Preferred paid",c:"",f:0,t:"Financed Occidental's Anadarko purchase, then bought stock for years. People keep predicting a full takeover."},
 {k:"s",st:"held",s:2020.6,e:null,d:"Aug 2020",n:"Five Japanese trading houses",cost:"≈ $6B for ≈ 5% of each, since raised",out:"≈ 2–3× in value",m:2.5,c:"",f:0,t:"Itochu, Marubeni, Mitsubishi, Mitsui and Sumitomo, funded with cheap yen bonds that also hedge the currency."},
 {k:"b",st:"held",s:2022.3,e:null,d:"Mar 2022",n:"Alleghany",cost:"$11.6B",out:"Insurer and reinsurer",m:null,h:"Largest in years",c:"",f:0,t:"His biggest deal after the 2020 pandemic lull. Berkshire has said little about results."},
-{k:"s",st:"held",s:2022.9,e:null,d:"2022–23",n:"Chubb",cost:"≈ $6B for ≈ 8%",out:"≈ +40% so far, as of the last filing",m:1.4,c:"",f:0,t:"A property-and-casualty insurer, the business Buffett knows best, bought while he sold other stocks."},
+{k:"s",st:"held",s:2022.9,e:null,d:"2022–23",n:"Chubb",cost:"≈ $8B for ≈ 9%, bought from 2023 under confidential treatment",out:"34M shares, ≈ +34% on estimated cost",m:1.34,c:"",f:0,t:"A property-and-casualty insurer, the business Buffett knows best, bought while he sold other stocks."},
 {k:"s",st:"held",s:2025.4,e:null,d:"Q2 2025",n:"UnitedHealth",cost:"≈ $1.6B",out:"Too new and too volatile to judge",m:null,h:"Too new",c:"",f:0,t:"Bought while the stock fell hard, in line with the old fearful-and-greedy rule."},
 {k:"s",st:"held",s:2025.7,e:null,d:"Q3 2025",n:"Alphabet",cost:"≈ $4.3B",out:"Too new to judge",m:null,h:"Too new",c:"",f:0,t:"A rare Big Tech purchase. Disclosed in the November 2025 filing."},
 {k:"b",st:"held",s:2025.8,e:null,d:"Oct 2025",n:"OxyChem",cost:"$9.7B in cash",out:"Announced Oct 2025, due to close by year-end",m:null,h:"Just bought",c:"",f:0,t:"Occidental's chemicals arm. The first big deal since Buffett announced he would step down as CEO."}
@@ -418,6 +420,57 @@ function C(n){return DATA.filter(function(x){return x.n===n})[0]||{}}
   var c=C("Chubb");c.out="34M shares, ≈ +34% on estimated cost";c.m=1.34;
   var al=C("US airlines");al.t+=" Delta came back in Q1 2026 and had grown to 64M shares by Q3 2026.";
 })();
+/* ---- purchase windows, tranche lists and deal labels, from every quarterly 13F change ---- */
+(function(){
+  var MOVES=window.BERKSHIRE_MOVES||{},MAPK={GOOG:"GOOGL","LEN.B":"LEN",LILAK:"LILA",LLYVK:"LLYVA",BATRK:"BATRA","HEI.A":"HEI"};
+  var DEAL={DTV:"Taken over by AT&T in 2015; Berkshire received AT&T shares, so there was no market sale.",KRFT:"Exchanged into Kraft Heinz in 2015; not a market sale.",PCP:"Bought outright by Berkshire in January 2016; the exit is an acquisition, not a sale.",MON:"Taken over by Bayer in 2018; the exit price is the deal's.",RHT:"Taken over by IBM in 2019; the exit price is the deal's.",USG:"Taken over by Knauf in 2019; the exit price is the deal's.",LSXMA:"Merged into SiriusXM in 2024; shares were exchanged.",LSXMK:"Merged into SiriusXM in 2024; shares were exchanged.",GHC:"Part swapped in 2014 for a TV station and cash through Graham Holdings."};
+  function px(p){return p>=1000?Math.round(p):p.toFixed(2)}
+  function sh(d){d=Math.abs(d);return d<1?Math.round(d*1000)+"K":(d>=10?d.toFixed(0):d.toFixed(1))+"M"}
+  function mv(ts){var b=[],s=[];ts.forEach(function(t){(MOVES[MAPK[t]||t]||[]).forEach(function(m){(m[1]>0?b:s).push([m[0],m[1],m[2],t])})});var o=function(a,c){return a[0]<c[0]?-1:a[0]>c[0]?1:0};b.sort(o);s.sort(o);return{b:b,s:s}}
+  function head(list,verb,base){
+    if(!list.length)return "";
+    var qs=[];list.forEach(function(m){if(qs.indexOf(m[0])<0)qs.push(qs.length?m[0]:m[0])});
+    var f=qs[0],l=qs[qs.length-1],h;
+    if(base&&f==="2013Q2"){var more=qs.length-1;h="Already held when the 13F series begins (Q2 2013)"+(more?", then added to over "+more+" more quarter"+(more>1?"s":"")+", up to "+qLab(l):"");}
+    else if(qs.length===1)h=verb+" in one quarter, "+qLab(f);
+    else h=verb+" over "+qs.length+" quarters, "+qLab(f)+" → "+qLab(l)+" ("+(Math.round((qStart(l)-qStart(f))*10)/10)+" yrs)";
+    return h;
+  }
+  function chips(list,multi,base){return list.map(function(m){return (multi?m[3]+" ":"")+qLab(m[0])+(base&&m[0]==="2013Q2"?" held ":" ")+(m[1]>0?"+":"−")+sh(m[1])+" at ≈ $"+px(m[2])})}
+  function apply(x,ts){
+    var m=mv(ts),multi=ts.length>1,pre=m.b.length&&m.b[0][0]==="2013Q2";
+    x.wh=head(m.b,"Bought",1);x.wl=chips(m.b,multi,1);
+    x.sh=head(m.s,"Sold");x.sl=chips(m.s,multi);
+    return m;
+  }
+  F13.forEach(function(r){
+    var cn=COVERED[r[0]];
+    if(cn){if(COVER[cn][0]!==r[0])return;apply(C(cn),COVER[cn]);return}
+    var x=DATA.filter(function(y){return y.tkr===r[0]})[0];if(!x)return;
+    apply(x,[r[0]]);
+    var d=DEAL[r[0]];if(d){x.deal=d;x.t+=" "+d;x.xl="Exited in a deal";}
+  });
+  /* airlines: recompute cost and result from the 13F tranches up to the 2020 exit */
+  var al=C("US airlines"),b=0,p=0,bs=0;
+  ["AAL","DAL","UAL","LUV"].forEach(function(t){(MOVES[t]||[]).forEach(function(m){if(m[0]>"2020Q2")return;if(m[1]>0){b+=m[1]*m[2]}else p+=-m[1]*m[2]})});
+  if(b>0){al.cost="≈ $"+(b/1000).toFixed(1)+"B across American, Delta, United and Southwest (13F estimate)";al.m=p/b;al.out="Sold in 2020 for ≈ $"+(p/1000).toFixed(1)+"B at quarter-end prices, ≈ "+(p/b>=1?"+":"−")+Math.round(Math.abs(p/b-1)*100)+"%";}
+  /* known purchase windows and per-share prices for hand-curated entries */
+  var W=function(n,o){var c=C(n);for(var k in o){if(k==="wl"&&c.wl&&c.wl.length)c.wl=o.wl.concat(c.wl);else c[k]=o[k]}};
+  W("Coca-Cola",{wh:"Bought over about six years, 1988 → 1994",wl:["≈ 400M shares (split-adjusted) for ≈ $1.3B, per Berkshire's reports"]});
+  W("American Express",{wh:"Built over the 1990s: preferred in 1991, shares added later",wl:["151.6M shares held at Q2 2013 and unchanged since, for ≈ $1.29B"]});
+  W("Wells Fargo",{wh:"Built over decades, from 1989",wl:["≈ 5% bought for $289M in 1989, added to for years; 463M shares by Q2 2013"]});
+  W("Berkshire Hathaway shares",{wh:"Bought over about three years, 1962 → 1965",wl:["Buffett kept buying until he had control in 1965"]});
+  W("GEICO, the rescue",{wh:"Bought over several years, 1976 → 1980",wl:["≈ 33% for $47M in 1976–80; the other half for $2.3B in 1996"]});
+  W("The Washington Post",{wh:"Bought over several months in 1973",wl:["≈ 10% of the company for $10.6M"]});
+  W("Capital Cities / ABC",{wh:"One purchase, March 1986",wl:["3M shares at $172.50"]});
+  W("BNSF Railway",{ap:"$100 a share",apn:"cash and stock for the ≈ 77% not already owned (2010); the first ≈ 22% was bought 2006–09 at lower prices",wh:"Built in two steps, 2006 → 2010",wl:["≈ 22% bought in the open market, 2006–09","Rest bought in one deal, Feb 2010"]});
+  W("Alleghany",{ap:"$848.02 a share",apn:"all cash, $11.6B for 100%"});
+  W("Lubrizol",{ap:"$135 a share",apn:"all cash, $9B for 100%"});
+  W("Precision Castparts",{ap:"$235 a share",apn:"all cash, $32.3B for the shares; $37.2B with debt"});
+  W("Heinz → Kraft Heinz",{ap:"$72.50 a share",apn:"the 2013 Heinz buyout with 3G; Berkshire's common equity was $4B"});
+  W("Occidental Petroleum",{wh:"Preferred and warrants in 2019, common bought over 13 quarters, Q3 2019 → Q1 2025"});
+  W("Pilot Travel Centers",{wh:"Two steps, 2017 and 2023",wl:["38.6% in October 2017","another 41.4% in 2023, to take control"]});
+})();
 function avgLine(t){var av=AVG[t];return av?{p:"$"+av[0],s:av[1]?"$"+av[1]:null}:null}
 (function(){
   var set=function(n,o){var c=C(n);for(var k in o)c[k]=o[k]};
@@ -449,11 +502,13 @@ function qHtml(q,label){
 }
 function trailHtml(x){if(!x.trail||!x.trail.length)return "";return '<div class="trail"><span class="ql">13F trail, every change of 10% or more</span><p>'+x.trail.map(function(t){return '<span>'+esc(t)+'</span>'}).join('')+'</p></div>';}
 function avgHtml(x,sell){
-  if(!x.ap)return "";
-  var h='<div class="avg"><div><span>Avg purchase price</span><b>'+esc(x.ap)+'</b><i>'+esc(x.apn||"")+'</i></div>';
-  if(x.as&&(sell||x.e!=null||x.tr)){h+='<div><span>Avg sale price</span><b>'+esc(x.as)+'</b><i>'+esc(x.asn||"")+(x.g!=null?' · '+(x.g>=0?'+':'−')+fmt(Math.abs(x.g)*100)+'% per share vs purchase':'')+'</i></div>';}
+  var ap=x.ap,apn=x.apn;
+  if(!ap){ap=x.k==="b"?"Whole company, no per-share price":"Not a share purchase";apn=x.cost;}
+  var h='<div class="avg"><div><span>Avg purchase price</span><b>'+esc(ap)+'</b><i>'+esc(apn||"")+'</i></div>';
+  if(x.as&&sell){h+='<div><span>'+(x.xl?'Avg exit value':'Avg sale price')+'</span><b>'+esc(x.as)+'</b><i>'+esc(x.asn||"")+(x.g!=null?' · '+(x.g>=0?'+':'−')+fmt(Math.abs(x.g)*100)+'% per share vs purchase':'')+'</i></div>';}
   return h+'</div>';
 }
+function buyHtml(x,sell){var h=sell?x.sh:x.wh,l=sell?x.sl:x.wl;if(!h&&!(l&&l.length))return "";return '<div class="trail"><span class="ql">'+(sell?'How it was sold':'How it was bought')+'</span><p><strong>'+esc(h||"")+'</strong></p>'+(l&&l.length?'<p>'+l.map(function(t){return '<span>'+esc(t)+'</span>'}).join('')+'</p>':'')+'</div>';}
 function yrs(x){return Math.round((x.e==null?NOW:x.e)-x.s)}
 function sellNode(x){var o=outcome(x);return (o==="win"?"win":o==="lose"?"lose":"unk")+(x.st==="closed"?" closed":"");}
 function shell(t,x,at,node,when,inner){
@@ -468,16 +523,16 @@ function buyCard(x){
   var inner='<div class="top2"><span class="pill buy">Buy</span>'+(x.src||x.src13?'<span class="pill s13">13F</span>':'')+(held?'<span class="pill held">'+(x.tr?'Partly sold':'Still held')+'</span>':'')+'<span class="kind">'+KL[x.k]+'</span>'+(x.f?'':'<span class="est">est.</span>')+'</div>'+
    '<h3><span class="yrm">'+esc(x.d)+'</span> '+esc(x.n)+'</h3>'+
    '<p class="flow">'+(x.lab||'Paid')+' <b>'+esc(x.cost)+'</b>'+(held?'<br>Now <b>'+esc(x.out)+'</b>':'')+'</p>'+
-   avgHtml(x,false)+tail+life(x)+'<p class="story">'+esc(x.t)+'</p>'+trailHtml(x)+qHtml(x.qb,held?'On holding':'On buying')+end;
+   avgHtml(x,false)+buyHtml(x,false)+tail+life(x)+'<p class="story">'+esc(x.t)+'</p>'+trailHtml(x)+qHtml(x.qb,held?'On holding':'On buying')+end;
   return shell("buy",x,x.s,held?"held":"buy",'<span class="yr">'+esc(x.d)+'</span><span class="dur">Bought</span>',inner);
 }
 function sellCard(x,trim){
   var at=trim?x.tr:x.e, o=outcome(x), b=big(x), t=trim?"trim":"sell";
-  var lab=trim?"Trimming begins":(x.st==="sold"?"Sold":"Closed");
+  var lab=trim?"Trimming begins":(x.xl?"Exited":x.st==="sold"?"Sold":"Closed");
   var inner='<div class="top2"><span class="pill '+(trim?'trim':'sell '+(o==="lose"?'lose':o==="win"?'win':''))+'">'+lab+'</span><span class="kind">'+KL[x.k]+'</span>'+(x.f?'':'<span class="est">est.</span>')+'</div>'+
    '<h3><span class="yrm">'+Math.floor(at)+'</span> '+esc(x.n)+'</h3>'+
    '<p class="flow">Bought <b>'+esc(x.d)+'</b> for <b>'+esc(x.cost)+'</b><br>'+(trim?'Result so far':'Result')+' <b>'+esc(x.out)+'</b></p>'+
-   avgHtml(x,true)+'<div class="ret"><span class="big '+o+'">'+esc(b.t)+'</span><span class="sub">'+esc(b.s)+(x.c?' · '+esc(x.c):'')+'</span></div>'+gauge(x)+
+   avgHtml(x,true)+(trim?'':buyHtml(x,true))+'<div class="ret"><span class="big '+o+'">'+esc(b.t)+'</span><span class="sub">'+esc(b.s)+(x.c?' · '+esc(x.c):'')+'</span></div>'+gauge(x)+
    qHtml(x.qs,trim?'On trimming':'On the exit')+
    '<p class="later"><button type="button" class="jump" data-to="ev-buy-'+x.i+'">↑ back to the purchase, '+esc(x.d)+'</button></p>';
   return shell(t,x,at,trim?"trim":sellNode(x),'<span class="yr">'+Math.floor(at)+'</span><span class="dur">'+(trim?'Still holding the rest':lab+' after '+yrs(x)+' yr'+(yrs(x)===1?'':'s'))+'</span>',inner);
