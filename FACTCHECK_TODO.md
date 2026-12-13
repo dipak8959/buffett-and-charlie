@@ -12,3 +12,9 @@ Everything else on the page was checked against press and SEC-derived text; thes
 Also confirm if possible: Lennar Class A/B split in the Q2 2026 13F (outlets differ).
 
 To apply a correction: edit the matching `{k:...,n:"..."}` entry in `timeline.html`, adjust the footer note under "What was checked", then republish.
+
+
+## Update
+- Apple: Buffett's Q4 2020 letter says original cost was $36B before the 2020 sale of about $11B; consistent with ≈ $31B at end-2021. Per-company cost after 2021 is still not in a primary filing.
+- Chubb: 13F quarter-end-price average ≈ $243/share × 34.2M shares ≈ $8.3B (derived, not filed). Berkshire files no per-company cost.
+- Illinois National Bank price: still single-source.
