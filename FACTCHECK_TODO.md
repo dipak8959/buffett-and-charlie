@@ -20,3 +20,4 @@ To apply a correction: edit the matching `{k:...,n:"..."}` entry in `timeline.ht
 - Illinois National Bank price: still single-source.
 - Illinois National Bank: corrected to $190/share; 81,989 of 100,000 shares first (≈ $15.6M), 97.7% by 1969 year-end (≈ $18.6M). Source: 1968 report quoted in a podcast transcript and the Chace 1969 letter; one compiled table says $17.7M.
 - National Indemnity $8.6M (Mar 9, 1967): confirmed by Buffett 2006/2014 letters. NFM: $55M for 90% (1984 letter), later 80%. Buffalo News: $32.5M (press $32.5–36M). The three formerly 'unchecked' cards are now marked checked.
+- Apple: annual-report common-stock table cost ≈ $31B (end-2020, 907M shares) and $31.1B (end-2021), as quoted by secondary sites. Later years still to read from the 2022-2025 annual reports.
