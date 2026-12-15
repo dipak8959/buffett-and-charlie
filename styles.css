@@ -140,14 +140,14 @@ button {
 }
 
 .masthead-inner {
-  max-width: 1240px;
+  max-width: 1340px;
   height: 100%;
   margin: 0 auto;
-  padding: 0 20px;
+  padding: 0 18px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: 8px;
 }
 
 .wordmark {
@@ -155,6 +155,7 @@ button {
   align-items: center;
   gap: 9px;
   white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .wordmark-monogram {
@@ -174,7 +175,7 @@ button {
 
 .wordmark-text {
   font-family: var(--font-serif);
-  font-size: 1.02rem;
+  font-size: 0.98rem;
   font-weight: 500;
   letter-spacing: -0.015em;
   color: var(--ink-primary);
@@ -184,14 +185,21 @@ button {
   display: flex;
   align-items: center;
   gap: 1px;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.main-nav::-webkit-scrollbar {
+  display: none;
 }
 
 .nav-link {
-  font-size: 0.805rem;
+  font-size: 0.785rem;
   font-weight: 500;
   color: var(--ink-secondary);
   transition: color var(--transition), background var(--transition), border-color var(--transition);
-  padding: 6px 7px;
+  padding: 5px 6px;
   border-radius: var(--radius-sm);
   position: relative;
   white-space: nowrap;
@@ -216,7 +224,8 @@ button {
 .masthead-actions {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
+  flex-shrink: 0;
 }
 
 .icon-btn {
@@ -4673,7 +4682,7 @@ button {
   }
 }
 
-@media (max-width: 1360px) {
+@media (max-width: 1380px) {
   .masthead-inner {
     gap: 8px;
     padding: 0 16px;
@@ -4688,7 +4697,8 @@ button {
     font-size: 0.785rem;
     padding: 5px 6px;
   }
-  .search-trigger-label {
+  .search-trigger-label,
+  .kbd-slash {
     display: none;
   }
 }
@@ -12332,6 +12342,412 @@ button {
   color: var(--ink-primary);
 }
 
+/* ========================================================================
+   v28: Circle <-> Primer Bridge, Dossier Economics Strip & Economics Matrix
+   ======================================================================== */
+.primers-section {
+  min-width: 0;
+}
+
+.circle-sector-top {
+  flex-wrap: wrap;
+}
+
+.circle-sector-top .mono-tag {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.circle-primer-links {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-top: 2px;
+}
+
+.circle-primer-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  padding: 5px 9px;
+  border-radius: var(--radius-sm);
+  border: 1px solid rgba(31, 78, 61, 0.28);
+  background: var(--bg-canvas);
+  color: var(--accent-primary);
+  font-family: var(--font-mono);
+  font-size: 0.69rem;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  transition: background var(--transition), border-color var(--transition), color var(--transition);
+}
+
+.circle-primer-link:hover {
+  background: var(--accent-primary-soft);
+  border-color: var(--accent-primary);
+}
+
+.circle-primer-link.is-studied {
+  background: var(--accent-primary-soft);
+  border-color: var(--accent-primary);
+  font-weight: 600;
+}
+
+[data-theme="dark"] .circle-primer-link {
+  background: rgba(255, 255, 255, 0.02);
+  color: #79cba9;
+  border-color: rgba(121, 203, 169, 0.36);
+}
+
+[data-theme="dark"] .circle-primer-link:hover,
+[data-theme="dark"] .circle-primer-link.is-studied {
+  background: rgba(76, 154, 123, 0.18);
+  border-color: rgba(121, 203, 169, 0.58);
+}
+
+.primer-circle-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.primer-circle-badge.zone-inside {
+  background: var(--accent-primary-soft);
+  color: var(--accent-primary);
+  border: 1px solid rgba(31, 78, 61, 0.28);
+}
+
+.primer-circle-badge.zone-edge {
+  background: var(--accent-brass-soft);
+  color: #7B5C24;
+  border: 1px solid rgba(156, 122, 60, 0.34);
+}
+
+[data-theme="dark"] .primer-circle-badge.zone-inside {
+  background: rgba(76, 154, 123, 0.2);
+  color: #82d9b3;
+  border-color: rgba(130, 217, 179, 0.35);
+}
+
+[data-theme="dark"] .primer-circle-badge.zone-edge {
+  background: rgba(199, 166, 100, 0.18);
+  color: #e6c486;
+  border-color: rgba(230, 196, 134, 0.35);
+}
+
+.dossier-circle-strip {
+  margin: 14px 0 12px;
+  padding: 11px 13px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-hairline);
+  background: var(--bg-surface-alt);
+}
+
+.dossier-circle-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+
+.dossier-circle-sync-note {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  color: var(--ink-muted);
+}
+
+.dossier-econ-strip {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0 0 14px;
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-hairline);
+  background: var(--bg-canvas);
+}
+
+.dossier-econ-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.dossier-econ-lbl {
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+
+.dossier-econ-val {
+  font-size: 0.83rem;
+  font-weight: 600;
+  color: var(--ink-primary);
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+/* Sector Economics Matrix Mode */
+.primers-grid.is-matrix {
+  display: block;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.matrix-controls-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 14px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+.matrix-verdict-pills {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.matrix-hint {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--ink-muted);
+}
+
+.primers-matrix-wrap {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.primers-matrix-table {
+  width: 100%;
+  min-width: 720px;
+  border-collapse: collapse;
+  font-size: 0.81rem;
+}
+
+.primers-matrix-table thead th {
+  padding: 9px 9px;
+  text-align: left;
+  background: var(--bg-surface-alt);
+  border-bottom: 1px solid var(--border-strong);
+  font-family: var(--font-mono);
+  font-size: 0.67rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--ink-secondary);
+  white-space: nowrap;
+}
+
+.matrix-sort-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-transform: inherit;
+  letter-spacing: inherit;
+  cursor: pointer;
+}
+
+.matrix-sort-btn:hover,
+.matrix-sort-btn.is-active {
+  color: var(--accent-primary);
+}
+
+.matrix-sort-ind {
+  font-size: 0.68rem;
+  opacity: 0.5;
+}
+
+.matrix-sort-ind.is-active {
+  opacity: 1;
+  color: var(--accent-primary);
+}
+
+.primers-matrix-row {
+  cursor: pointer;
+  border-bottom: 1px solid var(--border-hairline);
+  transition: background var(--transition);
+}
+
+.primers-matrix-row:last-child {
+  border-bottom: 0;
+}
+
+.primers-matrix-row:hover {
+  background: var(--bg-surface-hover);
+}
+
+.primers-matrix-row:focus-visible {
+  outline: 2px solid var(--accent-primary);
+  outline-offset: -2px;
+}
+
+.primers-matrix-row.is-studied {
+  background: rgba(31, 78, 61, 0.035);
+}
+
+[data-theme="dark"] .primers-matrix-row.is-studied {
+  background: rgba(76, 154, 123, 0.08);
+}
+
+.primers-matrix-table tbody td {
+  padding: 10px 9px;
+  vertical-align: middle;
+  color: var(--ink-primary);
+}
+
+.matrix-cell-sector {
+  min-width: 175px;
+  max-width: 235px;
+}
+
+.matrix-sec-title-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  flex-wrap: nowrap;
+}
+
+.matrix-sec-title-row .primer-cat-dot {
+  margin-top: 5px;
+}
+
+.matrix-sec-title-row strong {
+  flex: 1 1 auto;
+  min-width: 0;
+  line-height: 1.3;
+}
+
+.matrix-sec-title-row .mm-index-check,
+.matrix-sec-title-row .primer-circle-badge {
+  flex-shrink: 0;
+}
+
+.matrix-sec-meta {
+  margin-top: 2px;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  color: var(--ink-muted);
+}
+
+.matrix-num {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.3;
+  color: var(--ink-primary);
+}
+
+.matrix-num.is-strong {
+  font-weight: 600;
+  color: var(--accent-primary);
+}
+
+.matrix-subnote {
+  display: block;
+  margin-top: 3px;
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  line-height: 1.25;
+  color: var(--ink-muted);
+}
+
+.matrix-mult {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  line-height: 1.3;
+  color: var(--ink-secondary);
+}
+
+.matrix-empty-cell {
+  padding: 28px 16px !important;
+  text-align: center;
+  color: var(--ink-muted);
+  font-size: 0.88rem;
+}
+
+.matrix-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 0.69rem;
+  font-weight: 600;
+  white-space: nowrap;
+  border: 1px solid transparent;
+}
+
+.matrix-pill.pill-asset-light,
+.matrix-pill.pill-verdict-sweet {
+  background: rgba(31, 78, 61, 0.11);
+  color: #184434;
+  border-color: rgba(31, 78, 61, 0.28);
+}
+
+.matrix-pill.pill-moderate,
+.matrix-pill.pill-verdict-selective {
+  background: rgba(156, 122, 60, 0.13);
+  color: #70531C;
+  border-color: rgba(156, 122, 60, 0.32);
+}
+
+.matrix-pill.pill-capital-heavy,
+.matrix-pill.pill-verdict-hard {
+  background: rgba(139, 46, 46, 0.11);
+  color: #7D2626;
+  border-color: rgba(139, 46, 46, 0.28);
+}
+
+[data-theme="dark"] .matrix-pill.pill-asset-light,
+[data-theme="dark"] .matrix-pill.pill-verdict-sweet {
+  background: rgba(76, 154, 123, 0.2);
+  color: #8BE0BC;
+  border-color: rgba(139, 224, 188, 0.34);
+}
+
+[data-theme="dark"] .matrix-pill.pill-moderate,
+[data-theme="dark"] .matrix-pill.pill-verdict-selective {
+  background: rgba(199, 166, 100, 0.18);
+  color: #EAD097;
+  border-color: rgba(234, 208, 151, 0.34);
+}
+
+[data-theme="dark"] .matrix-pill.pill-capital-heavy,
+[data-theme="dark"] .matrix-pill.pill-verdict-hard {
+  background: rgba(224, 122, 107, 0.18);
+  color: #F2A89C;
+  border-color: rgba(242, 168, 156, 0.34);
+}
+
 /* Sector Primers Responsive Rules */
 @media (max-width: 1080px) {
   .master-primers-grid,
@@ -12357,7 +12773,20 @@ button {
   }
   .primers-toolbar-actions {
     width: 100%;
+    flex-wrap: wrap;
+    gap: 8px;
     justify-content: space-between;
+  }
+  #primers-density-toggle {
+    flex-wrap: wrap;
+    max-width: 100%;
+  }
+  .matrix-controls-bar {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .dossier-econ-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 

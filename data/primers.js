@@ -101,6 +101,7 @@ window.ARCHIVE_SECTOR_PRIMERS = {
       gics: "Financials · Insurance",
       archetype: "Float Compounder",
       circleSectorId: "sec-insurance",
+      economics: { opMargin: "5%–15% (UW) + Float", opMarginSort: 14, capexLevel: "Asset-Light", capexPct: "< 2% of premiums", capexSort: 1, roic: "12%–20% ROE", roicSort: 16, inflation: "Moderate", inflationSort: 2, primaryMultiple: "P/B vs. ROE · Float", omahaVerdict: "Sweet Spot", verdictSort: 3 },
       representativeCompanies: ["GEICO", "Progressive (PGR)", "Chubb (CB)", "National Indemnity"],
       oneLiner:
         "Collect cash premiums upfront, pay claims months or decades later, and invest the 'float' in between — provided underwriting discipline stays strict.",
@@ -192,6 +193,7 @@ window.ARCHIVE_SECTOR_PRIMERS = {
       gics: "Financials · Banks",
       archetype: "Leveraged Spread Lender",
       circleSectorId: "sec-banks",
+      economics: { opMargin: "32%–42% Pre-Tax", opMarginSort: 36, capexLevel: "Asset-Light", capexPct: "Capital Req (CET1)", capexSort: 1, roic: "12%–17% ROTCE", roicSort: 14, inflation: "Moderate", inflationSort: 2, primaryMultiple: "P/TBV vs. ROTCE", omahaVerdict: "Selective", verdictSort: 2 },
       representativeCompanies: ["JPMorgan Chase (JPM)", "Bank of America (BAC)", "Wells Fargo (WFC)", "U.S. Bancorp (USB)"],
       oneLiner:
         "Borrow cheaply from sticky depositors, lend carefully at higher yields, and earn 12%–16% ROE on 10x leverage without ever blowing up on credit or duration.",
@@ -283,6 +285,7 @@ window.ARCHIVE_SECTOR_PRIMERS = {
       gics: "Financials · Transaction & Payment Processing",
       archetype: "Two-Sided Toll Booth",
       circleSectorId: "sec-payments",
+      economics: { opMargin: "55%–67% (Rails)", opMarginSort: 62, capexLevel: "Asset-Light", capexPct: "2%–4% of sales", capexSort: 1, roic: "35%–70%+ ROIC", roicSort: 50, inflation: "High", inflationSort: 3, primaryMultiple: "P/FCF · EV/EBIT", omahaVerdict: "Sweet Spot", verdictSort: 3 },
       representativeCompanies: ["Visa (V)", "Mastercard (MA)", "American Express (AXP)", "Stripe / Adyen"],
       oneLiner:
         "Take a tiny, near-frictionless toll (0.10%–2.5%) on trillions of global card swipes and online checkouts with massive operating leverage and inflation protection.",
@@ -374,6 +377,7 @@ window.ARCHIVE_SECTOR_PRIMERS = {
       gics: "Financials · Capital Markets Infrastructure",
       archetype: "Regulatory Oligopoly / Toll Booth",
       circleSectorId: "sec-payments",
+      economics: { opMargin: "45%–65%", opMarginSort: 55, capexLevel: "Asset-Light", capexPct: "2%–5% of sales", capexSort: 1, roic: "40%–90%+ ROIC", roicSort: 60, inflation: "High", inflationSort: 3, primaryMultiple: "P/FCF · EV/EBITDA", omahaVerdict: "Sweet Spot", verdictSort: 3 },
       representativeCompanies: ["Moody's (MCO)", "S&P Global (SPGI)", "CME Group (CME)", "MSCI / ICE"],
       oneLiner:
         "Own the mandatory stamp of approval, index standard, or clearinghouse liquidity pool that global bond, stock, and futures markets cannot function without.",
@@ -468,6 +472,7 @@ window.ARCHIVE_SECTOR_PRIMERS = {
       gics: "Consumer Discretionary / Staples Retail",
       archetype: "Scale Economies Shared",
       circleSectorId: "sec-retail-scale",
+      economics: { opMargin: "3%–12%", opMarginSort: 7, capexLevel: "Moderate", capexPct: "2%–6% of sales", capexSort: 2, roic: "15%–30% (Leaders)", roicSort: 22, inflation: "Moderate", inflationSort: 2, primaryMultiple: "P/E · EV/EBIT · FCF", omahaVerdict: "Selective", verdictSort: 2 },
       representativeCompanies: ["Costco (COST)", "Amazon (AMZN)", "Walmart (WMT)", "Home Depot (HD)"],
       oneLiner:
         "A brutal graveyard for average operators — except rare scale monsters that turn inventory faster than they pay suppliers and pass savings back to shoppers.",
@@ -559,6 +564,7 @@ window.ARCHIVE_SECTOR_PRIMERS = {
       gics: "Consumer Staples",
       archetype: "Pricing-Power Franchise",
       circleSectorId: "sec-consumer-brands",
+      economics: { opMargin: "18%–30%", opMarginSort: 24, capexLevel: "Asset-Light", capexPct: "3%–5% of sales", capexSort: 1, roic: "25%–60%+ ROTNA", roicSort: 38, inflation: "High", inflationSort: 3, primaryMultiple: "P/E · P/FCF", omahaVerdict: "Sweet Spot", verdictSort: 3 },
       representativeCompanies: ["Coca-Cola (KO)", "See's Candies (BRK)", "Procter & Gamble (PG)", "Mondelez (MDLZ)"],
       oneLiner:
         "Own daily habitual brands occupying valuable real estate in billions of minds — earning high ROIC with modest factories as long as volume and brand equity stay protected.",
@@ -650,6 +656,7 @@ window.ARCHIVE_SECTOR_PRIMERS = {
       gics: "Consumer Discretionary · Hotels, Restaurants & Leisure",
       archetype: "Royalty Franchisor",
       circleSectorId: "sec-consumer-brands",
+      economics: { opMargin: "45%–80% Franchisor", opMarginSort: 50, capexLevel: "Asset-Light", capexPct: "3%–8% (Franchised)", capexSort: 1, roic: "25%–50%+ ROIC", roicSort: 35, inflation: "High", inflationSort: 3, primaryMultiple: "EV/EBITDA · P/FCF", omahaVerdict: "Sweet Spot", verdictSort: 3 },
       representativeCompanies: ["McDonald's (MCD)", "Chipotle (CMG)", "Domino's Pizza (DPZ)", "Dairy Queen (BRK)"],
       oneLiner:
         "Two totally different animals: capital-light franchisors collect 4%–15% royalties + rent off franchisees' sales, while company-owned chains compound store-level cash returns.",
@@ -744,6 +751,7 @@ window.ARCHIVE_SECTOR_PRIMERS = {
       gics: "Information Technology · Semiconductors",
       archetype: "High-CapEx Tech Bottleneck",
       circleSectorId: "sec-semiconductors",
+      economics: { opMargin: "25%–55%", opMarginSort: 38, capexLevel: "Capital-Heavy", capexPct: "4% Fabless / 35% Fab", capexSort: 3, roic: "15%–40% (Cyclical)", roicSort: 26, inflation: "Moderate", inflationSort: 2, primaryMultiple: "Mid-Cycle P/E · EV/FCF", omahaVerdict: "Selective", verdictSort: 2 },
       representativeCompanies: ["TSMC (TSM)", "NVIDIA (NVDA)", "ASML", "Texas Instruments (TXN)"],
       oneLiner:
         "A hyper-specialized global supply chain split into fabless IP designers, monopoly lithography equipment makers, and $20B+ leading-edge foundries — cyclical yet indispensable.",
@@ -835,6 +843,7 @@ window.ARCHIVE_SECTOR_PRIMERS = {
       gics: "Information Technology · Software",
       archetype: "High-Switching-Cost Recurring Software",
       circleSectorId: "sec-enterprise-software",
+      economics: { opMargin: "20%–45% (Mature)", opMarginSort: 32, capexLevel: "Asset-Light", capexPct: "2%–6% (Watch SBC)", capexSort: 1, roic: "25%–55% (Ex-M&A)", roicSort: 34, inflation: "High", inflationSort: 3, primaryMultiple: "EV/FCF (ex-SBC) · EV/ARR", omahaVerdict: "Selective", verdictSort: 2 },
       representativeCompanies: ["Microsoft (MSFT)", "Constellation Software (CSU)", "ServiceNow (NOW)", "Salesforce (CRM)"],
       oneLiner:
         "Write mission-critical code once, sell it on recurring subscriptions at 75%–85% gross margins, collect cash upfront as deferred-revenue float — and watch stock-based comp like a hawk.",
@@ -926,6 +935,7 @@ window.ARCHIVE_SECTOR_PRIMERS = {
       gics: "Communication Services / Tech Platforms",
       archetype: "Network-Effect Aggregator",
       circleSectorId: "sec-consumer-ecosystems",
+      economics: { opMargin: "28%–45%", opMarginSort: 35, capexLevel: "Moderate", capexPct: "8%–18% (AI CapEx)", capexSort: 2, roic: "25%–50% ROIC", roicSort: 36, inflation: "High", inflationSort: 3, primaryMultiple: "P/FCF · EV/EBIT", omahaVerdict: "Selective", verdictSort: 2 },
       representativeCompanies: ["Alphabet / Google (GOOGL)", "Meta (META)", "Apple (AAPL)", "Airbnb / Booking"],
       oneLiner:
         "Zero marginal distribution cost lets dominant demand aggregators and two-sided marketplaces capture winner-take-most global profit pools — until habit shifts or regulation strikes.",
@@ -1017,6 +1027,7 @@ window.ARCHIVE_SECTOR_PRIMERS = {
       gics: "Communication Services / Infrastructure REITs",
       archetype: "Capital-Heavy Utility vs. Tower Landlord",
       circleSectorId: "sec-utilities",
+      economics: { opMargin: "18% Carrier / 45% Tower", opMarginSort: 28, capexLevel: "Capital-Heavy", capexPct: "15%–22% Carriers", capexSort: 3, roic: "7% Carrier / 15% Tower", roicSort: 10, inflation: "Moderate", inflationSort: 2, primaryMultiple: "EV/EBITDA · P/AFFO", omahaVerdict: "Selective", verdictSort: 2 },
       representativeCompanies: ["American Tower (AMT)", "T-Mobile (TMUS)", "Verizon (VZ)", "Crown Castle (CCI)"],
       oneLiner:
         "Wireless carriers are locked in a brutal spectrum-and-5G CapEx treadmill — while the cell-tower landlords they rent space from earn 40%+ ROIC per tower.",
@@ -1111,6 +1122,7 @@ window.ARCHIVE_SECTOR_PRIMERS = {
       gics: "Industrials · Rail Transportation",
       archetype: "Irreplaceable Physical Toll-Bridge",
       circleSectorId: "sec-railroads",
+      economics: { opMargin: "35%–42% (58–65 OR)", opMarginSort: 39, capexLevel: "Capital-Heavy", capexPct: "16%–20% of sales", capexSort: 3, roic: "12%–16% ROIC", roicSort: 14, inflation: "High", inflationSort: 3, primaryMultiple: "P/E · EV/EBITDA · FCF", omahaVerdict: "Sweet Spot", verdictSort: 3 },
       representativeCompanies: ["BNSF Railway (BRK)", "Union Pacific (UNP)", "Canadian National (CNI)", "CSX"],
       oneLiner:
         "Six regional North American freight monopolies owning 140,000 miles of irreplaceable steel track — moving a ton of freight ~500 miles on one gallon of diesel.",
@@ -1202,6 +1214,7 @@ window.ARCHIVE_SECTOR_PRIMERS = {
       gics: "Utilities",
       archetype: "Regulated Rate-Base Compounder",
       circleSectorId: "sec-utilities",
+      economics: { opMargin: "18%–26%", opMarginSort: 22, capexLevel: "Capital-Heavy", capexPct: "25%–40% of sales", capexSort: 3, roic: "9%–10.5% Allowed ROE", roicSort: 10, inflation: "Moderate", inflationSort: 2, primaryMultiple: "P/E · Rate Base · Yield", omahaVerdict: "Sweet Spot", verdictSort: 3 },
       representativeCompanies: ["Berkshire Hathaway Energy (BHE)", "NextEra Energy (NEE)", "Duke Energy (DUK)", "Southern Co. (SO)"],
       oneLiner:
         "A government-granted local monopoly: invest billions in transmission lines and power plants, and state regulators let you earn a predictable ~9%–10% ROE on your growing Rate Base.",
@@ -1293,6 +1306,7 @@ window.ARCHIVE_SECTOR_PRIMERS = {
       gics: "Energy",
       archetype: "Cyclical Commodity / Cost-Curve Player",
       circleSectorId: "sec-energy",
+      economics: { opMargin: "10%–28% (Cyclical)", opMarginSort: 18, capexLevel: "Capital-Heavy", capexPct: "15%–30% of cash flow", capexSort: 3, roic: "8%–16% Mid-Cycle", roicSort: 12, inflation: "High", inflationSort: 3, primaryMultiple: "EV/EBITDAX · FCF Yield", omahaVerdict: "Selective", verdictSort: 2 },
       representativeCompanies: ["ExxonMobil (XOM)", "Chevron (CVX)", "Occidental Petroleum (OXY)", "Enterprise Products (EPD)"],
       oneLiner:
         "Three distinct worlds: Upstream drillers live and die on the global cost curve, Midstream pipelines act as fee-based toll roads, and Downstream refiners earn the Crack Spread.",
@@ -1384,6 +1398,7 @@ window.ARCHIVE_SECTOR_PRIMERS = {
       gics: "Industrials · Aerospace, Defense & Airlines",
       archetype: "Aftermarket Razor-Blade vs. Airline Trap",
       circleSectorId: "sec-airlines-auto",
+      economics: { opMargin: "6% Airline / 35% Parts", opMarginSort: 16, capexLevel: "Capital-Heavy", capexPct: "12% Airline / 4% Parts", capexSort: 3, roic: "5% Airline / 25% Parts", roicSort: 11, inflation: "Vulnerable", inflationSort: 1, primaryMultiple: "EV/EBITDAR · EV/EBITDA", omahaVerdict: "Too Hard", verdictSort: 1 },
       representativeCompanies: ["GE Aerospace (GE)", "TransDigm (TDG)", "Lockheed Martin (LMT)", "Delta / Southwest"],
       oneLiner:
         "Commercial airlines are Buffett's classic capital graveyard — while sole-source aircraft engine & FAA-certified aftermarket parts makers enjoy 30-year razor-and-blade monopolies.",
@@ -1478,6 +1493,7 @@ window.ARCHIVE_SECTOR_PRIMERS = {
       gics: "Health Care",
       archetype: "Patent-Protected R&D / Switching-Cost Devices",
       circleSectorId: "sec-healthcare-biotech",
+      economics: { opMargin: "25%–40% (Big Pharma)", opMarginSort: 30, capexLevel: "Moderate", capexPct: "15%–22% R&D Spend", capexSort: 2, roic: "12%–22% (Cliff Risk)", roicSort: 16, inflation: "Moderate", inflationSort: 2, primaryMultiple: "rNPV Pipeline · P/E", omahaVerdict: "Too Hard", verdictSort: 1 },
       representativeCompanies: ["Eli Lilly (LLY)", "Johnson & Johnson (JNJ)", "Intuitive Surgical (ISRG)", "Novo Nordisk (NVO)"],
       oneLiner:
         "High-margin patent monopolies with ~90% clinical failure rates and looming patent cliffs — contrasted with MedTech surgical platforms that compound via surgeon training and consumables.",
@@ -1569,6 +1585,7 @@ window.ARCHIVE_SECTOR_PRIMERS = {
       gics: "Real Estate / Homebuilding",
       archetype: "Yielding Hard Assets / Cyclical Builders",
       circleSectorId: "sec-homebuilding",
+      economics: { opMargin: "35%–55% NOI Margin", opMarginSort: 42, capexLevel: "Capital-Heavy", capexPct: "High (Asset CapEx)", capexSort: 3, roic: "7%–12% (NVR 30%+)", roicSort: 9, inflation: "High", inflationSort: 3, primaryMultiple: "P/AFFO · Implied Cap Rate", omahaVerdict: "Selective", verdictSort: 2 },
       representativeCompanies: ["Prologis (PLD)", "Public Storage (PSA)", "Clayton Homes (BRK)", "NVR / D.R. Horton"],
       oneLiner:
         "Never use GAAP P/E for REITs — measure AFFO, Cap Rates, and Spread over Cost of Capital. For homebuilders, land-option discipline separates 30%-ROE compounders from bust cycles.",
@@ -1660,6 +1677,7 @@ window.ARCHIVE_SECTOR_PRIMERS = {
       gics: "Materials",
       archetype: "Cost-Curve Commodity vs. Specialty Niche",
       circleSectorId: "sec-energy",
+      economics: { opMargin: "12%–26% (Spec > Bulk)", opMarginSort: 19, capexLevel: "Capital-Heavy", capexPct: "10%–18% of sales", capexSort: 3, roic: "9%–18% Mid-Cycle", roicSort: 13, inflation: "High", inflationSort: 3, primaryMultiple: "Mid-Cycle EV/EBITDA", omahaVerdict: "Selective", verdictSort: 2 },
       representativeCompanies: ["Linde (LIN)", "Sherwin-Williams (SHW)", "Freeport-McMoRan (FCX)", "Lubrizol (BRK)"],
       oneLiner:
         "Raw mining & commodity chemicals obey the iron law of the global cost curve — while industrial gases, aggregates, and specialty additives hide some of the widest moats in industry.",

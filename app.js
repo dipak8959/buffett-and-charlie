@@ -70,6 +70,7 @@
   const STORAGE_STRESS = "bm_archive_stress_v1";
   const STORAGE_STUDIED_MODELS = "bm_archive_studied_models_v1";
   const STORAGE_STUDIED_PRIMERS = "bm_archive_studied_primers_v1";
+  const STORAGE_LIT_QUIZ = "bm_archive_lit_quiz_v1";
   const STORAGE_ACTIVITY = "bm_archive_activity_v1";
   const STORAGE_CMD_RECENT = "bm_archive_cmd_recent_v1";
   const TV_SPEEDS = [1, 1.25, 1.5, 1.75, 2];
@@ -276,13 +277,15 @@
       balance: "bs-def-line",
       cashflow: "cf-sbc-line"
     },
-    litQuizAnswers: {},
+    litQuizAnswers: loadLitQuizAnswers(),
 
-    // Sector Primer Encyclopedia state (v27)
+    // Sector Primer Encyclopedia & Economics Matrix state (v27/v28)
     primersCategory: "all",
     primersSearchQuery: "",
-    primersDensity: "index", // "index" | "expanded"
+    primersDensity: "index", // "index" | "expanded" | "matrix"
     primersUnstudiedOnly: false,
+    primersMatrixSort: { col: "roic", dir: "desc" },
+    primersVerdictFilter: "all",
     masterPrimersOpen: true,
     studiedPrimers: loadStudiedPrimers()
   };
@@ -1053,6 +1056,22 @@
     try { localStorage.setItem(STORAGE_STUDIED_PRIMERS, JSON.stringify(Array.from(state.studiedPrimers || []))); } catch {}
   }
 
+  function loadLitQuizAnswers() {
+    try {
+      const raw = localStorage.getItem(STORAGE_LIT_QUIZ);
+      const parsed = raw ? JSON.parse(raw) : {};
+      if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return {};
+      const cleaned = {};
+      Object.entries(parsed).forEach(([k, v]) => {
+        if (Number.isInteger(v) && v >= 0 && v <= 3) cleaned[k] = v;
+      });
+      return cleaned;
+    } catch { return {}; }
+  }
+  function saveLitQuizAnswers() {
+    try { localStorage.setItem(STORAGE_LIT_QUIZ, JSON.stringify(state.litQuizAnswers || {})); } catch {}
+  }
+
   function loadActivityLog() {
     try {
       const raw = localStorage.getItem(STORAGE_ACTIVITY);
@@ -1351,6 +1370,8 @@
     "primer-encyclopedia": "primers",
     sectors: "primers",
     industries: "primers",
+    "primers-matrix": "primers",
+    "sector-matrix": "primers",
     // Apprentice's Dojo
     dojo: "study",
     scorecard: "study",
@@ -1722,6 +1743,13 @@
       state.literacySubTab = "cashflow";
     } else if (rawKey === "three-statements") {
       state.literacySubTab = "simulator";
+    } else if (rawKey === "primers-matrix" || rawKey === "sector-matrix") {
+      state.primersDensity = "matrix";
+      if (els.primersDensityToggle) {
+        els.primersDensityToggle.querySelectorAll("[data-primers-density]").forEach((b) => {
+          b.classList.toggle("active", b.dataset.primersDensity === "matrix");
+        });
+      }
     }
 
     // Toggle all single-section views cleanly
@@ -1760,6 +1788,8 @@
       setConcordanceMode(state.concordanceMode);
     } else if (key === "literacy") {
       setLiteracySubTab(state.literacySubTab);
+    } else if (key === "primers") {
+      renderSectorPrimers();
     }
 
     // Keep Buffett TV visible, docked off-screen (when tuned in), or hidden
@@ -3924,6 +3954,7 @@
       stressResults: state.stressResults || {},
       studiedModels: Array.from(state.studiedModels || []),
       studiedPrimers: Array.from(state.studiedPrimers || []),
+      litQuizAnswers: state.litQuizAnswers || {},
       activityLog: state.activityLog || {},
       cmdRecentIds: state.cmdRecentIds || []
     };
@@ -4144,7 +4175,17 @@
         const validP = new Set(PRIMER_SECTORS.map((s) => s.id));
         state.studiedPrimers = new Set(data.studiedPrimers.filter((id) => typeof id === "string" && validP.has(id)));
         saveStudiedPrimers();
-        renderSectorPrimers();
+      }
+      if (data.litQuizAnswers && typeof data.litQuizAnswers === "object" && !Array.isArray(data.litQuizAnswers)) {
+        const validQ = new Set(
+          FINANCIAL_LITERACY && Array.isArray(FINANCIAL_LITERACY.quiz) ? FINANCIAL_LITERACY.quiz.map((q) => q.id) : []
+        );
+        const cleanedQ = {};
+        Object.entries(data.litQuizAnswers).forEach(([k, v]) => {
+          if (validQ.has(k) && Number.isInteger(v) && v >= 0 && v <= 3) cleanedQ[k] = v;
+        });
+        state.litQuizAnswers = cleanedQ;
+        saveLitQuizAnswers();
       }
       if (data.activityLog && typeof data.activityLog === "object" && !Array.isArray(data.activityLog)) {
         const cleanedAct = {};
@@ -4182,6 +4223,8 @@
       renderScuttlebuttLab();
       renderMentalModels();
       renderCaseStudies();
+      renderLitMastery();
+      renderSectorPrimers();
       buildUniversalIndex();
       updateTvNowPlayingUi();
       renderNotebookPanel();
@@ -7072,6 +7115,77 @@
       });
     });
 
+    // 17 Financial Literacy 101 Cards (3 Statement Bridges + 8 Ratios + 6 Red Flags)
+    if (FINANCIAL_LITERACY) {
+      (FINANCIAL_LITERACY.connections || []).forEach((c) => {
+        cards.push({
+          id: `fc-lit-conn-${c.num}`,
+          deck: "literacy",
+          deckLabel: "Financial Literacy 101",
+          kicker: "FINANCIAL LITERACY · 3-STATEMENT BRIDGE",
+          promptLead: "Which core three-statement accounting bridge explains this flow?",
+          promptBody: c.plain,
+          answerTitle: c.title,
+          quizLabel: c.title,
+          answerDetail: `<strong>From:</strong> ${escapeHtml(c.from)}<br/><strong>To:</strong> ${escapeHtml(c.to)}`,
+          sourceLabel: "Buffett 1983 Economic Goodwill & Accounting Essay",
+          sourceUrl: "https://www.berkshirehathaway.com/letters/1983.html"
+        });
+      });
+
+      (FINANCIAL_LITERACY.ratios || []).forEach((r, i) => {
+        cards.push({
+          id: `fc-lit-ratio-${i}`,
+          deck: "literacy",
+          deckLabel: "Financial Literacy 101",
+          kicker: "FINANCIAL LITERACY · OMAHA RATIO",
+          promptLead: "Which financial ratio matches this formula and plain-English meaning?",
+          promptBody: `${r.formula} — ${r.plain}`,
+          answerTitle: r.name,
+          quizLabel: r.name,
+          answerDetail: `<strong>Formula:</strong> ${escapeHtml(r.formula)}<br/><strong>Omaha Target:</strong> ${escapeHtml(r.omahaTarget)}`,
+          sourceLabel: "Damodaran Return Measures & Ratios (NYU Stern)",
+          sourceUrl: "https://pages.stern.nyu.edu/~adamodar/pdfiles/papers/returnmeasures.pdf"
+        });
+      });
+
+      (FINANCIAL_LITERACY.redFlags || []).forEach((f, i) => {
+        cards.push({
+          id: `fc-lit-flag-${i}`,
+          deck: "literacy",
+          deckLabel: "Financial Literacy 101",
+          kicker: "FINANCIAL LITERACY · ACCOUNTING RED FLAG",
+          promptLead: "Which 10-K accounting red flag does this warning sign expose?",
+          promptBody: f.clue,
+          answerTitle: f.title,
+          quizLabel: f.title,
+          answerDetail: `<strong>Charlie Munger's Take:</strong> ${escapeHtml(f.charlieSay)}`,
+          sourceLabel: "Poor Charlie's Almanack (Stripe Press)",
+          sourceUrl: "https://www.stripe.press/poor-charlies-almanack"
+        });
+      });
+    }
+
+    // 36 Sector KPI Cards (Top 2 keyMetrics across all 18 sectors)
+    PRIMER_SECTORS.forEach((sec) => {
+      (sec.keyMetrics || []).slice(0, 2).forEach((k, i) => {
+        const primaryPrimer = sec.primers && sec.primers[0];
+        cards.push({
+          id: `fc-kpi-${sec.id}-${i}`,
+          deck: "primer",
+          deckLabel: "Sector KPIs",
+          kicker: `SECTOR KPI · ${sec.code} ${sec.name.toUpperCase()}`,
+          promptLead: `In ${sec.name}, which core unit-economics metric does this describe?`,
+          promptBody: k.plain,
+          answerTitle: `${k.name} (${sec.name})`,
+          quizLabel: `${k.name} — ${sec.name}`,
+          answerDetail: `<strong>Benchmark:</strong> ${escapeHtml(k.benchmark)}<br/><strong>Sector Lens:</strong> ${escapeHtml(sec.oneLiner)}`,
+          sourceLabel: primaryPrimer ? `${primaryPrimer.title} (${primaryPrimer.author})` : `${sec.name} Primer`,
+          sourceUrl: primaryPrimer?.url || "https://pages.stern.nyu.edu/~adamodar/New_Home_Page/datacurrent.html"
+        });
+      });
+    });
+
     FLASHCARD_BANK = cards;
     FLASHCARD_MAP = new Map(cards.map((c) => [c.id, c]));
   }
@@ -8884,8 +8998,8 @@
         scope: "case",
         badge: "DOJO",
         title: "Timed 30-Minute Omaha Qualification Exam",
-        subtitle: "10-question graded assessment across 10-Ks, Forensics, Crises, Models & Biases",
-        keywords: "timed exam qualification test certificate assessment omaha cfa",
+        subtitle: "14-question graded assessment across 10-Ks, Forensics, Crises, Models, Statements & Sector KPIs",
+        keywords: "timed exam qualification test certificate assessment omaha cfa financial literacy sector kpi",
         action: () => {
           state.srsMode = "exam";
           state.dojoSubTab = "reviews";
@@ -8921,6 +9035,18 @@
     };
 
     [
+      {
+        id: "act:sector-matrix",
+        scope: "action",
+        badge: "ACTION",
+        title: "Open Sector Economics Comparison Matrix",
+        subtitle: "Compare 18 industries side-by-side by Operating Margin, CapEx Intensity, ROIC & Omaha Verdict",
+        keywords: "sector economics matrix compare roic capex operating margin inflation multiple verdict primers",
+        featured: true,
+        action: () => {
+          setActiveSection("primers-matrix");
+        }
+      },
       {
         id: "act:today-dojo",
         scope: "action",
@@ -10751,7 +10877,7 @@
   function getSrsQueuePool(filterKey) {
     const now = Date.now();
     const base =
-      ["bias", "glossary", "case", "maxim"].includes(filterKey)
+      ["model", "bias", "glossary", "case", "maxim", "literacy", "primer"].includes(filterKey)
         ? FLASHCARD_BANK.filter((c) => c.deck === filterKey)
         : FLASHCARD_BANK;
 
@@ -10786,13 +10912,17 @@
     }
     const activeCard = state.srsActiveCardId ? FLASHCARD_MAP.get(state.srsActiveCardId) : null;
 
+    const deckCount = (d) => FLASHCARD_BANK.filter((c) => c.deck === d).length;
     const filterBtns = [
       { key: "due", label: `Due & Ready (${sum.dueNow + Math.min(15, sum.newCount)})` },
       { key: "all", label: `All ${sum.total}` },
-      { key: "bias", label: "25 Biases" },
-      { key: "glossary", label: "52 Glossary" },
-      { key: "case", label: "46 Cases" },
-      { key: "maxim", label: "75 Maxims" }
+      { key: "model", label: `${deckCount("model")} Models` },
+      { key: "bias", label: `${deckCount("bias")} Biases` },
+      { key: "glossary", label: `${deckCount("glossary")} Glossary` },
+      { key: "case", label: `${deckCount("case")} Cases` },
+      { key: "maxim", label: `${deckCount("maxim")} Maxims` },
+      { key: "literacy", label: `${deckCount("literacy")} Literacy` },
+      { key: "primer", label: `${deckCount("primer")} Sector KPIs` }
     ];
 
     els.srsStage.innerHTML = `
@@ -10962,18 +11092,25 @@
     const agmYears = countWatchedAgmYears();
     const agmPts = Math.min(10, Math.round((Math.min(33, agmYears) / 33) * 10));
 
-    // 6. Memos, Punch Card, Circle & 10-K Reading Log (15 pts)
+    // 6. Memos, Punch Card, Circle, Sector Primers, Financial Literacy & 10-K Log (15 pts)
     const completedMemos = (state.memos || []).filter(
       (m) => !m.isExample && (m.premortem || "").trim().length >= 25 && (m.biasNums || []).length >= 1
     ).length;
     const journalDecisions = (state.punchCard.punches || []).length + (state.punchCard.passes || []).length;
     const classifiedSectors = Object.keys(state.circleMap || {}).length;
     const read10Ks = (state.readingLog || []).length;
+    const primerTotal = typeof PRIMER_SECTORS !== "undefined" && Array.isArray(PRIMER_SECTORS) ? PRIMER_SECTORS.length : 18;
+    const primersStudied = state.studiedPrimers ? state.studiedPrimers.size : 0;
+    const litQuizList = typeof FINANCIAL_LITERACY !== "undefined" && Array.isArray(FINANCIAL_LITERACY.quiz) ? FINANCIAL_LITERACY.quiz : [];
+    const litTotal = litQuizList.length;
+    const litCorrect = litQuizList.filter((q) => (state.litQuizAnswers || {})[q.id] === q.answer).length;
     const disciplineRaw =
-      Math.min(1, completedMemos / 3) * 4 +
-      Math.min(1, journalDecisions / 3) * 4 +
-      Math.min(1, classifiedSectors / 12) * 4 +
-      Math.min(1, read10Ks / 10) * 3;
+      Math.min(1, completedMemos / 3) * 3 +
+      Math.min(1, journalDecisions / 3) * 3 +
+      Math.min(1, classifiedSectors / 12) * 3 +
+      Math.min(1, read10Ks / 10) * 2 +
+      Math.min(1, primersStudied / 10) * 2 +
+      (litTotal > 0 ? Math.min(1, litCorrect / litTotal) * 2 : 0);
     const disciplinePts = Math.min(15, Math.round(disciplineRaw));
 
     const totalScore = Math.min(100, tdPts + simPts + srsPts + studyPts + agmPts + disciplinePts);
@@ -11050,11 +11187,11 @@
         },
         {
           id: "discipline",
-          title: "Punch Card, Circle & 10-K Log",
+          title: "Circle, Primers, Literacy & Log",
           pts: disciplinePts,
           maxPts: 15,
-          stat: `${state.punchCard.punches.length} punched · ${read10Ks} 10-Ks read · ${classifiedSectors}/18 sectors`,
-          desc: "Written theses with Munger pre-mortems, 'Too Hard' passes & audited 10-K reading reps.",
+          stat: `${state.punchCard.punches.length} punched · ${classifiedSectors}/18 sectors · ${primersStudied}/${primerTotal} primers · ${litCorrect}/${litTotal} quiz`,
+          desc: "Theses with pre-mortems, Punch Card, Sector Primers, Financial Literacy quiz & 10-K reps.",
           cta: "Open 20-Slot Punch Card →",
           action: () => setDojoSubTab("punchcard")
         }
@@ -11210,27 +11347,55 @@
       };
     }
 
-    // Rep 3: Next unstudied Mental Model or 10-K Reading Log
+    // Rep 3: Rotate Financial Literacy 101 (if unstarted), next Sector Primer, next Mental Model, or 10-K Reading Log
+    const litQuizList = typeof FINANCIAL_LITERACY !== "undefined" && Array.isArray(FINANCIAL_LITERACY.quiz) ? FINANCIAL_LITERACY.quiz : [];
+    const litAnsweredCount = litQuizList.filter((q) => Number.isInteger((state.litQuizAnswers || {})[q.id])).length;
+    const nextPrimer = typeof PRIMER_SECTORS !== "undefined" && Array.isArray(PRIMER_SECTORS)
+      ? PRIMER_SECTORS.find((p) => !state.studiedPrimers.has(p.id))
+      : null;
     const nextModel = MENTAL_MODELS.find((m) => !state.studiedModels.has(m.id));
-    const rep3 = nextModel
-      ? {
-          kicker: `3 · LATTICEWORK (${state.studiedModels.size}/${MENTAL_MODELS.length} STUDIED)`,
-          title: `#${String(nextModel.num).padStart(2, "0")} ${nextModel.name}`,
-          sub: nextModel.tagline,
-          cta: "Open model dossier →",
-          run: () => {
-            setConcordanceMode("models");
-            setActiveSection("wisdom");
-            openModelDossier(nextModel.id);
+    const dayParity = Math.floor(Date.now() / 86400000) % 2;
+    const rep3 =
+      litQuizList.length > 0 && litAnsweredCount === 0
+        ? {
+            kicker: `3 · ACCOUNTING FOUNDATIONS (0/${litQuizList.length} QUIZ)`,
+            title: "Financial Literacy 101 Diagnostic",
+            sub: "Check how Income Statement, Balance Sheet & Cash Flow connect before valuing businesses.",
+            cta: "Open Financial Literacy →",
+            run: () => {
+              setActiveSection("literacy");
+            }
           }
-        }
-      : {
-          kicker: "3 · 500-PAGES-A-DAY HABIT",
-          title: `Log a real 10-K (${(state.readingLog || []).length} logged)`,
-          sub: "Record an annual report takeaway in your Commonplace Book.",
-          cta: "Open 10-K Reading Log →",
-          run: () => setCircleSubTab("reading-log")
-        };
+        : nextPrimer && (dayParity === 0 || !nextModel)
+          ? {
+              kicker: `3 · SECTOR ENCYCLOPEDIA (${state.studiedPrimers.size}/${PRIMER_SECTORS.length} STUDIED)`,
+              title: `${nextPrimer.code} · ${nextPrimer.name}`,
+              sub: nextPrimer.oneLiner,
+              cta: "Open sector dossier →",
+              run: () => {
+                setActiveSection("primers");
+                openPrimerDossier(nextPrimer.id, PRIMER_SECTORS);
+              }
+            }
+          : nextModel
+            ? {
+                kicker: `3 · LATTICEWORK (${state.studiedModels.size}/${MENTAL_MODELS.length} STUDIED)`,
+                title: `#${String(nextModel.num).padStart(2, "0")} ${nextModel.name}`,
+                sub: nextModel.tagline,
+                cta: "Open model dossier →",
+                run: () => {
+                  setConcordanceMode("models");
+                  setActiveSection("wisdom");
+                  openModelDossier(nextModel.id);
+                }
+              }
+            : {
+                kicker: "3 · 500-PAGES-A-DAY HABIT",
+                title: `Log a real 10-K (${(state.readingLog || []).length} logged)`,
+                sub: "Record an annual report takeaway in your Commonplace Book.",
+                cta: "Open 10-K Reading Log →",
+                run: () => setCircleSubTab("reading-log")
+              };
 
     const reps = [rep1, rep2, rep3];
     const cellsHtml = act.days
@@ -11425,11 +11590,13 @@
           ${CIRCLE_SECTORS.map((sec) => {
             const entry = state.circleMap[sec.id] || { zone: "toohard", proof: "" };
             const secLogs = (state.readingLog || []).filter((l) => l.sectorId === sec.id);
+            const matchedPrimers = (typeof PRIMER_SECTORS !== "undefined" ? PRIMER_SECTORS : []).filter((p) => p.circleSectorId === sec.id);
+            const anyPrimerStudied = matchedPrimers.some((p) => state.studiedPrimers.has(p.id));
             return `
               <article class="circle-sector-card zone-${entry.zone}">
                 <div class="circle-sector-top">
                   <h4 class="circle-sector-name">${escapeHtml(sec.name)}</h4>
-                  <span class="mono-tag">${escapeHtml(sec.group)}${secLogs.length > 0 ? ` · ${secLogs.length} 10-K${secLogs.length === 1 ? "" : "s"} read ✓` : ""}</span>
+                  <span class="mono-tag">${escapeHtml(sec.group)}${secLogs.length > 0 ? ` · ${secLogs.length} 10-K${secLogs.length === 1 ? "" : "s"} read ✓` : ""}${anyPrimerStudied ? " · Primer ✓" : ""}</span>
                 </div>
                 <p class="circle-sector-lens">${escapeHtml(sec.buffettLens)}</p>
                 <p class="circle-sector-bench">Benchmarks: ${escapeHtml(sec.benchmark)}</p>
@@ -11438,6 +11605,20 @@
                   <button type="button" class="circle-zone-btn ${entry.zone === "edge" ? "active-edge" : ""}" data-circle-sec="${sec.id}" data-circle-zone="edge">Studying</button>
                   <button type="button" class="circle-zone-btn ${entry.zone === "toohard" ? "active-toohard" : ""}" data-circle-sec="${sec.id}" data-circle-zone="toohard">Too Hard</button>
                 </div>
+                ${
+                  matchedPrimers.length > 0
+                    ? `
+                  <div class="circle-primer-links">
+                    ${matchedPrimers
+                      .map((p) => {
+                        const isStudied = state.studiedPrimers.has(p.id);
+                        return `<button type="button" class="circle-primer-link ${isStudied ? "is-studied" : ""}" data-circle-open-primer="${escapeHtml(p.id)}">${isStudied ? "✓ " : "Open "}Primer: ${escapeHtml(p.name)} →</button>`;
+                      })
+                      .join("")}
+                  </div>
+                `
+                    : ""
+                }
                 ${
                   entry.zone !== "toohard"
                     ? `
@@ -11469,6 +11650,16 @@
         renderCircleOfCompetence();
         renderDojoScorecard();
         updateDailyTriggerUi();
+        if (typeof renderSectorPrimers === "function") renderSectorPrimers();
+      });
+    });
+
+    els.dojoCircleStage.querySelectorAll("[data-circle-open-primer]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const pid = btn.dataset.circleOpenPrimer;
+        if (typeof openPrimerDossier === "function") {
+          openPrimerDossier(pid, typeof PRIMER_SECTORS !== "undefined" ? PRIMER_SECTORS : []);
+        }
       });
     });
 
@@ -12628,6 +12819,10 @@
     const edgeSectors = CIRCLE_SECTORS.filter((s) => state.circleMap[s.id]?.zone === "edge");
     const tdSolved = Object.keys(state.tdResults || {}).length;
 
+    const litList = typeof FINANCIAL_LITERACY !== "undefined" && Array.isArray(FINANCIAL_LITERACY.quiz) ? FINANCIAL_LITERACY.quiz : [];
+    const litOk = litList.filter((q) => (state.litQuizAnswers || {})[q.id] === q.answer).length;
+    const primerTotal = typeof PRIMER_SECTORS !== "undefined" && Array.isArray(PRIMER_SECTORS) ? PRIMER_SECTORS.length : 18;
+    const primerStudied = state.studiedPrimers ? state.studiedPrimers.size : 0;
     const lines = [
       `# ${year} Annual Partner Letter — My Omaha Apprentice's Record`,
       ``,
@@ -12640,6 +12835,8 @@
       `- **Blind 10-K Teardowns Completed:** ${tdSolved} / ${TEARDOWNS.length}`,
       `- **Capital Allocation Simulator Calls:** ${Object.keys(state.simAnswers || {}).length} / ${SIMULATOR.length}`,
       `- **SM-2 Mental Models Retained:** ${srs.retained} / ${srs.total} (Avg Ease: ${srs.avgEase})`,
+      `- **Sector Primers Studied:** ${primerStudied} / ${primerTotal}`,
+      `- **Financial Literacy Intuition Quiz:** ${litOk} / ${litList.length}`,
       `- **20-Slot Lifetime Punch Card:** ${punches.length} Punched · ${Math.max(0, 20 - punches.length)} Remaining`,
       ``,
       `## II. Circle of Competence Boundaries`,
@@ -12969,6 +13166,9 @@
         .map((id) => MENTAL_MODELS.find((m) => m.id === id))
         .filter(Boolean);
       const peerSectors = PRIMER_SECTORS.filter((x) => x.category === sec.category && x.id !== sec.id);
+      const circleSec = sec.circleSectorId ? CIRCLE_SECTORS.find((c) => c.id === sec.circleSectorId) : null;
+      const circleZone = circleSec ? (state.circleMap[circleSec.id]?.zone || "toohard") : "toohard";
+      const econ = sec.economics || null;
 
       if (els.dossierEyebrow) {
         els.dossierEyebrow.textContent = `${sec.code} · ${sec.categoryLabel.toUpperCase()}`;
@@ -13012,6 +13212,49 @@
         .map((b) => `<li>${escapeHtml(b)}</li>`)
         .join("");
 
+      const econStripHtml = econ
+        ? `
+          <div class="dossier-econ-strip" aria-label="Sector unit economics snapshot">
+            <div class="dossier-econ-stat">
+              <span class="dossier-econ-lbl">Operating Margin</span>
+              <strong class="dossier-econ-val">${escapeHtml(econ.opMargin)}</strong>
+            </div>
+            <div class="dossier-econ-stat">
+              <span class="dossier-econ-lbl">CapEx Intensity</span>
+              <strong class="dossier-econ-val">${escapeHtml(econ.capexLevel)}</strong>
+            </div>
+            <div class="dossier-econ-stat">
+              <span class="dossier-econ-lbl">Typical ROIC</span>
+              <strong class="dossier-econ-val">${escapeHtml(econ.roic)}</strong>
+            </div>
+            <div class="dossier-econ-stat">
+              <span class="dossier-econ-lbl">Key Multiple</span>
+              <strong class="dossier-econ-val">${escapeHtml(econ.primaryMultiple)}</strong>
+            </div>
+            <div class="dossier-econ-stat">
+              <span class="dossier-econ-lbl">Omaha Verdict</span>
+              <strong class="dossier-econ-val">${escapeHtml(econ.omahaVerdict)}</strong>
+            </div>
+          </div>
+        `
+        : "";
+
+      const circleStripHtml = circleSec
+        ? `
+          <div class="dossier-circle-strip" id="dossier-circle-strip">
+            <div class="dossier-circle-head">
+              <span class="dossier-label" style="margin-bottom:0;">Circle of Competence &middot; ${escapeHtml(circleSec.name)}</span>
+              <span class="dossier-circle-sync-note">Syncs live with Dojo Atlas</span>
+            </div>
+            <div class="circle-zone-btns" role="group" aria-label="Classify ${escapeHtml(circleSec.name)} in your Circle of Competence">
+              <button type="button" class="circle-zone-btn ${circleZone === "inside" ? "active-inside" : ""}" data-dossier-circle-zone="inside">Inside Core</button>
+              <button type="button" class="circle-zone-btn ${circleZone === "edge" ? "active-edge" : ""}" data-dossier-circle-zone="edge">Studying</button>
+              <button type="button" class="circle-zone-btn ${circleZone === "toohard" ? "active-toohard" : ""}" data-dossier-circle-zone="toohard">Too Hard</button>
+            </div>
+          </div>
+        `
+        : "";
+
       els.dossierBody.innerHTML = `
         <div class="dossier-meta-row">
           <span class="primer-cat-pill cat-${escapeHtml(sec.category)}">${escapeHtml(sec.categoryLabel)}</span>
@@ -13034,6 +13277,9 @@
           <button type="button" class="btn-outline btn-sm" id="dossier-primer-circle">Map in Circle Atlas &rarr;</button>
           <button type="button" class="btn-outline btn-sm" id="dossier-primer-literacy">Financial Literacy 101 &rarr;</button>
         </div>
+
+        ${circleStripHtml}
+        ${econStripHtml}
 
         <div class="dossier-section-card">
           <span class="dossier-label">How This Sector Makes Money (Plain English)</span>
@@ -13111,7 +13357,26 @@
           }
           saveStudiedPrimers();
           renderSectorPrimers();
+          renderCircleOfCompetence();
+          renderDojoScorecard();
+          updateDailyTriggerUi();
           renderDossier();
+        });
+      }
+
+      if (circleSec) {
+        els.dossierBody.querySelectorAll("[data-dossier-circle-zone]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const zone = btn.dataset.dossierCircleZone;
+            const prevProof = state.circleMap[circleSec.id]?.proof || "";
+            state.circleMap[circleSec.id] = { zone, proof: prevProof };
+            saveCircleMap();
+            renderCircleOfCompetence();
+            renderDojoScorecard();
+            updateDailyTriggerUi();
+            renderSectorPrimers();
+            renderDossier();
+          });
         });
       }
 
@@ -13923,6 +14188,49 @@
       });
     });
 
+    // 2 Financial Statements Questions (from Financial Literacy 101)
+    if (FINANCIAL_LITERACY && Array.isArray(FINANCIAL_LITERACY.quiz)) {
+      pick(FINANCIAL_LITERACY.quiz, 2).forEach((q) => {
+        const letters = ["A", "B", "C", "D"];
+        qs.push({
+          id: `ex-lit-${q.id}`,
+          domain: "Financial Statements",
+          prompt: q.scenario,
+          options: q.options.map((text, i) => ({ key: letters[i], text })),
+          answerKey: letters[q.answer] || "A",
+          explanation: q.explanation
+        });
+      });
+    }
+
+    // 2 Sector Unit Economics Questions (from 18 Sector Primers)
+    if (PRIMER_SECTORS.length >= 4) {
+      pick(PRIMER_SECTORS, 2).forEach((sec) => {
+        const k = sec.keyMetrics && sec.keyMetrics[0];
+        if (!k) return;
+        const decoySectors = pick(
+          PRIMER_SECTORS.filter((x) => x.id !== sec.id && x.keyMetrics?.[0]?.name && x.keyMetrics[0].name !== k.name),
+          3
+        );
+        const rawOpts = [
+          { text: `${k.name} (${k.benchmark})`, ok: true },
+          ...decoySectors.map((d) => ({
+            text: `${d.keyMetrics[0].name} (${d.keyMetrics[0].benchmark})`,
+            ok: false
+          }))
+        ].sort(() => Math.random() - 0.5);
+        const mapped = rawOpts.map((o, i) => ({ key: ["A", "B", "C", "D"][i], text: o.text, ok: o.ok }));
+        qs.push({
+          id: `ex-sec-${sec.id}`,
+          domain: "Sector Unit Economics",
+          prompt: `In ${sec.name} (${sec.archetype}), which KPI measures: "${k.plain}"`,
+          options: mapped.map((o) => ({ key: o.key, text: o.text })),
+          answerKey: mapped.find((o) => o.ok).key,
+          explanation: `${sec.name} — Healthy benchmark: ${k.benchmark}. ${sec.buffettMungerLens}`
+        });
+      });
+    }
+
     return qs;
   }
 
@@ -13987,10 +14295,10 @@
     if (!state.examSession) {
       els.srsExamStage.innerHTML = `
         <div class="exam-cert-card">
-          <span class="mono-tag">TIMED 30-MINUTE COMPREHENSIVE ASSESSMENT &middot; 10 LIVE QUESTIONS</span>
+          <span class="mono-tag">TIMED 30-MINUTE COMPREHENSIVE ASSESSMENT &middot; 14 LIVE QUESTIONS</span>
           <h3 class="sim-stage-title" style="margin:8px 0 8px;">The Omaha Apprentice Qualification Exam</h3>
-          <p class="dojo-pillar-desc" style="max-width:62ch;margin:0 auto 16px;">
-            Tests true synthesis across all five Berkshire disciplines: <strong>2 Blind 10-K Forensics</strong>, <strong>2 Accounting Red Flags</strong>, <strong>2 Capital Allocation Crises</strong>, <strong>2 Multidisciplinary Mental Models</strong>, and <strong>2 Munger Misjudgments</strong>. Score <strong>&ge;80%</strong> to earn Qualification or <strong>&ge;90%</strong> for Omaha Distinction.
+          <p class="dojo-pillar-desc" style="max-width:64ch;margin:0 auto 16px;">
+            Tests true synthesis across all seven Berkshire disciplines: <strong>2 Blind 10-K Forensics</strong>, <strong>2 Accounting Red Flags</strong>, <strong>2 Capital Allocation Crises</strong>, <strong>2 Mental Models</strong>, <strong>2 Munger Misjudgments</strong>, <strong>2 Financial Statements</strong>, and <strong>2 Sector Unit Economics</strong>. Score <strong>&ge;80%</strong> to earn Qualification or <strong>&ge;90%</strong> for Omaha Distinction.
           </p>
           ${hist.length > 0 ? `<p class="mono-tag" style="margin-bottom:14px;">Attempts: ${hist.length} &middot; Best Score: ${best}% (${best >= 90 ? "Omaha Distinction" : best >= 80 ? "Qualified" : "Keep Drilling"})</p>` : ""}
           <button type="button" class="btn-primary" id="exam-start-btn">Begin Timed 30-Minute Exam &rarr;</button>
@@ -16267,9 +16575,12 @@
         const qId = btn.dataset.litQ;
         const optIdx = Number(btn.dataset.litOpt);
         state.litQuizAnswers[qId] = optIdx;
+        saveLitQuizAnswers();
         if (typeof recordPracticeRep === "function") {
-          recordPracticeRep("literacy_quiz");
+          recordPracticeRep(1);
         }
+        renderDojoScorecard();
+        updateDailyTriggerUi();
         renderLitMastery();
       });
     });
@@ -16278,6 +16589,9 @@
     if (resetQuizBtn) {
       resetQuizBtn.addEventListener("click", () => {
         state.litQuizAnswers = {};
+        saveLitQuizAnswers();
+        renderDojoScorecard();
+        updateDailyTriggerUi();
         renderLitMastery();
       });
     }
@@ -16328,7 +16642,7 @@
   }
 
   /* ========================================================================
-     v27: SECTOR PRIMER ENCYCLOPEDIA (18 Core Market Sectors + 6 Universal)
+     v27/v28: SECTOR PRIMER ENCYCLOPEDIA (18 Sectors, Economics Matrix & Dossiers)
      ======================================================================== */
   function renderMasterPrimers() {
     if (!els.masterPrimersGrid || MASTER_PRIMERS.length === 0) return;
@@ -16363,9 +16677,22 @@
       if (!q) return true;
       const kpis = (sec.keyMetrics || []).map((k) => `${k.name} ${k.plain} ${k.benchmark}`).join(" ");
       const primers = (sec.primers || []).map((p) => `${p.title} ${p.author} ${p.takeaway}`).join(" ");
-      const hay = `${sec.code} ${sec.name} ${sec.categoryLabel} ${sec.gics} ${sec.archetype} ${(sec.representativeCompanies || []).join(" ")} ${sec.oneLiner} ${sec.howItMakesMoney} ${sec.buffettMungerLens} ${kpis} ${primers}`.toLowerCase();
+      const econ = sec.economics ? `${sec.economics.opMargin} ${sec.economics.capexLevel} ${sec.economics.roic} ${sec.economics.inflation} ${sec.economics.primaryMultiple} ${sec.economics.omahaVerdict}` : "";
+      const hay = `${sec.code} ${sec.name} ${sec.categoryLabel} ${sec.gics} ${sec.archetype} ${(sec.representativeCompanies || []).join(" ")} ${sec.oneLiner} ${sec.howItMakesMoney} ${sec.buffettMungerLens} ${kpis} ${primers} ${econ}`.toLowerCase();
       return hay.includes(q);
     });
+  }
+
+  function getPrimerCircleBadgeHtml(sec) {
+    if (!sec || !sec.circleSectorId) return "";
+    const zone = state.circleMap[sec.circleSectorId]?.zone || "toohard";
+    if (zone === "inside") {
+      return `<span class="primer-circle-badge zone-inside" title="Mapped Inside Core in Dojo Circle Atlas">Core</span>`;
+    }
+    if (zone === "edge") {
+      return `<span class="primer-circle-badge zone-edge" title="Mapped Studying in Dojo Circle Atlas">Studying</span>`;
+    }
+    return "";
   }
 
   function renderSectorPrimers() {
@@ -16379,9 +16706,15 @@
       els.primersCountPill.textContent = `${filtered.length} of ${PRIMER_SECTORS.length} sectors`;
     }
 
-    const isIndex = state.primersDensity !== "expanded";
-    els.primersGrid.classList.toggle("is-index", isIndex);
-    els.primersGrid.classList.toggle("is-expanded", !isIndex);
+    const mode = ["index", "expanded", "matrix"].includes(state.primersDensity) ? state.primersDensity : "index";
+    if (els.primersDensityToggle) {
+      els.primersDensityToggle.querySelectorAll("[data-primers-density]").forEach((b) => {
+        b.classList.toggle("active", b.dataset.primersDensity === mode);
+      });
+    }
+    els.primersGrid.classList.toggle("is-index", mode === "index");
+    els.primersGrid.classList.toggle("is-expanded", mode === "expanded");
+    els.primersGrid.classList.toggle("is-matrix", mode === "matrix");
 
     if (filtered.length === 0) {
       els.primersGrid.innerHTML = `
@@ -16397,6 +16730,7 @@
           state.primersCategory = "all";
           state.primersSearchQuery = "";
           state.primersUnstudiedOnly = false;
+          state.primersVerdictFilter = "all";
           if (els.primersSearch) els.primersSearch.value = "";
           if (els.primersUnstudiedBtn) {
             els.primersUnstudiedBtn.classList.remove("active");
@@ -16415,12 +16749,148 @@
       return;
     }
 
-    if (isIndex) {
+    if (mode === "matrix") {
+      const sweetCnt = filtered.filter((s) => s.economics?.omahaVerdict === "Sweet Spot").length;
+      const selCnt = filtered.filter((s) => s.economics?.omahaVerdict === "Selective").length;
+      const hardCnt = filtered.filter((s) => s.economics?.omahaVerdict === "Too Hard").length;
+
+      const verdictFilter = state.primersVerdictFilter || "all";
+      let matrixRows = filtered.filter((sec) => {
+        if (verdictFilter === "all") return true;
+        return sec.economics?.omahaVerdict === verdictFilter;
+      });
+
+      const sortCol = state.primersMatrixSort?.col || "roic";
+      const sortDir = state.primersMatrixSort?.dir === "asc" ? "asc" : "desc";
+      const mult = sortDir === "asc" ? 1 : -1;
+
+      matrixRows = [...matrixRows].sort((a, b) => {
+        const ea = a.economics || {};
+        const eb = b.economics || {};
+        if (sortCol === "name") return a.name.localeCompare(b.name) * mult;
+        if (sortCol === "opMargin") return ((Number(ea.opMarginSort) || 0) - (Number(eb.opMarginSort) || 0)) * mult;
+        if (sortCol === "capex") return ((Number(ea.capexSort) || 0) - (Number(eb.capexSort) || 0)) * mult;
+        if (sortCol === "roic") return ((Number(ea.roicSort) || 0) - (Number(eb.roicSort) || 0)) * mult;
+        if (sortCol === "inflation") return ((Number(ea.inflationSort) || 0) - (Number(eb.inflationSort) || 0)) * mult;
+        if (sortCol === "verdict") return ((Number(ea.verdictSort) || 0) - (Number(eb.verdictSort) || 0)) * mult;
+        return 0;
+      });
+
+      const sortArrow = (col) => {
+        if (sortCol !== col) return `<span class="matrix-sort-ind" aria-hidden="true">&#8597;</span>`;
+        return `<span class="matrix-sort-ind is-active" aria-hidden="true">${sortDir === "asc" ? "&#9650;" : "&#9660;"}</span>`;
+      };
+
+      const capexCls = (lvl) =>
+        lvl === "Asset-Light" ? "pill-asset-light" : lvl === "Moderate" ? "pill-moderate" : "pill-capital-heavy";
+      const verdictCls = (v) =>
+        v === "Sweet Spot" ? "pill-verdict-sweet" : v === "Selective" ? "pill-verdict-selective" : "pill-verdict-hard";
+      const inflCls = (inf) =>
+        inf === "High" ? "pill-asset-light" : inf === "Moderate" ? "pill-moderate" : "pill-capital-heavy";
+
+      const rowsHtml = matrixRows.length > 0
+        ? matrixRows
+            .map((sec) => {
+              const econ = sec.economics || {};
+              const studied = state.studiedPrimers.has(sec.id);
+              const circleBadge = getPrimerCircleBadgeHtml(sec);
+              return `
+                <tr class="primers-matrix-row ${studied ? "is-studied" : ""}" data-primer-open="${escapeHtml(sec.id)}" tabindex="0" role="button" aria-label="Open sector dossier for ${escapeHtml(sec.name)}">
+                  <td class="matrix-cell-sector">
+                    <div class="matrix-sec-title-row">
+                      <span class="primer-cat-dot cat-${escapeHtml(sec.category)}" aria-hidden="true"></span>
+                      <strong>${escapeHtml(sec.name)}</strong>
+                      ${studied ? `<span class="mm-index-check" title="Studied">&#10003;</span>` : ""}
+                      ${circleBadge}
+                    </div>
+                    <div class="matrix-sec-meta">${escapeHtml(sec.code)} &middot; ${escapeHtml(sec.archetype)}</div>
+                  </td>
+                  <td><span class="matrix-num">${escapeHtml(econ.opMargin || "—")}</span></td>
+                  <td>
+                    <span class="matrix-pill ${capexCls(econ.capexLevel)}">${escapeHtml(econ.capexLevel || "—")}</span>
+                    <span class="matrix-subnote">${escapeHtml(econ.capexPct || "")}</span>
+                  </td>
+                  <td><span class="matrix-num is-strong">${escapeHtml(econ.roic || "—")}</span></td>
+                  <td><span class="matrix-pill ${inflCls(econ.inflation)}">${escapeHtml(econ.inflation || "—")}</span></td>
+                  <td><span class="matrix-mult">${escapeHtml(econ.primaryMultiple || "—")}</span></td>
+                  <td><span class="matrix-pill ${verdictCls(econ.omahaVerdict)}">${escapeHtml(econ.omahaVerdict || "—")}</span></td>
+                </tr>
+              `;
+            })
+            .join("")
+        : `<tr><td colspan="7" class="matrix-empty-cell">No sectors match that Omaha verdict filter.</td></tr>`;
+
+      els.primersGrid.innerHTML = `
+        <div class="matrix-controls-bar">
+          <div class="matrix-verdict-pills" role="group" aria-label="Filter matrix by Buffett & Munger verdict">
+            <button type="button" class="topic-chip ${verdictFilter === "all" ? "active" : ""}" data-matrix-verdict="all">All Verdicts (${filtered.length})</button>
+            <button type="button" class="topic-chip ${verdictFilter === "Sweet Spot" ? "active" : ""}" data-matrix-verdict="Sweet Spot">Sweet Spot (${sweetCnt})</button>
+            <button type="button" class="topic-chip ${verdictFilter === "Selective" ? "active" : ""}" data-matrix-verdict="Selective">Selective (${selCnt})</button>
+            <button type="button" class="topic-chip ${verdictFilter === "Too Hard" ? "active" : ""}" data-matrix-verdict="Too Hard">Too Hard (${hardCnt})</button>
+          </div>
+          <span class="matrix-hint">Click any column to sort &middot; Click any row for full Sector Dossier</span>
+        </div>
+        <div class="primers-matrix-wrap">
+          <table class="primers-matrix-table">
+            <thead>
+              <tr>
+                <th><button type="button" class="matrix-sort-btn ${sortCol === "name" ? "is-active" : ""}" data-matrix-sort="name">Sector ${sortArrow("name")}</button></th>
+                <th><button type="button" class="matrix-sort-btn ${sortCol === "opMargin" ? "is-active" : ""}" data-matrix-sort="opMargin">Operating Margin ${sortArrow("opMargin")}</button></th>
+                <th><button type="button" class="matrix-sort-btn ${sortCol === "capex" ? "is-active" : ""}" data-matrix-sort="capex">CapEx Intensity ${sortArrow("capex")}</button></th>
+                <th><button type="button" class="matrix-sort-btn ${sortCol === "roic" ? "is-active" : ""}" data-matrix-sort="roic">Typical ROIC ${sortArrow("roic")}</button></th>
+                <th><button type="button" class="matrix-sort-btn ${sortCol === "inflation" ? "is-active" : ""}" data-matrix-sort="inflation">Inflation ${sortArrow("inflation")}</button></th>
+                <th>Key Multiple</th>
+                <th><button type="button" class="matrix-sort-btn ${sortCol === "verdict" ? "is-active" : ""}" data-matrix-sort="verdict">Omaha Verdict ${sortArrow("verdict")}</button></th>
+              </tr>
+            </thead>
+            <tbody>${rowsHtml}</tbody>
+          </table>
+        </div>
+      `;
+
+      els.primersGrid.querySelectorAll("[data-matrix-verdict]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.primersVerdictFilter = btn.dataset.matrixVerdict || "all";
+          renderSectorPrimers();
+        });
+      });
+
+      els.primersGrid.querySelectorAll("[data-matrix-sort]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const col = btn.dataset.matrixSort;
+          if (state.primersMatrixSort.col === col) {
+            state.primersMatrixSort.dir = state.primersMatrixSort.dir === "asc" ? "desc" : "asc";
+          } else {
+            state.primersMatrixSort = {
+              col,
+              dir: col === "name" || col === "capex" ? "asc" : "desc"
+            };
+          }
+          renderSectorPrimers();
+        });
+      });
+
+      els.primersGrid.querySelectorAll("[data-primer-open]").forEach((row) => {
+        row.addEventListener("click", () => {
+          openPrimerDossier(row.dataset.primerOpen, matrixRows);
+        });
+        row.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            openPrimerDossier(row.dataset.primerOpen, matrixRows);
+          }
+        });
+      });
+      return;
+    }
+
+    if (mode === "index") {
       els.primersGrid.innerHTML = filtered
         .map((sec) => {
           const studied = state.studiedPrimers.has(sec.id);
           const comps = (sec.representativeCompanies || []).slice(0, 3).join(" · ");
           const primerCnt = (sec.primers || []).length;
+          const circleBadge = getPrimerCircleBadgeHtml(sec);
           return `
             <button type="button" class="primer-index-card ${studied ? "is-studied" : ""}" data-primer-open="${escapeHtml(sec.id)}" aria-label="Open sector dossier for ${escapeHtml(sec.name)}">
               <div class="primer-index-top">
@@ -16428,6 +16898,7 @@
                   <span class="primer-cat-dot cat-${escapeHtml(sec.category)}" aria-hidden="true"></span>
                   ${escapeHtml(sec.code)} &middot; ${escapeHtml(sec.categoryLabel)}
                 </span>
+                ${circleBadge}
                 ${studied ? `<span class="mm-index-check" title="Studied">&#10003;</span>` : `<span class="primer-index-cnt">${primerCnt} Primers &rarr;</span>`}
               </div>
               <h3 class="primer-index-title">${escapeHtml(sec.name)}</h3>
@@ -16452,6 +16923,7 @@
     els.primersGrid.innerHTML = filtered
       .map((sec) => {
         const studied = state.studiedPrimers.has(sec.id);
+        const circleBadge = getPrimerCircleBadgeHtml(sec);
         const topKpis = (sec.keyMetrics || []).slice(0, 3);
         const primerLinks = (sec.primers || [])
           .map(
@@ -16468,7 +16940,10 @@
           <article class="primer-full-card ${studied ? "is-studied" : ""}">
             <div class="primer-full-head">
               <span class="primer-cat-pill cat-${escapeHtml(sec.category)}">${escapeHtml(sec.code)} &middot; ${escapeHtml(sec.categoryLabel)}</span>
-              <span class="primer-arch-pill">${escapeHtml(sec.archetype)}</span>
+              <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                ${circleBadge}
+                <span class="primer-arch-pill">${escapeHtml(sec.archetype)}</span>
+              </div>
             </div>
             <h3 class="primer-full-title">${escapeHtml(sec.name)}</h3>
             <p class="primer-full-lead">${escapeHtml(sec.oneLiner)}</p>
@@ -16514,6 +16989,9 @@
         }
         saveStudiedPrimers();
         renderSectorPrimers();
+        renderCircleOfCompetence();
+        renderDojoScorecard();
+        updateDailyTriggerUi();
       });
     });
   }
@@ -16536,7 +17014,8 @@
     if (els.primersDensityToggle) {
       els.primersDensityToggle.querySelectorAll("[data-primers-density]").forEach((btn) => {
         btn.addEventListener("click", () => {
-          state.primersDensity = btn.dataset.primersDensity === "expanded" ? "expanded" : "index";
+          const v = btn.dataset.primersDensity;
+          state.primersDensity = ["index", "expanded", "matrix"].includes(v) ? v : "index";
           els.primersDensityToggle.querySelectorAll("[data-primers-density]").forEach((b) => {
             b.classList.toggle("active", b.dataset.primersDensity === state.primersDensity);
           });

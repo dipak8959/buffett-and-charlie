@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=27" />
+  <link rel="stylesheet" href="styles.css?v=28" />
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to content</a>
@@ -594,7 +594,7 @@
       <div class="container">
         <div class="section-header">
           <div>
-            <p class="section-kicker">AUTHENTIC SM-2 ENGINE (258 CARDS) &middot; TIMED OMAHA QUALIFICATION EXAM</p>
+            <p class="section-kicker">AUTHENTIC SM-2 ENGINE (311 CARDS) &middot; TIMED OMAHA QUALIFICATION EXAM</p>
             <h2 class="section-title">Spaced Repetition &amp; Qualification Exam</h2>
           </div>
           <div class="study-header-actions">
@@ -733,7 +733,7 @@
             <!-- Group 3: Berkshire Data & Recall -->
             <button type="button" class="filter-tab" data-tool="track-record" data-tool-group="data" role="tab" aria-selected="false" hidden>70-Yr Track Record</button>
             <button type="button" class="filter-tab" data-tool="empire" data-tool-group="data" role="tab" aria-selected="false" hidden>Berkshire Empire &amp; Float</button>
-            <button type="button" class="filter-tab" data-tool="flashcards" data-tool-group="data" role="tab" aria-selected="false" hidden>Mastery Flashcards (258)</button>
+            <button type="button" class="filter-tab" data-tool="flashcards" data-tool-group="data" role="tab" aria-selected="false" hidden>Mastery Flashcards (311)</button>
           </div>
         </div>
 
@@ -933,12 +933,14 @@
             <div class="track-toolbar">
               <div class="workshop-presets" id="fc-deck-pills" style="margin-bottom:0;">
                 <span class="topic-label">Deck:</span>
-                <button type="button" class="topic-chip active" data-fc-deck="all">All 258 Cards</button>
+                <button type="button" class="topic-chip active" data-fc-deck="all">All 311 Cards</button>
                 <button type="button" class="topic-chip" data-fc-deck="model">60 Mental Models</button>
                 <button type="button" class="topic-chip" data-fc-deck="bias">25 Misjudgments</button>
                 <button type="button" class="topic-chip" data-fc-deck="glossary">52 Glossary</button>
                 <button type="button" class="topic-chip" data-fc-deck="case">46 Case Studies</button>
                 <button type="button" class="topic-chip" data-fc-deck="maxim">75 Maxims</button>
+                <button type="button" class="topic-chip" data-fc-deck="literacy">17 Literacy</button>
+                <button type="button" class="topic-chip" data-fc-deck="primer">36 Sector KPIs</button>
               </div>
               <div class="track-control-group">
                 <div class="speaker-toggle" id="fc-mode-toggle" role="group" aria-label="Study mode">
@@ -1402,6 +1404,7 @@
             <div class="speaker-toggle" id="primers-density-toggle" role="group" aria-label="Switch Sector Primers layout">
               <button type="button" class="seg-btn active" data-primers-density="index">Index Grid</button>
               <button type="button" class="seg-btn" data-primers-density="expanded">Full Cards</button>
+              <button type="button" class="seg-btn" data-primers-density="matrix">Economics Matrix</button>
             </div>
           </div>
         </div>
@@ -1977,8 +1980,8 @@
         if (hadController) {
           navigator.serviceWorker.addEventListener("controllerchange", function () {
             try {
-              if (!sessionStorage.getItem("bm_sw_reloaded_v27")) {
-                sessionStorage.setItem("bm_sw_reloaded_v27", "1");
+              if (!sessionStorage.getItem("bm_sw_reloaded_v28")) {
+                sessionStorage.setItem("bm_sw_reloaded_v28", "1");
                 window.location.reload();
               }
             } catch (e) {}
@@ -1989,23 +1992,23 @@
   </script>
 
   <!-- Data & Application Scripts (version-locked to prevent mixed HTML/JS caches) -->
-  <script src="data/years.js?v=27"></script>
-  <script src="data/catalog.js?v=27"></script>
-  <script src="data/disciples.js?v=27"></script>
-  <script src="data/study.js?v=27"></script>
-  <script src="data/encyclopedia.js?v=27"></script>
-  <script src="data/performance.js?v=27"></script>
-  <script src="data/empire.js?v=27"></script>
-  <script src="data/dossiers.js?v=27"></script>
-  <script src="data/regimes.js?v=27"></script>
-  <script src="data/marathons.js?v=27"></script>
-  <script src="data/simulator.js?v=27"></script>
-  <script src="data/evolution.js?v=27"></script>
-  <script src="data/teardowns.js?v=27"></script>
-  <script src="data/mental_models.js?v=27"></script>
-  <script src="data/forensics.js?v=27"></script>
-  <script src="data/literacy.js?v=27"></script>
-  <script src="data/primers.js?v=27"></script>
-  <script src="app.js?v=27"></script>
+  <script src="data/years.js?v=28"></script>
+  <script src="data/catalog.js?v=28"></script>
+  <script src="data/disciples.js?v=28"></script>
+  <script src="data/study.js?v=28"></script>
+  <script src="data/encyclopedia.js?v=28"></script>
+  <script src="data/performance.js?v=28"></script>
+  <script src="data/empire.js?v=28"></script>
+  <script src="data/dossiers.js?v=28"></script>
+  <script src="data/regimes.js?v=28"></script>
+  <script src="data/marathons.js?v=28"></script>
+  <script src="data/simulator.js?v=28"></script>
+  <script src="data/evolution.js?v=28"></script>
+  <script src="data/teardowns.js?v=28"></script>
+  <script src="data/mental_models.js?v=28"></script>
+  <script src="data/forensics.js?v=28"></script>
+  <script src="data/literacy.js?v=28"></script>
+  <script src="data/primers.js?v=28"></script>
+  <script src="app.js?v=28"></script>
 </body>
 </html>
