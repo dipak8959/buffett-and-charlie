@@ -97,6 +97,75 @@
   });
   const ALL_YEARS_DESC = Array.from(yearSet).sort((a, b) => b - a);
 
+  // Legacy Clip-to-Full Broadcast Migration Map (v29)
+  const LEGACY_CLIP_TO_FULL_VIDEO = {
+    // Group 1: Berkshire AGM Clips & Redundant Split Sessions (14)
+    "vid-brk-agm-2026-homage": "vid-brk-agm-2026-full",
+    "vid-brk-agm-2026-morning": "vid-brk-agm-2026-full",
+    "vid-brk-agm-2026-afternoon": "vid-brk-agm-2026-full",
+    "vid-brk-agm-2025-critical": "vid-brk-agm-2025-full",
+    "vid-brk-agm-2025-fiscal": "vid-brk-agm-2025-full",
+    "vid-cnbc-happy-lives-longer-2025": "vid-brk-agm-2025-full",
+    "vid-brk-agm-2025-morning": "vid-brk-agm-2025-full",
+    "vid-brk-agm-2025-afternoon": "vid-brk-agm-2025-full",
+    "vid-brk-agm-2024-tribute": "vid-brk-agm-2024-full",
+    "vid-brk-100yr-vision-2023": "vid-brk-agm-2023-full",
+    "vid-brk-agm-2022-open": "vid-brk-agm-2022-morning",
+    "vid-brk-agm-2019-pm": "vid-brk-agm-2019-full",
+    "vid-brk-agm-1994-afternoon": "vid-brk-agm-1994-full",
+    "vid-brk-agm-1994-qa-ackman": "vid-brk-agm-1994-full",
+
+    // Group 2: TV Interview Clips Whose Full Broadcast Is Already in Catalog (26)
+    "vid-buffett-cnbc-may-2026": "vid-buffett-cnbc-2026",
+    "vid-buffett-partners-2026": "vid-buffett-cnbc-2026",
+    "vid-cnbc-tokyo-banking-2023": "vid-cnbc-tokyo-full-2023",
+    "vid-cnbc-tokyo-diet-2023": "vid-cnbc-tokyo-full-2023",
+    "vid-cnbc-tokyo-japan-2023": "vid-cnbc-tokyo-full-2023",
+    "vid-munger-cnbc-rare-opps-2023": "vid-munger-final-cnbc-2023",
+    "vid-munger-starting-out-2023": "vid-munger-final-cnbc-2023",
+    "vid-munger-cnbc-built-2023": "vid-munger-final-cnbc-2023",
+    "vid-cnbc-apple-best-biz-2020": "vid-buffett-cnbc-2020",
+    "vid-cnbc-crypto-2020": "vid-buffett-cnbc-2020",
+    "vid-cnbc-net-buyer-2020": "vid-buffett-cnbc-2020",
+    "vid-cnbc-reach-yield-2020": "vid-buffett-cnbc-2020",
+    "vid-cnbc-squawk-highlights-2020": "vid-buffett-cnbc-2020",
+    "vid-yahoo-serwer-mar-2020": "vid-yahoo-serwer-apr-2020",
+    "vid-cnbc-capitalism-2019": "vid-cnbc-buffett-munger-gates-2019",
+    "vid-cnbc-coke-khc-2018": "vid-cnbc-post-agm-2018",
+    "vid-cnbc-consumer-behavior-2018": "vid-cnbc-early-days-feb-2018",
+    "vid-cnbc-apple-evolution-2018": "vid-cnbc-post-agm-2018",
+    "vid-cnbc-lehman-call-2018": "vid-cnbc-2008-crisis-2018",
+    "vid-cnbc-bought-apple-2017": "vid-cnbc-apple-airlines-feb-2017",
+    "vid-cnbc-dont-mix-politics-2017": "vid-cnbc-apple-airlines-feb-2017",
+    "vid-cnbc-2008-crisis-2016": "vid-cnbc-buffett-munger-may-2016",
+    "vid-cnbc-earning-power-2016": "vid-cnbc-never-greater-feb-2016",
+    "vid-cnbc-five-tips-2016": "vid-cnbc-never-greater-feb-2016",
+    "vid-buffett-charlie-rose-taxes": "vid-charlie-rose-hour-2011",
+    "vid-charlie-rose-2007-petrochina": "vid-charlie-rose-oct-2007",
+
+    // Group 3: Duplicate Uploads & HBO Promo/Short Excerpts (9)
+    "vid-munger-caltech-frenzy-2020": "vid-caltech-munger-2020",
+    "vid-cnbc-gatehouse-stage-2019": "vid-cnbc-gatehouse-2019",
+    "vid-buffett-gates-columbia-2009-full": "vid-columbia-2017-gates",
+    "vid-buffett-gates-back-to-school": "vid-unl-gates-2005",
+    "vid-hbo-trailer-2017": "vid-hbo-strategy-2021",
+    "vid-hbo-legacy-2021": "vid-hbo-strategy-2021",
+    "vid-hbo-partners-2021": "vid-hbo-strategy-2021",
+    "vid-hbo-rule1-2021": "vid-hbo-strategy-2021",
+    "vid-hbo-salomon-2021": "vid-salomon-testimony-1991"
+  };
+
+  function resolveCanonicalItemId(id) {
+    if (typeof id !== "string" || !id) return id;
+    let curr = id;
+    const seen = new Set();
+    while (LEGACY_CLIP_TO_FULL_VIDEO[curr] && !seen.has(curr)) {
+      seen.add(curr);
+      curr = LEGACY_CLIP_TO_FULL_VIDEO[curr];
+    }
+    return curr;
+  }
+
   // Application State
   const state = {
     selectedYear: null, // null = All Years, or integer e.g. 1995
@@ -717,7 +786,25 @@
   function loadBookmarks() {
     try {
       const raw = localStorage.getItem(STORAGE_BOOKMARKS);
-      return raw ? new Set(JSON.parse(raw)) : new Set();
+      if (!raw) return new Set();
+      const parsed = JSON.parse(raw);
+      if (!Array.isArray(parsed)) return new Set();
+      let changed = false;
+      const mapped = parsed.map((id) => {
+        if (typeof id !== "string") return id;
+        const canon = resolveCanonicalItemId(id);
+        if (canon !== id) changed = true;
+        return canon;
+      });
+      const set = new Set(mapped);
+      if (changed) {
+        try {
+          localStorage.setItem(STORAGE_BOOKMARKS, JSON.stringify(Array.from(set)));
+        } catch {
+          // Ignore storage quota errors
+        }
+      }
+      return set;
     } catch {
       return new Set();
     }
@@ -803,7 +890,36 @@
     try {
       const raw = localStorage.getItem(STORAGE_TV_PROGRESS);
       const parsed = raw ? JSON.parse(raw) : {};
-      return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : {};
+      if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return {};
+      const migrated = {};
+      let changed = false;
+      Object.entries(parsed).forEach(([k, v]) => {
+        if (!v || typeof v !== "object") return;
+        const canonId = resolveCanonicalItemId(k);
+        if (canonId !== k) changed = true;
+        const prev = migrated[canonId];
+        if (prev) {
+          changed = true;
+          migrated[canonId] = {
+            ...prev,
+            ...v,
+            time: Math.max(Number(prev.time) || 0, Number(v.time) || 0),
+            duration: Math.max(Number(prev.duration) || 0, Number(v.duration) || 0),
+            watched: Boolean(prev.watched || v.watched),
+            updatedAt: Math.max(Number(prev.updatedAt) || 0, Number(v.updatedAt) || 0)
+          };
+        } else {
+          migrated[canonId] = v;
+        }
+      });
+      if (changed) {
+        try {
+          localStorage.setItem(STORAGE_TV_PROGRESS, JSON.stringify(migrated));
+        } catch {
+          // Ignore storage quota errors
+        }
+      }
+      return migrated;
     } catch {
       return {};
     }
@@ -821,7 +937,25 @@
     try {
       const raw = localStorage.getItem(STORAGE_TV_NOTES);
       const parsed = raw ? JSON.parse(raw) : [];
-      return Array.isArray(parsed) ? parsed : [];
+      if (!Array.isArray(parsed)) return [];
+      let changed = false;
+      const migrated = parsed.map((n) => {
+        if (!n || typeof n !== "object" || typeof n.videoId !== "string") return n;
+        const canonId = resolveCanonicalItemId(n.videoId);
+        if (canonId !== n.videoId) {
+          changed = true;
+          return { ...n, videoId: canonId };
+        }
+        return n;
+      });
+      if (changed) {
+        try {
+          localStorage.setItem(STORAGE_TV_NOTES, JSON.stringify(migrated));
+        } catch {
+          // Ignore storage quota errors
+        }
+      }
+      return migrated;
     } catch {
       return [];
     }
@@ -3977,7 +4111,10 @@
       }
 
       if (Array.isArray(data.bookmarks)) {
-        const validBookmarks = data.bookmarks.filter((id) => typeof id === "string" && allItemsById.has(id));
+        const validBookmarks = data.bookmarks
+          .filter((id) => typeof id === "string")
+          .map((id) => resolveCanonicalItemId(id))
+          .filter((id) => allItemsById.has(id));
         state.bookmarks = new Set(validBookmarks);
         saveBookmarks();
       }
@@ -4013,13 +4150,25 @@
       if (data.tvProgress && typeof data.tvProgress === "object" && !Array.isArray(data.tvProgress)) {
         const cleanedProg = {};
         Object.entries(data.tvProgress).forEach(([k, v]) => {
-          if (allItemsById.has(k) && v && typeof v === "object") {
-            cleanedProg[k] = {
+          const canonId = resolveCanonicalItemId(k);
+          if (allItemsById.has(canonId) && v && typeof v === "object") {
+            const nextEntry = {
               time: Math.max(0, Number(v.time) || 0),
               duration: Math.max(0, Number(v.duration) || 0),
               watched: Boolean(v.watched),
               updatedAt: Number(v.updatedAt) || Date.now()
             };
+            const prev = cleanedProg[canonId];
+            if (prev) {
+              cleanedProg[canonId] = {
+                time: Math.max(prev.time, nextEntry.time),
+                duration: Math.max(prev.duration, nextEntry.duration),
+                watched: prev.watched || nextEntry.watched,
+                updatedAt: Math.max(prev.updatedAt, nextEntry.updatedAt)
+              };
+            } else {
+              cleanedProg[canonId] = nextEntry;
+            }
           }
         });
         state.tvProgress = cleanedProg;
@@ -4031,7 +4180,7 @@
           .filter((n) => n && typeof n.videoId === "string" && typeof n.text === "string" && n.text.trim())
           .map((n) => ({
             id: typeof n.id === "string" ? n.id : `vnote-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-            videoId: n.videoId,
+            videoId: resolveCanonicalItemId(n.videoId),
             videoTitle: String(n.videoTitle || ""),
             year: Number(n.year) || 0,
             seconds: Math.max(0, Math.floor(Number(n.seconds) || 0)),
@@ -8656,7 +8805,7 @@
       scope: "catalog",
       badge: "BUFFETT TV · 33 YEARS (1994–2026)",
       title: "Complete Berkshire Hathaway Annual Meeting Video Vault (Every Filmed AGM)",
-      subtitle: "All 33 consecutive filmed annual meetings (1994–2026 · 49 playable broadcasts) + CNBC transcripts & letters",
+      subtitle: `All 33 consecutive filmed annual meetings (1994–2026 · ${getAgmVaultData().totalVideos} full broadcasts) + CNBC transcripts & letters`,
       keywords: "agm annual meeting shareholder meeting every video 1994 2026 complete vault binge chronological omaha buffett munger greg abel",
       featured: true,
       action: () => {

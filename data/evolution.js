@@ -36,7 +36,7 @@ window.ARCHIVE_EVOLUTION = [
         headline: "$10.7B IBM Bet on Enterprise Stickiness",
         insight: "Enters IBM believing corporate IT switching costs form a durable franchise—only to watch hyperscale cloud competitors erode IBM's moat and force a candid exit by 2018.",
         itemId: "brk-letter-2011",
-        videoId: "vid-cnbc-apple-evolution-2018"
+        videoId: "vid-cnbc-post-agm-2018"
       },
       {
         year: 2016,
@@ -44,7 +44,7 @@ window.ARCHIVE_EVOLUTION = [
         headline: "Apple Becomes Berkshire's Greatest Dollar Winner",
         insight: "Deploys ~$35B at ~10–15x earnings once Buffett sees people would give up their second car before their iPhone—combining high switching costs, huge ROIC, and relentless buybacks.",
         itemId: "brk-letter-2021",
-        videoId: "vid-cnbc-bought-apple-2017"
+        videoId: "vid-cnbc-apple-airlines-feb-2017"
       },
       {
         year: 2024,
@@ -136,7 +136,7 @@ window.ARCHIVE_EVOLUTION = [
         headline: "Wouldn't Pay $25 for All the Bitcoin in the World",
         insight: "At the 2022 AGM, Buffett says he'd gladly pay $25B for 1% of all U.S. farmland or apartments, but zero for 100% of Bitcoin; Munger adds his blunt critique of unbacked digital speculation.",
         itemId: "brk-letter-2022",
-        videoId: "vid-brk-agm-2022-open"
+        videoId: "vid-brk-agm-2022-morning"
       }
     ]
   },
@@ -220,7 +220,7 @@ window.ARCHIVE_EVOLUTION = [
         headline: "'The Best Protection Against Inflation Is Your Own Skills'",
         insight: "During the 2022 inflation spike, Buffett tells shareholders that being exceptionally good at a useful skill—plus owning shares in wonderful, low-capital businesses—beats any commodity trade.",
         itemId: "brk-letter-2022",
-        videoId: "vid-brk-agm-2022-open"
+        videoId: "vid-brk-agm-2022-morning"
       }
     ]
   },
@@ -304,7 +304,7 @@ window.ARCHIVE_EVOLUTION = [
         headline: "Japan's Five Trading Houses (Itochu, Marubeni, Mitsubishi, Mitsui, Sumitomo)",
         insight: "Buys ~9%+ of all five sogo shosha at ~10%+ earnings yields funded via <1% fixed-rate yen bonds—later flying to Tokyo in 2023 with Greg Abel and pledging to hold for decades.",
         itemId: "brk-letter-2023",
-        videoId: "vid-cnbc-tokyo-japan-2023"
+        videoId: "vid-cnbc-tokyo-full-2023"
       }
     ]
   },
@@ -346,7 +346,7 @@ window.ARCHIVE_EVOLUTION = [
         headline: "SVB Collapse & Why Berkshire Never Risks Overnight Funding",
         insight: "After Silicon Valley Bank's 48-hour digital bank run, Buffett & Munger stress that mismatched asset durations and flighty deposits ruin banks—reaffirming Berkshire's 100% Treasury-bill fortress.",
         itemId: "brk-letter-2023",
-        videoId: "vid-cnbc-tokyo-banking-2023"
+        videoId: "vid-cnbc-tokyo-full-2023"
       }
     ]
   },
@@ -422,7 +422,7 @@ window.ARCHIVE_EVOLUTION = [
         headline: "'Interest Rates Are to Asset Prices What Gravity Is to the Apple'",
         insight: "Explains during zero-rate QE that if 0–2% rates persisted forever, stocks would look cheap—yet refuses to overpay for long-duration bonds or leverage Berkshire's balance sheet.",
         itemId: "brk-letter-2017",
-        videoId: "vid-cnbc-bought-apple-2017"
+        videoId: "vid-cnbc-apple-airlines-feb-2017"
       },
       {
         year: 2024,
@@ -430,7 +430,7 @@ window.ARCHIVE_EVOLUTION = [
         headline: "Earning $15B+ Risk-Free While Holding $334B–$370B in T-Bills",
         insight: "Once short-term Treasury yields climb back near 5%, Berkshire patiently harvests billions in zero-duration interest while waiting for genuinely fat pitches.",
         itemId: "brk-letter-2024",
-        videoId: "vid-buffett-cnbc-may-2026"
+        videoId: "vid-buffett-cnbc-2026"
       }
     ]
   },

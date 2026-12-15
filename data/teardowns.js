@@ -627,7 +627,7 @@ window.ARCHIVE_TEARDOWNS = [
       coreLesson: "Extreme valuation gaps sit in plain sight inside public annual reports worldwide—independent arithmetic and willingness to act when price equals 35 cents on the dollar trump complex macro forecasts.",
       relatedCaseId: "case-petrochina-2002",
       relatedLetterId: "brk-letter-2007",
-      relatedVideoId: "vid-charlie-rose-2007-petrochina"
+      relatedVideoId: "vid-charlie-rose-oct-2007"
     }
   },
   {
@@ -795,7 +795,7 @@ window.ARCHIVE_TEARDOWNS = [
       coreLesson: "A Circle of Competence can expand responsibly when you recognize consumer-habit economics inside a technology wrapper—and size the bet boldly when Mr. Market hands you ~8× ex-cash cash flow.",
       relatedCaseId: "case-apple",
       relatedLetterId: "brk-letter-2016",
-      relatedVideoId: "vid-cnbc-bought-apple-2017"
+      relatedVideoId: "vid-cnbc-apple-airlines-feb-2017"
     }
   },
   {
@@ -851,7 +851,7 @@ window.ARCHIVE_TEARDOWNS = [
       coreLesson: "Never stop flipping pages—even in your 90s! Combining global deep value with currency-matched, non-recourse low-cost financing creates extraordinary asymmetric compounding.",
       relatedCaseId: "case-japan-five",
       relatedLetterId: "brk-letter-2023",
-      relatedVideoId: "vid-cnbc-tokyo-japan-2023"
+      relatedVideoId: "vid-cnbc-tokyo-full-2023"
     }
   }
 ];

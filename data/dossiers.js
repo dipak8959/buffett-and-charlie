@@ -35,7 +35,7 @@ window.ARCHIVE_DOSSIERS = [
         angle: "Currency-based assets vs. non-productive gold vs. productive farms, factories, and compounding businesses."
       },
       {
-        itemId: "vid-brk-agm-2025-fiscal",
+        itemId: "vid-brk-agm-2025-full",
         angle: "Buffett's late-career warning on U.S. fiscal deficits, monetary debasement, and durable real assets."
       }
     ]
@@ -262,7 +262,7 @@ window.ARCHIVE_DOSSIERS = [
         angle: "Berkshire's 13 Owner-Related Business Principles — the definitive partnership covenant with shareholders."
       },
       {
-        itemId: "vid-hbo-salomon-2021",
+        itemId: "vid-salomon-testimony-1991",
         angle: "Inside the 1991 Salomon Brothers rescue and why character outranks IQ when hiring managers."
       },
       {
@@ -324,7 +324,7 @@ window.ARCHIVE_DOSSIERS = [
         angle: "The 'Ovarian Lottery' essay articulating Buffett's philosophy on luck, society, and philanthropic stewardship."
       },
       {
-        itemId: "vid-brk-100yr-vision-2023",
+        itemId: "vid-brk-agm-2023-full",
         angle: "Buffett and Munger articulate how Berkshire's decentralized operating empire is built for the next century."
       },
       {
@@ -349,7 +349,7 @@ window.ARCHIVE_DOSSIERS = [
     keyRule: "Match-fund foreign equity purchases in local fixed-rate currency where possible (as with Berkshire's Yen bonds) so you bet purely on business compounding rather than exchange-rate guesses.",
     readings: [
       {
-        itemId: "vid-charlie-rose-2007-petrochina",
+        itemId: "vid-charlie-rose-oct-2007",
         angle: "Buffett explains why Berkshire bought $488M of PetroChina from reading one annual report and exited for $4B."
       },
       {
@@ -361,7 +361,7 @@ window.ARCHIVE_DOSSIERS = [
         angle: "Charlie Munger and protégé Li Lu discuss BYD, Chinese industrial compounding, and global circle of competence."
       },
       {
-        itemId: "vid-cnbc-tokyo-japan-2023",
+        itemId: "vid-cnbc-tokyo-full-2023",
         angle: "Inside Buffett and Greg Abel's 2023 Tokyo visit expanding Berkshire's stakes in Japan's five sogo shosha."
       },
       {

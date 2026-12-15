@@ -233,7 +233,7 @@ window.ARCHIVE_STUDY_PATHS = [
         takeaway: "Practice moving decisively into productive American assets when headlines are darkest."
       },
       {
-        itemId: "vid-cnbc-2008-crisis-2016",
+        itemId: "vid-cnbc-buffett-munger-may-2016",
         label: "Step 7 · Watch Buffett Reflect on the 2008 Financial Crisis",
         takeaway: "Why holding cash and unquestioned integrity turns systemic panic into once-in-a-lifetime opportunity."
       }
@@ -269,7 +269,7 @@ window.ARCHIVE_STUDY_PATHS = [
         takeaway: "Recognize the role of birth luck and why claim checks beyond personal needs belong back with society."
       },
       {
-        itemId: "vid-hbo-legacy-2021",
+        itemId: "vid-hbo-strategy-2021",
         label: "Step 5 · Watch HBO / Kunhardt: Luck, Legacy & Tap-Dancing to Work",
         takeaway: "Optimize for working with people you admire on work you would choose even without needing money."
       },
@@ -371,7 +371,7 @@ window.ARCHIVE_STUDY_PATHS = [
         takeaway: "Listen to Buffett's first Omaha conversation after stepping down as CEO on culture, trust, and daily joy."
       },
       {
-        itemId: "vid-buffett-cnbc-may-2026",
+        itemId: "vid-buffett-cnbc-2026",
         label: "Step 7 · Watch Buffett on Patience & Berkshire's Record Cash Hoard (May 2026)",
         takeaway: "Close the curriculum with the timeless discipline that defines Omaha: never swing until the fat pitch arrives."
       }

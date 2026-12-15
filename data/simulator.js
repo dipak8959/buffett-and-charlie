@@ -100,7 +100,7 @@ window.ARCHIVE_SIMULATOR = [
     mentalModelNums: [1, 15, 13],
     relatedCaseId: "case-blue-chip",
     relatedLetterId: "letter-partnership-1969",
-    relatedVideoId: "vid-hbo-rule1-2021"
+    relatedVideoId: "vid-hbo-strategy-2021"
   },
   {
     id: "sim-1972-sees",
@@ -541,7 +541,7 @@ window.ARCHIVE_SIMULATOR = [
     mentalModelNums: [5, 6, 25],
     relatedCaseId: "case-apple",
     relatedLetterId: "brk-letter-2016",
-    relatedVideoId: "vid-cnbc-bought-apple-2017"
+    relatedVideoId: "vid-cnbc-apple-airlines-feb-2017"
   },
   {
     id: "sim-2020-japan",
@@ -590,7 +590,7 @@ window.ARCHIVE_SIMULATOR = [
     mentalModelNums: [6, 18, 24],
     relatedCaseId: "case-japan-five",
     relatedLetterId: "brk-letter-2023",
-    relatedVideoId: "vid-cnbc-tokyo-japan-2023"
+    relatedVideoId: "vid-cnbc-tokyo-full-2023"
   },
   {
     id: "sim-1976-geico-rescue",
@@ -737,7 +737,7 @@ window.ARCHIVE_SIMULATOR = [
     mentalModelNums: [15, 16, 18],
     relatedCaseId: "case-petrochina-2002",
     relatedLetterId: "brk-letter-2007",
-    relatedVideoId: "vid-charlie-rose-2007-petrochina"
+    relatedVideoId: "vid-charlie-rose-oct-2007"
   },
   {
     id: "sim-2020-covid-airlines",

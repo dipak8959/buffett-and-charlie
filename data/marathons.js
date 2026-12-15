@@ -14,7 +14,7 @@ window.ARCHIVE_MARATHONS = [
       "vid-munger-usc-2007-video",
       "vid-econ-club-dc-2014",
       "vid-cnbc-friendship-wisdom-2021",
-      "vid-buffett-cnbc-may-2026"
+      "vid-buffett-cnbc-2026"
     ]
   },
   {
@@ -30,7 +30,7 @@ window.ARCHIVE_MARATHONS = [
       "vid-brk-agm-2009-full",
       "vid-charlie-rose-bnsf-nov-2009",
       "vid-fcic-testimony-2010",
-      "vid-cnbc-lehman-call-2018",
+      "vid-buffett-relives-2008-jul-2018",
       "vid-cnbc-2008-crisis-2018",
       "vid-wsj-2008-crisis-2018"
     ]
@@ -45,7 +45,6 @@ window.ARCHIVE_MARATHONS = [
       "vid-unl-gates-2005",
       "vid-gates-pledge-press-2006",
       "vid-charlie-rose-gates-jun-2006",
-      "vid-buffett-gates-columbia-2009-full",
       "vid-foxbiz-trio-may-2012",
       "vid-cnbc-netjets-gates-may-2013",
       "vid-cnbc-coke-bulletproof-may-2014",
@@ -78,15 +77,13 @@ window.ARCHIVE_MARATHONS = [
     title: "Apple, Japan & Modern Allocation",
     subtitle: "How Berkshire bought Apple, funded Japan's five trading houses in yen, and handed off to Greg Abel.",
     videoIds: [
-      "vid-cnbc-bought-apple-2017",
       "vid-cnbc-apple-airlines-feb-2017",
-      "vid-cnbc-apple-evolution-2018",
+      "vid-cnbc-post-agm-2018",
       "vid-cnbc-birthday-2018",
-      "vid-cnbc-apple-best-biz-2020",
-      "vid-cnbc-tokyo-japan-2023",
+      "vid-buffett-cnbc-2020",
       "vid-cnbc-tokyo-full-2023",
-      "vid-cnbc-tokyo-banking-2023",
-      "vid-buffett-greg-abel-2026"
+      "vid-brk-agm-2026-full",
+      "vid-buffett-cnbc-2026"
     ]
   },
   {
@@ -96,7 +93,7 @@ window.ARCHIVE_MARATHONS = [
     subtitle: "Salomon Brothers 1991, FCIC 2010, Georgetown, Economic Club & Fortune MPW.",
     videoIds: [
       "vid-salomon-testimony-1991",
-      "vid-hbo-salomon-2021",
+      "vid-hbo-strategy-2021",
       "vid-fcic-testimony-2010",
       "vid-georgetown-2013",
       "vid-econ-club-dc-2014",
@@ -136,9 +133,10 @@ window.ARCHIVE_MARATHONS = [
       "vid-uf-1998-lecture",
       "vid-uw-gates-1998",
       "vid-uga-terry-2001",
-      "vid-buffett-gates-back-to-school",
-      "vid-buffett-gates-columbia-2009-full",
+      "vid-unl-gates-2005",
+      "vid-nebraska-forum-1999",
       "vid-georgetown-2013",
+      "vid-detroit-homecoming-2014",
       "vid-columbia-2017-gates",
       "vid-unl-gobiggrad-2020"
     ]
@@ -151,7 +149,7 @@ window.ARCHIVE_MARATHONS = [
     videoIds: [
       "vid-pbs-adam-smith-1985",
       "vid-nbc-today-1991",
-      "vid-charlie-rose-2007-petrochina",
+      "vid-charlie-rose-oct-2007",
       "vid-buffett-charlie-rose-2008",
       "vid-charlie-rose-sep-2011",
       "vid-charlie-rose-oct-2013",
