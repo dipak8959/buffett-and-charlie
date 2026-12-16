@@ -43,6 +43,7 @@
   const CEO_CRITERIA = window.ARCHIVE_CEO_AUDIT_CRITERIA || [];
   const SCUTTLEBUTT_KIT = window.ARCHIVE_SCUTTLEBUTT_KIT || [];
   const FINANCIAL_LITERACY = window.ARCHIVE_FINANCIAL_LITERACY || null;
+  const REAL_STATEMENTS = window.ARCHIVE_REAL_STATEMENTS || null;
   const SECTOR_PRIMERS = window.ARCHIVE_SECTOR_PRIMERS || null;
   const PRIMER_SECTORS = (SECTOR_PRIMERS && Array.isArray(SECTOR_PRIMERS.sectors)) ? SECTOR_PRIMERS.sectors : [];
   const MASTER_PRIMERS = (SECTOR_PRIMERS && Array.isArray(SECTOR_PRIMERS.masterPrimers)) ? SECTOR_PRIMERS.masterPrimers : [];
@@ -71,6 +72,8 @@
   const STORAGE_STUDIED_MODELS = "bm_archive_studied_models_v1";
   const STORAGE_STUDIED_PRIMERS = "bm_archive_studied_primers_v1";
   const STORAGE_LIT_QUIZ = "bm_archive_lit_quiz_v1";
+  const STORAGE_LIT_LINES = "bm_archive_lit_lines_v1";
+  const STORAGE_LIT_DRILLS = "bm_archive_lit_drills_v1";
   const STORAGE_ACTIVITY = "bm_archive_activity_v1";
   const STORAGE_CMD_RECENT = "bm_archive_cmd_recent_v1";
   const TV_SPEEDS = [1, 1.25, 1.5, 1.75, 2];
@@ -341,11 +344,16 @@
     literacySubTab: "simulator", // "simulator" | "income" | "balance" | "cashflow" | "mastery"
     litActiveEvents: new Set(["e1", "e2", "e3"]),
     litLastEventId: "e3",
+    litCompanyId: "aapl",
+    litPeriod: "annual", // "annual" | "quarterly"
+    litEasyMode: true,
     litSelectedLine: {
-      income: "inc-gp",
-      balance: "bs-def-line",
-      cashflow: "cf-sbc-line"
+      income: "grossProfit",
+      balance: "cash",
+      cashflow: "cfCfo"
     },
+    litMasteredLines: loadLitMasteredLines(),
+    litDrillAnswers: loadLitDrillAnswers(),
     litQuizAnswers: loadLitQuizAnswers(),
 
     // Sector Primer Encyclopedia & Economics Matrix state (v27/v28)
@@ -1204,6 +1212,33 @@
   }
   function saveLitQuizAnswers() {
     try { localStorage.setItem(STORAGE_LIT_QUIZ, JSON.stringify(state.litQuizAnswers || {})); } catch {}
+  }
+
+  function loadLitMasteredLines() {
+    try {
+      const raw = localStorage.getItem(STORAGE_LIT_LINES);
+      const parsed = raw ? JSON.parse(raw) : [];
+      return Array.isArray(parsed) ? new Set(parsed.filter((x) => typeof x === "string")) : new Set();
+    } catch { return new Set(); }
+  }
+  function saveLitMasteredLines() {
+    try { localStorage.setItem(STORAGE_LIT_LINES, JSON.stringify(Array.from(state.litMasteredLines || []))); } catch {}
+  }
+
+  function loadLitDrillAnswers() {
+    try {
+      const raw = localStorage.getItem(STORAGE_LIT_DRILLS);
+      const parsed = raw ? JSON.parse(raw) : {};
+      if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return {};
+      const cleaned = {};
+      Object.entries(parsed).forEach(([k, v]) => {
+        if (Number.isInteger(v) && v >= 0 && v <= 3) cleaned[k] = v;
+      });
+      return cleaned;
+    } catch { return {}; }
+  }
+  function saveLitDrillAnswers() {
+    try { localStorage.setItem(STORAGE_LIT_DRILLS, JSON.stringify(state.litDrillAnswers || {})); } catch {}
   }
 
   function loadActivityLog() {
@@ -16400,48 +16435,511 @@
     }
   }
 
-  function renderLitIncome() {
-    if (!els.litPanelIncome || !FINANCIAL_LITERACY) return;
-    const data = FINANCIAL_LITERACY.statements.income;
-    const selected = data.lines.find((l) => l.id === state.litSelectedLine.income) || data.lines[0];
+  function getLitRealCompany() {
+    if (!REAL_STATEMENTS || !Array.isArray(REAL_STATEMENTS.companies) || !REAL_STATEMENTS.companies.length) return null;
+    return REAL_STATEMENTS.companies.find((c) => c.id === state.litCompanyId) || REAL_STATEMENTS.companies[0];
+  }
 
-    const rowsHtml = data.lines
-      .map((line) => {
-        const active = line.id === selected.id;
-        const barKind = line.kind === "minus" ? "is-minus" : line.kind === "final" ? "is-final" : "is-pos";
+  function fmtRealM(val, kind) {
+    if (val === null || val === undefined || Number.isNaN(Number(val))) return "—";
+    const n = Number(val);
+    if (kind === "perShare") {
+      return n < 0 ? `\u2212$${Math.abs(n).toFixed(2)}` : `$${n.toFixed(2)}`;
+    }
+    if (kind === "shares") {
+      return `${n.toLocaleString("en-US", { maximumFractionDigits: 1 })}M`;
+    }
+    const abs = Math.abs(n);
+    const str = abs.toLocaleString("en-US", { maximumFractionDigits: 0 });
+    return n < 0 ? `\u2212$${str}M` : `$${str}M`;
+  }
+
+  function fmtRealB(val) {
+    const n = Number(val) || 0;
+    const abs = Math.abs(n);
+    const str = abs >= 1000 ? `$${(abs / 1000).toFixed(1)}B` : `$${abs.toFixed(0)}M`;
+    return n < 0 ? `\u2212${str}` : str;
+  }
+
+  function fmtYoYBadge(curr, prior, kind) {
+    if (prior === null || prior === undefined || prior === 0) return "";
+    const pct = ((curr - prior) / Math.abs(prior)) * 100;
+    if (!Number.isFinite(pct) || Math.abs(pct) > 999) return "";
+    const sign = pct > 0 ? "+" : "";
+    const isMinusRow = kind === "minus";
+    const tone = isMinusRow ? "" : pct > 0.4 ? "is-up" : pct < -0.4 ? "is-down" : "";
+    return `<span class="lit-yoy-pill ${tone}">${sign}${pct.toFixed(1)}%</span>`;
+  }
+
+  function getLitMasteryKey(companyId, stmtKey, concept) {
+    return `${companyId}:${stmtKey}:${concept}`;
+  }
+
+  function getLitCompanyMasteryStats(co, periodObj) {
+    const allKeys = [
+      ...periodObj.income.lines.map((l) => getLitMasteryKey(co.id, "income", l.concept)),
+      ...periodObj.balance.assets.map((l) => getLitMasteryKey(co.id, "balance", l.concept)),
+      ...periodObj.balance.claims.map((l) => getLitMasteryKey(co.id, "balance", l.concept)),
+      ...periodObj.cashflow.lines.map((l) => getLitMasteryKey(co.id, "cashflow", l.concept))
+    ];
+    const unique = Array.from(new Set(allKeys));
+    const mastered = unique.filter((k) => state.litMasteredLines.has(k)).length;
+    return { mastered, total: unique.length };
+  }
+
+  function renderLitCompanyControlBar(co, periodObj, stmtKey) {
+    const companies = REAL_STATEMENTS ? REAL_STATEMENTS.companies : [];
+    const stats = getLitCompanyMasteryStats(co, periodObj);
+    const pct = stats.total > 0 ? Math.round((stats.mastered / stats.total) * 100) : 0;
+
+    const companyTabsHtml = companies
+      .map((c) => {
+        const active = c.id === co.id;
         return `
-          <button type="button" class="lit-wf-row kind-${escapeHtml(line.kind)} ${active ? "active" : ""}" data-lit-line-income="${escapeHtml(
-          line.id
-        )}">
-            <div class="lit-wf-top">
-              <span class="lit-wf-label">${escapeHtml(line.label)}</span>
-              <strong class="lit-wf-amt">${escapeHtml(line.amount)}</strong>
-            </div>
-            <div class="lit-wf-bar-wrap" aria-hidden="true">
-              <div class="lit-wf-bar ${barKind}" style="width:${Math.max(4, line.pctOfRev)}%"></div>
-            </div>
+          <button type="button" class="lit-co-pill ${active ? "active" : ""}" data-lit-co="${escapeHtml(c.id)}" aria-pressed="${active}">
+            <strong>${escapeHtml(c.ticker)}</strong>
+            <span>${escapeHtml(c.name.replace(/^The /, "").replace(/ Inc\.| Wholesale| Company/g, ""))}</span>
           </button>
         `;
       })
       .join("");
 
+    return `
+      <div class="lit-studio-bar" data-stmt-bar="${escapeHtml(stmtKey)}">
+        <div class="lit-studio-row-top">
+          <div class="lit-studio-group">
+            <span class="lit-studio-lbl">STUDY REAL COMPANY</span>
+            <div class="lit-co-pills" role="group" aria-label="Choose company to study">${companyTabsHtml}</div>
+          </div>
+          <div class="lit-studio-group">
+            <span class="lit-studio-lbl">FILING PERIOD</span>
+            <div class="lit-period-toggle" role="group" aria-label="Choose Annual or Quarterly filing">
+              <button type="button" class="lit-period-btn ${state.litPeriod === "annual" ? "active" : ""}" data-lit-period="annual" aria-pressed="${state.litPeriod === "annual"}">Annual (10-K)</button>
+              <button type="button" class="lit-period-btn ${state.litPeriod === "quarterly" ? "active" : ""}" data-lit-period="quarterly" aria-pressed="${state.litPeriod === "quarterly"}">Quarterly (10-Q)</button>
+            </div>
+          </div>
+          <div class="lit-studio-group lit-studio-right-actions">
+            <button type="button" class="lit-easy-toggle ${state.litEasyMode ? "active" : ""}" data-lit-easy-toggle="1" aria-pressed="${state.litEasyMode}" title="Show plain-English translations right under every GAAP accounting line">
+              ${state.litEasyMode ? "&#10003; Easy Mode: ON" : "Easy Mode: OFF"}
+            </button>
+            <a href="${escapeHtml(periodObj.secFilingUrl || co.secUrl)}" target="_blank" rel="noopener noreferrer" class="btn-outline btn-xs">Official SEC Filing &#8599;</a>
+          </div>
+        </div>
+
+        <div class="lit-studio-context">
+          <div class="lit-studio-context-main">
+            <div class="lit-studio-meta-line">
+              <span class="mono-tag">${escapeHtml(co.ticker)} &middot; ${escapeHtml(periodObj.label.toUpperCase())}</span>
+              <span class="lit-studio-date">${escapeHtml(periodObj.asOf)} &middot; $ in Millions</span>
+            </div>
+            <p class="lit-studio-note"><strong>${escapeHtml(co.archetype)}:</strong> ${escapeHtml(periodObj.periodNote)}</p>
+          </div>
+          <div class="lit-studio-mastery-box">
+            <div class="lit-studio-mastery-top">
+              <span>${escapeHtml(co.ticker)} Mastery</span>
+              <strong>${stats.mastered} / ${stats.total} lines (${pct}%)</strong>
+            </div>
+            <div class="lit-mini-track"><div class="lit-mini-fill is-cash" style="width:${pct}%"></div></div>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  function wireLitCompanyControlBar(containerEl, rerenderFn) {
+    if (!containerEl) return;
+    containerEl.querySelectorAll("[data-lit-co]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.litCompanyId = btn.dataset.litCo;
+        state.litSelectedLine = { income: "", balance: "", cashflow: "" };
+        renderLitIncome();
+        renderLitBalance();
+        renderLitCashflow();
+      });
+    });
+    containerEl.querySelectorAll("[data-lit-period]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.litPeriod = btn.dataset.litPeriod === "quarterly" ? "quarterly" : "annual";
+        renderLitIncome();
+        renderLitBalance();
+        renderLitCashflow();
+      });
+    });
+    const easyBtn = containerEl.querySelector("[data-lit-easy-toggle]");
+    if (easyBtn) {
+      easyBtn.addEventListener("click", () => {
+        state.litEasyMode = !state.litEasyMode;
+        rerenderFn();
+      });
+    }
+  }
+
+  function renderLitRealDecoderCard(co, periodObj, stmtKey, stmtBadge, linesList, selectedIdx) {
+    const line = linesList[selectedIdx] || linesList[0];
+    if (!line) return "";
+    const dict = (REAL_STATEMENTS && REAL_STATEMENTS.lineDictionary && REAL_STATEMENTS.lineDictionary[line.concept]) || {};
+    const mKey = getLitMasteryKey(co.id, stmtKey, line.concept);
+    const isMastered = state.litMasteredLines.has(mKey);
+    const currFmt = fmtRealM(line.curr, line.kind);
+    const priorFmt = fmtRealM(line.prior, line.kind);
+    const yoyHtml = fmtYoYBadge(line.curr, line.prior, line.kind);
+
+    // Filter bridges to concepts that actually exist in this company's target statement
+    const validBridges = (dict.bridges || []).filter((b) => {
+      if (b.stmt === "income") return periodObj.income.lines.some((x) => x.concept === b.concept);
+      if (b.stmt === "balance") {
+        return periodObj.balance.assets.some((x) => x.concept === b.concept) || periodObj.balance.claims.some((x) => x.concept === b.concept);
+      }
+      if (b.stmt === "cashflow") return periodObj.cashflow.lines.some((x) => x.concept === b.concept);
+      return false;
+    });
+
+    const bridgesHtml = validBridges.length
+      ? `
+        <div class="lit-decoder-block lit-decoder-bridge">
+          <span class="lit-decoder-label">FOLLOW THIS NUMBER ACROSS STATEMENTS</span>
+          <div class="lit-bridge-btns">
+            ${validBridges
+              .map(
+                (b) => `
+              <button type="button" class="lit-bridge-btn" data-lit-bridge-stmt="${escapeHtml(b.stmt)}" data-lit-bridge-concept="${escapeHtml(b.concept)}">
+                ${escapeHtml(b.label)}
+              </button>
+            `
+              )
+              .join("")}
+          </div>
+        </div>
+      `
+      : "";
+
+    return `
+      <aside class="lit-decoder-card lit-real-decoder" aria-live="polite">
+        <div class="lit-stepper-bar">
+          <span class="mono-tag">LINE ${selectedIdx + 1} OF ${linesList.length}</span>
+          <div class="lit-stepper-btns">
+            <button type="button" class="btn-outline btn-xs" data-lit-step="-1" ${selectedIdx <= 0 ? "disabled" : ""}>&larr; Prev</button>
+            <button type="button" class="btn-primary btn-xs" data-lit-step="1" ${selectedIdx >= linesList.length - 1 ? "disabled" : ""}>Next Line &rarr;</button>
+          </div>
+        </div>
+
+        <div class="lit-decoder-head">
+          <span class="mono-tag">${escapeHtml(co.ticker)} &middot; ${escapeHtml(stmtBadge)}</span>
+          <div class="lit-decoder-amt-wrap">
+            <span class="lit-decoder-amt">${escapeHtml(currFmt)}</span>
+            ${yoyHtml}
+          </div>
+        </div>
+        <h4 class="lit-decoder-title">${escapeHtml(line.label)}</h4>
+        <div class="lit-decoder-compare">
+          <span>${escapeHtml(periodObj.currCol)}: <strong>${escapeHtml(currFmt)}</strong></span>
+          <span>${escapeHtml(periodObj.priorCol)}: <strong>${escapeHtml(priorFmt)}</strong></span>
+          ${dict.easyTag ? `<span class="lit-easy-chip">${escapeHtml(dict.easyTag)}</span>` : ""}
+        </div>
+
+        ${
+          line.note
+            ? `
+          <div class="lit-decoder-block lit-decoder-company">
+            <span class="lit-decoder-label">WHAT THIS MEANS FOR ${escapeHtml(co.name.toUpperCase())} (${escapeHtml(periodObj.currCol.toUpperCase())})</span>
+            <p>${escapeHtml(line.note)}</p>
+          </div>
+        `
+            : ""
+        }
+
+        <div class="lit-decoder-block">
+          <span class="lit-decoder-label">IN PLAIN ENGLISH</span>
+          <p>${escapeHtml(dict.plain || "")}</p>
+        </div>
+
+        <div class="lit-decoder-block lit-decoder-analogy">
+          <span class="lit-decoder-label">KITCHEN-TABLE ANALOGY</span>
+          <p>${escapeHtml(dict.analogy || "")}</p>
+        </div>
+
+        ${bridgesHtml}
+
+        <div class="lit-decoder-block lit-decoder-buffett">
+          <span class="lit-decoder-label">WARREN &amp; CHARLIE'S LENS</span>
+          <p>${escapeHtml(dict.buffettCheck || "")}</p>
+        </div>
+
+        ${
+          dict.redFlag
+            ? `
+          <div class="lit-decoder-block lit-decoder-flag">
+            <span class="lit-decoder-label">RED FLAG TO WATCH</span>
+            <p>${escapeHtml(dict.redFlag)}</p>
+          </div>
+        `
+            : ""
+        }
+
+        <div class="lit-decoder-foot">
+          <button type="button" class="btn-outline btn-sm lit-master-btn ${isMastered ? "is-done" : ""}" data-lit-master-key="${escapeHtml(mKey)}">
+            ${isMastered ? "&#10003; Line Mastered (Click to Undo)" : "Mark Line Mastered &#10003;"}
+          </button>
+        </div>
+      </aside>
+    `;
+  }
+
+  function wireLitRealDecoderEvents(containerEl, stmtKey, linesList, selectedIdx, rerenderFn) {
+    if (!containerEl) return;
+    containerEl.querySelectorAll("[data-lit-step]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const delta = Number(btn.dataset.litStep) || 0;
+        const nextIdx = Math.max(0, Math.min(linesList.length - 1, selectedIdx + delta));
+        const currLine = linesList[selectedIdx];
+        if (delta > 0 && currLine) {
+          const co = getLitRealCompany();
+          if (co) {
+            state.litMasteredLines.add(getLitMasteryKey(co.id, stmtKey, currLine.concept));
+            saveLitMasteredLines();
+          }
+        }
+        state.litSelectedLine[stmtKey] = linesList[nextIdx].concept;
+        rerenderFn();
+      });
+    });
+
+    const masterBtn = containerEl.querySelector("[data-lit-master-key]");
+    if (masterBtn) {
+      masterBtn.addEventListener("click", () => {
+        const k = masterBtn.dataset.litMasterKey;
+        if (state.litMasteredLines.has(k)) {
+          state.litMasteredLines.delete(k);
+        } else {
+          state.litMasteredLines.add(k);
+          if (typeof recordPracticeRep === "function") recordPracticeRep(1);
+        }
+        saveLitMasteredLines();
+        rerenderFn();
+      });
+    }
+
+    containerEl.querySelectorAll("[data-lit-bridge-stmt]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const targetStmt = btn.dataset.litBridgeStmt;
+        const targetConcept = btn.dataset.litBridgeConcept;
+        state.litSelectedLine[targetStmt] = targetConcept;
+        setLiteracySubTab(targetStmt);
+        if (targetStmt === "income") renderLitIncome();
+        else if (targetStmt === "balance") renderLitBalance();
+        else if (targetStmt === "cashflow") renderLitCashflow();
+        const panel = document.querySelector(`[data-lit-panel="${CSS.escape(targetStmt)}"]`);
+        if (panel) {
+          const topOffset = window.innerWidth >= 1081 ? 132 : 82;
+          const rect = panel.getBoundingClientRect();
+          window.scrollBy({ top: rect.top - topOffset, behavior: "smooth" });
+        }
+      });
+    });
+  }
+
+  function renderLitCompanyDrills(co) {
+    if (!co || !Array.isArray(co.drills) || !co.drills.length) return "";
+    const answered = co.drills.filter((d) => Number.isInteger(state.litDrillAnswers[d.id])).length;
+    const correct = co.drills.filter((d) => state.litDrillAnswers[d.id] === d.answer).length;
+    return `
+      <div class="lit-company-drills">
+        <div class="lit-quiz-head">
+          <div>
+            <span class="mono-tag">REAL-FILING MASTERY CHECK &middot; ${escapeHtml(co.ticker)}</span>
+            <h4 class="lit-drill-heading">Prove You Mastered ${escapeHtml(co.name)}'s Real Numbers</h4>
+          </div>
+          <span class="study-overall-pill">${correct} / ${co.drills.length} mastered (${answered} answered)</span>
+        </div>
+        <div class="lit-drill-grid">
+          ${co.drills
+            .map((d, idx) => {
+              const chosen = state.litDrillAnswers[d.id];
+              const isAnswered = Number.isInteger(chosen);
+              const isCorrect = chosen === d.answer;
+              return `
+                <article class="lit-quiz-card">
+                  <span class="mono-tag">${escapeHtml(co.ticker)} CHALLENGE ${idx + 1}</span>
+                  <p class="lit-quiz-q">${escapeHtml(d.q)}</p>
+                  <div class="lit-quiz-opts">
+                    ${d.options
+                      .map((opt, oi) => {
+                        let cls = "";
+                        if (isAnswered) {
+                          if (oi === d.answer) cls = "is-correct";
+                          else if (oi === chosen) cls = "is-wrong";
+                        }
+                        return `
+                          <button type="button" class="lit-quiz-opt ${cls}" data-lit-drill-id="${escapeHtml(d.id)}" data-lit-drill-opt="${oi}" ${isAnswered ? "disabled" : ""}>
+                            <span class="lit-quiz-letter">${String.fromCharCode(65 + oi)}</span>
+                            <span>${escapeHtml(opt)}</span>
+                          </button>
+                        `;
+                      })
+                      .join("")}
+                  </div>
+                  ${
+                    isAnswered
+                      ? `<div class="lit-quiz-feedback ${isCorrect ? "is-correct" : "is-wrong"}">
+                          <strong>${isCorrect ? "Mastered!" : "Check the real numbers:"}</strong> ${escapeHtml(d.explain)}
+                        </div>`
+                      : ""
+                  }
+                </article>
+              `;
+            })
+            .join("")}
+        </div>
+      </div>
+    `;
+  }
+
+  function wireLitCompanyDrills(containerEl, rerenderFn) {
+    if (!containerEl) return;
+    containerEl.querySelectorAll("[data-lit-drill-id]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.litDrillAnswers[btn.dataset.litDrillId] = Number(btn.dataset.litDrillOpt);
+        saveLitDrillAnswers();
+        if (typeof recordPracticeRep === "function") recordPracticeRep(1);
+        rerenderFn();
+      });
+    });
+  }
+
+  function renderLitIncome() {
+    if (!els.litPanelIncome || !FINANCIAL_LITERACY) return;
+    const co = getLitRealCompany();
+    if (!co) return;
+    const periodObj = co.periods[state.litPeriod] || co.periods.annual;
+    const inc = periodObj.income;
+    const lines = inc.lines;
+    const dict = REAL_STATEMENTS.lineDictionary;
+
+    let selectedIdx = lines.findIndex((l) => l.concept === state.litSelectedLine.income);
+    if (selectedIdx < 0) selectedIdx = Math.max(0, lines.findIndex((l) => l.concept === "grossProfit"));
+    const selected = lines[selectedIdx];
+    state.litSelectedLine.income = selected.concept;
+
+    const rev = inc.revenue || 1;
+    const gpLine = lines.find((l) => l.concept === "grossProfit");
+    const ebitLine = lines.find((l) => l.concept === "ebit");
+    const niLine = lines.find((l) => l.concept === "ni");
+    const epsLine = lines.find((l) => l.concept === "epsDiluted");
+    const gmPct = gpLine ? ((gpLine.curr / rev) * 100).toFixed(1) : "—";
+    const omPct = ebitLine ? ((ebitLine.curr / rev) * 100).toFixed(1) : "—";
+    const nmPct = niLine ? ((niLine.curr / rev) * 100).toFixed(1) : "—";
+
+    const ds = inc.dollarSplit;
+    const rowsHtml = lines
+      .map((line) => {
+        const active = line.concept === selected.concept;
+        const mKey = getLitMasteryKey(co.id, "income", line.concept);
+        const mastered = state.litMasteredLines.has(mKey);
+        const easyHint = state.litEasyMode && dict[line.concept] ? dict[line.concept].easyTag : "";
+        const isDollar = line.kind !== "perShare" && line.kind !== "shares";
+        const pctWidth = isDollar ? Math.min(100, Math.max(3, Math.round((Math.abs(line.curr) / rev) * 100))) : 0;
+        const barKind = line.kind === "minus" ? "is-minus" : line.kind === "final" ? "is-final" : "is-pos";
+        const pctRevStr = isDollar ? `${((Math.abs(line.curr) / rev) * 100).toFixed(1)}%` : "";
+
+        return `
+          <button type="button" class="lit-wf-row lit-real-row kind-${escapeHtml(line.kind || "item")} ${active ? "active" : ""} ${mastered ? "is-mastered" : ""}" data-lit-line-income="${escapeHtml(line.concept)}">
+            <div class="lit-real-row-main">
+              <div class="lit-real-name-col">
+                <span class="lit-wf-label">${mastered ? '<span class="lit-m-dot" title="Mastered">&#10003;</span> ' : ""}${escapeHtml(line.label)}</span>
+                ${easyHint ? `<span class="lit-easy-sub">${escapeHtml(easyHint)}</span>` : ""}
+              </div>
+              <div class="lit-real-nums-col">
+                <strong class="lit-wf-amt">${escapeHtml(fmtRealM(line.curr, line.kind))}</strong>
+                <span class="lit-wf-prior">${escapeHtml(fmtRealM(line.prior, line.kind))}</span>
+                ${fmtYoYBadge(line.curr, line.prior, line.kind)}
+              </div>
+            </div>
+            ${
+              isDollar
+                ? `<div class="lit-wf-bar-row"><div class="lit-wf-bar-wrap" aria-hidden="true"><div class="lit-wf-bar ${barKind}" style="width:${pctWidth}%"></div></div><span class="lit-pct-rev">${pctRevStr}</span></div>`
+                : ""
+            }
+          </button>
+        `;
+      })
+      .join("");
+
+    const segsHtml = (inc.segments || []).length
+      ? `
+        <div class="lit-segments-box">
+          <div class="lit-segments-head">
+            <span class="mono-tag">WHERE ${escapeHtml(co.ticker)}'S SALES COME FROM (${escapeHtml(periodObj.currCol)})</span>
+            <span class="lit-segments-sub">Revenue mix &amp; YoY momentum</span>
+          </div>
+          <div class="lit-segments-grid">
+            ${inc.segments
+              .map((s) => {
+                const share = Math.round((s.curr / rev) * 100);
+                return `
+                  <div class="lit-seg-chip">
+                    <div class="lit-seg-top"><span>${escapeHtml(s.name)}</span>${fmtYoYBadge(s.curr, s.prior, "item")}</div>
+                    <div class="lit-seg-bot"><strong>${escapeHtml(fmtRealB(s.curr))}</strong><span>${share}% of sales</span></div>
+                  </div>
+                `;
+              })
+              .join("")}
+          </div>
+        </div>
+      `
+      : "";
+
     els.litPanelIncome.innerHTML = `
       <div class="lit-explorer-head">
-        <span class="mono-tag">${escapeHtml(data.kicker)}</span>
-        <h3 class="lit-sub-heading">${escapeHtml(data.title)}</h3>
-        <p class="lit-sub-intro">${escapeHtml(data.intro)}</p>
+        <span class="mono-tag">STATEMENT 01 &middot; REAL SEC INCOME STATEMENT (PROFIT &amp; LOSS)</span>
+        <h3 class="lit-sub-heading">The Income Statement — Line by Line Without Missing a Bit</h3>
+        <p class="lit-sub-intro">Pick any real company and switch between Annual (10-K) and Quarterly (10-Q) filings. Click any line — or use <strong>Next Line &rarr;</strong> — to decode every single GAAP line in plain English.</p>
       </div>
+
+      ${renderLitCompanyControlBar(co, periodObj, "income")}
+
+      <div class="lit-dollar-card">
+        <div class="lit-dollar-head">
+          <span class="mono-tag">OUT OF EVERY $1.00 OF ${escapeHtml(co.ticker)} REVENUE (${escapeHtml(periodObj.currCol)})</span>
+          <span class="lit-dollar-legend">
+            <span><i class="dot-cogs"></i> Direct Costs ${ds.cogs.toFixed(0)}&cent;</span>
+            <span><i class="dot-opex"></i> Overhead/R&amp;D ${ds.opex.toFixed(0)}&cent;</span>
+            <span><i class="dot-tax"></i> Taxes ${ds.tax.toFixed(0)}&cent;</span>
+            <span><i class="dot-net"></i> Net Profit ${ds.net.toFixed(0)}&cent;</span>
+          </span>
+        </div>
+        <div class="lit-dollar-bar" role="img" aria-label="Revenue dollar breakdown">
+          <div class="seg-cogs" style="width:${Math.min(100, ds.cogs)}%">${ds.cogs >= 14 ? `${ds.cogs.toFixed(0)}&cent;` : ""}</div>
+          <div class="seg-opex" style="width:${Math.min(100, ds.opex)}%">${ds.opex >= 10 ? `${ds.opex.toFixed(0)}&cent;` : ""}</div>
+          <div class="seg-tax" style="width:${Math.min(100, ds.tax)}%"></div>
+          <div class="seg-net" style="width:${Math.min(100, ds.net)}%">${ds.net >= 9 ? `${ds.net.toFixed(0)}&cent;` : ""}</div>
+        </div>
+      </div>
+
+      <div class="lit-kpi-strip">
+        <div class="lit-kpi-tile"><span>Gross Margin</span><strong>${gmPct}%</strong></div>
+        <div class="lit-kpi-tile"><span>Operating Margin</span><strong>${omPct}%</strong></div>
+        <div class="lit-kpi-tile"><span>Net Margin</span><strong>${nmPct}%</strong></div>
+        <div class="lit-kpi-tile"><span>Diluted EPS (${escapeHtml(periodObj.currCol)})</span><strong>${epsLine ? escapeHtml(fmtRealM(epsLine.curr, "perShare")) : "—"}</strong></div>
+      </div>
+
       <div class="lit-explorer-split">
         <div class="lit-explorer-ledger">
           <div class="lit-ledger-banner">
-            <span>${escapeHtml(data.sampleCompany)}</span>
-            <span class="mono-tag">CLICK ANY LINE TO DECODE</span>
+            <span>${escapeHtml(co.name)} &middot; Consolidated Statement of Operations ($M)</span>
+            <div class="lit-col-heads"><span>${escapeHtml(periodObj.currCol)}</span><span>${escapeHtml(periodObj.priorCol)}</span><span>YoY</span></div>
           </div>
           <div class="lit-wf-list">${rowsHtml}</div>
+          ${segsHtml}
         </div>
-        ${renderLitDecoderCard(selected, "INCOME STATEMENT LINE")}
+        ${renderLitRealDecoderCard(co, periodObj, "income", "INCOME STATEMENT", lines, selectedIdx)}
       </div>
+
+      ${renderLitCompanyDrills(co)}
     `;
+
+    wireLitCompanyControlBar(els.litPanelIncome, renderLitIncome);
+    wireLitRealDecoderEvents(els.litPanelIncome, "income", lines, selectedIdx, renderLitIncome);
+    wireLitCompanyDrills(els.litPanelIncome, renderLitIncome);
 
     els.litPanelIncome.querySelectorAll("[data-lit-line-income]").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -16453,23 +16951,41 @@
 
   function renderLitBalance() {
     if (!els.litPanelBalance || !FINANCIAL_LITERACY) return;
-    const data = FINANCIAL_LITERACY.statements.balance;
-    const allLines = [...data.sides.assets, ...data.sides.claims];
-    const selected = allLines.find((l) => l.id === state.litSelectedLine.balance) || allLines[0];
+    const co = getLitRealCompany();
+    if (!co) return;
+    const periodObj = co.periods[state.litPeriod] || co.periods.annual;
+    const bs = periodObj.balance;
+    const allLines = [...bs.assets, ...bs.claims];
+    const dict = REAL_STATEMENTS.lineDictionary;
+
+    let selectedIdx = allLines.findIndex((l) => l.concept === state.litSelectedLine.balance);
+    if (selectedIdx < 0) selectedIdx = Math.max(0, allLines.findIndex((l) => l.concept === "cash"));
+    const selected = allLines[selectedIdx];
+    state.litSelectedLine.balance = selected.concept;
+
+    const liabPct = ((bs.totalLiab / bs.totalAssets) * 100).toFixed(1);
+    const eqPct = ((bs.totalEquity / bs.totalAssets) * 100).toFixed(1);
+    const netCash = bs.cashAndSec - bs.totalDebt;
+    const currRatio = (bs.currAssets / bs.currLiab).toFixed(2);
 
     const renderSide = (items) =>
       items
         .map((line) => {
-          const active = line.id === selected.id;
+          const active = line.concept === selected.concept;
+          const mKey = getLitMasteryKey(co.id, "balance", line.concept);
+          const mastered = state.litMasteredLines.has(mKey);
+          const easyHint = state.litEasyMode && dict[line.concept] ? dict[line.concept].easyTag : "";
           return `
-            <button type="button" class="lit-bs-row ${active ? "active" : ""}" data-lit-line-balance="${escapeHtml(
-            line.id
-          )}">
-              <div>
+            <button type="button" class="lit-bs-row lit-real-bs-row kind-${escapeHtml(line.kind || "item")} ${active ? "active" : ""} ${mastered ? "is-mastered" : ""}" data-lit-line-balance="${escapeHtml(line.concept)}">
+              <div class="lit-real-name-col">
                 <span class="lit-bs-group">${escapeHtml(line.group)}</span>
-                <span class="lit-bs-name">${escapeHtml(line.label)}</span>
+                <span class="lit-bs-name">${mastered ? '<span class="lit-m-dot" title="Mastered">&#10003;</span> ' : ""}${escapeHtml(line.label)}</span>
+                ${easyHint ? `<span class="lit-easy-sub">${escapeHtml(easyHint)}</span>` : ""}
               </div>
-              <strong class="lit-wf-amt">${escapeHtml(line.amount)}</strong>
+              <div class="lit-bs-nums">
+                <strong class="lit-wf-amt">${escapeHtml(fmtRealM(line.curr))}</strong>
+                <span class="lit-wf-prior">${escapeHtml(fmtRealM(line.prior))}</span>
+              </div>
             </button>
           `;
         })
@@ -16477,48 +16993,63 @@
 
     els.litPanelBalance.innerHTML = `
       <div class="lit-explorer-head">
-        <span class="mono-tag">${escapeHtml(data.kicker)}</span>
-        <h3 class="lit-sub-heading">${escapeHtml(data.title)}</h3>
-        <p class="lit-sub-intro">${escapeHtml(data.intro)}</p>
+        <span class="mono-tag">STATEMENT 02 &middot; REAL SEC BALANCE SHEET (ASSETS = LIABILITIES + EQUITY)</span>
+        <h3 class="lit-sub-heading">The Balance Sheet — Every Asset, Liability &amp; Equity Line Decoded</h3>
+        <p class="lit-sub-intro">Every dollar of Assets was funded either by outsiders (Liabilities) or owners (Equity) — and both sides balance to the exact million on ${escapeHtml(bs.asOfCurr)}.</p>
       </div>
 
-      <div class="lit-scale-visual" aria-label="Visual balance sheet scale">
+      ${renderLitCompanyControlBar(co, periodObj, "balance")}
+
+      <div class="lit-scale-visual" aria-label="Visual balance sheet equation">
         <div class="lit-scale-side is-assets">
-          <span class="mono-tag">WHAT WE OWN (ASSETS)</span>
-          <strong>$1,200M (100%)</strong>
+          <span class="mono-tag">WHAT ${escapeHtml(co.ticker)} OWNS (ASSETS)</span>
+          <strong>${escapeHtml(fmtRealM(bs.totalAssets))} (100%)</strong>
         </div>
         <span class="lit-scale-eq" aria-hidden="true">=</span>
         <div class="lit-scale-side is-liab">
-          <span class="mono-tag">WHAT WE OWE (LIABILITIES)</span>
-          <strong>$450M (37.5%)</strong>
+          <span class="mono-tag">OWED TO OUTSIDERS (LIABILITIES)</span>
+          <strong>${escapeHtml(fmtRealM(bs.totalLiab))} (${liabPct}%)</strong>
         </div>
         <span class="lit-scale-eq" aria-hidden="true">+</span>
         <div class="lit-scale-side is-eq">
           <span class="mono-tag">OWNERS' STAKE (EQUITY)</span>
-          <strong>$750M (62.5%)</strong>
+          <strong>${escapeHtml(fmtRealM(bs.totalEquity))} (${eqPct}%)</strong>
         </div>
+      </div>
+
+      <div class="lit-kpi-strip">
+        <div class="lit-kpi-tile"><span>Cash + Securities</span><strong>${escapeHtml(fmtRealB(bs.cashAndSec))}</strong></div>
+        <div class="lit-kpi-tile"><span>Total Financial Debt</span><strong>${escapeHtml(fmtRealB(bs.totalDebt))}</strong></div>
+        <div class="lit-kpi-tile ${netCash >= 0 ? "is-pos" : ""}"><span>${netCash >= 0 ? "Net Cash Fortress" : "Net Debt"}</span><strong>${escapeHtml(fmtRealB(Math.abs(netCash)))}</strong></div>
+        <div class="lit-kpi-tile"><span>Current Ratio</span><strong>${currRatio}&times;</strong></div>
       </div>
 
       <div class="lit-explorer-split">
         <div class="lit-explorer-ledger">
           <div class="lit-ledger-banner">
-            <span>${escapeHtml(data.sampleCompany)}</span>
-            <span class="mono-tag">CLICK ANY LINE TO DECODE</span>
+            <span>${escapeHtml(co.name)} &middot; As of ${escapeHtml(bs.asOfCurr)} (vs. ${escapeHtml(bs.asOfPrior)})</span>
+            <span class="mono-tag">EXACT BALANCE &#10003;</span>
           </div>
           <div class="lit-bs-columns">
             <div class="lit-bs-col">
-              <div class="lit-bs-col-title">Assets &middot; $1,200M</div>
-              ${renderSide(data.sides.assets)}
+              <div class="lit-bs-col-title">Assets &middot; ${escapeHtml(fmtRealM(bs.totalAssets))}</div>
+              ${renderSide(bs.assets)}
             </div>
             <div class="lit-bs-col">
-              <div class="lit-bs-col-title">Liabilities ($450M) + Equity ($750M)</div>
-              ${renderSide(data.sides.claims)}
+              <div class="lit-bs-col-title">Liabilities &amp; Equity &middot; ${escapeHtml(fmtRealM(bs.totalAssets))}</div>
+              ${renderSide(bs.claims)}
             </div>
           </div>
         </div>
-        ${renderLitDecoderCard(selected, "BALANCE SHEET LINE")}
+        ${renderLitRealDecoderCard(co, periodObj, "balance", "BALANCE SHEET", allLines, selectedIdx)}
       </div>
+
+      ${renderLitCompanyDrills(co)}
     `;
+
+    wireLitCompanyControlBar(els.litPanelBalance, renderLitBalance);
+    wireLitRealDecoderEvents(els.litPanelBalance, "balance", allLines, selectedIdx, renderLitBalance);
+    wireLitCompanyDrills(els.litPanelBalance, renderLitBalance);
 
     els.litPanelBalance.querySelectorAll("[data-lit-line-balance]").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -16530,13 +17061,30 @@
 
   function renderLitCashflow() {
     if (!els.litPanelCashflow || !FINANCIAL_LITERACY) return;
-    const data = FINANCIAL_LITERACY.statements.cashflow;
-    const selected = data.lines.find((l) => l.id === state.litSelectedLine.cashflow) || data.lines[0];
+    const co = getLitRealCompany();
+    if (!co) return;
+    const periodObj = co.periods[state.litPeriod] || co.periods.annual;
+    const cf = periodObj.cashflow;
+    const lines = cf.lines;
+    const dict = REAL_STATEMENTS.lineDictionary;
+
+    let selectedIdx = lines.findIndex((l) => l.concept === state.litSelectedLine.cashflow);
+    if (selectedIdx < 0) selectedIdx = Math.max(0, lines.findIndex((l) => l.concept === "cfCfo"));
+    const selected = lines[selectedIdx];
+    state.litSelectedLine.cashflow = selected.concept;
+
+    const fcf = cf.cfo - cf.capex;
+    const ownerEarningsSbc = fcf - cf.sbc;
+    const cashConv = cf.netIncome ? Math.round((cf.cfo / cf.netIncome) * 100) : 0;
+    const returnedToOwners = cf.buybacks + cf.dividends;
 
     let lastBucket = "";
-    const rowsHtml = data.lines
+    const rowsHtml = lines
       .map((line) => {
-        const active = line.id === selected.id;
+        const active = line.concept === selected.concept;
+        const mKey = getLitMasteryKey(co.id, "cashflow", line.concept);
+        const mastered = state.litMasteredLines.has(mKey);
+        const easyHint = state.litEasyMode && dict[line.concept] ? dict[line.concept].easyTag : "";
         const header =
           line.bucket !== lastBucket
             ? `<div class="lit-cf-bucket-head">${escapeHtml(line.bucket)}</div>`
@@ -16544,42 +17092,71 @@
         lastBucket = line.bucket;
         return `
           ${header}
-          <button type="button" class="lit-cf-row kind-${escapeHtml(line.kind)} ${active ? "active" : ""}" data-lit-line-cf="${escapeHtml(
-          line.id
-        )}">
-            <span class="lit-wf-label">${escapeHtml(line.label)}</span>
-            <strong class="lit-wf-amt">${escapeHtml(line.amount)}</strong>
+          <button type="button" class="lit-cf-row lit-real-cf-row kind-${escapeHtml(line.kind || "item")} ${active ? "active" : ""} ${mastered ? "is-mastered" : ""}" data-lit-line-cf="${escapeHtml(line.concept)}">
+            <div class="lit-real-name-col">
+              <span class="lit-wf-label">${mastered ? '<span class="lit-m-dot" title="Mastered">&#10003;</span> ' : ""}${escapeHtml(line.label)}</span>
+              ${easyHint ? `<span class="lit-easy-sub">${escapeHtml(easyHint)}</span>` : ""}
+            </div>
+            <div class="lit-real-nums-col">
+              <strong class="lit-wf-amt">${escapeHtml(fmtRealM(line.curr))}</strong>
+              <span class="lit-wf-prior">${escapeHtml(fmtRealM(line.prior))}</span>
+            </div>
           </button>
         `;
       })
       .join("");
 
-    const oe = data.ownerEarningsBridge;
-
     els.litPanelCashflow.innerHTML = `
       <div class="lit-explorer-head">
-        <span class="mono-tag">${escapeHtml(data.kicker)}</span>
-        <h3 class="lit-sub-heading">${escapeHtml(data.title)}</h3>
-        <p class="lit-sub-intro">${escapeHtml(data.intro)}</p>
+        <span class="mono-tag">STATEMENT 03 &middot; REAL SEC CASH FLOW STATEMENT (THE TRUTH DETECTOR)</span>
+        <h3 class="lit-sub-heading">The Cash Flow Statement — Follow Every Single Dollar of Real Cash</h3>
+        <p class="lit-sub-intro">Watch how ${escapeHtml(co.name)} converts accounting Net Income into real spendable cash across Operating, Investing, and Financing — tying out to the exact penny on the Balance Sheet.</p>
       </div>
+
+      ${renderLitCompanyControlBar(co, periodObj, "cashflow")}
+
+      <div class="lit-proof-ribbon">
+        <div class="lit-proof-pill is-ok">
+          <strong>Exact Cash Bridge:</strong> Beg (${escapeHtml(fmtRealM(cf.begCash))}) + CFO (${escapeHtml(fmtRealM(cf.cfo))}) + CFI (${escapeHtml(fmtRealM(cf.cfi))}) + CFF (${escapeHtml(fmtRealM(cf.cff))})${cf.fx !== 0 ? ` + FX (${escapeHtml(fmtRealM(cf.fx))})` : ""} = <strong>End (${escapeHtml(fmtRealM(cf.endCash))}) &#10003;</strong>
+        </div>
+        ${
+          cf.restrictedCashNote
+            ? `<div class="lit-proof-pill is-ok"><strong>BS Cash Reconciliation:</strong> ${escapeHtml(cf.restrictedCashNote)}</div>`
+            : `<div class="lit-proof-pill is-ok"><strong>Matches Balance Sheet Cash:</strong> ${escapeHtml(fmtRealM(cf.bsCashMatch))} &#10003;</div>`
+        }
+      </div>
+
+      <div class="lit-kpi-strip">
+        <div class="lit-kpi-tile"><span>CFO / Net Income</span><strong>${cashConv}%</strong></div>
+        <div class="lit-kpi-tile"><span>Reported Free Cash Flow</span><strong>${escapeHtml(fmtRealB(fcf))}</strong></div>
+        <div class="lit-kpi-tile is-pos"><span>True Owner Cash (FCF &minus; SBC)</span><strong>${escapeHtml(fmtRealB(ownerEarningsSbc))}</strong></div>
+        <div class="lit-kpi-tile"><span>Returned (Buybacks + Divs)</span><strong>${escapeHtml(fmtRealB(returnedToOwners))}</strong></div>
+      </div>
+
       <div class="lit-explorer-split">
         <div class="lit-explorer-ledger">
           <div class="lit-ledger-banner">
-            <span>${escapeHtml(data.sampleCompany)}</span>
-            <span class="mono-tag">CLICK ANY LINE TO DECODE</span>
+            <span>${escapeHtml(co.name)} &middot; Statement of Cash Flows (${escapeHtml(periodObj.currCol)} vs. ${escapeHtml(periodObj.priorCol)})</span>
+            <div class="lit-col-heads"><span>${escapeHtml(periodObj.currCol)}</span><span>${escapeHtml(periodObj.priorCol)}</span></div>
           </div>
           <div class="lit-cf-list">${rowsHtml}</div>
           <div class="lit-oe-bridge">
-            <span class="mono-tag">THE OMAHA GOLD STANDARD</span>
-            <h4>${escapeHtml(oe.title)}</h4>
-            <div class="lit-oe-formula">${escapeHtml(oe.formulaFcf)}</div>
-            <div class="lit-oe-formula is-omaha">${escapeHtml(oe.formulaOe)}</div>
-            <p>${escapeHtml(oe.explanation)}</p>
+            <span class="mono-tag">THE OMAHA GOLD STANDARD &middot; ${escapeHtml(co.ticker)} (${escapeHtml(periodObj.currCol)})</span>
+            <h4>Free Cash Flow vs. Conservative SBC-Adjusted Owner Earnings</h4>
+            <div class="lit-oe-formula">Reported FCF = CFO (${escapeHtml(fmtRealM(cf.cfo))}) &minus; CapEx (${escapeHtml(fmtRealM(cf.capex))}) = <strong>${escapeHtml(fmtRealM(fcf))}</strong></div>
+            <div class="lit-oe-formula is-omaha">True Owner Cash = Reported FCF (${escapeHtml(fmtRealM(fcf))}) &minus; Stock-Based Comp (${escapeHtml(fmtRealM(cf.sbc))}) = <strong>${escapeHtml(fmtRealM(ownerEarningsSbc))}</strong></div>
+            <p>Standard Free Cash Flow treats Stock-Based Compensation as "free". Following Warren &amp; Charlie's rule, subtracting ${escapeHtml(fmtRealM(cf.sbc))} of SBC reveals true owner cash before deciding how to value the business.</p>
           </div>
         </div>
-        ${renderLitDecoderCard(selected, "CASH FLOW LINE")}
+        ${renderLitRealDecoderCard(co, periodObj, "cashflow", "CASH FLOW STATEMENT", lines, selectedIdx)}
       </div>
+
+      ${renderLitCompanyDrills(co)}
     `;
+
+    wireLitCompanyControlBar(els.litPanelCashflow, renderLitCashflow);
+    wireLitRealDecoderEvents(els.litPanelCashflow, "cashflow", lines, selectedIdx, renderLitCashflow);
+    wireLitCompanyDrills(els.litPanelCashflow, renderLitCashflow);
 
     els.litPanelCashflow.querySelectorAll("[data-lit-line-cf]").forEach((btn) => {
       btn.addEventListener("click", () => {
