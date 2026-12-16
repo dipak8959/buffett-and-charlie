@@ -7,6 +7,7 @@
   "use strict";
 
   const CATALOG = window.ARCHIVE_CATALOG || [];
+  const SUPERINVESTORS_TV_META = window.ARCHIVE_SUPERINVESTORS_META || [];
   const YEARS = window.ARCHIVE_YEARS || [];
   const DISCIPLES = window.ARCHIVE_DISCIPLES || [];
   const STUDY_PATHS = window.ARCHIVE_STUDY_PATHS || [];
@@ -318,8 +319,10 @@
     cmdRecentIds: loadCmdRecent(),
 
     // Buffett TV state
-    tvSubTab: "studio", // "studio" | "agm" | "boxsets"
-    tvChannel: "all", // "all" | "agm" | "charlie" | "interviews" | "lectures" | "documentaries"
+    tvSubTab: "studio", // "studio" | "agm" | "boxsets" | "superinvestors"
+    tvChannel: "all", // "all" | "agm" | "charlie" | "interviews" | "lectures" | "documentaries" | "superinvestors"
+    tvSuperinvestorFilter: "all",
+    tvSuperinvestorQuery: "",
     tvMarathonId: null,
     tvQueue: [],
     tvQueueQuery: "",
@@ -748,6 +751,14 @@
     tvAgmYearStrip: document.getElementById("tv-agm-year-strip"),
     tvAgmSpotlight: document.getElementById("tv-agm-spotlight"),
     tvAgmMoreWrap: document.getElementById("tv-agm-more-wrap"),
+    tvSiVault: document.getElementById("tv-superinvestors-vault"),
+    tvSiProgressPill: document.getElementById("tv-si-progress-pill"),
+    tvSiPlayAllBtn: document.getElementById("tv-si-play-all-btn"),
+    tvSiInvestorPills: document.getElementById("tv-si-investor-pills"),
+    tvSiSpotlight: document.getElementById("tv-si-spotlight"),
+    tvSiSearch: document.getElementById("tv-si-search"),
+    tvSiCountBadge: document.getElementById("tv-si-count-badge"),
+    tvSiGrid: document.getElementById("tv-si-grid"),
     dojoTodayStrip: document.getElementById("dojo-today-strip"),
     casesCountPill: document.getElementById("cases-count-pill"),
     caseViewToggle: document.getElementById("case-view-toggle"),
@@ -1761,7 +1772,7 @@
   }
 
   function setTvSubTab(sub) {
-    const valid = new Set(["studio", "agm", "boxsets"]);
+    const valid = new Set(["studio", "agm", "boxsets", "superinvestors"]);
     const normalized = valid.has(sub) ? sub : "studio";
     state.tvSubTab = normalized;
 
@@ -1785,6 +1796,10 @@
       boxsets: {
         kicker: "CURATED THEMED PLAYLISTS · ONE-CLICK CONTINUOUS MARATHONS",
         title: "9 Omaha Box Sets"
+      },
+      superinvestors: {
+        kicker: "BUFFETT & MUNGER INNER CIRCLE · 13 LEGENDARY VALUE INVESTORS · FULL-LENGTH ONLY",
+        title: "Other Great Value Investors"
       }
     };
     const meta = tvMeta[normalized] || tvMeta.studio;
@@ -1800,6 +1815,8 @@
       renderAgmVault();
     } else if (normalized === "boxsets") {
       renderMarathons();
+    } else if (normalized === "superinvestors") {
+      renderSuperinvestorsVault();
     }
 
     syncTvBackgroundDocking();
@@ -2026,6 +2043,11 @@
       }
       if (raw === "boxsets" || raw === "marathons") {
         state.tvSubTab = "boxsets";
+        setActiveSection("buffett-tv", { skipHash: true, skipNavScroll: true });
+        return;
+      }
+      if (raw === "other-investors" || raw === "superinvestors-tv" || raw === "superinvestors") {
+        state.tvSubTab = "superinvestors";
         setActiveSection("buffett-tv", { skipHash: true, skipNavScroll: true });
         return;
       }
@@ -2338,6 +2360,11 @@
      ======================================================================== */
   function getChannelLabel(ch) {
     if (state.tvMarathonId) {
+      if (state.tvMarathonId.startsWith("investor:")) {
+        const invId = state.tvMarathonId.slice("investor:".length);
+        const inv = SUPERINVESTORS_TV_META.find((x) => x.id === invId);
+        if (inv) return `INVESTOR PLAYLIST · ${inv.name.toUpperCase()}`;
+      }
       const m = MARATHONS.find((x) => x.id === state.tvMarathonId);
       if (m) return `${m.badge} · ${m.title.toUpperCase()}`;
     }
@@ -2347,7 +2374,8 @@
       charlie: "CH 03 · CHARLIE'S WISDOM",
       interviews: "CH 04 · TV INTERVIEWS",
       lectures: "CH 05 · LECTURES & HEARINGS",
-      documentaries: "CH 06 · DOCS & PORTRAITS"
+      documentaries: "CH 06 · DOCS & PORTRAITS",
+      superinvestors: "CH 07 · OTHER INVESTORS"
     };
     return map[ch] || "CH 01 · BUFFETT TV";
   }
@@ -2934,6 +2962,184 @@
     });
   }
 
+  function getSuperinvestorsVideos(invId) {
+    const all = CATALOG.filter(
+      (item) =>
+        item.type === "video" &&
+        item.youtubeId &&
+        (item.tvChannel === "superinvestors" || (Array.isArray(item.investorIds) && item.investorIds.length > 0))
+    );
+    const filtered =
+      !invId || invId === "all"
+        ? all.filter((v) => v.tvChannel === "superinvestors")
+        : all.filter((v) => Array.isArray(v.investorIds) && v.investorIds.includes(invId));
+    return filtered.sort((a, b) => b.year - a.year || (b.featured ? 1 : 0) - (a.featured ? 1 : 0));
+  }
+
+  function playSuperinvestorPlaylist(invId) {
+    if (!invId || invId === "all") {
+      streamAllSuperinvestors();
+      return;
+    }
+    state.tvCustomVideo = null;
+    state.tvMarathonId = `investor:${invId}`;
+    state.tvChannel = "superinvestors";
+    if (els.tvChannels) {
+      els.tvChannels.querySelectorAll(".channel-btn").forEach((b) => {
+        const active = b.dataset.channel === "superinvestors";
+        b.classList.toggle("active", active);
+        b.setAttribute("aria-selected", String(active));
+      });
+    }
+    setTvSubTab("studio");
+    rebuildTvQueue(false);
+    tuneInAndPlay();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function streamAllSuperinvestors() {
+    state.tvCustomVideo = null;
+    state.tvMarathonId = null;
+    state.tvChannel = "superinvestors";
+    if (els.tvChannels) {
+      els.tvChannels.querySelectorAll(".channel-btn").forEach((b) => {
+        const active = b.dataset.channel === "superinvestors";
+        b.classList.toggle("active", active);
+        b.setAttribute("aria-selected", String(active));
+      });
+    }
+    setTvSubTab("studio");
+    rebuildTvQueue(false);
+    tuneInAndPlay();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function renderSuperinvestorsVault() {
+    if (!els.tvSiGrid || !els.tvSiInvestorPills) return;
+
+    const allSiVideos = getSuperinvestorsVideos("all");
+    const watchedCount = allSiVideos.filter((v) => isTvItemWatched(v.id)).length;
+    if (els.tvSiProgressPill) {
+      els.tvSiProgressPill.textContent = `${watchedCount} / ${allSiVideos.length} Watched`;
+    }
+
+    // Investor filter pills
+    const pillsHtml = [
+      `<button type="button" class="tv-si-pill ${state.tvSuperinvestorFilter === "all" ? "active" : ""}" data-si-inv="all" role="tab" aria-selected="${state.tvSuperinvestorFilter === "all"}">All Investors <span class="tv-si-pill-cnt">${allSiVideos.length}</span></button>`,
+      ...SUPERINVESTORS_TV_META.map((inv) => {
+        const vids = getSuperinvestorsVideos(inv.id);
+        const active = state.tvSuperinvestorFilter === inv.id;
+        return `<button type="button" class="tv-si-pill ${active ? "active" : ""}" data-si-inv="${escapeHtml(inv.id)}" role="tab" aria-selected="${active}">${escapeHtml(inv.name)} <span class="tv-si-pill-cnt">${vids.length}</span></button>`;
+      })
+    ].join("");
+    els.tvSiInvestorPills.innerHTML = pillsHtml;
+
+    els.tvSiInvestorPills.querySelectorAll("[data-si-inv]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.tvSuperinvestorFilter = btn.dataset.siInv || "all";
+        renderSuperinvestorsVault();
+      });
+    });
+
+    // Selected investor spotlight card
+    const selectedInv =
+      state.tvSuperinvestorFilter !== "all"
+        ? SUPERINVESTORS_TV_META.find((x) => x.id === state.tvSuperinvestorFilter)
+        : null;
+
+    if (els.tvSiSpotlight) {
+      if (selectedInv) {
+        const invVids = getSuperinvestorsVideos(selectedInv.id);
+        const invWatched = invVids.filter((v) => isTvItemWatched(v.id)).length;
+        els.tvSiSpotlight.hidden = false;
+        els.tvSiSpotlight.innerHTML = `
+          <div class="tv-si-spotlight-inner">
+            <div class="tv-si-spotlight-copy">
+              <div class="tv-si-spotlight-eyebrow">
+                <span class="mono-tag">${escapeHtml(selectedInv.firm.toUpperCase())}</span>
+                <span class="tv-si-spotlight-prog">${invWatched} / ${invVids.length} watched</span>
+              </div>
+              <h3 class="tv-si-spotlight-name">${escapeHtml(selectedInv.name)}</h3>
+              <p class="tv-si-spotlight-role">${escapeHtml(selectedInv.role)}</p>
+              <p class="tv-si-spotlight-note"><strong>Buffett &amp; Munger Lineage:</strong> ${escapeHtml(selectedInv.buffettConnection)}</p>
+              <p class="tv-si-spotlight-note"><strong>Signature Edge:</strong> ${escapeHtml(selectedInv.signatureEdge)}</p>
+            </div>
+            <div class="tv-si-spotlight-actions">
+              <button type="button" class="btn-primary btn-sm" id="tv-si-play-inv-btn">&#9654; Play All ${invVids.length} by ${escapeHtml(selectedInv.name)}</button>
+            </div>
+          </div>
+        `;
+        const playInvBtn = document.getElementById("tv-si-play-inv-btn");
+        if (playInvBtn) {
+          playInvBtn.addEventListener("click", () => playSuperinvestorPlaylist(selectedInv.id));
+        }
+      } else {
+        els.tvSiSpotlight.hidden = true;
+        els.tvSiSpotlight.innerHTML = "";
+      }
+    }
+
+    // Filter videos by selected investor + search query
+    const q = (state.tvSuperinvestorQuery || "").trim().toLowerCase();
+    const pool = getSuperinvestorsVideos(state.tvSuperinvestorFilter).filter((v) => {
+      if (!q) return true;
+      const hay = `${v.year} ${v.title} ${v.author} ${v.sourceName} ${(v.topics || []).join(" ")} ${v.summary || ""}`.toLowerCase();
+      return hay.includes(q);
+    });
+
+    if (els.tvSiCountBadge) {
+      els.tvSiCountBadge.textContent = `${pool.length} full broadcast${pool.length === 1 ? "" : "s"}`;
+    }
+
+    if (pool.length === 0) {
+      els.tvSiGrid.innerHTML = `<div class="tv-queue-empty">No value investor interviews match &ldquo;${escapeHtml(state.tvSuperinvestorQuery.trim())}&rdquo;.</div>`;
+      return;
+    }
+
+    const activeTv = getActiveTvItem();
+    els.tvSiGrid.innerHTML = pool
+      .map((vid) => {
+        const watched = isTvItemWatched(vid.id);
+        const isCurrent = activeTv && activeTv.id === vid.id;
+        const topicsHtml = (vid.topics || [])
+          .slice(0, 3)
+          .map((t) => `<span class="tv-si-topic">${escapeHtml(t)}</span>`)
+          .join("");
+        return `
+          <article class="tv-si-card ${watched ? "is-watched" : ""} ${isCurrent ? "is-playing" : ""}">
+            <div class="tv-si-card-top">
+              <div class="tv-si-card-badges">
+                <span class="mono-tag">${vid.year}</span>
+                <span class="tv-si-author-tag">${escapeHtml(vid.author)}</span>
+              </div>
+              <span class="tv-si-dur">${watched ? "✓ " : ""}${escapeHtml(vid.duration || "Full Interview")}</span>
+            </div>
+            <h3 class="tv-si-card-title">${escapeHtml(vid.title)}</h3>
+            <p class="tv-si-card-source">${escapeHtml(vid.sourceName)}</p>
+            <p class="tv-si-card-summary">${escapeHtml(vid.summary || "")}</p>
+            <div class="tv-si-card-topics">${topicsHtml}</div>
+            <div class="tv-si-card-actions">
+              <button type="button" class="btn-primary btn-xs tv-si-watch-btn" data-si-vid="${escapeHtml(vid.id)}">
+                ${isCurrent ? "&#9654; Now Playing" : "&#9654; Watch on Buffett TV"}
+              </button>
+              <a class="btn-outline btn-xs" href="${escapeHtml(vid.sourceUrl)}" target="_blank" rel="noopener noreferrer">YouTube &#8599;</a>
+            </div>
+          </article>
+        `;
+      })
+      .join("");
+
+    els.tvSiGrid.querySelectorAll("[data-si-vid]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const vid = allItemsById.get(btn.dataset.siVid);
+        if (!vid || !vid.youtubeId) return;
+        setTvSubTab("studio");
+        selectVideoOnTv(vid, { autoPlay: true });
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+    });
+  }
+
   function renderTvCompanions(item) {
     if (!els.tvCompanionsGrid || !item) return;
     const topics = new Set(item.topics || []);
@@ -3175,6 +3381,7 @@
     updateTvNowPlayingUi();
     renderMarathons();
     renderAgmVault();
+    renderSuperinvestorsVault();
     renderDojoScorecard();
     updateDailyTriggerUi();
   }
@@ -3185,6 +3392,11 @@
 
     if (state.tvMarathonId === "all-agms-chronological") {
       pool = getChronologicalAgmPlaylist();
+    } else if (state.tvMarathonId && state.tvMarathonId.startsWith("investor:")) {
+      const invId = state.tvMarathonId.slice("investor:".length);
+      pool = allVideos
+        .filter((v) => Array.isArray(v.investorIds) && v.investorIds.includes(invId))
+        .sort((a, b) => b.year - a.year || (b.featured ? 1 : 0) - (a.featured ? 1 : 0));
     } else if (state.tvMarathonId) {
       const m = MARATHONS.find((x) => x.id === state.tvMarathonId);
       if (m) {
@@ -3193,7 +3405,7 @@
     } else {
       pool =
         state.tvChannel === "all"
-          ? [...allVideos]
+          ? allVideos.filter((v) => v.tvChannel !== "superinvestors")
           : allVideos.filter((v) => v.tvChannel === state.tvChannel);
       // Default reverse-chronological broadcast order (2026 down to 1985), preserving featured order within a year
       pool.sort((a, b) => b.year - a.year || (b.featured ? 1 : 0) - (a.featured ? 1 : 0));
@@ -14990,6 +15202,19 @@
       els.tvAgmJumpBtn.addEventListener("click", () => {
         setTvSubTab("agm");
         window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+    }
+
+    if (els.tvSiPlayAllBtn) {
+      els.tvSiPlayAllBtn.addEventListener("click", () => {
+        streamAllSuperinvestors();
+      });
+    }
+
+    if (els.tvSiSearch) {
+      els.tvSiSearch.addEventListener("input", () => {
+        state.tvSuperinvestorQuery = els.tvSiSearch.value || "";
+        renderSuperinvestorsVault();
       });
     }
 

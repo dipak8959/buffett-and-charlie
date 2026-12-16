@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=31" />
+  <link rel="stylesheet" href="styles.css?v=32" />
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to content</a>
@@ -99,10 +99,11 @@
     <div class="subview-bar" id="tv-subview-bar" data-page-view="buffett-tv">
       <div class="container subview-bar-inner">
         <span class="subview-bar-label">BUFFETT TV</span>
-        <div class="type-tabs" id="tv-sub-tabs" role="tablist" aria-label="Switch between Live Studio, 33-Year AGM Vault, and 9 Curated Box Sets">
+        <div class="type-tabs" id="tv-sub-tabs" role="tablist" aria-label="Switch between Live Studio, 33-Year AGM Vault, 9 Curated Box Sets, and Other Great Value Investors">
           <button type="button" class="filter-tab active" data-tv-sub="studio" role="tab" aria-selected="true">Live Studio</button>
           <button type="button" class="filter-tab" data-tv-sub="agm" role="tab" aria-selected="false">33-Yr AGM Vault (1994&ndash;2026)</button>
           <button type="button" class="filter-tab" data-tv-sub="boxsets" role="tab" aria-selected="false">9 Box Sets</button>
+          <button type="button" class="filter-tab" data-tv-sub="superinvestors" role="tab" aria-selected="false">Other Investors</button>
         </div>
       </div>
     </div>
@@ -133,6 +134,9 @@
             </button>
             <button type="button" class="channel-btn" role="tab" aria-selected="false" data-channel="documentaries">
               <span class="ch-num">CH 06</span> Docs &amp; Portraits
+            </button>
+            <button type="button" class="channel-btn" role="tab" aria-selected="false" data-channel="superinvestors">
+              <span class="ch-num">CH 07</span> Other Investors
             </button>
           </div>
         </div>
@@ -325,6 +329,50 @@
 
           <div class="tv-agm-grid" id="tv-agm-vault-grid"></div>
           <div class="section-more-wrap" id="tv-agm-more-wrap" hidden></div>
+        </div>
+
+        <!-- Other Great Value Investors Directory (Mohnish Pabrai, Li Lu, Todd Combs, Ted Weschler & More — Sub-Tab: superinvestors) -->
+        <div class="tv-si-vault view-hidden" id="tv-superinvestors-vault" data-tv-panel="superinvestors" aria-label="Other Great Value Investors Interviews and Lectures">
+          <div class="tv-si-head">
+            <div class="tv-si-title-wrap">
+              <div class="tv-agm-vault-kicker-row">
+                <span class="mono-tag">SUPERINVESTORS OF GRAHAM-AND-DODDSVILLE &middot; FULL-LENGTH ONLY</span>
+                <span class="tv-agm-progress-pill" id="tv-si-progress-pill">0 / 45 Watched</span>
+              </div>
+              <h2 class="tv-agm-vault-title">Other Great Value Investors</h2>
+              <p class="tv-agm-vault-sub">
+                Full-length interviews, Columbia lectures, and annual meetings from Buffett &amp; Munger&rsquo;s inner circle and greatest disciples&mdash;including Mohnish Pabrai, Li Lu, Todd Combs, Ted Weschler, Howard Marks, Seth Klarman, Joel Greenblatt, Guy Spier, Chuck Akre, Terry Smith, Tom Gayner, Peter Lynch, and Bruce Greenwald.
+              </p>
+            </div>
+            <div class="tv-agm-vault-actions">
+              <button type="button" class="btn-primary btn-sm" id="tv-si-play-all-btn" title="Stream all Other Great Value Investors interviews continuously on CH 07">
+                &#9654; Stream All (CH 07)
+              </button>
+            </div>
+          </div>
+
+          <!-- Investor Filter Pills -->
+          <div class="tv-si-investor-pills" id="tv-si-investor-pills" role="tablist" aria-label="Filter interviews by value investor"></div>
+
+          <!-- Selected Investor Spotlight Card -->
+          <div class="tv-si-spotlight" id="tv-si-spotlight" hidden aria-live="polite"></div>
+
+          <!-- Toolbar: Search + Count -->
+          <div class="tv-si-toolbar">
+            <div class="tv-agm-search-wrap">
+              <input
+                type="search"
+                id="tv-si-search"
+                class="tv-agm-search-input"
+                placeholder="Search investors, topics, or talks: Pabrai, Li Lu, Combs, Weschler, Columbia, cloning, cycles..."
+                aria-label="Filter other value investor interviews"
+                autocomplete="off"
+              />
+            </div>
+            <span class="mono-tag tv-si-count-badge" id="tv-si-count-badge">45 full broadcasts</span>
+          </div>
+
+          <div class="tv-si-grid" id="tv-si-grid"></div>
         </div>
 
         <!-- Subtle Archival Quick-Jump Strip beneath Live Studio -->
@@ -1980,8 +2028,8 @@
         if (hadController) {
           navigator.serviceWorker.addEventListener("controllerchange", function () {
             try {
-              if (!sessionStorage.getItem("bm_sw_reloaded_v31")) {
-                sessionStorage.setItem("bm_sw_reloaded_v31", "1");
+              if (!sessionStorage.getItem("bm_sw_reloaded_v32")) {
+                sessionStorage.setItem("bm_sw_reloaded_v32", "1");
                 window.location.reload();
               }
             } catch (e) {}
@@ -1992,25 +2040,26 @@
   </script>
 
   <!-- Data & Application Scripts (version-locked to prevent mixed HTML/JS caches) -->
-  <script src="data/years.js?v=31"></script>
-  <script src="data/catalog.js?v=31"></script>
-  <script src="data/disciples.js?v=31"></script>
-  <script src="data/study.js?v=31"></script>
-  <script src="data/encyclopedia.js?v=31"></script>
-  <script src="data/performance.js?v=31"></script>
-  <script src="data/empire.js?v=31"></script>
-  <script src="data/dossiers.js?v=31"></script>
-  <script src="data/regimes.js?v=31"></script>
-  <script src="data/marathons.js?v=31"></script>
-  <script src="data/simulator.js?v=31"></script>
-  <script src="data/evolution.js?v=31"></script>
-  <script src="data/teardowns.js?v=31"></script>
-  <script src="data/mental_models.js?v=31"></script>
-  <script src="data/forensics.js?v=31"></script>
-  <script src="data/literacy.js?v=31"></script>
-  <script src="data/real_statements.js?v=31"></script>
-  <script src="data/edgar_parser.js?v=31"></script>
-  <script src="data/primers.js?v=31"></script>
-  <script src="app.js?v=31"></script>
+  <script src="data/years.js?v=32"></script>
+  <script src="data/catalog.js?v=32"></script>
+  <script src="data/superinvestors_tv.js?v=32"></script>
+  <script src="data/disciples.js?v=32"></script>
+  <script src="data/study.js?v=32"></script>
+  <script src="data/encyclopedia.js?v=32"></script>
+  <script src="data/performance.js?v=32"></script>
+  <script src="data/empire.js?v=32"></script>
+  <script src="data/dossiers.js?v=32"></script>
+  <script src="data/regimes.js?v=32"></script>
+  <script src="data/marathons.js?v=32"></script>
+  <script src="data/simulator.js?v=32"></script>
+  <script src="data/evolution.js?v=32"></script>
+  <script src="data/teardowns.js?v=32"></script>
+  <script src="data/mental_models.js?v=32"></script>
+  <script src="data/forensics.js?v=32"></script>
+  <script src="data/literacy.js?v=32"></script>
+  <script src="data/real_statements.js?v=32"></script>
+  <script src="data/edgar_parser.js?v=32"></script>
+  <script src="data/primers.js?v=32"></script>
+  <script src="app.js?v=32"></script>
 </body>
 </html>

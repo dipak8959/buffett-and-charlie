@@ -13477,6 +13477,278 @@ button {
   border-radius: var(--radius-sm);
 }
 
+/* ==========================================================================
+   v32: Buffett TV — Other Great Value Investors (Superinvestors Directory)
+   ========================================================================== */
+.tv-si-vault {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.tv-si-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.tv-si-title-wrap {
+  flex: 1 1 280px;
+  min-width: 0;
+  max-width: min(72ch, 100%);
+}
+
+.tv-si-title-wrap .mono-tag {
+  white-space: normal;
+  line-height: 1.35;
+}
+
+.tv-si-investor-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.tv-si-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--border-hairline);
+  background: var(--bg-surface);
+  color: var(--ink-secondary);
+  font-family: var(--font-sans);
+  font-size: 0.8rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+
+.tv-si-pill:hover {
+  border-color: var(--accent-primary);
+  color: var(--ink-primary);
+}
+
+.tv-si-pill.active {
+  background: var(--accent-primary);
+  border-color: var(--accent-primary);
+  color: #fff;
+}
+
+.tv-si-pill-cnt {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  opacity: 0.82;
+}
+
+.tv-si-spotlight {
+  background: var(--bg-surface-alt);
+  border: 1px solid var(--border-hairline);
+  border-left: 4px solid var(--accent-primary);
+  border-radius: var(--radius-md);
+  padding: 16px 18px;
+}
+
+.tv-si-spotlight-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.tv-si-spotlight-copy {
+  flex: 1 1 420px;
+  min-width: 0;
+}
+
+.tv-si-spotlight-eyebrow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+
+.tv-si-spotlight-prog {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--ink-muted);
+}
+
+.tv-si-spotlight-name {
+  margin: 0 0 2px;
+  font-family: var(--font-serif);
+  font-size: 1.35rem;
+  font-weight: 600;
+  color: var(--ink-primary);
+}
+
+.tv-si-spotlight-role {
+  margin: 0 0 10px;
+  font-size: 0.84rem;
+  color: var(--ink-muted);
+}
+
+.tv-si-spotlight-note {
+  margin: 0 0 6px;
+  font-size: 0.84rem;
+  line-height: 1.5;
+  color: var(--ink-secondary);
+}
+
+.tv-si-spotlight-note:last-child {
+  margin-bottom: 0;
+}
+
+.tv-si-spotlight-actions {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.tv-si-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.tv-si-toolbar .tv-agm-search-wrap {
+  flex: 1 1 320px;
+  min-width: 0;
+}
+
+.tv-si-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.tv-si-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-md);
+  min-width: 0;
+  transition: border-color 140ms ease, transform 140ms ease;
+}
+
+.tv-si-card:hover {
+  border-color: color-mix(in srgb, var(--accent-primary) 55%, var(--border-hairline));
+}
+
+.tv-si-card.is-playing {
+  border-color: var(--accent-primary);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent-primary) 35%, transparent);
+}
+
+.tv-si-card.is-watched {
+  background: color-mix(in srgb, var(--accent-primary) 4%, var(--bg-surface));
+}
+
+.tv-si-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.tv-si-card-badges {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.tv-si-author-tag {
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--accent-primary);
+  background: color-mix(in srgb, var(--accent-primary) 10%, transparent);
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+.tv-si-dur {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--ink-muted);
+}
+
+.tv-si-card-title {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 1.02rem;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--ink-primary);
+}
+
+.tv-si-card-source {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--ink-muted);
+}
+
+.tv-si-card-summary {
+  margin: 0;
+  font-size: 0.82rem;
+  line-height: 1.48;
+  color: var(--ink-secondary);
+  flex: 1;
+}
+
+.tv-si-card-topics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 2px;
+}
+
+.tv-si-topic {
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  color: var(--ink-muted);
+  background: var(--bg-surface-alt);
+  border: 1px solid var(--border-hairline);
+  border-radius: 999px;
+  padding: 2px 7px;
+}
+
+.tv-si-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border-hairline);
+}
+
+@media (max-width: 1024px) {
+  .tv-si-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 680px) {
+  .tv-si-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+
 
 
 
