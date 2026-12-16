@@ -74,6 +74,7 @@
   const STORAGE_LIT_QUIZ = "bm_archive_lit_quiz_v1";
   const STORAGE_LIT_LINES = "bm_archive_lit_lines_v1";
   const STORAGE_LIT_DRILLS = "bm_archive_lit_drills_v1";
+  const STORAGE_EDGAR_PROXY = "bm_archive_edgar_proxy_v1";
   const STORAGE_ACTIVITY = "bm_archive_activity_v1";
   const STORAGE_CMD_RECENT = "bm_archive_cmd_recent_v1";
   const TV_SPEEDS = [1, 1.25, 1.5, 1.75, 2];
@@ -355,6 +356,16 @@
     litMasteredLines: loadLitMasteredLines(),
     litDrillAnswers: loadLitDrillAnswers(),
     litQuizAnswers: loadLitQuizAnswers(),
+    litEdgarIndex: [],
+    litEdgarIndexLoaded: false,
+    litEdgarIndexLoading: false,
+    litEdgarUpdatedAt: "",
+    litEdgarCache: {},
+    litEdgarLoading: false,
+    litEdgarStatus: "",
+    litProxyOpen: false,
+    litProxyUrl: (() => { try { return localStorage.getItem(STORAGE_EDGAR_PROXY) || ""; } catch { return ""; } })(),
+    litLiveTickersMap: null,
 
     // Sector Primer Encyclopedia & Economics Matrix state (v27/v28)
     primersCategory: "all",
@@ -16435,7 +16446,139 @@
     }
   }
 
+  function loadLitEdgarIndex() {
+    if (state.litEdgarIndexLoaded || state.litEdgarIndexLoading) return;
+    state.litEdgarIndexLoading = true;
+    fetch("data/edgar/index.json")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((json) => {
+        if (json && Array.isArray(json.companies)) {
+          state.litEdgarIndex = json.companies;
+          state.litEdgarUpdatedAt = json.updatedAt || "";
+        }
+        state.litEdgarIndexLoaded = true;
+        state.litEdgarIndexLoading = false;
+        if (state.activeSection === "literacy") {
+          renderLitIncome();
+          renderLitBalance();
+          renderLitCashflow();
+        }
+      })
+      .catch(() => {
+        state.litEdgarIndexLoading = false;
+      });
+  }
+
+  async function selectLitEdgarTicker(ticker) {
+    const clean = String(ticker || "").trim().toUpperCase();
+    if (!clean) return;
+    const id = clean.toLowerCase();
+    // If flagship handcrafted company, switch immediately (preserves handcrafted segments & 12 drills)
+    if (REAL_STATEMENTS && REAL_STATEMENTS.companies.some((c) => c.id === id)) {
+      state.litCompanyId = id;
+      state.litSelectedLine = { income: "", balance: "", cashflow: "" };
+      state.litEdgarStatus = "";
+      renderLitIncome();
+      renderLitBalance();
+      renderLitCashflow();
+      return;
+    }
+    // If already cached from static data/edgar or live proxy
+    if (state.litEdgarCache[id]) {
+      state.litCompanyId = id;
+      state.litSelectedLine = { income: "", balance: "", cashflow: "" };
+      state.litEdgarStatus = "";
+      renderLitIncome();
+      renderLitBalance();
+      renderLitCashflow();
+      return;
+    }
+    state.litEdgarLoading = true;
+    state.litEdgarStatus = `Loading official SEC EDGAR filings for ${clean}...`;
+    renderLitIncome();
+    renderLitBalance();
+    renderLitCashflow();
+    try {
+      const res = await fetch(`data/edgar/${encodeURIComponent(clean)}.json`);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const company = await res.json();
+      state.litEdgarCache[id] = company;
+      state.litCompanyId = id;
+      state.litSelectedLine = { income: "", balance: "", cashflow: "" };
+      state.litEdgarStatus = "";
+    } catch (err) {
+      state.litEdgarStatus = `Could not load ${clean} from pre-synced EDGAR library (${err.message}).`;
+    } finally {
+      state.litEdgarLoading = false;
+      renderLitIncome();
+      renderLitBalance();
+      renderLitCashflow();
+    }
+  }
+
+  async function fetchLiveEdgarViaProxy(tickerOrCik) {
+    const raw = String(tickerOrCik || "").trim().toUpperCase();
+    const proxy = String(state.litProxyUrl || "").trim().replace(/\/+$/, "");
+    if (!proxy) {
+      state.litEdgarStatus = "Enter your Cloudflare Worker proxy URL first (click Copy Worker Code to deploy one free in 60s).";
+      renderLitIncome();
+      renderLitBalance();
+      renderLitCashflow();
+      return;
+    }
+    if (!raw) return;
+    if (!window.ARCHIVE_EDGAR_PARSER) {
+      state.litEdgarStatus = "EDGAR parser module not loaded.";
+      return;
+    }
+    state.litEdgarLoading = true;
+    state.litEdgarStatus = `Fetching live SEC EDGAR companyfacts for ${raw}...`;
+    renderLitIncome();
+    renderLitBalance();
+    renderLitCashflow();
+    try {
+      let cik = "";
+      let resolvedTicker = raw;
+      if (/^\d{1,10}$/.test(raw)) {
+        cik = raw.padStart(10, "0");
+      } else {
+        if (!state.litLiveTickersMap) {
+          const tRes = await fetch(`${proxy}/tickers`);
+          if (!tRes.ok) throw new Error(`Proxy /tickers HTTP ${tRes.status}`);
+          const tJson = await tRes.json();
+          const map = {};
+          Object.values(tJson).forEach((row) => {
+            if (row && row.ticker && row.cik_str !== undefined) {
+              map[String(row.ticker).toUpperCase()] = String(row.cik_str).padStart(10, "0");
+            }
+          });
+          state.litLiveTickersMap = map;
+        }
+        cik = state.litLiveTickersMap[raw] || "";
+        if (!cik) throw new Error(`Ticker "${raw}" not found in SEC EDGAR registry.`);
+      }
+      const fRes = await fetch(`${proxy}?cik=${encodeURIComponent(cik)}`);
+      if (!fRes.ok) throw new Error(`Proxy companyfacts HTTP ${fRes.status}`);
+      const facts = await fRes.json();
+      const parsed = window.ARCHIVE_EDGAR_PARSER.parseCompanyFacts(facts, resolvedTicker, cik);
+      state.litEdgarCache[parsed.id] = parsed;
+      state.litCompanyId = parsed.id;
+      state.litSelectedLine = { income: "", balance: "", cashflow: "" };
+      state.litEdgarStatus = `Loaded live SEC EDGAR 10-K & 10-Q for ${parsed.name} (${parsed.ticker})!`;
+    } catch (err) {
+      state.litEdgarStatus = `Live EDGAR fetch failed: ${err.message}`;
+    } finally {
+      state.litEdgarLoading = false;
+      renderLitIncome();
+      renderLitBalance();
+      renderLitCashflow();
+    }
+  }
+
   function getLitRealCompany() {
+    if (state.litEdgarCache && state.litEdgarCache[state.litCompanyId]) {
+      return state.litEdgarCache[state.litCompanyId];
+    }
     if (!REAL_STATEMENTS || !Array.isArray(REAL_STATEMENTS.companies) || !REAL_STATEMENTS.companies.length) return null;
     return REAL_STATEMENTS.companies.find((c) => c.id === state.litCompanyId) || REAL_STATEMENTS.companies[0];
   }
@@ -16488,6 +16631,7 @@
   }
 
   function renderLitCompanyControlBar(co, periodObj, stmtKey) {
+    loadLitEdgarIndex();
     const companies = REAL_STATEMENTS ? REAL_STATEMENTS.companies : [];
     const stats = getLitCompanyMasteryStats(co, periodObj);
     const pct = stats.total > 0 ? Math.round((stats.mastered / stats.total) * 100) : 0;
@@ -16504,12 +16648,65 @@
       })
       .join("");
 
+    // Build sector-grouped SEC EDGAR dropdown for all 44 pre-synced companies
+    const edgarList = Array.isArray(state.litEdgarIndex) ? state.litEdgarIndex : [];
+    const bySector = new Map();
+    edgarList.forEach((item) => {
+      const sec = item.sector || "Other";
+      if (!bySector.has(sec)) bySector.set(sec, []);
+      bySector.get(sec).push(item);
+    });
+    const currentTickerUpper = String(co.ticker || "").toUpperCase();
+    const optgroupsHtml = Array.from(bySector.entries())
+      .map(([sec, list]) => {
+        const opts = list
+          .map(
+            (item) =>
+              `<option value="${escapeHtml(item.ticker)}" ${item.ticker === currentTickerUpper ? "selected" : ""}>${escapeHtml(
+                item.ticker
+              )} — ${escapeHtml(item.name)} (${escapeHtml(item.annualEnd)})</option>`
+          )
+          .join("");
+        return `<optgroup label="${escapeHtml(sec)}">${opts}</optgroup>`;
+      })
+      .join("");
+
+    const proxyDrawerHtml = state.litProxyOpen
+      ? `
+        <div class="lit-proxy-drawer">
+          <div class="lit-proxy-head">
+            <span class="mono-tag">LIVE SEC EDGAR PROXY &middot; FETCH ANY OF ~10,000 US PUBLIC COMPANIES</span>
+            <button type="button" class="btn-outline btn-xs" data-lit-copy-worker="1">Copy 25-Line Free Cloudflare Worker</button>
+          </div>
+          <p class="lit-proxy-desc">All 44 cross-sector companies in the dropdown above work offline &amp; auto-refresh weekly via GitHub Actions. Want to pull <em>any</em> other US ticker (e.g. TSLA, PLTR, CPRT, FICO) live from <code>data.sec.gov</code>? Paste your free Cloudflare Worker URL below:</p>
+          <div class="lit-proxy-form">
+            <input type="url" class="lit-proxy-input" data-lit-proxy-url="1" value="${escapeHtml(state.litProxyUrl || "")}" placeholder="https://my-edgar-proxy.yourname.workers.dev" aria-label="Cloudflare Worker Proxy URL" />
+            <input type="text" class="lit-proxy-ticker" data-lit-proxy-ticker="1" placeholder="Ticker (e.g. TSLA, FICO)" aria-label="SEC Ticker or CIK" />
+            <button type="button" class="btn-primary btn-xs" data-lit-proxy-fetch="1" ${state.litEdgarLoading ? "disabled" : ""}>Fetch Live SEC Filing</button>
+          </div>
+        </div>
+      `
+      : "";
+
     return `
       <div class="lit-studio-bar" data-stmt-bar="${escapeHtml(stmtKey)}">
         <div class="lit-studio-row-top">
           <div class="lit-studio-group">
-            <span class="lit-studio-lbl">STUDY REAL COMPANY</span>
-            <div class="lit-co-pills" role="group" aria-label="Choose company to study">${companyTabsHtml}</div>
+            <span class="lit-studio-lbl">FLAGSHIP GUIDED STUDIES</span>
+            <div class="lit-co-pills" role="group" aria-label="Quick-pick flagship companies">${companyTabsHtml}</div>
+          </div>
+          <div class="lit-studio-group lit-edgar-picker-group">
+            <span class="lit-studio-lbl">ALL ${edgarList.length || 44} SEC EDGAR COMPANIES (18 SECTORS)</span>
+            <div class="lit-edgar-select-row">
+              <select class="lit-edgar-select" data-lit-edgar-select="1" aria-label="Choose any SEC EDGAR company across 18 sectors" ${state.litEdgarLoading ? "disabled" : ""}>
+                ${
+                  optgroupsHtml
+                    ? optgroupsHtml
+                    : `<option value="${escapeHtml(currentTickerUpper)}">${escapeHtml(currentTickerUpper)} — ${escapeHtml(co.name)}</option>`
+                }
+              </select>
+              <button type="button" class="btn-outline btn-xs ${state.litProxyOpen ? "is-active" : ""}" data-lit-proxy-toggle="1" title="Fetch any of ~10,000 US public companies live from SEC EDGAR via a free Cloudflare Worker">&#9889; Any SEC Ticker</button>
+            </div>
           </div>
           <div class="lit-studio-group">
             <span class="lit-studio-lbl">FILING PERIOD</span>
@@ -16525,6 +16722,9 @@
             <a href="${escapeHtml(periodObj.secFilingUrl || co.secUrl)}" target="_blank" rel="noopener noreferrer" class="btn-outline btn-xs">Official SEC Filing &#8599;</a>
           </div>
         </div>
+
+        ${proxyDrawerHtml}
+        ${state.litEdgarStatus ? `<div class="lit-edgar-status" role="status">${escapeHtml(state.litEdgarStatus)}</div>` : ""}
 
         <div class="lit-studio-context">
           <div class="lit-studio-context-main">
@@ -16550,13 +16750,55 @@
     if (!containerEl) return;
     containerEl.querySelectorAll("[data-lit-co]").forEach((btn) => {
       btn.addEventListener("click", () => {
-        state.litCompanyId = btn.dataset.litCo;
-        state.litSelectedLine = { income: "", balance: "", cashflow: "" };
-        renderLitIncome();
-        renderLitBalance();
-        renderLitCashflow();
+        selectLitEdgarTicker(btn.dataset.litCo);
       });
     });
+    const edgarSel = containerEl.querySelector("[data-lit-edgar-select]");
+    if (edgarSel) {
+      edgarSel.addEventListener("change", () => {
+        selectLitEdgarTicker(edgarSel.value);
+      });
+    }
+    const proxyToggle = containerEl.querySelector("[data-lit-proxy-toggle]");
+    if (proxyToggle) {
+      proxyToggle.addEventListener("click", () => {
+        state.litProxyOpen = !state.litProxyOpen;
+        rerenderFn();
+      });
+    }
+    const proxyUrlInput = containerEl.querySelector("[data-lit-proxy-url]");
+    if (proxyUrlInput) {
+      proxyUrlInput.addEventListener("input", () => {
+        state.litProxyUrl = proxyUrlInput.value.trim();
+        try { localStorage.setItem(STORAGE_EDGAR_PROXY, state.litProxyUrl); } catch {}
+      });
+    }
+    const proxyFetchBtn = containerEl.querySelector("[data-lit-proxy-fetch]");
+    const proxyTickerInput = containerEl.querySelector("[data-lit-proxy-ticker]");
+    if (proxyFetchBtn && proxyTickerInput) {
+      proxyFetchBtn.addEventListener("click", () => fetchLiveEdgarViaProxy(proxyTickerInput.value));
+      proxyTickerInput.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          fetchLiveEdgarViaProxy(proxyTickerInput.value);
+        }
+      });
+    }
+    const copyWorkerBtn = containerEl.querySelector("[data-lit-copy-worker]");
+    if (copyWorkerBtn && window.ARCHIVE_EDGAR_PARSER) {
+      copyWorkerBtn.addEventListener("click", () => {
+        navigator.clipboard
+          ?.writeText(window.ARCHIVE_EDGAR_PARSER.WORKER_TEMPLATE)
+          .then(() => {
+            copyWorkerBtn.textContent = "✓ Copied Worker Code!";
+            setTimeout(() => { copyWorkerBtn.textContent = "Copy 25-Line Free Cloudflare Worker"; }, 2200);
+          })
+          .catch(() => {
+            state.litEdgarStatus = "Copy failed — inspect data/edgar_parser.js for the 25-line Cloudflare Worker template.";
+            rerenderFn();
+          });
+      });
+    }
     containerEl.querySelectorAll("[data-lit-period]").forEach((btn) => {
       btn.addEventListener("click", () => {
         state.litPeriod = btn.dataset.litPeriod === "quarterly" ? "quarterly" : "annual";
@@ -16963,10 +17205,10 @@
     const selected = allLines[selectedIdx];
     state.litSelectedLine.balance = selected.concept;
 
-    const liabPct = ((bs.totalLiab / bs.totalAssets) * 100).toFixed(1);
-    const eqPct = ((bs.totalEquity / bs.totalAssets) * 100).toFixed(1);
+    const liabPct = bs.totalAssets ? ((bs.totalLiab / bs.totalAssets) * 100).toFixed(1) : "0.0";
+    const eqPct = bs.totalAssets ? ((bs.totalEquity / bs.totalAssets) * 100).toFixed(1) : "0.0";
     const netCash = bs.cashAndSec - bs.totalDebt;
-    const currRatio = (bs.currAssets / bs.currLiab).toFixed(2);
+    const currRatio = bs.currLiab > 0 && bs.currAssets > 0 ? `${(bs.currAssets / bs.currLiab).toFixed(2)}\u00d7` : "Unclassified";
 
     const renderSide = (items) =>
       items
@@ -17021,7 +17263,7 @@
         <div class="lit-kpi-tile"><span>Cash + Securities</span><strong>${escapeHtml(fmtRealB(bs.cashAndSec))}</strong></div>
         <div class="lit-kpi-tile"><span>Total Financial Debt</span><strong>${escapeHtml(fmtRealB(bs.totalDebt))}</strong></div>
         <div class="lit-kpi-tile ${netCash >= 0 ? "is-pos" : ""}"><span>${netCash >= 0 ? "Net Cash Fortress" : "Net Debt"}</span><strong>${escapeHtml(fmtRealB(Math.abs(netCash)))}</strong></div>
-        <div class="lit-kpi-tile"><span>Current Ratio</span><strong>${currRatio}&times;</strong></div>
+        <div class="lit-kpi-tile"><span>Current Ratio</span><strong>${escapeHtml(currRatio)}</strong></div>
       </div>
 
       <div class="lit-explorer-split">

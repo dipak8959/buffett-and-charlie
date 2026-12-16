@@ -1,0 +1,402 @@
+{
+  "updatedAt": "2026-12-16",
+  "count": 44,
+  "companies": [
+    {
+      "id": "aapl",
+      "ticker": "AAPL",
+      "cik": "0000320193",
+      "name": "Apple Inc.",
+      "sector": "Consumer Tech & Ecosystem",
+      "annualEnd": "FY2026 Annual",
+      "quarterlyEnd": "10-Q Jun 27, 2026"
+    },
+    {
+      "id": "googl",
+      "ticker": "GOOGL",
+      "cik": "0001652044",
+      "name": "Alphabet Inc.",
+      "sector": "Digital Platforms & AI",
+      "annualEnd": "FY2025 Annual",
+      "quarterlyEnd": "10-Q Sep 30, 2026"
+    },
+    {
+      "id": "msft",
+      "ticker": "MSFT",
+      "cik": "0000789019",
+      "name": "Microsoft Corp.",
+      "sector": "Enterprise Software & Cloud",
+      "annualEnd": "FY2026 Annual",
+      "quarterlyEnd": "10-Q Sep 30, 2026"
+    },
+    {
+      "id": "amzn",
+      "ticker": "AMZN",
+      "cik": "0001018724",
+      "name": "Amazon.com Inc.",
+      "sector": "E-Commerce & Cloud",
+      "annualEnd": "FY2025 Annual",
+      "quarterlyEnd": "10-Q Sep 30, 2026"
+    },
+    {
+      "id": "meta",
+      "ticker": "META",
+      "cik": "0001326801",
+      "name": "Meta Platforms Inc.",
+      "sector": "Digital Advertising",
+      "annualEnd": "FY2025 Annual",
+      "quarterlyEnd": "10-Q Sep 30, 2026"
+    },
+    {
+      "id": "nvda",
+      "ticker": "NVDA",
+      "cik": "0001045810",
+      "name": "NVIDIA Corp.",
+      "sector": "Semiconductors & AI",
+      "annualEnd": "FY2026 Annual",
+      "quarterlyEnd": "10-Q Oct 25, 2026"
+    },
+    {
+      "id": "avgo",
+      "ticker": "AVGO",
+      "cik": "0001730168",
+      "name": "Broadcom Inc.",
+      "sector": "Semiconductors & AI",
+      "annualEnd": "FY2025 Annual",
+      "quarterlyEnd": "10-Q Aug 2, 2026"
+    },
+    {
+      "id": "txn",
+      "ticker": "TXN",
+      "cik": "0000097476",
+      "name": "Texas Instruments",
+      "sector": "Semiconductors & Analog",
+      "annualEnd": "FY2025 Annual",
+      "quarterlyEnd": "10-Q Sep 30, 2026"
+    },
+    {
+      "id": "orcl",
+      "ticker": "ORCL",
+      "cik": "0001341439",
+      "name": "Oracle Corp.",
+      "sector": "Enterprise Software & Cloud",
+      "annualEnd": "FY2026 Annual",
+      "quarterlyEnd": "10-Q Nov 30, 2026"
+    },
+    {
+      "id": "crm",
+      "ticker": "CRM",
+      "cik": "0001108524",
+      "name": "Salesforce Inc.",
+      "sector": "Enterprise SaaS",
+      "annualEnd": "FY2026 Annual",
+      "quarterlyEnd": "10-Q Oct 31, 2026"
+    },
+    {
+      "id": "adbe",
+      "ticker": "ADBE",
+      "cik": "0000796343",
+      "name": "Adobe Inc.",
+      "sector": "Creative & Enterprise SaaS",
+      "annualEnd": "FY2025 Annual",
+      "quarterlyEnd": "10-Q Aug 28, 2026"
+    },
+    {
+      "id": "cost",
+      "ticker": "COST",
+      "cik": "0000909832",
+      "name": "Costco Wholesale",
+      "sector": "Membership Retail",
+      "annualEnd": "FY2026 Annual",
+      "quarterlyEnd": "10-Q May 10, 2026"
+    },
+    {
+      "id": "wmt",
+      "ticker": "WMT",
+      "cik": "0000104169",
+      "name": "Walmart Inc.",
+      "sector": "Mass Retail",
+      "annualEnd": "FY2026 Annual",
+      "quarterlyEnd": "10-Q Oct 31, 2026"
+    },
+    {
+      "id": "ko",
+      "ticker": "KO",
+      "cik": "0000021344",
+      "name": "The Coca-Cola Company",
+      "sector": "Consumer Staples & Beverages",
+      "annualEnd": "FY2025 Annual",
+      "quarterlyEnd": "10-Q Oct 2, 2026"
+    },
+    {
+      "id": "pg",
+      "ticker": "PG",
+      "cik": "0000080424",
+      "name": "Procter & Gamble",
+      "sector": "Consumer Staples",
+      "annualEnd": "FY2026 Annual",
+      "quarterlyEnd": "10-Q Sep 30, 2026"
+    },
+    {
+      "id": "hd",
+      "ticker": "HD",
+      "cik": "0000354950",
+      "name": "The Home Depot",
+      "sector": "Specialty Retail",
+      "annualEnd": "FY2026 Annual",
+      "quarterlyEnd": "10-Q Nov 1, 2026"
+    },
+    {
+      "id": "mcd",
+      "ticker": "MCD",
+      "cik": "0000063908",
+      "name": "McDonald's Corp.",
+      "sector": "Franchise Restaurants",
+      "annualEnd": "FY2025 Annual",
+      "quarterlyEnd": "10-Q Sep 30, 2026"
+    },
+    {
+      "id": "nke",
+      "ticker": "NKE",
+      "cik": "0000320187",
+      "name": "NIKE Inc.",
+      "sector": "Consumer Brands",
+      "annualEnd": "FY2026 Annual",
+      "quarterlyEnd": "10-Q Aug 31, 2026"
+    },
+    {
+      "id": "jpm",
+      "ticker": "JPM",
+      "cik": "0000019617",
+      "name": "JPMorgan Chase & Co.",
+      "sector": "Banking & Financials",
+      "annualEnd": "FY2025 Annual",
+      "quarterlyEnd": "10-Q Sep 30, 2026"
+    },
+    {
+      "id": "bac",
+      "ticker": "BAC",
+      "cik": "0000070858",
+      "name": "Bank of America Corp.",
+      "sector": "Banking & Financials",
+      "annualEnd": "FY2025 Annual",
+      "quarterlyEnd": "10-Q Sep 30, 2026"
+    },
+    {
+      "id": "axp",
+      "ticker": "AXP",
+      "cik": "0000004962",
+      "name": "American Express Co.",
+      "sector": "Payments & Credit",
+      "annualEnd": "FY2025 Annual",
+      "quarterlyEnd": "10-Q Sep 30, 2026"
+    },
+    {
+      "id": "brk-b",
+      "ticker": "BRK-B",
+      "cik": "0001067983",
+      "name": "Berkshire Hathaway Inc.",
+      "sector": "Insurance & Conglomerate",
+      "annualEnd": "FY2025 Annual",
+      "quarterlyEnd": "10-Q Sep 30, 2026"
+    },
+    {
+      "id": "pgr",
+      "ticker": "PGR",
+      "cik": "0000080661",
+      "name": "Progressive Corp.",
+      "sector": "Property & Casualty Insurance",
+      "annualEnd": "FY2025 Annual",
+      "quarterlyEnd": "10-Q Sep 30, 2026"
+    },
+    {
+      "id": "cb",
+      "ticker": "CB",
+      "cik": "0000896159",
+      "name": "Chubb Limited",
+      "sector": "Property & Casualty Insurance",
+      "annualEnd": "FY2025 Annual",
+      "quarterlyEnd": "10-Q Sep 30, 2026"
+    },
+    {
+      "id": "v",
+      "ticker": "V",
+      "cik": "0001403161",
+      "name": "Visa Inc.",
+      "sector": "Payment Networks",
+      "annualEnd": "FY2026 Annual",
+      "quarterlyEnd": "10-Q Jun 30, 2026"
+    },
+    {
+      "id": "ma",
+      "ticker": "MA",
+      "cik": "0001141391",
+      "name": "Mastercard Inc.",
+      "sector": "Payment Networks",
+      "annualEnd": "FY2025 Annual",
+      "quarterlyEnd": "10-Q Sep 30, 2026"
+    },
+    {
+      "id": "mco",
+      "ticker": "MCO",
+      "cik": "0001059556",
+      "name": "Moody's Corp.",
+      "sector": "Credit Ratings & Data",
+      "annualEnd": "FY2025 Annual",
+      "quarterlyEnd": "10-Q Sep 30, 2026"
+    },
+    {
+      "id": "spgi",
+      "ticker": "SPGI",
+      "cik": "0000064040",
+      "name": "S&P Global Inc.",
+      "sector": "Credit Ratings & Data",
+      "annualEnd": "FY2025 Annual",
+      "quarterlyEnd": "10-Q Sep 30, 2026"
+    },
+    {
+      "id": "lly",
+      "ticker": "LLY",
+      "cik": "0000059478",
+      "name": "Eli Lilly & Co.",
+      "sector": "Pharmaceuticals & Biotech",
+      "annualEnd": "FY2025 Annual",
+      "quarterlyEnd": "10-Q Sep 30, 2026"
+    },
+    {
+      "id": "jnj",
+      "ticker": "JNJ",
+      "cik": "0000200406",
+      "name": "Johnson & Johnson",
+      "sector": "Healthcare & MedTech",
+      "annualEnd": "FY2025 Annual",
+      "quarterlyEnd": "10-Q Sep 27, 2026"
+    },
+    {
+      "id": "unh",
+      "ticker": "UNH",
+      "cik": "0000731766",
+      "name": "UnitedHealth Group",
+      "sector": "Managed Healthcare",
+      "annualEnd": "FY2025 Annual",
+      "quarterlyEnd": "10-Q Sep 30, 2026"
+    },
+    {
+      "id": "xom",
+      "ticker": "XOM",
+      "cik": "0000034088",
+      "name": "Exxon Mobil Corp.",
+      "sector": "Integrated Energy",
+      "annualEnd": "FY2025 Annual",
+      "quarterlyEnd": "10-Q Mar 31, 2026"
+    },
+    {
+      "id": "cvx",
+      "ticker": "CVX",
+      "cik": "0000093410",
+      "name": "Chevron Corp.",
+      "sector": "Integrated Energy",
+      "annualEnd": "FY2025 Annual",
+      "quarterlyEnd": "10-Q Sep 30, 2026"
+    },
+    {
+      "id": "oxy",
+      "ticker": "OXY",
+      "cik": "0000797468",
+      "name": "Occidental Petroleum",
+      "sector": "Oil & Gas E&P",
+      "annualEnd": "FY2025 Annual",
+      "quarterlyEnd": "10-Q Sep 30, 2026"
+    },
+    {
+      "id": "unp",
+      "ticker": "UNP",
+      "cik": "0000100885",
+      "name": "Union Pacific Corp.",
+      "sector": "Class I Railroads",
+      "annualEnd": "FY2025 Annual",
+      "quarterlyEnd": "10-Q Sep 30, 2026"
+    },
+    {
+      "id": "ups",
+      "ticker": "UPS",
+      "cik": "0001090727",
+      "name": "United Parcel Service",
+      "sector": "Logistics & Parcel",
+      "annualEnd": "FY2025 Annual",
+      "quarterlyEnd": "10-Q Sep 30, 2026"
+    },
+    {
+      "id": "cat",
+      "ticker": "CAT",
+      "cik": "0000018230",
+      "name": "Caterpillar Inc.",
+      "sector": "Heavy Industrials",
+      "annualEnd": "FY2025 Annual",
+      "quarterlyEnd": "10-Q Sep 30, 2026"
+    },
+    {
+      "id": "de",
+      "ticker": "DE",
+      "cik": "0000315189",
+      "name": "Deere & Company",
+      "sector": "Agricultural Machinery",
+      "annualEnd": "FY2025 Annual",
+      "quarterlyEnd": "10-Q Aug 2, 2026"
+    },
+    {
+      "id": "ge",
+      "ticker": "GE",
+      "cik": "0000040545",
+      "name": "GE Aerospace",
+      "sector": "Aerospace & Defense",
+      "annualEnd": "FY2025 Annual",
+      "quarterlyEnd": "10-Q Sep 30, 2026"
+    },
+    {
+      "id": "nee",
+      "ticker": "NEE",
+      "cik": "0000753308",
+      "name": "NextEra Energy Inc.",
+      "sector": "Utilities & Renewables",
+      "annualEnd": "FY2025 Annual",
+      "quarterlyEnd": "10-Q Mar 31, 2026"
+    },
+    {
+      "id": "pld",
+      "ticker": "PLD",
+      "cik": "0001045609",
+      "name": "Prologis Inc.",
+      "sector": "Industrial REITs",
+      "annualEnd": "FY2025 Annual",
+      "quarterlyEnd": "10-Q Mar 31, 2026"
+    },
+    {
+      "id": "amt",
+      "ticker": "AMT",
+      "cik": "0001053507",
+      "name": "American Tower Corp.",
+      "sector": "Telecom Tower REITs",
+      "annualEnd": "FY2025 Annual",
+      "quarterlyEnd": "10-Q Sep 30, 2026"
+    },
+    {
+      "id": "nflx",
+      "ticker": "NFLX",
+      "cik": "0001065280",
+      "name": "Netflix Inc.",
+      "sector": "Streaming & Media",
+      "annualEnd": "FY2025 Annual",
+      "quarterlyEnd": "10-Q Sep 30, 2026"
+    },
+    {
+      "id": "dis",
+      "ticker": "DIS",
+      "cik": "0001744489",
+      "name": "The Walt Disney Co.",
+      "sector": "Media & Entertainment",
+      "annualEnd": "FY2026 Annual",
+      "quarterlyEnd": "10-Q Jun 27, 2026"
+    }
+  ]
+}
