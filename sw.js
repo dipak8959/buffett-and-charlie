@@ -7,8 +7,8 @@
  * Never intercepts third-party hosts (YouTube, Google Fonts, external links).
  */
 
-const CACHE_NAME = "bm-archive-v32";
-const ASSET_VER = "32";
+const CACHE_NAME = "bm-archive-v33";
+const ASSET_VER = "33";
 const STATIC_ASSETS = [
   "./",
   "./index.html",
@@ -21,6 +21,7 @@ const STATIC_ASSETS = [
   "./manifest.webmanifest",
   `./data/years.js?v=${ASSET_VER}`,
   `./data/catalog.js?v=${ASSET_VER}`,
+  `./data/buffett_shelves_additions.js?v=${ASSET_VER}`,
   `./data/superinvestors_tv.js?v=${ASSET_VER}`,
   `./data/disciples.js?v=${ASSET_VER}`,
   `./data/study.js?v=${ASSET_VER}`,
