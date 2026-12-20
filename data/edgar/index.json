@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-16",
+  "updatedAt": "2026-12-20",
   "count": 44,
   "companies": [
     {
@@ -62,7 +62,7 @@
       "cik": "0001730168",
       "name": "Broadcom Inc.",
       "sector": "Semiconductors & AI",
-      "annualEnd": "FY2025 Annual",
+      "annualEnd": "FY2026 Annual",
       "quarterlyEnd": "10-Q Aug 2, 2026"
     },
     {
@@ -108,7 +108,7 @@
       "name": "Costco Wholesale",
       "sector": "Membership Retail",
       "annualEnd": "FY2026 Annual",
-      "quarterlyEnd": "10-Q May 10, 2026"
+      "quarterlyEnd": "10-Q Nov 22, 2026"
     },
     {
       "id": "wmt",
@@ -341,7 +341,7 @@
       "cik": "0000315189",
       "name": "Deere & Company",
       "sector": "Agricultural Machinery",
-      "annualEnd": "FY2025 Annual",
+      "annualEnd": "FY2026 Annual",
       "quarterlyEnd": "10-Q Aug 2, 2026"
     },
     {
