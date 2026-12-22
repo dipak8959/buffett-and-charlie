@@ -127,8 +127,8 @@ window.ARCHIVE_DISCIPLES = [
         type: "letter",
         year: 2014,
         summary: "Complete official compilation released by the IGY Foundation—covering 'Scale Economies Shared', destination analysis, and long-term patience.",
-        sourceName: "IGY Foundation (Official Release)",
-        sourceUrl: "https://igyfoundation.org.uk/wp-content/uploads/2021/03/Full_Collection_Nomad_Letters_.pdf"
+        sourceName: "Archive PDF (4.0 MB) · IGY Foundation Official Release",
+        sourceUrl: "docs/superinvestors/nomad-investment-partnership-letters-2001-2014.pdf"
       },
       {
         id: "disc-nomad-scale-article",
@@ -136,8 +136,8 @@ window.ARCHIVE_DISCIPLES = [
         type: "article",
         year: 2004,
         summary: "The foundational business model insight inspired by Charlie Munger's admiration for Costco—returning scale efficiencies to customers to build an unassailable moat.",
-        sourceName: "IGY Foundation Archive",
-        sourceUrl: "https://igyfoundation.org.uk/wp-content/uploads/2021/04/Full_Collection_Nomad_Letters_.pdf"
+        sourceName: "Archive PDF (4.0 MB) · Nomad Letters Compilation",
+        sourceUrl: "docs/superinvestors/nomad-investment-partnership-letters-2001-2014.pdf"
       }
     ]
   },

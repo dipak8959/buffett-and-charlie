@@ -1765,6 +1765,152 @@
     "sourceUrl": "docs/buffett/partnership/1969-26-dec-1969-letter-to-partners.pdf",
     "featured": true,
     "localPdf": true
+  },
+  {
+    "id": "sc-superinvestors-2014-nomad-investment-partnership-letters",
+    "title": "Nomad Investment Partnership — Full Collection of Letters (2001–2014)",
+    "author": "Nick Sleep & Qais Zakaria",
+    "type": "letter",
+    "year": 2014,
+    "topics": [
+      "Economic Moats",
+      "Compounding",
+      "Capital Allocation"
+    ],
+    "summary": "Complete 2001–2014 Nomad Investment Partnership letters released by the I.G.Y. Foundation—coining 'Scale Economies Shared' (Costco, Amazon, Berkshire Hathaway), destination analysis, and multi-decade patience.",
+    "sourceName": "Archive PDF (4.0 MB) · I.G.Y. Foundation Official Release",
+    "sourceUrl": "docs/superinvestors/nomad-investment-partnership-letters-2001-2014.pdf",
+    "featured": true,
+    "localPdf": true
+  },
+  {
+    "id": "sc-buffett-all-berkshire-letters-omnibus-pdf",
+    "title": "All Berkshire Hathaway Shareholder Letters — Single-File Omnibus Compilation PDF",
+    "author": "Warren Buffett",
+    "type": "letter",
+    "year": 2021,
+    "topics": [
+      "Capital Allocation",
+      "Compounding",
+      "Economic Moats"
+    ],
+    "summary": "Complete multi-decade Berkshire Hathaway Shareholder Letters bound into a single searchable PDF for offline study and full-text searching.",
+    "sourceName": "Archive PDF (8.8 MB) · Complete Omnibus Compilation",
+    "sourceUrl": "docs/buffett/special/all-berkshire-hathaway-letters-omnibus.pdf",
+    "featured": true,
+    "localPdf": true
+  },
+  {
+    "id": "sc-munger-worldly-partners-drive-folder",
+    "title": "Charlie Munger Primary Archive Folder — Blue Chip Stamps, Wesco & Essays (Google Drive)",
+    "author": "Charlie Munger",
+    "type": "letter",
+    "year": 2023,
+    "topics": [
+      "Mental Models",
+      "Capital Allocation",
+      "Life & Ethics"
+    ],
+    "summary": "Curated Worldly Partners Google Drive vault of Charlie Munger's Blue Chip Stamps letters, Wesco Financial letters, Daily Journal transcripts, and rare primary essays.",
+    "sourceName": "Worldly Partners — Charlie's Section (Google Drive)",
+    "sourceUrl": "https://drive.google.com/drive/folders/1ujd6rZaRyMbsn2zEhqUoKsUhtzL_R09j",
+    "featured": true
+  },
+  {
+    "id": "sc-superinvestors-2022-cas-investment-partners-april",
+    "title": "CAS Investment Partners — April 2022 Letter to Partners",
+    "author": "Clifford Sosin (CAS Investment Partners)",
+    "type": "letter",
+    "year": 2022,
+    "topics": [
+      "Capital Allocation",
+      "Market Psychology",
+      "Compounding"
+    ],
+    "summary": "Concentrated value investor Clifford Sosin's April 2022 partner letter examining business fundamentals, market drawdowns, and long-term intrinsic value.",
+    "sourceName": "Archive PDF (1.6 MB) · CAS Investment Partners",
+    "sourceUrl": "docs/superinvestors/cas-investment-partners-april-2022-letter.pdf",
+    "featured": false,
+    "localPdf": true
+  },
+  {
+    "id": "sc-superinvestors-2022-cas-investment-partners-july",
+    "title": "CAS Investment Partners — July 2022 Letter to Partners",
+    "author": "Clifford Sosin (CAS Investment Partners)",
+    "type": "letter",
+    "year": 2022,
+    "topics": [
+      "Capital Allocation",
+      "Market Psychology",
+      "Circle of Competence"
+    ],
+    "summary": "Clifford Sosin's July 2022 partner letter covering portfolio concentration, asymmetric risk-reward, and navigating macro volatility through bottom-up research.",
+    "sourceName": "Archive PDF (552 KB) · CAS Investment Partners",
+    "sourceUrl": "docs/superinvestors/cas-investment-partners-july-2022-letter.pdf",
+    "featured": false,
+    "localPdf": true
+  },
+  {
+    "id": "sc-superinvestors-2026-greenhaven-road-letters",
+    "title": "Greenhaven Road Capital — Recent Partner Letters & Investment Theses (2024–2026)",
+    "author": "Scott Miller (Greenhaven Road Capital)",
+    "type": "letter",
+    "year": 2026,
+    "topics": [
+      "Capital Allocation",
+      "Compounding",
+      "Circle of Competence"
+    ],
+    "summary": "Collection of Scott Miller's concentrated small-cap value letters and investment theses for Greenhaven Road Capital (Dec 2024 – Sep 2026).",
+    "sourceName": "HF Best Ideas — Greenhaven Road Archive",
+    "sourceUrl": "https://www.hfbestideas.com/fund/greenhaven-road-capital",
+    "featured": false
+  },
+  {
+    "id": "sc-superinvestors-2025-rv-capital-agm-notes",
+    "title": "RV Capital (Robert Vinall) — Annual Meeting Q&As & Research Notes",
+    "author": "Robert Vinall (RV Capital)",
+    "type": "transcript",
+    "year": 2025,
+    "topics": [
+      "Compounding",
+      "Economic Moats",
+      "Life & Ethics"
+    ],
+    "summary": "Annual meeting Q&As, interviews, and study notes on Robert Vinall's RV Capital—known for concentrated long-term compounding and transparent investor communication.",
+    "sourceName": "Good Investing — RV Capital Archive",
+    "sourceUrl": "https://www.good-investing.net/tag/rv-capital/",
+    "featured": false
+  },
+  {
+    "id": "sc-superinvestors-2025-ezras-notes-fund-letter-archive",
+    "title": "Ezra's Notes — Free Public Hedge Fund & Value Manager Letter Directory",
+    "author": "Value Investing Community",
+    "type": "article",
+    "year": 2025,
+    "topics": [
+      "Capital Allocation",
+      "Circle of Competence"
+    ],
+    "summary": "Curated public index tracking free investor letters published directly on value-oriented fund manager websites across global markets.",
+    "sourceName": "Ezra's Notes",
+    "sourceUrl": "https://www.ezrasnotes.com/p/i-built-a-free-archive-of-the-fund",
+    "featured": false
+  },
+  {
+    "id": "sc-superinvestors-2025-gurufocus-q1-fund-letters",
+    "title": "GuruFocus — Q1 2025 Value Fund & Hedge Fund Letters Index",
+    "author": "Various Value Investors",
+    "type": "letter",
+    "year": 2025,
+    "topics": [
+      "Market Psychology",
+      "Capital Allocation"
+    ],
+    "summary": "Quarterly compendium of publicly released Q1 2025 value investing fund letters and portfolio theses aggregated on GuruFocus.",
+    "sourceName": "GuruFocus Fund Letters",
+    "sourceUrl": "https://www.gurufocus.com/fund-letters/2025Q1",
+    "featured": false
   }
 ];
 

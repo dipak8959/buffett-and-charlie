@@ -7,8 +7,8 @@
  * Never intercepts third-party hosts (YouTube, Google Fonts, external links).
  */
 
-const CACHE_NAME = "bm-archive-v33";
-const ASSET_VER = "33";
+const CACHE_NAME = "bm-archive-v34";
+const ASSET_VER = "34";
 const STATIC_ASSETS = [
   "./",
   "./index.html",
